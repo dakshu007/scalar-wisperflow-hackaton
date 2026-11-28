@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "build:pages": "tsc -b && PAGES_BASE=/scalar-wisperflow-hackaton/ vite build && cp dist/index.html dist/404.html && touch dist/.nojekyll",
+    "build:pages": "tsc -b && PAGES_BASE=/scalar-wisperflow-hackaton/ vite build && node scripts/pages.mjs",
     "build:android": "npm run build && cap sync android"
   },
   "dependencies": {
