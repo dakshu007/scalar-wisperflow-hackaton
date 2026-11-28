@@ -1,7 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, Navigate, Outlet } from 'react-router-dom'
 import './styles.css'
+import './workspace.css'
+import { Capacitor } from '@capacitor/core'
+import Assistant, { Tasks, Studio } from './pages/Assistant'
 import { ToastProvider } from './components/ui'
 import Landing from './pages/Landing'
 import Home from './pages/Home'
@@ -15,10 +18,15 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <ToastProvider>
         <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/app" element={<Home />} />
-          <Route path="/app/hisaab" element={<Hisaab />} />
-          <Route path="/app/helpers" element={<Helpers />} />
+          <Route path="/" element={Capacitor.isNativePlatform() ? <Navigate to="/app" replace /> : <Landing />} />
+          <Route path="/app" element={<div className="ghar-app"><Outlet /></div>}>
+            <Route index element={<Assistant />} />
+            <Route path="household" element={<Home />} />
+            <Route path="tasks" element={<Tasks />} />
+            <Route path="studio" element={<Studio />} />
+            <Route path="hisaab" element={<Hisaab />} />
+            <Route path="helpers" element={<Helpers />} />
+          </Route>
           <Route path="/h/:id" element={<HelperPhone />} />
           <Route path="/stage" element={<Stage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

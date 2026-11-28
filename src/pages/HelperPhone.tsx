@@ -119,7 +119,7 @@ export default function HelperPhone() {
       <div className="grid min-h-screen place-items-center p-6 text-center">
         <div>
           <p className="serif text-[32px]">No helper here.</p>
-          <Link to="/app" className="btn-lilac mt-4 inline-block px-4 py-2">Back to home</Link>
+          <Link to="/app/household" className="btn-lilac mt-4 inline-block px-4 py-2">Back to home</Link>
         </div>
       </div>
     )

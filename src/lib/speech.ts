@@ -1,6 +1,33 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Lang } from './types'
 import { LANGS } from './i18n'
+import { Capacitor } from '@capacitor/core'
+import { SpeechRecognition } from '@capacitor-community/speech-recognition'
+import { TextToSpeech } from '@capacitor-community/text-to-speech'
+
+const android = Capacitor.getPlatform() === 'android'
+
+async function nativeListen(lang: string, signal: AbortSignal, onReady?: () => void): Promise<ListenResult> {
+  const unavailable = { transcript: '', durationMs: 0, error: 'no-recognition' }
+  if (!(await SpeechRecognition.available()).available || signal.aborted) return unavailable
+  const permission = await SpeechRecognition.checkPermissions()
+  const { speechRecognition } = permission.speechRecognition === 'granted' ? permission : await SpeechRecognition.requestPermissions()
+  if (signal.aborted) return unavailable
+  if (speechRecognition !== 'granted') return { ...unavailable, error: 'mic-denied' }
+  const started = Date.now()
+  const result = SpeechRecognition.start({ language: lang, maxResults: 1, popup: false, partialResults: false })
+  onReady?.()
+  const stop = () => void SpeechRecognition.stop().catch(() => {})
+  const finish = window.setTimeout(stop, 25_000)
+  signal.addEventListener('abort', stop, { once: true })
+  try {
+    const { matches } = await result
+    return { transcript: matches?.[0] ?? '', durationMs: Date.now() - started }
+  } finally {
+    clearTimeout(finish)
+    signal.removeEventListener('abort', stop)
+  }
+}
 
 /* ---------------- Speech recognition ---------------- */
 
@@ -8,7 +35,7 @@ import { LANGS } from './i18n'
 type SR = any
 
 export const recognitionSupported = () =>
-  typeof window !== 'undefined' && !!((window as unknown as { SpeechRecognition?: SR }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: SR }).webkitSpeechRecognition)
+  android || (typeof window !== 'undefined' && !!((window as unknown as { SpeechRecognition?: SR }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: SR }).webkitSpeechRecognition))
 
 function makeRecognizer(lang: string): SR | null {
   const W = window as unknown as { SpeechRecognition?: SR; webkitSpeechRecognition?: SR }
@@ -49,6 +76,8 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
   const resolver = useRef<((r: ListenResult) => void) | null>(null)
   const errorRef = useRef<string | undefined>()
   const interimRef = useRef('')
+  const native = useRef<AbortController>()
+  const nativeReady = useRef(false)
 
   const cleanupAudio = () => {
     cancelAnimationFrame(raf.current)
@@ -84,6 +113,26 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
   }, [])
 
   const start = useCallback(async (): Promise<ListenResult> => {
+    if (android) {
+      const empty = { transcript: '', durationMs: 0 }
+      if (native.current) return empty
+      const controller = new AbortController()
+      native.current = controller
+      setListening(true)
+      try {
+        const result = await nativeListen(opts.lang, controller.signal, () => { nativeReady.current = true })
+        return controller.signal.aborted ? empty : result
+      } catch {
+        return empty
+      } finally {
+        if (native.current === controller) {
+          native.current = undefined
+          nativeReady.current = false
+          setListening(false)
+        }
+      }
+    }
+    if (resolver.current) return { transcript: '', durationMs: 0 }
     finalText.current = ''
     interimRef.current = ''
     errorRef.current = undefined
@@ -96,6 +145,10 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
     // Audio level meter (+ recording for helper replies)
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+      if (!resolver.current) {
+        s.getTracks().forEach(track => track.stop())
+        return done
+      }
       stream.current = s
       const ac = new AudioContext()
       ctx.current = ac
@@ -156,11 +209,16 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
       }
     } else {
       errorRef.current = errorRef.current || 'no-recognition'
+      if (!opts.record || !recorder.current) void finish()
     }
     return done
   }, [opts.lang, opts.record, finish])
 
   const stop = useCallback(() => {
+    if (android) {
+      if (nativeReady.current) void SpeechRecognition.stop().catch(() => {})
+      return
+    }
     if (!resolver.current) return
     if (rec.current) {
       try {
@@ -174,6 +232,10 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
   }, [finish])
 
   const cancel = useCallback(() => {
+    native.current?.abort()
+    native.current = undefined
+    nativeReady.current = false
+    resolver.current?.({ transcript: '', durationMs: 0 })
     resolver.current = null
     try { rec.current?.abort() } catch { /* noop */ }
     try { recorder.current?.state !== 'inactive' && recorder.current?.stop() } catch { /* noop */ }
@@ -189,6 +251,18 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
 
 /** Listen briefly for a yes / no style answer ("seri", "haan", "send", "venaam"). */
 export function listenForYesNo(timeoutMs = 6000): { promise: Promise<'yes' | 'no' | null>; cancel: () => void } {
+  if (android) {
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs)
+    const promise = nativeListen('en-IN', controller.signal).then(({ transcript }) => {
+      if (controller.signal.aborted) return null
+      const text = transcript.toLowerCase()
+      if (/\b(no|nope|change|venaam|vendam|venam|nahi|cancel|wait|stop|edit)\b/.test(text)) return 'no' as const
+      if (/\b(yes|yeah|yep|send|seri|sari|haan|ha|han|ok|okay|done|po|anuppu|bhej|confirm|correct)\b/.test(text)) return 'yes' as const
+      return null
+    }).catch(() => null).finally(() => clearTimeout(timer))
+    return { promise, cancel: () => controller.abort() }
+  }
   const r = makeRecognizer('en-IN')
   if (!r) return { promise: Promise.resolve(null), cancel: () => {} }
   r.continuous = false
@@ -240,6 +314,14 @@ export function voiceFor(lang: Lang): { voice?: SpeechSynthesisVoice; bcp: strin
 }
 
 export function speak(text: string, lang: Lang, opts: { rate?: number; onEnd?: () => void } = {}): { fallback: boolean } {
+  if (android && text) {
+    const bcp = LANGS[lang].bcp
+    void TextToSpeech.isLanguageSupported({ lang: bcp })
+      .then(({ supported }) => TextToSpeech.speak({ text, lang: supported ? bcp : 'hi-IN', rate: opts.rate ?? 0.95 }))
+      .catch(() => {})
+      .finally(() => opts.onEnd?.())
+    return { fallback: false }
+  }
   if (typeof speechSynthesis === 'undefined' || !text) {
     opts.onEnd?.()
     return { fallback: true }
@@ -257,6 +339,7 @@ export function speak(text: string, lang: Lang, opts: { rate?: number; onEnd?: (
 }
 
 export function stopSpeaking() {
+  if (android) void TextToSpeech.stop().catch(() => {})
   if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel()
 }
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import AssistantSettings from '../components/AssistantSettings'
 import { motion } from 'framer-motion'
 import { ExternalLink, KeyRound, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -80,7 +81,7 @@ export default function Helpers() {
         <h1 className="serif mt-2 text-[48px] leading-[0.95] sm:text-[60px]">
           The people <em>who run your home.</em>
         </h1>
-        <p className="mt-3 max-w-xl text-ink-2">Each helper gets a private link — their “WhatsApp”. No app, no login, no reading. Just big play buttons and one mic.</p>
+        <p className="mt-3 max-w-xl text-ink-2">Manage languages, pay rules, and local helper inboxes.</p>
 
         <div className="mt-6 space-y-3">
           {helpers.map((h) =>
@@ -93,7 +94,7 @@ export default function Helpers() {
                   <p className="font-semibold">{h.name}</p>
                   <p className="text-[13px] text-muted">{ROLES[h.role].label} · hears {LANGS[h.lang].native} · {h.pay.kind === 'monthly' ? `₹${h.pay.amount}/mo` : h.pay.kind === 'perUnit' ? `₹${h.pay.unitPrice} × ${h.pay.defaultQty}/day` : `₹${h.pay.rate}/${h.pay.unit.replace(/s$/, '')}`}</p>
                 </button>
-                <Link to={`/h/${h.id}`} target="_blank" className="btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px]">
+                <Link to={`/h/${h.id}`} className="btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px]">
                   Their phone <ExternalLink size={13} />
                 </Link>
                 <button aria-label={`Remove ${h.name}`} className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-ink/5 hover:text-ink" onClick={() => { if (confirm(`Remove ${h.name}?`)) setState((s) => ({ ...s, helpers: s.helpers.filter((x) => x.id !== h.id) })) }}>
@@ -103,7 +104,7 @@ export default function Helpers() {
             ),
           )}
           {adding ? (
-            <HelperForm onCancel={() => setAdding(false)} onSave={(n) => { setState((s) => ({ ...s, helpers: [...s.helpers, n] })); setAdding(false); toast({ text: `${n.name} added. Share their link from “Their phone”.` }) }} />
+            <HelperForm onCancel={() => setAdding(false)} onSave={(n) => { setState((s) => ({ ...s, helpers: [...s.helpers, n] })); setAdding(false); toast({ text: `${n.name} added. Open their inbox from “Their phone”.` }) }} />
           ) : (
             <button onClick={() => setAdding(true)} className="flex w-full items-center justify-center gap-2 rounded-[20px] border-2 border-dashed border-ink/20 py-4 font-semibold text-ink-2 transition hover:border-ink hover:text-ink">
               <Plus size={18} /> Add a helper
@@ -124,6 +125,7 @@ export default function Helpers() {
             </label>
           </div>
 
+          <AssistantSettings />
           <div className="mt-4 overflow-hidden rounded-[20px] bg-ink p-5 text-cream">
             <p className="flex items-center gap-2 font-semibold"><KeyRound size={17} /> AI brain (optional, free)</p>
             <p className="mt-1 text-[14px] text-cream/70">

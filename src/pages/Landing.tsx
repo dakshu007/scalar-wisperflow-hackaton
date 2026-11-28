@@ -113,7 +113,7 @@ export default function Landing() {
           Say it the way you talk at home. Your cook, maid, milkman and press-wala each hear it in <em className="serif text-[22px]">their</em> language — and the monthly hisaab writes itself.
         </motion.p>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link to="/app" className="btn-lilac px-6 py-3 text-[16px]">Try it free — just speak</Link>
+          <Link to="/app/household" className="btn-lilac px-6 py-3 text-[16px]">Try it free — just speak</Link>
           <Link to="/stage" className="btn-ghost inline-flex items-center gap-2 px-5 py-3 text-[16px]"><Play size={15} fill="currentColor" /> Watch every phone live</Link>
         </motion.div>
         <p className="mt-4 text-[13px] text-muted">Works in Chrome on phone and laptop · no sign-up · helpers need no app</p>

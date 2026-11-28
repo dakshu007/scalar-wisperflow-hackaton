@@ -1,0 +1,42 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [codex/gharbolo-android, claude/trusting-franklin-odomdo]
+  pull_request:
+    branches: [claude/trusting-franklin-odomdo]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: npm ci
+      - run: npm run build:android
+      - name: Assemble Android test APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Verify APK signature
+        run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify android/app/build/outputs/apk/debug/app-debug.apk'
+      - name: Upload GharBolo APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GharBolo-Android
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

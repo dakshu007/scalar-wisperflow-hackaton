@@ -1,12 +1,9 @@
-/**
- * Optional AI layer (Google Gemini free tier). With a key, any sentence in any
- * mix of languages is understood and translated; without one, the offline
- * parser + templates handle the common cases and MyMemory handles free text.
- */
+/** Structured Claude/Gemini requests and the keyless translation fallback. */
 import type { Action, Chip, Clarification, Draft, Helper, Lang, Settings } from './types'
 import { iso, today, WEEKDAYS_EN } from './dates'
 import { LANGS, canTemplate, composeMessage } from './i18n'
 import { uid } from './store'
+import { assistantRequest, connectionConfigured } from './assistant'
 
 const SYSTEM = `You are the brain of GharBolo, a voice app an Indian household uses to instruct its daily helpers (cook, maid, milkman, newspaper vendor, press-wala, driver).
 The employer speaks casually and often mixes Indian languages with English (Tanglish, Hinglish, Kanglish). Speech recognition may mishear words. Understand the meaning, not the exact words. Keep Indian words like paal, doodh, roti, akka, didi when natural.
@@ -29,7 +26,19 @@ interface AIItem {
 }
 interface AIClar { kind: 'who' | 'amount'; text: string; helperId?: string; guessId?: string }
 
-async function gemini(settings: Settings, prompt: string, schemaHint: string) {
+async function structuredReply(settings: Settings, prompt: string, schemaHint: string) {
+  if (connectionConfigured()) {
+    try {
+      const { text } = await assistantRequest<{ text: string }>('chat', {
+        mode: 'household',
+        messages: [{ role: 'user', content: `${SYSTEM}\n\n${prompt}\n\nReturn only JSON matching: ${schemaHint}` }],
+      })
+      return JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''))
+    } catch (error) {
+      if (!settings.geminiKey.trim()) throw error
+    }
+  }
+
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.model || 'gemini-2.5-flash')}:generateContent?key=${encodeURIComponent(settings.geminiKey)}`
   const res = await fetch(url, {
     method: 'POST',
@@ -39,6 +48,7 @@ async function gemini(settings: Settings, prompt: string, schemaHint: string) {
       contents: [{ role: 'user', parts: [{ text: `${prompt}\n\nRespond ONLY with JSON matching: ${schemaHint}` }] }],
       generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
     }),
+    signal: AbortSignal.timeout(30_000),
   })
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`)
   const data = await res.json()
@@ -47,6 +57,7 @@ async function gemini(settings: Settings, prompt: string, schemaHint: string) {
 }
 
 export async function parseWithAI(transcript: string, helpers: Helper[], settings: Settings): Promise<{ drafts: Draft[]; clarifications: Clarification[] }> {
+  if (!helpers.length) return { drafts: [], clarifications: [] }
   const t = today()
   const helperList = helpers.map((h) => `- id "${h.id}": ${h.name}, ${h.role}, speaks ${LANGS[h.lang].name} (${h.lang})`).join('\n')
   const prompt = `Today is ${WEEKDAYS_EN[t.getDay()]} ${iso(t)}.
@@ -55,7 +66,7 @@ ${helperList}
 
 Employer said (raw speech transcript): """${transcript}"""`
   const schema = `{"items":[{"helperId":string,"confidence":number,"actions":[{"type":"leave|pause|extra|count|advance|note","dates":[ "YYYY-MM-DD" ],"qty"?:number,"amount"?:number,"paid"?:boolean,"item"?:string,"noteText"?:string}],"en":string,"native":string}],"clarifications":[{"kind":"who|amount","text":string,"helperId"?:string,"guessId"?:string}]}`
-  const out = (await gemini(settings, prompt, schema)) as { items: AIItem[]; clarifications?: AIClar[] }
+  const out = (await structuredReply(settings, prompt, schema)) as { items: AIItem[]; clarifications?: AIClar[] }
   const drafts: Draft[] = (out.items || [])
     .filter((i) => helpers.some((h) => h.id === i.helperId))
     .map((i) => {
@@ -89,14 +100,14 @@ Translate it to natural English for the employer and extract any requests:
 - count: number of clothes taken for ironing (qty)
 - rate: new price per unit (amount)`
   const schema = `{"en":string,"chips":[{"kind":"shopping|advance|leave|count|rate","label":string,"item"?:string,"amount"?:number,"qty"?:number,"dates"?:string[]}]}`
-  const out = await gemini(settings, prompt, schema)
+  const out = await structuredReply(settings, prompt, schema)
   return { en: out.en, chips: (out.chips || []).map((c: Chip) => ({ ...c, id: uid() })) }
 }
 
 /** Free, keyless translation fallback for short phrases. */
 export async function freeTranslate(text: string, from: Lang, to: Lang): Promise<string | null> {
   try {
-    const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`)
+    const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`, { signal: AbortSignal.timeout(9000) })
     if (!res.ok) return null
     const data = await res.json()
     const out: string | undefined = data?.responseData?.translatedText
@@ -107,14 +118,14 @@ export async function freeTranslate(text: string, from: Lang, to: Lang): Promise
   }
 }
 
-export const hasAI = (s: Settings) => s.geminiKey.trim().length > 10
+export const hasAI = (s: Settings) => connectionConfigured() || s.geminiKey.trim().length > 10
 
 /** Translate a short English instruction into the helper's language (AI if available, else free API). */
 export async function translateText(text: string, to: Lang, settings: Settings): Promise<{ text: string; via: 'ai' | 'free' } | null> {
   if (to === 'en') return { text, via: 'free' }
   if (hasAI(settings)) {
     try {
-      const out = await gemini(settings, `Translate this instruction for a household helper into ${LANGS[to].name}, in its native script, simple spoken style: """${text}"""`, `{"text":string}`)
+      const out = await structuredReply(settings, `Translate this instruction for a household helper into ${LANGS[to].name}, in its native script, simple spoken style: """${text}"""`, `{"text":string}`)
       if (out?.text) return { text: out.text, via: 'ai' }
     } catch {
       /* fall back */

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link, NavLink } from 'react-router-dom'
+import { AudioLines, House, ListTodo, Settings, SquarePen, Wallet } from 'lucide-react'
 import type { Helper } from '../lib/types'
 import { ROLES } from '../lib/i18n'
 
@@ -78,26 +79,24 @@ export function Eyebrow({ children, className = '' }: { children: ReactNode; cla
   return <p className={`text-[12px] font-semibold uppercase tracking-[0.18em] text-muted ${className}`}>{children}</p>
 }
 
+const navigation = [
+  { to: '/app', label: 'Assistant', icon: AudioLines },
+  { to: '/app/household', label: 'Household', icon: House },
+  { to: '/app/tasks', label: 'Tasks', icon: ListTodo },
+  { to: '/app/studio', label: 'Studio', icon: SquarePen },
+  { to: '/app/hisaab', label: 'Hisaab', icon: Wallet },
+]
+
 export function AppNav() {
-  const tab = ({ isActive }: { isActive: boolean }) =>
-    `rounded-full px-3.5 py-1.5 text-[14px] font-medium transition ${isActive ? 'bg-cream text-ink shadow-[0_1px_0_rgba(0,0,0,.08)] ring-1 ring-ink/10' : 'text-ink-2 hover:text-ink'}`
-  return (
-    <div className="sticky top-0 z-30 bg-cream/85 px-4 pt-3 pb-2 backdrop-blur-md">
-      <nav className="mx-auto flex max-w-5xl items-center gap-3 rounded-2xl border border-ink/10 bg-cream px-3 py-2">
-        <Link to="/" className="shrink-0 pl-1" aria-label="GharBolo home">
-          <Logo />
-        </Link>
-        <div className="mx-auto flex items-center rounded-full bg-sand/70 p-1">
-          <NavLink to="/app" end className={tab}>Speak</NavLink>
-          <NavLink to="/app/hisaab" className={tab}>Hisaab</NavLink>
-          <NavLink to="/app/helpers" className={tab}>Helpers</NavLink>
-        </div>
-        <Link to="/stage" className="btn-lilac hidden shrink-0 px-3.5 py-2 text-[14px] sm:inline-block">
-          Demo stage
-        </Link>
-      </nav>
-    </div>
-  )
+  return <>
+    <header className="ghar-header">
+      <Link to="/app" aria-label="GharBolo assistant"><Logo dark /></Link>
+      <NavLink to="/app/helpers" className="ghar-settings" aria-label="Settings and helpers"><Settings size={20} /></NavLink>
+    </header>
+    <nav className="ghar-nav" aria-label="GharBolo">
+      {navigation.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end><Icon size={19} strokeWidth={1.75} /><span>{label}</span></NavLink>)}
+    </nav>
+  </>
 }
 
 /* ---------------- Toasts ---------------- */

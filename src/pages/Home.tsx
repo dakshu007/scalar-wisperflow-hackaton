@@ -23,7 +23,7 @@ const EXAMPLES = [
   { tag: 'Misheard', text: 'Ramessh tomorrow no milk.' },
 ]
 
-const THINKING = ['Cleaning up what you said…', 'Working out who needs to know…', 'Translating into বাংলা · ଓଡ଼ିଆ · हिन्दी · தமிழ்…', 'Writing the hisaab…']
+const THINKING = ['Reading your note…', 'Checking recipients…', 'Preparing translations…']
 
 export default function Home() {
   const helpers = useStore((s) => s.helpers)
@@ -43,6 +43,7 @@ export default function Home() {
   const [drafts, setDrafts] = useState<Draft[]>([])
   const [clar, setClar] = useState<Clarification[]>([])
   const [sheet, setSheet] = useState(false)
+  const interpreting = useRef(false)
   const typedRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
@@ -53,10 +54,11 @@ export default function Home() {
 
   const understand = useCallback(
     async (text: string) => {
+      if (interpreting.current) return
+      interpreting.current = true
       setHeard(text)
       setPhase('thinking')
       setThinkStep(0)
-      const started = Date.now()
       let result
       if (hasAI(settings)) {
         try {
@@ -77,9 +79,7 @@ export default function Home() {
           return t ? { ...d, native: t.text, translated: t.via } : d
         }),
       )
-      // Keep the "thinking" moment visible long enough to read.
-      const wait = Math.max(0, 1100 - (Date.now() - started))
-      await new Promise((r) => setTimeout(r, wait))
+      interpreting.current = false
       setDrafts(filled)
       setClar(result.clarifications)
       setPhase('idle')
@@ -239,9 +239,9 @@ export default function Home() {
 
           <div className="mt-6 flex items-center justify-center gap-2 text-[12px] text-muted">
             {hasAI(settings) ? (
-              <><Sparkles size={14} className="text-forest" /> Gemini AI on — understands any sentence</>
+              <><Sparkles size={14} className="text-forest" /> AI assistance enabled</>
             ) : (
-              <><Wand2 size={14} /> Offline brain · <Link to="/app/helpers" className="font-semibold text-ink underline">add a free AI key</Link> for any sentence</>
+              <><Wand2 size={14} /> Offline brain · <Link to="/app/helpers" className="font-semibold text-ink underline">connect an AI provider</Link></>
             )}
           </div>
         </section>
@@ -256,7 +256,7 @@ export default function Home() {
             {helpers.map((h) => {
               const st = todayStatus(h, ledger)
               return (
-                <Link key={h.id} to={`/h/${h.id}`} target="_blank" className="card flex min-w-[200px] items-center gap-3 p-3 transition hover:-translate-y-0.5 hover:border-ink">
+                <Link key={h.id} to={`/h/${h.id}`} className="card flex min-w-[200px] items-center gap-3 p-3 transition hover:-translate-y-0.5 hover:border-ink">
                   <Avatar helper={h} size={42} />
                   <div className="min-w-0 leading-tight">
                     <p className="font-semibold">{h.name}</p>

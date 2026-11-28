@@ -60,7 +60,7 @@ export default function Stage() {
       {/* Desktop stage */}
       <div className="relative z-10 hidden justify-center pt-8 pb-10 lg:flex" style={{ height: STAGE_H * scale + 60 }}>
         <div className="flex items-end justify-center gap-8" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})`, transformOrigin: 'top center' }}>
-          <Phone src={`${import.meta.env.BASE_URL}app?embed=1`} w={400} h={780} label="You (employer)" sub="Speaks Tanglish" />
+          <Phone src={`${import.meta.env.BASE_URL}app/household?embed=1`} w={400} h={780} label="You (employer)" sub="Speaks Tanglish" />
           <div className="flex items-end gap-6">
             {shown.map((h) => h && <Phone key={h.id} src={`${import.meta.env.BASE_URL}h/${h.id}?embed=1`} w={300} h={620} label={`${h.name} · ${ROLES[h.role].label}`} sub={`Hears ${LANGS[h.lang].native}`} />)}
           </div>
@@ -70,7 +70,7 @@ export default function Stage() {
       {/* Mobile fallback */}
       <div className="relative z-10 mx-auto max-w-md space-y-3 px-6 pt-8 pb-14 lg:hidden">
         <p className="text-center text-cream/70">Open the stage on a laptop to see every phone side by side. On a phone, open each screen in its own tab:</p>
-        <Link to="/app" className="btn-lilac block px-4 py-3 text-center">Employer — speak</Link>
+        <Link to="/app/household" className="btn-lilac block px-4 py-3 text-center">Employer — speak</Link>
         {helpers.map((h) => (
           <Link key={h.id} to={`/h/${h.id}`} className="flex items-center justify-between rounded-xl border border-cream/25 px-4 py-3 text-cream">
             <span>{h.name} · {ROLES[h.role].label} · {LANGS[h.lang].native}</span> <ExternalLink size={15} />

@@ -114,7 +114,7 @@ export function FeedItem({ m, helper }: { m: Message; helper: Helper }) {
 
 export function OpenHelperLink({ helper }: { helper: Helper }) {
   return (
-    <Link to={`/h/${helper.id}`} target="_blank" className="inline-flex items-center gap-1 text-[12px] font-semibold text-forest hover:underline">
+    <Link to={`/h/${helper.id}`} className="inline-flex items-center gap-1 text-[12px] font-semibold text-forest hover:underline">
       Open {helper.name}'s phone <ExternalLink size={12} />
     </Link>
   )
