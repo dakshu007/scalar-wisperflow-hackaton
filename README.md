@@ -6,6 +6,16 @@ Speak one sentence in English, Tanglish or Hinglish. GharBolo splits it per help
 
 Built for the Voice-First India hackathon (Scalar × Wispr Flow).
 
+## Try GharBolo
+
+[Open the live site](https://dakshu007.github.io/scalar-wisperflow-hackaton/) or start the web app from a clone with Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+Visit http://localhost:8080. In Household, choose the Hinglish example, review each note, and send. The local helper inbox and Hisaab reflect the confirmed changes. This path works without API keys.
+
 ## Run it
 
 ```bash
@@ -93,6 +103,6 @@ On Android, dictation and message playback use Android's speech services. Recogn
 
 ## Deploy the website
 
-Live on GitHub Pages: https://dakshu007.github.io/scalar-wisperflow-hackaton/ — every push to the default branch redeploys via `.github/workflows/pages.yml` (`npm run build:pages` → `gh-pages` branch).
+Live on GitHub Pages: https://dakshu007.github.io/scalar-wisperflow-hackaton/ — every push to the default branch redeploys via `.github/workflows/pages.yml` after checking the Docker container and packaging the Pages artifact.
 
 Also works as a static site on Vercel or Netlify: `npm run build` produces `dist/` (SPA rewrites in `vercel.json` and `public/_redirects`).
