@@ -1,3 +1,4 @@
+import { device, initialProviders, onAndroid, savedProviders, type Provider } from './device'
 export type Turn = { role: 'user' | 'assistant'; content: string }
 export type AssistantConnection = { url: string; token: string }
 
@@ -17,13 +18,23 @@ export function saveConnection(connection: AssistantConnection) {
   localStorage.setItem(KEY, JSON.stringify(connection))
 }
 
-export function connectionConfigured() {
+export function connectionConfigured(provider: Provider = 'chat') {
   const { url, token } = getConnection()
-  return Boolean(url && token)
+  return savedProviders[provider] || Boolean(url && token)
 }
 
 export async function assistantRequest<T>(path: 'health' | 'chat' | 'voice', body?: unknown, connection = getConnection(), signal?: AbortSignal): Promise<T> {
-  if (!connection.url || !connection.token) throw new Error('Connect your AI server in Settings to get started.')
+  if (onAndroid && path !== 'health') {
+    await initialProviders
+    if (savedProviders[path]) {
+      signal?.throwIfAborted()
+      const payload = body as { messages?: unknown; mode?: string } | undefined
+      const result = await device.request<T>({ provider: path, messages: payload?.messages, mode: payload?.mode })
+      signal?.throwIfAborted()
+      return result
+    }
+  }
+  if (!connection.url || !connection.token) throw new Error('Open Settings to connect ' + (path === 'voice' ? 'ElevenLabs.' : 'Claude.'))
   let url: URL
   try {
     url = new URL(connection.url)

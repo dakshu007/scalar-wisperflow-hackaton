@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@import "@fontsource-variable/figtree/wght.css";
+@import "@fontsource-variable/eb-garamond/wght.css";
+@import "@fontsource-variable/eb-garamond/wght-italic.css";
 
 @theme {
   --color-cream: #FFFFEB;
@@ -15,8 +18,8 @@
   --color-mint: #CFF5DC;
   --color-butter: #FFE58A;
 
-  --font-serif: "EB Garamond", Georgia, serif;
-  --font-sans: "Figtree", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Oriya", "Noto Sans Tamil", "Noto Sans Telugu", system-ui, sans-serif;
+  --font-serif: "EB Garamond Variable", Georgia, serif;
+  --font-sans: "Figtree Variable", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Oriya", "Noto Sans Tamil", "Noto Sans Telugu", system-ui, sans-serif;
 
   --animate-marquee: marquee 40s linear infinite;
   --animate-float: float 6s ease-in-out infinite;

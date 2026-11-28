@@ -27,7 +27,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="hisaab" element={<Hisaab />} />
             <Route path="helpers" element={<Helpers />} />
           </Route>
-          <Route path="/h/:id" element={<HelperPhone />} />
+          <Route path="/h/:id" element={<div className="ghar-app"><HelperPhone /></div>} />
           <Route path="/stage" element={<Stage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

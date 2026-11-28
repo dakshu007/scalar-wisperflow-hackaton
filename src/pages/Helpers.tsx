@@ -77,9 +77,10 @@ export default function Helpers() {
     <div className="min-h-screen pb-24">
       <AppNav />
       <main className="mx-auto max-w-3xl px-4">
-        <Eyebrow className="mt-6">Your home's network</Eyebrow>
+        <AssistantSettings />
+        <Eyebrow className="mt-6">Household</Eyebrow>
         <h1 className="serif mt-2 text-[48px] leading-[0.95] sm:text-[60px]">
-          The people <em>who run your home.</em>
+          Your helpers
         </h1>
         <p className="mt-3 max-w-xl text-ink-2">Manage languages, pay rules, and local helper inboxes.</p>
 
@@ -125,9 +126,8 @@ export default function Helpers() {
             </label>
           </div>
 
-          <AssistantSettings />
           <div className="mt-4 overflow-hidden rounded-[20px] bg-ink p-5 text-cream">
-            <p className="flex items-center gap-2 font-semibold"><KeyRound size={17} /> AI brain (optional, free)</p>
+            <p className="flex items-center gap-2 font-semibold"><KeyRound size={17} /> Optional Gemini connection</p>
             <p className="mt-1 text-[14px] text-cream/70">
               Works offline for everyday sentences. Add a free Google Gemini key to understand <em>any</em> sentence in any language mix, and translate replies.
               Get one at <a className="font-semibold text-lilac underline" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">aistudio.google.com/apikey</a>. It stays in this browser only.

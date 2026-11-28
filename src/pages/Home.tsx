@@ -4,7 +4,7 @@ import { ArrowRight, Check, Keyboard, ShoppingBasket, Sparkles, Wand2 } from 'lu
 import { Link } from 'react-router-dom'
 import { useStore } from '../lib/store'
 import type { Clarification, Draft } from '../lib/types'
-import { greeting, iso, today, addDays } from '../lib/dates'
+import { iso, today, addDays } from '../lib/dates'
 import { LANGS, ROLES } from '../lib/i18n'
 import { parseOffline } from '../lib/parser'
 import { hasAI, parseWithAI, translateText } from '../lib/ai'
@@ -12,6 +12,7 @@ import { chime, recognitionSupported, speak, useVoice } from '../lib/speech'
 import { clearDoneShopping, sendDrafts, toggleShopping, undoSend } from '../lib/actions'
 import { todayStatus } from '../lib/ledger'
 import { AppNav, Avatar, Eyebrow, FlowPill, useToast } from '../components/ui'
+import { haptic } from '../lib/device'
 import { MicButton } from '../components/MicButton'
 import { ConfirmSheet } from '../components/ConfirmSheet'
 import { FeedItem } from '../components/Feed'
@@ -110,6 +111,7 @@ export default function Home() {
 
   const doSend = useCallback(() => {
     const ids = sendDrafts(drafts)
+    haptic('confirm')
     chime()
     setSheet(false)
     const names = drafts.map((d) => helpers.find((h) => h.id === d.helperId)?.name).join(', ')
@@ -136,7 +138,7 @@ export default function Home() {
   const listening = voice.listening
 
   return (
-    <div className="min-h-screen pb-28">
+    <div className="household-screen min-h-screen pb-28">
       {new URLSearchParams(location.search).has('embed') && <div className="h-7" />}
       <AppNav />
       <main className="mx-auto max-w-5xl px-4">
@@ -144,9 +146,9 @@ export default function Home() {
         <section className="relative mt-4 overflow-hidden rounded-[32px] border border-ink/10 bg-[#FFFFF2] px-5 pt-10 pb-8 text-center sm:px-10">
           <Eyebrow>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</Eyebrow>
           <h1 className="serif mt-3 text-[44px] leading-[0.95] sm:text-[64px]">
-            {greeting()}, <em>{settings.employerName}.</em>
+            Household notes
           </h1>
-          <p className="mx-auto mt-3 max-w-md text-[17px] text-ink-2">Speak once, in any language. Everyone at home hears it in theirs.</p>
+          <p className="mx-auto mt-3 max-w-md text-[17px] text-ink-2">Speak or type a note. Review each helper’s translation before sending.</p>
 
           <div className="mt-6 flex flex-col items-center">
             <MicButton listening={listening} onStart={startListening} onStop={voice.stop} disabled={phase === 'thinking'} />
@@ -320,7 +322,7 @@ export default function Home() {
 
             <Link to="/app/hisaab" className="group block overflow-hidden rounded-[20px] bg-ink p-5 text-cream">
               <Eyebrow className="!text-cream/60">Month so far</Eyebrow>
-              <p className="serif mt-2 text-[30px] leading-tight">The hisaab <em>writes itself.</em></p>
+              <p className="serif mt-2 text-[30px] leading-tight">Open Hisaab</p>
               <p className="mt-2 text-[14px] text-cream/70">Leaves, pauses, extras and advances from everything said — both sides hear the same bill.</p>
               <span className="mt-4 inline-flex items-center gap-1 text-[14px] font-semibold text-lilac">Open hisaab <ArrowRight size={15} className="transition group-hover:translate-x-1" /></span>
             </Link>

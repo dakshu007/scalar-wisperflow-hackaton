@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { haptic } from '../lib/device'
 import { motion } from 'framer-motion'
 import { Mic, Square } from 'lucide-react'
 
@@ -25,7 +26,7 @@ export function MicButton({
 }) {
   const pressedAt = useRef(0)
   const holdMode = useRef(false)
-  const bg = tone === 'lilac' ? (listening ? '#1A1A1A' : '#F0D7FF') : listening ? '#1A1A1A' : '#034F46'
+  const bg = tone === 'lilac' ? (listening ? '#1A1A1A' : '#CCDFAC') : listening ? '#1A1A1A' : '#354930'
   const fg = tone === 'lilac' ? (listening ? '#FFFFEB' : '#1A1A1A') : '#FFFFEB'
 
   return (
@@ -50,6 +51,7 @@ export function MicButton({
         onPointerDown={(e) => {
           if (disabled) return
           e.currentTarget.setPointerCapture(e.pointerId)
+          haptic('voice')
           pressedAt.current = Date.now()
           if (!listening) {
             holdMode.current = true

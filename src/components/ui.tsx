@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Link, NavLink } from 'react-router-dom'
-import { AudioLines, House, ListTodo, Settings, SquarePen, Wallet } from 'lucide-react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { AudioLines, House, ListTodo, Settings, SquarePen, Wallet, ChevronRight, Menu, X } from 'lucide-react'
+import { useStore } from '../lib/store'
+import { haptic } from '../lib/device'
 import type { Helper } from '../lib/types'
 import { ROLES } from '../lib/i18n'
 
@@ -80,21 +82,32 @@ export function Eyebrow({ children, className = '' }: { children: ReactNode; cla
 }
 
 const navigation = [
-  { to: '/app', label: 'Assistant', icon: AudioLines },
-  { to: '/app/household', label: 'Household', icon: House },
+  { to: '/app', label: 'Chat', icon: AudioLines },
   { to: '/app/tasks', label: 'Tasks', icon: ListTodo },
   { to: '/app/studio', label: 'Studio', icon: SquarePen },
-  { to: '/app/hisaab', label: 'Hisaab', icon: Wallet },
+  { to: '/app/household', label: 'Household', icon: House },
 ]
+const destinations = [...navigation, { to: '/app/hisaab', label: 'Hisaab', icon: Wallet }, { to: '/app/helpers', label: 'Settings', icon: Settings }]
 
 export function AppNav() {
+  const location = useLocation()
+  const name = useStore(s => s.settings.employerName)
+  const drawer = useRef<HTMLDialogElement>(null)
   return <>
     <header className="ghar-header">
-      <Link to="/app" aria-label="GharBolo assistant"><Logo dark /></Link>
-      <NavLink to="/app/helpers" className="ghar-settings" aria-label="Settings and helpers"><Settings size={20} /></NavLink>
+      <button className="menu-trigger" aria-label="Open navigation" onClick={() => { haptic(); drawer.current?.showModal() }}><Menu size={20} /></button>
+      <Link to="/app" className="brand-lockup"><span className="roof-mark"><House size={17}/></span> GharBolo</Link>
+      <Link to="/app/helpers" className="profile-key" onClick={() => haptic()} aria-label="Settings and helpers">{name.trim().charAt(0).toUpperCase() || <Settings size={17} />}</Link>
     </header>
+    <dialog ref={drawer} className="house-drawer" onClick={event => { if (event.target === drawer.current) drawer.current.close() }}>
+      <div><div className="drawer-top"><h2>Your household</h2><button aria-label="Close navigation" onClick={() => drawer.current?.close()}><X size={18}/></button></div>
+        {destinations.map(({to, label, icon: Icon}) => <Link key={to} to={to} onClick={() => { haptic(); drawer.current?.close() }}><Icon size={19}/>{label}<ChevronRight size={16}/></Link>)}
+      </div>
+    </dialog>
     <nav className="ghar-nav" aria-label="GharBolo">
-      {navigation.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end><Icon size={19} strokeWidth={1.75} /><span>{label}</span></NavLink>)}
+      {navigation.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end onClick={() => { if (location.pathname !== to) haptic() }}>
+        <Icon size={19} strokeWidth={1.8} /><span>{label}</span>
+      </NavLink>)}
     </nav>
   </>
 }

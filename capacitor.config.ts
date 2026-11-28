@@ -4,7 +4,8 @@ const config: CapacitorConfig = {
   appId: 'in.gharbolo.app',
   appName: 'GharBolo',
   webDir: 'dist',
-  android: { backgroundColor: '#1b191e', adjustMarginsForEdgeToEdge: 'force' }
+  loggingBehavior: 'none',
+  android: { webContentsDebuggingEnabled: false, backgroundColor: '#111311', adjustMarginsForEdgeToEdge: 'force' }
 };
 
 export default config;
