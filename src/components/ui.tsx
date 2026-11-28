@@ -93,10 +93,15 @@ export function AppNav() {
   const location = useLocation()
   const name = useStore(s => s.settings.employerName)
   const drawer = useRef<HTMLDialogElement>(null)
+  function navItem({ to, label, icon: Icon }: typeof navigation[number]) {
+    return <NavLink key={to} to={to} end onClick={() => { if (location.pathname !== to) haptic() }}>
+      <Icon size={21} strokeWidth={1.8}/><span>{label}</span>
+    </NavLink>
+  }
   return <>
     <header className="ghar-header">
       <button className="menu-trigger" aria-label="Open navigation" onClick={() => { haptic(); drawer.current?.showModal() }}><Menu size={20} /></button>
-      <Link to="/app" className="brand-lockup"><span className="roof-mark"><House size={17}/></span> GharBolo</Link>
+      <Link to="/app" className="brand-lockup" aria-label="GharBolo home"><span className="roof-mark"><House size={22} strokeWidth={1.8}/></span></Link>
       <Link to="/app/helpers" className="profile-key" onClick={() => haptic()} aria-label="Settings and helpers">{name.trim().charAt(0).toUpperCase() || <Settings size={17} />}</Link>
     </header>
     <dialog ref={drawer} className="house-drawer" onClick={event => { if (event.target === drawer.current) drawer.current.close() }}>
@@ -105,9 +110,8 @@ export function AppNav() {
       </div>
     </dialog>
     <nav className="ghar-nav" aria-label="GharBolo">
-      {navigation.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end onClick={() => { if (location.pathname !== to) haptic() }}>
-        <Icon size={19} strokeWidth={1.8} /><span>{label}</span>
-      </NavLink>)}
+      <div className="ghar-nav-group">{navigation.slice(0, 3).map(navItem)}</div>
+      {navItem(navigation[3])}
     </nav>
   </>
 }

@@ -16,7 +16,8 @@ def locate(label, index=0):
         raw = adb("shell", "cat", "/sdcard/gharbolo-window.xml")
         root = ElementTree.fromstring(raw.strip())
         nodes = [node for node in root.iter("node")
-                 if label in (node.get("text"), node.get("content-desc"))]
+                 if label in (node.get("text"), node.get("content-desc"), node.get("hint"),
+                              node.get("class"), node.get("resource-id"))]
         if len(nodes) > index:
             return nodes[index]
         time.sleep(0.4)
@@ -40,6 +41,8 @@ locate("AI connections")
 tap("Add API key")
 locate("Claude chat")
 locate("Claude model")
+tap("android:id/button1")
+locate("Enter the API key and model.")
 adb("shell", "input", "keyevent", "4")
 # Back may first dismiss the IME. Close the dialog explicitly if still visible.
 def close_editor():
@@ -55,9 +58,14 @@ close_editor()
 tap("Add API key", 1)
 locate("ElevenLabs voice")
 locate("Agent ID")
+tap("android:id/button1")
+locate("Enter the API key and agent ID.")
 close_editor()
 tap("Tasks")
-locate("New task")
+tap("android.widget.EditText")
+adb("shell", "input", "text", "Order%smilk")
+adb("shell", "input", "keyevent", "66")
+locate("Complete task")
 tap("Studio")
 locate("What shall we make?")
 print("Android launch, native provider forms, task input and studio verified.")

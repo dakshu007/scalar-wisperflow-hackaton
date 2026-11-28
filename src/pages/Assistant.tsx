@@ -287,9 +287,13 @@ export function Studio() {
         <button className="work-chip" onClick={() => void navigator.clipboard.writeText(result.text).then(() => toast({ text: 'Draft copied.' }), () => toast({ text: 'Could not copy the draft.' }))}><Clipboard size={16} />Copy</button>
       </div>
     </section>}
-    {saved.length > 0 && <section className="work-output"><h2>Saved drafts</h2><ul className="work-list">{saved.map(item => <li key={item.id}>
-      <button className="draft-link" onClick={() => { setResult(item); haptic(); requestAnimationFrame(() => document.getElementById('draft-result')?.scrollIntoView({block: 'start'})) }}><NotebookPen size={16}/>{item.title}</button>
-      <button className="work-icon" aria-label="Delete saved draft" onClick={() => { setSaved(saved.filter(draft => draft.id !== item.id)); if (result?.id === item.id) setResult(undefined) }}><Trash2 size={16} /></button>
+    {saved.length > 0 && <section aria-label="Saved drafts"><h2 className="section-title">Saved drafts</h2><ul className="draft-grid">{saved.map(item => <li key={item.id}>
+      <button className="draft-preview" aria-label={item.title} onClick={() => {
+        setResult(item)
+        haptic()
+        requestAnimationFrame(() => document.getElementById('draft-result')?.scrollIntoView({ block: 'start' }))
+      }}><NotebookPen size={18}/><strong>{item.title}</strong><span>{item.text}</span></button>
+      <button className="draft-delete" aria-label="Delete saved draft" onClick={() => { setSaved(saved.filter(draft => draft.id !== item.id)); if (result?.id === item.id) setResult(undefined) }}><Trash2 size={15}/></button>
     </li>)}</ul></section>}
   </main></div>
 }

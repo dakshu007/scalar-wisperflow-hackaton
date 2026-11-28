@@ -96,6 +96,7 @@ public class HouseProviders extends Plugin {
         detail.setText(existing.optString("detail", voice ? "" : ProviderClient.DEFAULT_MODEL));
         if (voice) detail.setHint("agent_…");
         TextView feedback = new TextView(getActivity());
+        feedback.setTextColor(Color.LTGRAY);
         feedback.setPadding(0, dp(10), 0, 0);
         feedback.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         form.addView(feedback);
@@ -144,6 +145,7 @@ public class HouseProviders extends Plugin {
         title.setLabelFor(input.getId());
         input.setSingleLine(true);
         input.setTextColor(Color.WHITE);
+        input.setHintTextColor(Color.GRAY);
         input.setInputType(InputType.TYPE_CLASS_TEXT | (secret ? InputType.TYPE_TEXT_VARIATION_PASSWORD : InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS));
         input.setSaveEnabled(false);
         if (Build.VERSION.SDK_INT >= 26) input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);

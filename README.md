@@ -75,7 +75,11 @@ npm run build:android
 
 The APK is at `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-## Deploy the Claude and ElevenLabs backend
+### Connect AI directly on Android
+
+In version 1.1, tap the profile initial and open **AI connections**. For Claude, select **Add API key**, paste your key, and choose a model available to your account. For ElevenLabs, enter the API key and the voice agent ID. **Test & save** makes a small Claude request or requests a signed ElevenLabs session link, then saves the successful connection. You can retest or disconnect each provider independently. Provider keys stay encrypted on the phone using Android Keystore, and requests go directly to the selected provider. A saved device connection takes priority for that provider. The existing Worker connection remains available for the web app and for phones using a shared backend.
+
+## Optional shared backend for Claude and ElevenLabs
 
 Use a Cloudflare account with Workers enabled. From the repository root, run:
 
@@ -92,7 +96,3 @@ On Android, dictation and message playback use Android's speech services. Recogn
 Live on GitHub Pages: https://dakshu007.github.io/scalar-wisperflow-hackaton/ — every push to the default branch redeploys via `.github/workflows/pages.yml` (`npm run build:pages` → `gh-pages` branch).
 
 Also works as a static site on Vercel or Netlify: `npm run build` produces `dist/` (SPA rewrites in `vercel.json` and `public/_redirects`).
-
-### Connect AI directly on Android
-
-In version 1.1, tap the profile initial and open **AI connections**. For Claude, select **Add API key**, paste your key, and choose a model available to your account. For ElevenLabs, enter the API key and the voice agent ID. **Test & save** makes a small Claude request or requests a signed ElevenLabs session link, then saves the successful connection. You can retest or disconnect each provider independently. Provider keys stay encrypted on the phone using Android Keystore, and requests go directly to the selected provider. A saved device connection takes priority for that provider. The existing Worker connection remains available for the web app and for phones using a shared backend.
