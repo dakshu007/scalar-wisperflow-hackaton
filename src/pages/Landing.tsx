@@ -55,7 +55,7 @@ export default function Landing() {
         <p className="lp-kicker"><AudioLines size={17}/> Household voice assistant</p>
         <h1>Speak once.<br/><em>Run the home.</em></h1>
         <p className="lp-lead">A milk delivery, a day off, a change of plan. Say it the way you speak at home. GharBolo turns it into a note for each helper, in their language.</p>
-        <div className="lp-buttons"><Link className="lp-primary" to="/app/household"><Mic size={18}/>Try GharBolo</Link><a className="lp-secondary" href="#how"><Play size={16}/>Explore an example</a></div>
+        <div className="lp-buttons"><Link className="lp-primary" to="/app/household"><Mic size={18}/>Try GharBolo</Link><a className="lp-secondary" href="#demo"><Play size={16}/>Watch the demo</a></div>
       </div><figure className="lp-plate"><img src={base + 'landing/courtyard.webp'} width="1440" height="960" alt="An illustrated Indian courtyard at dusk, with a milk can, a parked scooter and laundry hanging above the stairs." fetchPriority="high"/><VoiceSample/></figure></section>
       <div className="lp-languages"><div className="lp-frame"><span><Languages size={19}/> Helper languages</span><ul>{[['ta','தமிழ்'],['hi','हिन्दी'],['bn','বাংলা'],['te','తెలుగు'],['or','ଓଡ଼ିଆ'],['en','English']].map(([lang,label]) => <li lang={lang} key={lang}>{label}</li>)}</ul></div></div>
       <section id="how" className="lp-walk lp-frame"><div className="lp-section-copy">
@@ -70,6 +70,14 @@ export default function Landing() {
       <section id="workspace" className="lp-work lp-frame"><p className="lp-kicker"><Smartphone size={17}/> Inside GharBolo</p><h2>Your household workspace.</h2>
         <div className="lp-work-grid">{workspaces.map(({icon:Icon,title,body,to}) => <Link key={title} to={to}><Icon size={26}/><h3>{title}</h3><p>{body}</p></Link>)}</div>
       </section>
+      <section id="demo" className="lp-film lp-frame"><div>
+        <p className="lp-kicker"><Play size={17}/> Product demo</p><h2>One note. Two helpers.</h2>
+        <p>Watch a Hinglish instruction become two reviewed notes and a dated milk delivery in Hisaab.</p>
+        <a className="lp-secondary" href={base + 'demo/GharBolo-Pitch-and-Workflow.pdf'}><BookOpen size={16}/>Read the pitch deck</a>
+      </div><video controls playsInline preload="none" poster={base + 'demo/poster.jpg'} aria-label="GharBolo narrated product demonstration with on-screen captions" width="1920" height="1080">
+        <source src={base + 'demo/GharBolo-Demo.mp4'} type="video/mp4"/>
+        <a href={base + 'demo/GharBolo-Demo.mp4'}>Download the demo</a>
+      </video></section>
       <section id="questions" className="lp-questions lp-frame"><div><p className="lp-kicker"><CalendarCheck size={17}/> Getting started</p><h2>Before you try it.</h2></div>
         <div>{faq.map(([q,a]) => <details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div></section>
     </main><footer className="lp-footer lp-frame"><Brand/><div><a href="https://github.com/dakshu007/scalar-wisperflow-hackaton">GitHub</a><Link to="/stage">Demo stage</Link><Link to="/app"><NotebookPen size={15}/> Open app</Link></div></footer>

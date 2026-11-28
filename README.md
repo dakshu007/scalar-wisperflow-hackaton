@@ -16,6 +16,8 @@ docker compose up --build
 
 Visit http://localhost:8080. In Household, choose the Hinglish example, review each note, and send. The local helper inbox and Hisaab reflect the confirmed changes. This path works without API keys.
 
+[Watch the narrated product demo](https://dakshu007.github.io/scalar-wisperflow-hackaton/#demo) · [Pitch and workflow PDF](https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/GharBolo-Pitch-and-Workflow.pdf)
+
 ## Run it
 
 ```bash
