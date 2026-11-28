@@ -215,6 +215,7 @@ export function Tasks() {
       if (!text.trim()) return
       setTasks([...tasks, { id: crypto.randomUUID(), text: text.trim(), done: false }])
       haptic('confirm')
+      event.currentTarget.querySelector('input')?.blur()
       setText('')
     }}>
       <input aria-label="New task" placeholder="Add a household task" maxLength={200} value={text} onChange={event => setText(event.target.value)} />
