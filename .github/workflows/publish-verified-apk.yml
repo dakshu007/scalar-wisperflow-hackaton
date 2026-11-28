@@ -1,0 +1,22 @@
+name: Publish verified Android 1.1 APK
+on:
+  push:
+    branches: [codex/publish-android-1.1]
+    paths: ['.github/workflows/publish-verified-apk.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the emulator-tested build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh run download 46178686725 --name GharBolo-Android --dir artifact
+          mv artifact/app-debug.apk GharBolo-1.1.apk
+          echo '1e69a6b538aea69b04d9c133cc18330705011ec89fd3cf7b2dafad7a3af183db  GharBolo-1.1.apk' | sha256sum -c -
+          gh release create v1.1 GharBolo-1.1.apk --target a1a04bb8753db8f79da9751d79e75e95e847641f --title 'GharBolo 1.1 for Android' --notes 'Signed Android test APK from the emulator-verified build. Includes household notes, Hisaab, tasks, Studio, and on-device setup for Claude and ElevenLabs.'
