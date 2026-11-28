@@ -1,12 +1,13 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AudioLines, BookOpen, CalendarCheck, Check, ChevronDown, House, Languages, ListChecks, MessageCircle, Mic, NotebookPen, Pause, Play, Smartphone, Volume2 } from 'lucide-react'
+import { AudioLines, BookOpen, CalendarCheck, Check, ChevronDown, House, Languages, ListChecks, MessageCircle, Mic, Download, Pause, Play, Smartphone, Volume2 } from 'lucide-react'
 import { parseOffline } from '../lib/parser'
 import { SEED_HELPERS } from '../lib/seed'
 import { LANGS } from '../lib/i18n'
 import './landing.css'
 
 const base = import.meta.env.BASE_URL
+const androidApkUrl = 'https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/v1.1/GharBolo-1.1.apk'
 const examples = [
   { title: 'Morning delivery', note: 'Ramesh, bring 1 extra packet of milk tomorrow.' },
   { title: 'A day off', note: 'Sunita, take paid leave tomorrow.' },
@@ -49,7 +50,7 @@ export default function Landing() {
     <a href="#main-content" className="lp-skip">Skip to content</a>
     <header className="lp-nav lp-frame"><a href="#main-content" aria-label="GharBolo home"><Brand/></a>
       <nav aria-label="Website"><a href="#how">How it works</a><a href="#workspace">Inside the app</a><a href="#questions">FAQ</a></nav>
-      <Link to="/app" className="lp-nav-open">Open app</Link></header>
+      <a href={androidApkUrl} className="lp-nav-download"><Download size={16} aria-hidden="true"/>Download APK</a></header>
     <main id="main-content">
       <section className="lp-hero lp-frame"><div className="lp-intro">
         <p className="lp-kicker"><AudioLines size={17}/> Household voice assistant</p>
@@ -80,6 +81,6 @@ export default function Landing() {
       </video></section>
       <section id="questions" className="lp-questions lp-frame"><div><p className="lp-kicker"><CalendarCheck size={17}/> Getting started</p><h2>Before you try it.</h2></div>
         <div>{faq.map(([q,a]) => <details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div></section>
-    </main><footer className="lp-footer lp-frame"><Brand/><div><a href="https://github.com/dakshu007/scalar-wisperflow-hackaton">GitHub</a><Link to="/stage">Demo stage</Link><Link to="/app"><NotebookPen size={15}/> Open app</Link></div></footer>
+    </main><footer className="lp-footer lp-frame"><Brand/><div><a href="https://github.com/dakshu007/scalar-wisperflow-hackaton">GitHub</a><Link to="/stage">Demo stage</Link><a href={androidApkUrl}><Download size={15} aria-hidden="true"/>Download APK</a></div></footer>
   </div>
 }
