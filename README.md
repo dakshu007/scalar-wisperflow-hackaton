@@ -103,6 +103,6 @@ On Android, dictation and message playback use Android's speech services. Recogn
 
 ## Deploy the website
 
-Live on GitHub Pages: https://dakshu007.github.io/scalar-wisperflow-hackaton/ — every push to the default branch redeploys via `.github/workflows/pages.yml` after checking the Docker container and packaging the Pages artifact.
+Live on GitHub Pages: https://dakshu007.github.io/scalar-wisperflow-hackaton/ — every push to the default branch redeploys via `.github/workflows/pages.yml` after checking the Docker container and publishing the built site to the configured `gh-pages` branch.
 
 Also works as a static site on Vercel or Netlify: `npm run build` produces `dist/` (SPA rewrites in `vercel.json` and `public/_redirects`).
