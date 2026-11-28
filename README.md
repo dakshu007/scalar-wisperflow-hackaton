@@ -14,7 +14,7 @@ Built for the Voice-First India hackathon (Scalar × Wispr Flow).
 docker compose up --build
 ```
 
-Visit http://localhost:8080. In Household, choose the Hinglish example, review each note, and send. The local helper inbox and Hisaab reflect the confirmed changes. This path works without API keys.
+Visit http://localhost:8080. The published port opens Household directly. Choose the Hinglish example, review each note, and send. The local helper inbox and Hisaab reflect the confirmed changes. The container starts with no API keys and no `.env` file. Optional build and Worker settings are documented in `.env.example`.
 
 [Watch the narrated product demo](https://dakshu007.github.io/scalar-wisperflow-hackaton/#demo) · [Pitch and workflow PDF](https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/GharBolo-Pitch-and-Workflow.pdf)
 
