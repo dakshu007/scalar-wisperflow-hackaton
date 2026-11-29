@@ -79,3 +79,6 @@
 
 .lp-foot { max-width: 1120px; margin: 0 auto; padding: 24px 20px 40px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .lp-foot a { color: var(--accent-text); }
+
+.lp-video { max-width: 1060px; margin: 40px auto 0; padding: 0 20px; }
+.lp-video video { display: block; width: 100%; margin-top: 14px; border-radius: 28px; background: #000; box-shadow: var(--shadow-float); aspect-ratio: 16 / 9; }

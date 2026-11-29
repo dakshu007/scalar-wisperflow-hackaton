@@ -92,6 +92,11 @@ export default function Landing() {
           <Phone shot="home" alt="Month at a glance with insights" tilt={4} />
         </section>
 
+        <section className="lp-video" id="demo">
+          <p className="u-eyebrow" style={{ textAlign: 'center' }}>Watch the 2-minute demo</p>
+          <video controls preload="none" poster={`${base}demo/poster.jpg`} src={`${base}demo/Unisay-Demo.mp4`} />
+        </section>
+
         <section className="lp-say">
           <div className="lp-say-col">
             <p className="u-eyebrow">One sentence</p>

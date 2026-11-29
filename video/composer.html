@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<title>Unisay demo composer</title>
+<link rel="stylesheet" href="__APP_CSS__" />
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: clip; background: var(--bg); }
+  body { font-family: "Google Sans Variable", "Noto Sans Devanagari Variable", "Noto Sans Bengali Variable", "Noto Sans Telugu Variable", "Noto Sans Oriya Variable", "Noto Sans Tamil Variable", sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+  .stage { position: absolute; inset: 0; overflow: clip; }
+  .layer { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; pointer-events: none; }
+  .layer.on { opacity: 1; }
+  .center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .pop { opacity: 0; transform: translateY(24px) scale(.96); transition: opacity .55s ease, transform .6s cubic-bezier(.2,.9,.3,1.25); }
+  .pop.in { opacity: 1; transform: none; }
+  h1 { font-size: 96px; line-height: 1; font-weight: 500; letter-spacing: -.035em; margin: 0; }
+  h2 { font-size: 66px; line-height: 1.04; font-weight: 500; letter-spacing: -.03em; margin: 0; }
+  .sub { font-size: 32px; color: var(--text-2); margin-top: 22px; line-height: 1.35; }
+  .chip { display: inline-flex; align-items: center; gap: 14px; height: 76px; padding: 0 30px 0 12px; border-radius: 38px; background: var(--surface); box-shadow: var(--shadow-float); font-size: 30px; font-weight: 500; }
+  .chip .av { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; color: #2a2a26; }
+  .bub { padding: 22px 30px; border-radius: 30px 30px 30px 8px; background: var(--surface); box-shadow: var(--shadow-float); font-size: 32px; display: inline-flex; gap: 14px; align-items: center; }
+  .bub .ring { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--warm-soft); color: var(--warm-ink); font-size: 24px; }
+  .card { background: var(--surface); border-radius: 34px; padding: 34px 38px; box-shadow: var(--shadow-soft); text-align: left; }
+  .card b { display: block; font-size: 34px; font-weight: 500; margin-bottom: 10px; }
+  .card span { font-size: 25px; color: var(--text-2); line-height: 1.4; }
+  .script { font-size: 64px; font-weight: 500; color: var(--accent-text); }
+  .left { position: absolute; left: 150px; top: 0; bottom: 0; width: 820px; display: flex; flex-direction: column; justify-content: center; }
+  .eyebrow { font-size: 24px; color: var(--muted); font-weight: 500; margin-bottom: 14px; }
+  .points { margin-top: 34px; display: grid; gap: 16px; }
+  .point { display: flex; gap: 16px; align-items: center; font-size: 30px; color: var(--text-2); }
+  .point i { width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); display: grid; place-items: center; font-style: normal; font-size: 22px; flex-shrink: 0; }
+  .phone-wrap { position: absolute; right: 190px; top: 50%; width: 422px; height: 912px; opacity: 0; transform: translate(170%, -50%) rotate(6deg); transition: transform 1.1s cubic-bezier(.2,.9,.25,1), opacity .5s; }
+  .phone-wrap.in { opacity: 1; transform: translate(0, -50%) rotate(0); }
+  .phone { position: absolute; inset: 0; border-radius: 58px; background: #121214; padding: 14px; box-shadow: 0 40px 90px rgba(20,20,40,.25); }
+  .phone iframe { width: 390px; height: 844px; border: 0; border-radius: 46px; background: var(--bg); display: block; transform: scale(1.0); transform-origin: 0 0; }
+  .notch { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); width: 110px; height: 30px; border-radius: 15px; background: #121214; z-index: 2; }
+  .tap { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(90,96,216,.35); border: 3px solid rgba(90,96,216,.9); pointer-events: none; z-index: 50; transform: scale(.4); opacity: 0; }
+  .tap.go { animation: tap .7s ease-out forwards; }
+  @keyframes tap { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+  .caption { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); max-width: 1500px; padding: 16px 30px; border-radius: 26px; background: rgba(20,20,22,.78); color: #fff; font-size: 30px; line-height: 1.35; text-align: center; opacity: 0; transition: opacity .3s; z-index: 60; }
+  .caption.on { opacity: 1; }
+  .caption.side { left: 150px; transform: none; max-width: 860px; text-align: left; bottom: 70px; }
+  .brandbar { position: absolute; left: 60px; top: 50px; display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 500; z-index: 40; opacity: 0; transition: opacity .6s; }
+  .brandbar.on { opacity: 1; }
+  .hand { font-family: "Caveat", cursive; font-weight: 700; }
+  .float-scripts span { position: absolute; font-size: 56px; color: var(--illus); opacity: .0; transition: opacity 1s, transform 6s linear; }
+  .float-scripts.on span { opacity: .55; }
+  .stat { font-size: 120px; font-weight: 500; letter-spacing: -.04em; line-height: 1; }
+  .callout { position: absolute; padding: 16px 24px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-float); font-size: 26px; font-weight: 500; display: flex; gap: 12px; align-items: center; }
+  .callout i { font-style: normal; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--warm-soft); color: var(--warm-ink); font-size: 20px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="brandbar" id="brandbar"><svg width="54" height="54" viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path class="wave-s" d="" fill="none" stroke="#1b1b1a" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</div>
+
+  <!-- S1: hook -->
+  <section class="layer center" id="s1">
+    <svg id="orb1" width="300" height="300" viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path class="wave" d="" fill="none" stroke="#1b1b1a" stroke-width="3.2" stroke-linecap="round"/></svg>
+    <div style="display:flex; gap:22px; margin-top:34px" id="s1chips">
+      <span class="chip pop"><span class="av" style="background:#F0D7FF">S</span>The cook</span>
+      <span class="chip pop"><span class="av" style="background:#FFD1C2">L</span>The house help</span>
+      <span class="chip pop"><span class="av" style="background:#CFF5DC">R</span>The milkman</span>
+      <span class="chip pop"><span class="av" style="background:#FFE58A">R</span>The press-wala</span>
+    </div>
+    <div style="display:flex; gap:22px; margin-top:34px" id="s1bubs">
+      <span class="bub pop"><span class="ring">☎</span>No milk tomorrow</span>
+      <span class="bub pop"><span class="ring">☎</span>Two days leave</span>
+      <span class="bub pop"><span class="ring">☎</span>Extra rotis for guests</span>
+    </div>
+    <h2 class="pop" id="s1h" style="margin-top:44px">…often in the <span style="color:var(--warm)">wrong language.</span></h2>
+  </section>
+
+  <!-- S2: problem -->
+  <section class="layer" id="s2">
+    <div class="float-scripts" id="scripts">
+      <span style="left:140px; top:150px">বাংলা</span><span style="left:1580px; top:170px">ଓଡ଼ିଆ</span><span style="left:240px; top:820px">తెలుగు</span><span style="left:1500px; top:840px">हिन्दी</span><span style="left:860px; top:110px">தமிழ்</span>
+    </div>
+    <div class="center" style="position:absolute; inset:0">
+      <h2 class="pop" id="s2h">Missed instructions. <span style="color:var(--warm)">Month-end arguments.</span></h2>
+      <div style="display:grid; grid-template-columns: repeat(3, 440px); gap:26px; margin-top:54px">
+        <div class="card pop"><b>Different languages</b><span>Helpers speak Bengali, Odia or Telugu. The family speaks Tamil or English.</span></div>
+        <div class="card pop"><b>Can’t read a text</b><span>WhatsApp messages don’t reach people who don’t read.</span></div>
+        <div class="card pop"><b>“How many days?”</b><span>Leave, packets and advances live in memory — the worker usually loses.</span></div>
+      </div>
+      <div class="pop" id="s2stat" style="margin-top:50px; display:flex; gap:26px; align-items:baseline"><span class="stat">4.75M → 50M</span><span style="font-size:28px; color:var(--text-2); max-width:420px; text-align:left">domestic workers in India — official count to wider estimates</span></div>
+    </div>
+  </section>
+
+  <!-- S3: intro -->
+  <section class="layer center" id="s3">
+    <svg id="orb3" width="340" height="340" viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path class="wave" d="" fill="none" stroke="#1b1b1a" stroke-width="3.2" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 600 200" width="760" style="margin-top:-10px"><text x="50%" y="150" text-anchor="middle" class="u-hand" id="hand3" style="font-family:'Caveat',cursive;font-weight:700;font-size:190px">Unisay</text></svg>
+    <p class="sub pop" id="s3sub" style="font-size:40px">Speak once. Everyone hears it in their own language.</p>
+  </section>
+
+  <!-- App scenes (left text) -->
+  <section class="layer" id="s4"><div class="left">
+    <p class="eyebrow">1 · Speak once</p>
+    <h2>Say it the way you talk at home.</h2>
+    <div class="points" id="s4p">
+      <div class="point pop"><i>✓</i>Split by person, automatically</div>
+      <div class="point pop"><i>✓</i>Dates and amounts understood</div>
+      <div class="point pop"><i>✓</i>One card each — हिन्दी · తెలుగు · বাংলা · ଓଡ଼ିଆ</div>
+      <div class="point pop"><i>✓</i>Read back before anything goes</div>
+      <div class="point pop"><i>✓</i>Asks about names · never guesses money</div>
+    </div>
+  </div></section>
+  <section class="layer" id="s5"><div class="left">
+    <p class="eyebrow">2 · Everyone hears it in theirs</p>
+    <h2>A voice note in her own language.</h2>
+    <div class="points" id="s5p">
+      <div class="point pop"><i>✓</i>No reading, no typing — just play</div>
+      <div class="point pop"><i>✓</i>One big mic to reply, in Bengali</div>
+      <div class="point pop"><i>✓</i>You read it in English</div>
+      <div class="point pop"><i>✓</i>One tap: shopping list · approve advance</div>
+    </div>
+  </div></section>
+  <section class="layer" id="s6"><div class="left">
+    <p class="eyebrow">3 · The month adds itself up</p>
+    <h2>One fair bill both sides hear.</h2>
+    <div class="points" id="s6p">
+      <div class="point pop"><i>✓</i>Leave, pauses, extras, advances</div>
+      <div class="point pop"><i>✓</i>Bill read aloud in Bengali · UPI to pay</div>
+      <div class="point pop"><i>✓</i>Summarise insights: cost · paid · still to give</div>
+    </div>
+  </div></section>
+  <section class="layer" id="s7"><div class="left">
+    <p class="eyebrow">4 · Made for everyone at home</p>
+    <h2>Calm, simple, and it works offline.</h2>
+    <div class="points" id="s7p">
+      <div class="point pop"><i>✓</i>A welcome tour on first launch</div>
+      <div class="point pop"><i>✓</i>Easy mode for parents and grandparents</div>
+      <div class="point pop"><i>✓</i>Light and dark</div>
+      <div class="point pop"><i>✓</i>No keys needed · Claude, Gemini or OpenAI optional</div>
+      <div class="point pop"><i>✓</i>ElevenLabs for natural voices</div>
+    </div>
+  </div></section>
+
+  <!-- S8: close -->
+  <section class="layer center" id="s8">
+    <svg id="orb8" width="260" height="260" viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path class="wave" d="" fill="none" stroke="#1b1b1a" stroke-width="3.2" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 900 200" width="1000"><text x="50%" y="150" text-anchor="middle" class="u-hand" id="hand8" style="font-family:'Caveat',cursive;font-weight:700;font-size:170px">Say it once.</text></svg>
+    <p class="sub pop" id="s8sub" style="font-size:40px; margin-top:0">Unisay · Speak once. Run the home.</p>
+    <div class="pop" id="s8links" style="margin-top:40px; display:grid; gap:14px; font-size:28px; color:var(--text-2)">
+      <span><b style="font-weight:500;color:var(--text)">Android app</b> · github.com/dakshu007/scalar-wisperflow-hackaton/releases</span>
+      <span><b style="font-weight:500;color:var(--text)">Website & web app</b> · dakshu007.github.io/scalar-wisperflow-hackaton</span>
+    </div>
+  </section>
+
+  <div class="phone-wrap" id="phone"><div class="phone"><div class="notch"></div><iframe id="app" title="Unisay app"></iframe></div></div>
+  <div class="tap" id="tap"></div>
+  <div class="caption" id="caption"></div>
+</div>
+
+<script>
+const S = window.SCENES  // [{start, end, text}] in seconds, set by the recorder
+const LEAD = window.LEAD || 1.0
+const frame = document.getElementById('app')
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+let t0 = 0
+const now = () => (performance.now() - t0) / 1000
+const until = async (t) => { const d = t - now(); if (d > 0) await wait(d * 1000) }
+const $ = (id) => document.getElementById(id)
+const show = (id, on = true) => $(id).classList.toggle('on', on)
+const popIn = async (parent, gap = 260) => { for (const el of document.querySelectorAll(`#${parent} .pop, #${parent}.pop`)) { el.classList.add('in'); await wait(gap) } }
+
+/* ---------- Orb wave ---------- */
+const J = Array.from({ length: 29 }, (_, i) => Math.sin(i * 2.37 + 1.1) * 0.55 + Math.cos(i * 1.13) * 0.35)
+function wave(t, amp) {
+  const n = 28, pts = []
+  for (let i = 0; i <= n; i++) {
+    const x = 6 + (i * 88) / n, env = Math.pow(Math.sin((Math.PI * i) / n), 0.9)
+    pts.push([x, 50 + amp * env * Math.sin(i * 0.78 - t * 5.2) + amp * 0.35 * env * Math.sin(i * 1.9 + t * 3.1) + J[i] * 0.7])
+  }
+  let d = `M${pts[0][0]},${pts[0][1]}`
+  for (let i = 1; i < pts.length - 1; i++) d += ` Q${pts[i][0]},${pts[i][1]} ${(pts[i][0] + pts[i + 1][0]) / 2},${(pts[i][1] + pts[i + 1][1]) / 2}`
+  return d + ` L${pts[n][0]},${pts[n][1]}`
+}
+let voiceAmp = 3
+;(function loop() {
+  const t = performance.now() / 1000
+  document.querySelectorAll('.wave').forEach((p) => p.setAttribute('d', wave(t, voiceAmp)))
+  document.querySelectorAll('.wave-s').forEach((p) => p.setAttribute('d', wave(t, 2)))
+  requestAnimationFrame(loop)
+})()
+
+/* ---------- Captions (sentences spread over each scene) ---------- */
+async function captions() {
+  for (const sc of S) {
+    const parts = sc.text.split(/(?<=[.!?])\s+/)
+    const total = parts.reduce((a, p) => a + p.length, 0)
+    let t = sc.start
+    for (const p of parts) {
+      const dur = ((sc.end - sc.start) * p.length) / total
+      await until(LEAD + t)
+      $('caption').textContent = p
+      $('caption').classList.add('on')
+      t += dur
+    }
+    await until(LEAD + sc.end)
+    $('caption').classList.remove('on')
+  }
+}
+
+/* ---------- Driving the real app ---------- */
+const doc = () => frame.contentDocument
+const W = () => frame.contentWindow
+function find(text, sel = 'button, [role="button"], a') {
+  return [...doc().querySelectorAll(sel)].find((b) => (b.getAttribute('aria-label') || '').trim() === text || b.textContent.trim().startsWith(text) || b.textContent.includes(text))
+}
+async function tap(elOrText, sel) {
+  const el = typeof elOrText === 'string' ? find(elOrText, sel) : elOrText
+  if (!el) { console.warn('not found', elOrText); return }
+  el.scrollIntoView({ block: 'nearest' })
+  window.scrollTo(0, 0); document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0
+  await wait(200)
+  const r = el.getBoundingClientRect(), f = frame.getBoundingClientRect()
+  const tp = $('tap')
+  tp.style.left = f.left + r.left + r.width / 2 + 'px'
+  tp.style.top = f.top + r.top + r.height / 2 + 'px'
+  tp.classList.remove('go'); void tp.offsetWidth; tp.classList.add('go')
+  await wait(180)
+  el.click()
+}
+function setVal(el, v) {
+  const proto = el.tagName === 'TEXTAREA' ? W().HTMLTextAreaElement.prototype : W().HTMLInputElement.prototype
+  Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v)
+  el.dispatchEvent(new W().Event('input', { bubbles: true }))
+}
+async function go(path) {
+  await new Promise((r) => { frame.onload = () => r(); frame.src = path })
+  installFakeSpeech()
+  await wait(500)
+}
+async function scrollPage(y, ms = 1200) {
+  const el = doc().getElementById('u-page')
+  el.scrollTo({ top: y, behavior: 'smooth' })
+  await wait(ms)
+}
+async function scrollSheet(y) {
+  const el = doc().querySelector('.u-sheet')
+  if (el) el.scrollTo({ top: y, behavior: 'smooth' })
+}
+
+/* The app's live dictation needs Google's speech servers; for the video we feed
+   the narrated sentence in as interim results, exactly like real dictation. */
+let dictation = ''
+function installFakeSpeech() {
+  const w = W()
+  class FakeSR {
+    constructor() { this.continuous = true; this.timer = 0 }
+    start() {
+      if (!this.continuous || !dictation) return
+      const words = dictation.split(' ')
+      let i = 0
+      const emit = (final) => {
+        const text = words.slice(0, i).join(' ')
+        const res = [{ 0: { transcript: text }, isFinal: final, length: 1 }]
+        this.onresult && this.onresult({ results: res })
+      }
+      this.timer = w.setInterval(() => { i++; emit(false); voiceAmp = 6 + Math.random() * 6; if (i >= words.length) w.clearInterval(this.timer) }, 210)
+      this._emit = emit
+      this._words = words
+    }
+    stop() { w.clearInterval(this.timer); if (this._emit) { this._emit(true); dictation = '' } setTimeout(() => this.onend && this.onend(), 120) }
+    abort() { w.clearInterval(this.timer); setTimeout(() => this.onend && this.onend(), 60) }
+  }
+  w.webkitSpeechRecognition = FakeSR
+  w.SpeechRecognition = FakeSR
+}
+
+/* ---------- Timeline ---------- */
+async function run() {
+  localStorage.setItem('unisay:prefs', JSON.stringify({ onboarded: true, tipsSeen: true, theme: 'light' }))
+  sessionStorage.setItem('unisay:hide-connect', '1')
+  localStorage.removeItem('unisay:v2')
+  await go('/app')
+  await tap('Try a sample household')
+  await wait(600)
+  window.__ready = true
+  await new Promise((r) => (window.__go = r))
+  t0 = performance.now()
+  captions()
+  const A = (i) => LEAD + S[i].start
+
+  // S1
+  show('s1'); voiceAmp = 2
+  await until(A(0) + 1.6); for (const el of document.querySelectorAll('#s1chips .pop')) { el.classList.add('in'); await wait(650) }
+  await until(A(0) + 6.6); for (const el of document.querySelectorAll('#s1bubs .pop')) { el.classList.add('in'); await wait(900) }
+  await until(A(0) + 11.4); $('s1h').classList.add('in')
+  // S2
+  await until(A(1) - 0.9); show('s1', false); show('s2'); setTimeout(() => show('scripts'), 300)
+  await until(A(1)); $('s2h').classList.add('in')
+  await until(A(1) + 1.4); for (const el of document.querySelectorAll('#s2 .card')) { el.classList.add('in'); await wait(1100) }
+  await until(A(1) + 7.6); $('s2stat').classList.add('in')
+  // S3
+  await until(A(2) - 0.8); show('s2', false); show('s3'); voiceAmp = 7
+  await until(A(2) + 2.6); $('s3sub').classList.add('in')
+  // S4 — talk & review
+  await until(A(3) - 1.0); show('s3', false); show('s4'); show('brandbar'); $('phone').classList.add('in'); $('caption').classList.add('side'); voiceAmp = 2
+  await until(A(3) + 0.6)
+  dictation = 'Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave. Raju, school uniform mattum iron pannunga.'
+  await tap('Talk')
+  await until(A(3) + 7.4); await tap('Finish speaking')
+  for (const [k, el] of [...document.querySelectorAll('#s4p .pop')].entries()) { await until(A(3) + 4 + k * 3.2); el.classList.add('in') }
+  await until(A(3) + 13); await scrollSheet(420)
+  await until(A(3) + 16.5); await scrollSheet(900)
+  await until(A(3) + 19); await scrollSheet(4000)
+  // S5 — send, helper phone, reply
+  await until(A(4) - 0.6); show('s4', false); show('s5')
+  await tap('Send to')
+  await until(A(4) + 3.0); await go('/h/sunita')
+  await until(A(4) + 5.4); await tap('Play')
+  for (const [k, el] of [...document.querySelectorAll('#s5p .pop')].entries()) { setTimeout(() => el.classList.add('in'), (k * 4.2 + 0.5) * 1000) }
+  await until(A(4) + 9.0); await tap('Demo replies')
+  await until(A(4) + 10.6); await tap('দিদি, গ্যাস')
+  await until(A(4) + 13.2); await go('/app'); await scrollPage(99999, 900)
+  await until(A(4) + 16.4); await tap('Add gas')
+  await until(A(4) + 18.6); await tap('Approve ₹500 advance')
+  // S6 — ledger & insights
+  await until(A(5) - 0.6); show('s5', false); show('s6')
+  await go('/app/ledger')
+  for (const [k, el] of [...document.querySelectorAll('#s6p .pop')].entries()) { setTimeout(() => el.classList.add('in'), (k * 5 + 0.6) * 1000) }
+  await until(A(5) + 4.5); await tap('Play')
+  await until(A(5) + 7.5); await scrollPage(640, 1400)
+  await until(A(5) + 10.5); await go('/app')
+  await until(A(5) + 11.5); await tap('Summarise insights')
+  await until(A(5) + 14); await scrollPage(260, 1000)
+  // S7 — for everyone
+  await until(A(6) - 0.6); show('s6', false); show('s7')
+  for (const [k, el] of [...document.querySelectorAll('#s7p .pop')].entries()) { setTimeout(() => el.classList.add('in'), (k * 3.1 + 0.4) * 1000) }
+  localStorage.setItem('unisay:prefs', JSON.stringify({ onboarded: false, tipsSeen: true, theme: 'light' }))
+  await go('/app')
+  await until(A(6) + 3.4); localStorage.setItem('unisay:prefs', JSON.stringify({ onboarded: true, tipsSeen: true, theme: 'light', easy: true })); await go('/app')
+  await until(A(6) + 8.2); localStorage.setItem('unisay:prefs', JSON.stringify({ onboarded: true, tipsSeen: true, theme: 'dark' })); await go('/app')
+  await until(A(6) + 12.0); await tap('Settings'); await wait(900); const sh = doc().querySelector('.u-sheet'); if (sh) sh.scrollTo({ top: 260, behavior: 'smooth' })
+  // S8 — close
+  await until(A(7) - 0.8); $('phone').classList.remove('in'); $('caption').classList.remove('side'); show('s7', false); show('brandbar', false); show('s8'); voiceAmp = 6
+  await until(A(7) + 2.2); $('s8sub').classList.add('in')
+  await until(A(7) + 3.4); $('s8links').classList.add('in')
+  window.__done = true
+}
+run()
+</script>
+</body>
+</html>
