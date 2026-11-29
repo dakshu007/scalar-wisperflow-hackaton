@@ -1,15 +1,12 @@
 /**
  * Paste-a-key connection. One field accepts Claude, Gemini, OpenAI or ElevenLabs;
- * the key is tested before it's saved, and the home card disappears once
- * the app has a brain.
+ * the key is tested before it's saved. Builds with built-in keys never ask.
  */
 import { useState } from 'react'
-import { motion } from 'framer-motion'
 import { Loader2 } from 'lucide-react'
-import { ISend as ArrowUp, ICheck as Check, IKey as KeyRound, ISpark as Sparkles, IClose as X } from '../ui/Icons'
+import { ISend as ArrowUp, ICheck as Check, IKey as KeyRound, ISpark as Sparkles } from '../ui/Icons'
 import { PROVIDER_LABEL, connectKey, detectKey, forget, useAI } from '../../lib/brain'
 import { haptic } from '../../lib/native'
-import { ArtConnect } from '../ui/Art'
 import { useToast } from '../ui/kit'
 
 function useConnect() {
@@ -56,23 +53,6 @@ function PasteField({ c, placeholder }: { c: ReturnType<typeof useConnect>; plac
         {c.busy ? <Loader2 size={20} className="u-spin" /> : <ArrowUp size={20} />}
       </button>
     </form>
-  )
-}
-
-/** Home card, shown until a brain is connected. */
-export function ConnectCard({ onDismiss }: { onDismiss: () => void }) {
-  const ai = useAI()
-  const c = useConnect()
-  if (ai.brain) return null
-  return (
-    <motion.section className="u-hero-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} aria-label="Connect AI">
-      <button type="button" className="u-close" aria-label="Hide for now" onClick={() => { haptic('tick'); onDismiss() }}><X size={20} /></button>
-      <div className="u-hero-art"><ArtConnect style={{ width: '78%', height: 'auto' }} /></div>
-      <h3>Give Unisay a brain</h3>
-      <p>Paste a Claude, Gemini or OpenAI key to understand any sentence in any language. It’s tested, then kept only on this phone.</p>
-      <PasteField c={c} placeholder="sk-ant-…  AIza…  sk-…" />
-      {c.error && <p role="alert" style={{ margin: '10px 4px 0', color: 'var(--warm-ink)', fontSize: 14 }}>{c.error}</p>}
-    </motion.section>
   )
 }
 

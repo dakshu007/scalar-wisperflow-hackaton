@@ -17,7 +17,6 @@ import { useShell } from '../shell/Shell'
 import { ArtHome, ArtPeople } from '../ui/Art'
 import { Orb } from '../ui/Orb'
 import { Avatar, PlayButton, useToast } from '../ui/kit'
-import { ConnectCard } from '../sheets/ConnectAI'
 import { HelperSheet } from './HelperSheet'
 
 export const EXAMPLES = [
@@ -282,7 +281,6 @@ export default function Home() {
   const { easy } = usePrefs()
   const { understand } = useFlow()
   const shell = useShell()
-  const [hideConnect, setHideConnect] = useState(() => sessionStorage.getItem('unisay:hide-connect') === '1')
   const [open, setOpen] = useState<Helper | null>(null)
   const [adding, setAdding] = useState(false)
   const blocks = useMemo(() => buildBlocks(messages), [messages])
@@ -338,13 +336,6 @@ export default function Home() {
         </>
       )}
 
-      <AnimatePresence>
-        {!hideConnect && !easy && helpers.length > 0 && (
-          <div style={{ marginTop: 16 }}>
-            <ConnectCard onDismiss={() => { sessionStorage.setItem('unisay:hide-connect', '1'); setHideConnect(true) }} />
-          </div>
-        )}
-      </AnimatePresence>
 
       {toBuy.length > 0 && (
         <button className="u-outline-card" style={{ width: '100%', marginTop: 16, textAlign: 'left' }} onClick={() => { haptic('light'); shell.open('shopping') }}>
