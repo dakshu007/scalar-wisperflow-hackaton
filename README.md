@@ -8,6 +8,7 @@ Say it once, the way you talk at home — English, Tanglish, Hinglish. Unisay wo
 
 - **Android:** install [Unisay.apk](https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk).
 - **Landing page:** https://dakshu007.github.io/scalar-wisperflow-hackaton/
+- **Pitch deck (PDF):** https://dakshu007.github.io/scalar-wisperflow-hackaton/Unisay-Pitch-Deck.pdf (source: `deck/deck.html`, render with `node scripts/deck.cjs`)
 - **Web app:** open the [app in your browser](https://dakshu007.github.io/scalar-wisperflow-hackaton/app).
 - **Docker (one command, no keys, no `.env`):**
 

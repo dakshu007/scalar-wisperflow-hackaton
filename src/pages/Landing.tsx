@@ -213,7 +213,7 @@ export default function Landing() {
       <footer className="lp-foot">
         <span className="lp-brand" style={{ fontSize: 18 }}><Orb size={30} draw={false} /> Unisay</span>
         <span>Speak once. Run the home. · Made for the Voice-First India hackathon</span>
-        <a href={REPO}>Source on GitHub</a>
+        <span style={{ display: 'flex', gap: 18 }}><a href={`${base}Unisay-Pitch-Deck.pdf`}>Pitch deck (PDF)</a><a href={REPO}>Source on GitHub</a></span>
       </footer>
     </div>
   )
