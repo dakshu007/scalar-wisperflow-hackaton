@@ -1,25 +1,164 @@
-# Unisay - Speak once. Run the home.
+<div align="center">
 
-Say it once, the way you talk at home - English, Tanglish, Hinglish. Unisay works out who needs to hear what, writes each person a short note in their own language (Hindi, Bengali, Odia, Tamil, Telugu, English), reads it aloud for helpers who don't read, and keeps a monthly ledger that both sides hear.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.png">
+  <img alt="Unisay - Speak once. Run the home." src="docs/readme/banner-light.png" width="100%">
+</picture>
 
-**Android app:** [Download Unisay.apk](https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk) (built by GitHub Actions on every push, same signing key every time).
+<br>
 
-## Try Unisay
+**One voice note from you. Every helper at home hears it in their own language.**
 
-- **Android:** install [Unisay.apk](https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk).
-- **Landing page:** https://dakshu007.github.io/scalar-wisperflow-hackaton/
-- **Demo video (2:12):** https://youtu.be/7w3tCbQ9ejs (also at https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/Unisay-Demo.mp4) (script and shot list: `video/SCRIPT.md`; rendered by `video/record.cjs`)
-- **Pitch deck (PDF):** https://dakshu007.github.io/scalar-wisperflow-hackaton/Unisay-Pitch-Deck.pdf (source: `deck/deck.html`, render with `node scripts/deck.cjs`)
-- **Web app:** open the [app in your browser](https://dakshu007.github.io/scalar-wisperflow-hackaton/app).
-- **Docker (one command, no keys, no `.env`):**
+<br>
+
+[![Download APK](https://img.shields.io/badge/Download-Android%20APK-5a60d8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk)
+[![Watch demo](https://img.shields.io/badge/Watch-2%20min%20demo-e5775c?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/7w3tCbQ9ejs)
+[![Website](https://img.shields.io/badge/Open-Website-1b1b1a?style=for-the-badge&logo=googlechrome&logoColor=white)](https://dakshu007.github.io/scalar-wisperflow-hackaton/)
+[![Pitch deck](https://img.shields.io/badge/Read-Pitch%20deck-8c90f2?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://dakshu007.github.io/scalar-wisperflow-hackaton/Unisay-Pitch-Deck.pdf)
+
+[![Android build](https://img.shields.io/github/actions/workflow/status/dakshu007/scalar-wisperflow-hackaton/android.yml?label=APK%20build&logo=githubactions&logoColor=white)](https://github.com/dakshu007/scalar-wisperflow-hackaton/actions/workflows/android.yml)
+[![Pages](https://img.shields.io/github/actions/workflow/status/dakshu007/scalar-wisperflow-hackaton/pages.yml?label=website&logo=githubpages&logoColor=white)](https://github.com/dakshu007/scalar-wisperflow-hackaton/actions/workflows/pages.yml)
+![Android 7+](https://img.shields.io/badge/Android-7%2B-3ddc84?logo=android&logoColor=white)
+![Languages](https://img.shields.io/badge/languages-6-5a60d8)
+![Works offline](https://img.shields.io/badge/works-offline-1b1b1a)
+
+<sub>Built for <b>Voice-First India</b> · Scalar × Wispr Flow hackathon</sub>
+
+</div>
+
+---
+
+## The problem
+
+Every home in India runs on its helpers: the cook, the house help, the milkman, the press-wala, the driver. Every small change (*no milk tomorrow*, *two days leave*, *extra rotis for guests*) becomes another phone call, in another language, to someone who may not read a text message. At month end, nobody agrees on the bill.
+
+<table>
+<tr>
+<td align="center" width="33%"><h1>4.75M+</h1>domestic workers in India officially<br><sub>up to 50M by other estimates</sub></td>
+<td align="center" width="33%"><h1>0</h1>words a helper has to read or type</td>
+<td align="center" width="33%"><h1>1</h1>sentence to reach the whole household</td>
+</tr>
+</table>
+
+## See it in action
+
+<table>
+<tr>
+<td width="320" align="center">
+<img src="docs/readme/demo.gif" alt="Unisay demo: speak once, review, send, helper hears it, ledger updates" width="300">
+</td>
+<td>
+
+### 🎙️ Speak once
+Tap **Talk** and say it the way you talk at home, in English, Tamil, Hindi or a mix:
+
+> *"Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave. Raju, school uniform mattum iron pannunga."*
+
+### ✂️ Split by person
+Unisay works out who needs to hear what, understands the dates and amounts, and shows one card per person, each in their own language and read back aloud.
+
+### 🔊 Everyone hears it
+Say **"yes"**, **"seri"** or **"haan"** and each helper gets a voice note in Hindi, Telugu, Bengali or Odia. Nothing to read. They reply by voice, and it comes back translated.
+
+### 📒 The month adds itself up
+Leave, paused deliveries, extras and advances become one fair bill that both sides hear, with UPI to pay.
+
+</td>
+</tr>
+</table>
+
+## Screens
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/strip-dark.png">
+  <img alt="Unisay screens: Home, Talk, Review, Chat, Helper phone, Ledger" src="docs/readme/strip-light.png" width="100%">
+</picture>
+
+| Screen | What it does |
+|---|---|
+| **First launch** | A five-step welcome tour with a handwritten "Super!" finish, your name, optional Easy mode, then three in-app tips. The household starts empty with "Add your first person" (or "Try a sample household"). |
+| **Home** | Month at a glance (total, already paid, still to give) with **Summarise insights**, then a conversation with your household. Clear **You**, **Unisay** and helper bubbles. Helper replies arrive translated, with one-tap actions: add to shopping list, approve an advance, approve leave, log clothes, update a rate. 10-second undo. |
+| **People** | Everyone who helps at home: job, language, pay rule, UPI, today's status, this month so far. |
+| **Ledger** | Calendar of leave, pauses, extras and advances, the bill, the bill as a voice note in the helper's language, UPI QR and a WhatsApp share. Every entry shows who said it. |
+| **Helper phone** | The helper's side: big play buttons, nothing to read, one big mic to reply, and their own bill read aloud. |
+| **Settings** | AI status, speaking language, light / dark / system theme, Easy mode, haptics, notifications, sample household, fresh start. |
+
+## Highlights
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**🗣️ Mixed-language understanding**<br>
+Tanglish and Hinglish weekday ranges, *kal / naalaiku / parso*, *vendam / mat / nahi*, *dhai sau / ainooru*, all understood on the phone.
+
+**🌐 Six languages, native scripts**<br>
+हिन्दी · தமிழ் · తెలుగు · বাংলা · ଓଡ଼ିଆ · English, with bundled Noto fonts so every script renders correctly.
+
+**🧠 AI built in**<br>
+The Android app ships with **Claude** for understanding and translation and **ElevenLabs** for natural voices. It never asks for a key.
+
+</td>
+<td width="50%" valign="top">
+
+**👵 Easy mode**<br>
+Bigger text and one big **Tap and speak** button, made for parents and grandparents.
+
+**🛡️ Safe by design**<br>
+Reads everything back before sending. Asks "Did you mean Ramesh?" for misheard names. Never guesses money.
+
+**📴 Works offline**<br>
+No internet? The on-phone parser and verified templates handle everyday sentences, and the phone's own voice reads them aloud.
+
+</td>
+</tr>
+</table>
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["🎙️ You speak<br/>English · Tamil · Hindi · mix"] --> B["Speech to text<br/>on the phone"]
+    B --> C{"Understand"}
+    C -->|online| D["Claude<br/>any sentence"]
+    C -->|offline| E["On-phone parser<br/>+ verified templates"]
+    D --> F["One card per person<br/>in their language"]
+    E --> F
+    F -->|"yes / seri / haan"| G["🔊 Voice note<br/>ElevenLabs or device voice"]
+    G --> H["Helper phone<br/>play · reply by voice"]
+    H -->|translated reply| I["Home chat<br/>one-tap actions"]
+    F --> J["📒 Ledger<br/>bill · UPI · WhatsApp"]
+```
+
+### When things go wrong
+
+| Situation | What Unisay does |
+|---|---|
+| Noise or silence | "Sorry, I couldn't hear that. Come a little closer to the phone and try again." |
+| Misheard names | "Did you mean Ramesh?" before anything is sent |
+| Money | Never guessed; you're asked for the amount |
+| No voice for a language | Falls back to Hindi with the text shown large, or uses ElevenLabs |
+| Reply that can't be translated | The original audio stays playable |
+
+## Try it
+
+| | |
+|---|---|
+| 📱 **Android** | [Download Unisay.apk](https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk) (Android 7+, AI built in) |
+| 🌐 **Website** | https://dakshu007.github.io/scalar-wisperflow-hackaton/ |
+| 💻 **Web app** | https://dakshu007.github.io/scalar-wisperflow-hackaton/app |
+| 🎬 **Demo video** | https://youtu.be/7w3tCbQ9ejs |
+| 📊 **Pitch deck** | [Unisay-Pitch-Deck.pdf](https://dakshu007.github.io/scalar-wisperflow-hackaton/Unisay-Pitch-Deck.pdf) |
+
+### Docker (one command, no keys, no `.env`)
 
 ```bash
 docker compose up --build
 ```
 
-Then open http://localhost:8080. It lands on the app: skip the welcome tour, tap **Try a sample household**, then **+** → **Hinglish**, review the two notes and press **Send**.
+Open http://localhost:8080, skip the welcome tour, tap **Try a sample household**, then **+** → **Hinglish**, review the notes and press **Send**.
 
-## Develop
+### Develop
 
 ```bash
 npm install
@@ -27,29 +166,31 @@ npm run dev            # web, http://localhost:5173 (Chrome or Edge for speech)
 npm run build:android  # web build + Capacitor sync for Android Studio
 ```
 
-## What's in the app
+## Tech stack
 
-| Screen | What it does |
-|---|---|
-| **First launch** | A five-step welcome tour with a handwritten “Super!” finish, your name, optional Easy mode, then three in-app tips. The household starts empty with “Add your first person” (or “Try a sample household”). |
-| **Home** | Month at a glance (total, already paid, still to give) with **Summarise insights**, then a conversation with your household. Tap **Talk** (or the orb) and speak in any language mix, or type. Review one card per person, in their language, read back aloud. Say “yes / seri / haan” or tap **Send**. 10-second undo. Clear **You**, **Unisay** and helper bubbles. Helper replies arrive translated, with one-tap actions (add to shopping list, approve an advance, approve leave, log clothes, update a rate). |
-| **People** | Everyone who helps at home: job, language, pay rule, UPI, today's status, this month so far. Add, edit or remove people. |
-| **Ledger** | The month written by voice: calendar of leave, pauses, extras and advances, the bill, the bill as a voice note in the helper's language, UPI QR and a WhatsApp share. Every entry shows who said it and can be removed. |
-| **Helper phones** (side button) | The helper's side: big play buttons, nothing to read, one big mic to reply, and their own bill read aloud. |
-| **Menu / Settings** | Left drawer with shopping list and month-end bills; Settings for AI status, speaking language, light/dark/system theme, Easy mode, haptics, notifications, sample household and fresh start. |
+![React](https://img.shields.io/badge/React_18-20232a?logo=react&logoColor=61dafb)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646cff?logo=vite&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind_4-06b6d4?logo=tailwindcss&logoColor=white)
+![Framer Motion](https://img.shields.io/badge/Framer_Motion-0055ff?logo=framer&logoColor=white)
+![Capacitor](https://img.shields.io/badge/Capacitor_7-119eff?logo=capacitor&logoColor=white)
+![Claude](https://img.shields.io/badge/Claude-d97757?logo=anthropic&logoColor=white)
+![ElevenLabs](https://img.shields.io/badge/ElevenLabs-000000?logo=elevenlabs&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088ff?logo=githubactions&logoColor=white)
 
-### AI is built in
+- **App:** React 18, TypeScript, Vite, Tailwind 4, Framer Motion, hand-drawn line-art illustrations
+- **Android:** Capacitor 7, a small `UnisayNative` plugin for haptics and status-bar colours, local notifications, on-device speech recognition and text-to-speech. Package `app.unisay`.
+- **Brain:** Claude (also accepts Gemini or OpenAI keys in Settings), with an offline parser in `src/lib/parser.ts` and `src/lib/dates.ts`
+- **Voice:** ElevenLabs Jessica voice (`eleven_multilingual_v2`, `eleven_v3` for Bengali, Odia and Telugu), device TTS as fallback
 
-The Android app ships with **Claude** (understanding and translation) and **ElevenLabs** (natural voices in every language) already connected, so it never asks for a key. Settings → AI shows both as "built into this app". Settings also accepts your own **Claude**, **Gemini**, **OpenAI** or **ElevenLabs** key: the provider is recognised from the key and tested before saving. Without keys, an offline parser and verified templates handle everyday English, Tanglish and Hinglish, and the phone's own voice reads messages aloud.
-
-### When things go wrong
-
-- **Mixed languages:** weekday ranges, *kal / naalaiku / parso*, *vendam / mat / nahi*, *dhai sau / ainooru* are understood offline.
-- **Noise or silence:** “Sorry, I couldn't hear that. Come a little closer to the phone and try again.”
-- **Misheard names:** “Did you mean Ramesh?” before anything is sent.
-- **Money:** never guessed; you're asked for the amount.
-- **Missing voice for a language:** falls back to Hindi with the text shown large, or use ElevenLabs.
-- **Reply that can't be translated:** the original audio stays playable.
+```
+src/
+├── app/            # the mobile app: shell, tab bar, talk flow, screens, sheets, onboarding
+├── lib/            # parser, dates, ledger, insights, AI brain, voice, store
+└── pages/          # landing page and live stage
+android/            # Capacitor Android project
+deck/ · video/      # pitch deck and demo video sources
+```
 
 ## Built-in AI keys (Android build only)
 
@@ -61,10 +202,20 @@ The Android workflow bakes AI keys into the APK from repository secrets, so test
 | `UNISAY_VOICE_KEY` | An ElevenLabs key (`sk_…`), read aloud with the Jessica voice |
 | `UNISAY_BRAIN_MODEL` | Optional model override |
 
-The keys are loaded on first launch; the app never shows a key prompt. The website and Docker builds never receive them. Anyone who unpacks the APK can read them, so use keys with spending limits and rotate them after testing.
+The keys are loaded on first launch and the app never shows a key prompt. The website and Docker builds never receive them. Anyone who unpacks the APK can read them, so use keys with spending limits and rotate them after testing.
 
 ## Android build
 
-GitHub Actions (`.github/workflows/android.yml`) builds a signed release APK on every push, uploads it as the **Unisay-Android** artifact and publishes it to the `unisay-latest` release for a direct download link. Every build is signed with the same key in `android/app/unisay-debug.keystore`, so new builds install over old ones.
+GitHub Actions ([`android.yml`](.github/workflows/android.yml)) builds a signed release APK on every push, uploads it as the **Unisay-Android** artifact and publishes it to the [`unisay-latest`](https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/tag/unisay-latest) release. Every build is signed with the same key, so new builds install over old ones.
 
-Native pieces: Capacitor 7, a small `UnisayNative` plugin for haptics and status-bar colours, local notifications, on-device speech recognition and text-to-speech. Package `app.unisay`, Android 7+.
+---
+
+<div align="center">
+
+<img src="public/favicon.svg" width="48" alt="">
+
+**Unisay** · Speak once. Run the home.
+
+<sub>Made in India for every home that runs on its helpers.</sub>
+
+</div>
