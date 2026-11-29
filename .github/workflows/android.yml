@@ -31,7 +31,17 @@ jobs:
         with:
           packages: 'platforms;android-35 build-tools;35.0.0'
       - run: npm ci
-      - run: npm run build:android
+      - name: Build the web app into Android
+        # Optional AI keys from repository secrets, baked into the APK only.
+        # The website (Pages) and Docker builds never receive them.
+        env:
+          VITE_BRAIN_KEY: ${{ secrets.UNISAY_BRAIN_KEY }}
+          VITE_VOICE_KEY: ${{ secrets.UNISAY_VOICE_KEY }}
+          VITE_BRAIN_MODEL: ${{ secrets.UNISAY_BRAIN_MODEL }}
+        run: |
+          echo "Brain key provided: $([ -n "$VITE_BRAIN_KEY" ] && echo yes || echo no)"
+          echo "Voice key provided: $([ -n "$VITE_VOICE_KEY" ] && echo yes || echo no)"
+          npm run build:android
       - name: Assemble signed release APK
         working-directory: android
         run: ./gradlew --no-daemon assembleRelease

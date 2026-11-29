@@ -51,6 +51,18 @@ Paste a key in the **Give Unisay a brain** card. The app recognises the provider
 - **Missing voice for a language:** falls back to Hindi with the text shown large, or use ElevenLabs.
 - **Reply that can't be translated:** the original audio stays playable.
 
+## Built-in AI keys (Android build only)
+
+The Android workflow can bake AI keys into the APK from repository secrets, so testers don't need to paste anything:
+
+| Secret | Value |
+|---|---|
+| `UNISAY_BRAIN_KEY` | A Claude (`sk-ant-…`), Gemini (`AIza…`) or OpenAI (`sk-…`) key |
+| `UNISAY_VOICE_KEY` | An ElevenLabs key (`sk_…`), read aloud with the Jessica voice |
+| `UNISAY_BRAIN_MODEL` | Optional model override |
+
+The keys are used on first launch and can be removed in Settings. The website and Docker builds never receive them. Anyone who unpacks the APK can read them, so use keys with spending limits and rotate them after testing.
+
 ## Android build
 
 GitHub Actions (`.github/workflows/android.yml`) builds a signed release APK on every push, uploads it as the **Unisay-Android** artifact and publishes it to the `unisay-latest` release for a direct download link. Every build is signed with the same key in `android/app/unisay-debug.keystore`, so new builds install over old ones.

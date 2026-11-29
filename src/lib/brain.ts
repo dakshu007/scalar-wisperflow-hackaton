@@ -14,8 +14,8 @@ import type { Lang } from './types'
 export type BrainProvider = 'claude' | 'gemini' | 'openai'
 export type KeyKind = BrainProvider | 'elevenlabs'
 
-export interface BrainConfig { provider: BrainProvider; key: string; model: string }
-export interface VoiceConfig { key: string; voiceId: string; voiceName: string }
+export interface BrainConfig { provider: BrainProvider; key: string; model: string; builtIn?: boolean }
+export interface VoiceConfig { key: string; voiceId: string; voiceName: string; builtIn?: boolean }
 export interface AIConfig { brain?: BrainConfig; voice?: VoiceConfig }
 
 export const PROVIDER_LABEL: Record<KeyKind, string> = {
@@ -42,10 +42,33 @@ const listeners = new Set<() => void>()
 
 function read(): AIConfig {
   try {
-    return JSON.parse(localStorage.getItem(STORE) ?? '{}') ?? {}
+    const saved = localStorage.getItem(STORE)
+    if (saved !== null) return JSON.parse(saved) ?? {}
+    // First launch of a build that ships keys (Android build only, from GitHub secrets).
+    const built = builtInConfig()
+    if (built.brain || built.voice) localStorage.setItem(STORE, JSON.stringify(built))
+    return built
   } catch {
     return {}
   }
+}
+
+/**
+ * Keys supplied at build time through VITE_BRAIN_KEY / VITE_VOICE_KEY.
+ * Only the Android workflow sets these; the website and Docker builds ship none.
+ * They are used once on first launch, and removing them in Settings sticks.
+ */
+function builtInConfig(): AIConfig {
+  const env = import.meta.env as Record<string, string | undefined>
+  const out: AIConfig = {}
+  for (const raw of [env.VITE_BRAIN_KEY, env.VITE_VOICE_KEY]) {
+    const key = raw?.trim()
+    const kind = key ? detectKey(key) : null
+    if (!key || !kind) continue
+    if (kind === 'elevenlabs') out.voice = { key, voiceId: FALLBACK_VOICE.id, voiceName: FALLBACK_VOICE.name, builtIn: true }
+    else out.brain = { provider: kind, key, model: env.VITE_BRAIN_MODEL?.trim() || DEFAULT_MODEL[kind], builtIn: true }
+  }
+  return out
 }
 
 function write(next: AIConfig) {

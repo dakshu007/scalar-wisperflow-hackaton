@@ -87,7 +87,7 @@ export function ConnectRows() {
           <Sparkles size={22} style={{ color: 'var(--accent)' }} />
           <div style={{ flex: 1 }}>
             AI brain
-            <small>{ai.brain ? `${PROVIDER_LABEL[ai.brain.provider]} · ${ai.brain.model}` : 'Not connected — works offline for everyday sentences'}</small>
+            <small>{ai.brain ? `${PROVIDER_LABEL[ai.brain.provider]} · ${ai.brain.model}${ai.brain.builtIn ? ' · built into this app' : ''}` : 'Not connected — works offline for everyday sentences'}</small>
           </div>
           {ai.brain ? (
             <button className="u-chip" onClick={() => { haptic('light'); forget('brain') }}>Remove</button>
@@ -97,7 +97,7 @@ export function ConnectRows() {
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden style={{ color: 'var(--warm)' }}><g stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2" /></g></svg>
           <div style={{ flex: 1 }}>
             Natural voices
-            <small>{ai.voice ? `ElevenLabs · ${ai.voice.voiceName}` : 'Device voice — add an ElevenLabs key for every language'}</small>
+            <small>{ai.voice ? `ElevenLabs · ${ai.voice.voiceName}${ai.voice.builtIn ? ' · built into this app' : ''}` : 'Device voice — add an ElevenLabs key for every language'}</small>
           </div>
           {ai.voice ? (
             <button className="u-chip" onClick={() => { haptic('light'); forget('voice') }}>Remove</button>
