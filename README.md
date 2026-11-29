@@ -7,14 +7,15 @@ Say it once, the way you talk at home — English, Tanglish, Hinglish. Unisay wo
 ## Try Unisay
 
 - **Android:** install [Unisay.apk](https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk).
-- **Web:** open the [live site](https://dakshu007.github.io/scalar-wisperflow-hackaton/app).
+- **Landing page:** https://dakshu007.github.io/scalar-wisperflow-hackaton/
+- **Web app:** open the [app in your browser](https://dakshu007.github.io/scalar-wisperflow-hackaton/app).
 - **Docker (one command, no keys, no `.env`):**
 
 ```bash
 docker compose up --build
 ```
 
-Then open http://localhost:8080. It lands on the app. Tap **+** → **Hinglish**, review the two notes and press **Send**.
+Then open http://localhost:8080. It lands on the app: skip the welcome tour, tap **Try a sample household**, then **+** → **Hinglish**, review the two notes and press **Send**.
 
 ## Develop
 
@@ -28,11 +29,12 @@ npm run build:android  # web build + Capacitor sync for Android Studio
 
 | Screen | What it does |
 |---|---|
-| **Home** | A conversation with your household. Tap **Talk** (or the orb) and speak in any language mix, or type. Review one card per person, in their language, read back aloud. Say “yes / seri / haan” or tap **Send**. 10-second undo. Helper replies arrive translated, with one-tap actions (add to shopping list, approve an advance, approve leave, log clothes, update a rate). |
+| **First launch** | A five-step welcome tour with a handwritten “Super!” finish, your name, optional Easy mode, then three in-app tips. The household starts empty with “Add your first person” (or “Try a sample household”). |
+| **Home** | Month at a glance (total, already paid, still to give) with **Summarise insights**, then a conversation with your household. Tap **Talk** (or the orb) and speak in any language mix, or type. Review one card per person, in their language, read back aloud. Say “yes / seri / haan” or tap **Send**. 10-second undo. Clear **You**, **Unisay** and helper bubbles. Helper replies arrive translated, with one-tap actions (add to shopping list, approve an advance, approve leave, log clothes, update a rate). |
 | **People** | Everyone who helps at home: job, language, pay rule, UPI, today's status, this month so far. Add, edit or remove people. |
 | **Ledger** | The month written by voice: calendar of leave, pauses, extras and advances, the bill, the bill as a voice note in the helper's language, UPI QR and a WhatsApp share. Every entry shows who said it and can be removed. |
 | **Helper phones** (side button) | The helper's side: big play buttons, nothing to read, one big mic to reply, and their own bill read aloud. |
-| **Menu / Settings** | Shared shopping list, month-end bills, AI keys, speaking language, light/dark/system theme, haptics and notifications. |
+| **Menu / Settings** | Left drawer with shopping list and month-end bills; Settings for AI keys, speaking language, light/dark/system theme, Easy mode, haptics, notifications, sample household and fresh start. |
 
 ### AI is optional and stays on the phone
 

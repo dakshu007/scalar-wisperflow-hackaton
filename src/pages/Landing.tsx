@@ -1,86 +1,220 @@
-import { useMemo, useRef, useState } from 'react'
+/** Unisay landing page — built from the app's own design system. */
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AudioLines, BookOpen, CalendarCheck, Check, ChevronDown, House, Languages, ListChecks, MessageCircle, Mic, Download, Pause, Play, Smartphone, Volume2 } from 'lucide-react'
-import { parseOffline } from '../lib/parser'
-import { SEED_HELPERS } from '../lib/seed'
-import { LANGS } from '../lib/i18n'
+import { motion } from 'framer-motion'
+import { useTheme } from '../app/shell/Shell'
+import { Orb } from '../app/ui/Orb'
+import { ArtConnect, ArtHome, ArtLedger, ArtPeople, ArtPhone } from '../app/ui/Art'
+import { Handwritten } from '../app/onboarding/Welcome'
+import { ICheck, IChevron, IKey, ILedger, IMic, IPeople, IPhone, ISpark, ITalk } from '../app/ui/Icons'
 import './landing.css'
 
+const APK = 'https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk'
+const REPO = 'https://github.com/dakshu007/scalar-wisperflow-hackaton'
 const base = import.meta.env.BASE_URL
-const androidApkUrl = 'https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk'
-const examples = [
-  { title: 'Morning delivery', note: 'Ramesh, bring 1 extra packet of milk tomorrow.' },
-  { title: 'A day off', note: 'Sunita, take paid leave tomorrow.' },
-  { title: 'Laundry count', note: 'Raju, 5 clothes for ironing today.' },
-]
-const workspaces = [
-  { icon: Mic, title: 'Chat & Talk', body: 'Plan a week of meals with Claude or talk it through with your ElevenLabs agent.', to: '/app' },
-  { icon: ListChecks, title: 'Tasks & Studio', body: 'Tick off errands, then turn a rough idea into a shopping list or a message for a helper.', to: '/app/studio' },
-  { icon: BookOpen, title: 'Monthly hisaab', body: 'Review paid leave, delivery changes and advances against each helper’s pay rules.', to: '/app/hisaab' },
-]
-const faq = [
-  ['Can I try it without an API key?', 'Yes. Open Household, choose a built-in example, review its recipients and send it. Helper inboxes and Hisaab update in the same browser.'],
-  ['Which languages can helpers use?', 'The app has message templates for English, Hindi, Tamil, Telugu, Bengali and Odia. Available playback voices depend on the device.'],
-  ['How do I connect Claude and ElevenLabs?', 'On Android, open your profile, then AI connections. Enter your Claude API key or your ElevenLabs key and agent ID. Test & save verifies each connection before storing its credentials on your phone.'],
-  ['Where do my household notes go?', 'This prototype keeps household records on the current device. Browser tabs on the same origin share the local household. Delivering messages across different phones requires a shared backend.'],
-]
-function Brand() {
-  return <span className="lp-brand"><span className="lp-mark"><House size={21} strokeWidth={2.1}/></span>Unisay</span>
+
+function useDark() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
+  useEffect(() => {
+    const o = new MutationObserver(() => setDark(document.documentElement.dataset.theme === 'dark'))
+    o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => o.disconnect()
+  }, [])
+  return dark
 }
-function VoiceSample() {
-  const ref = useRef<HTMLAudioElement>(null)
-  const [playing, setPlaying] = useState(false)
-  const [error, setError] = useState(false)
-  return <div className="lp-sample">
-    <audio ref={ref} src={base + 'landing/morning-note.mp3'} preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}/>
-    <button type="button" aria-label={playing ? 'Pause sample voice note' : 'Play sample voice note'} onClick={() => {
-      if (playing) ref.current?.pause()
-      else { setError(false); void ref.current?.play().catch(() => setError(true)) }
-    }}>{playing ? <Pause size={18} fill="currentColor"/> : <Play size={18} fill="currentColor"/>}</button>
-    <div><span>Morning delivery</span><strong>{error ? 'Transcript below' : 'A note for Ramesh'}</strong></div>
-    <div className={'lp-wave' + (playing ? ' playing' : '')} aria-hidden="true">{Array.from({length:27}, (_, i) => <i key={i} style={{height: (5 + Math.abs(Math.sin(i * 1.36) * Math.cos(i * .25)) * 24) + 'px', animationDelay: (i * .038) + 's'}}/>)}</div>
-  </div>
+
+function Phone({ shot, alt, tilt = 0 }: { shot: string; alt: string; tilt?: number }) {
+  const dark = useDark()
+  return (
+    <motion.figure className="lp-phone" style={{ rotate: tilt }} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
+      <img src={`${base}landing/shots/${dark ? 'dark' : 'light'}-${shot}.webp`} alt={alt} loading="lazy" width={260} height={563} />
+    </motion.figure>
+  )
 }
+
+const STEPS = [
+  { art: ArtHome, title: 'Speak once', body: 'Tap Talk and say it the way you talk at home — Tamil, Hindi, English, or all three in one sentence.' },
+  { art: ArtPhone, title: 'Everyone hears it in theirs', body: 'Unisay writes each person a short note in their own language and reads it aloud. Nothing to read, no app for them.' },
+  { art: ArtPeople, title: 'You check before it goes', body: 'One card per person, read back to you. Say “yes”, “seri” or “haan”. Names are confirmed and money is never guessed.' },
+  { art: ArtLedger, title: 'The month adds itself up', body: 'Leave, extra milk, paused papers and advances become one fair bill that both sides hear — with UPI to pay.' },
+]
+
+const FEATURES = [
+  { icon: ITalk, title: 'Any language mix', body: 'English, Tanglish, Hinglish, Tamil or Hindi in. Bengali, Odia, Hindi, Tamil, Telugu or English out.' },
+  { icon: IPhone, title: 'A phone for helpers', body: 'Big play buttons and one mic. Replies come back translated, with one tap to act.' },
+  { icon: ISpark, title: 'Summarise insights', body: 'Month total, already paid, still to give and who’s waiting on you — in plain words.' },
+  { icon: ILedger, title: 'Ledger both sides trust', body: 'Every entry shows who said it. Bills are read aloud in each person’s language.' },
+  { icon: IPeople, title: 'Easy mode', body: 'Bigger text and one big “Tap and speak” button, for parents and grandparents.' },
+  { icon: IKey, title: 'Your keys, your phone', body: 'Works offline for everyday sentences. Paste a Claude, Gemini or OpenAI key for anything, ElevenLabs for natural voices.' },
+]
+
+const FAQ = [
+  ['Does my helper need the app?', 'No. Unisay shows you exactly what each helper hears on their screen — big play buttons and one mic. You can also share any note on WhatsApp.'],
+  ['What if it mishears me?', 'You always see one card per person and hear it read back before anything goes. Unsure names are confirmed (“Did you mean Ramesh?”), numbers and days are highlighted, money is never guessed, and every send has a 10-second undo.'],
+  ['Which languages work?', 'You can speak English, Tamil or Hindi — or mix them. Helpers hear Bengali, Odia, Hindi, Tamil, Telugu or English, in their own script and read aloud.'],
+  ['Do I need an AI key?', 'No. Everyday sentences are understood on the phone. Add a Claude, Gemini or OpenAI key to understand anything, and an ElevenLabs key for natural voices. Keys are tested and stay on your phone.'],
+  ['Is it fair to the helper?', 'Each ledger entry shows who said it, both sides hear the same bill in their own language, and helpers can reply by voice to question anything.'],
+]
+
 export default function Landing() {
-  const [selected, setSelected] = useState(0)
-  const example = examples[selected]
-  const draft = useMemo(() => parseOffline(example.note, SEED_HELPERS).drafts[0], [example])
-  const helper = SEED_HELPERS.find(person => person.id === draft?.helperId)
-  return <div className="lp">
-    <a href="#main-content" className="lp-skip">Skip to content</a>
-    <header className="lp-nav lp-frame"><a href="#main-content" aria-label="Unisay home"><Brand/></a>
-      <nav aria-label="Website"><a href="#how">How it works</a><a href="#workspace">Inside the app</a><a href="#questions">FAQ</a></nav>
-      <a href={androidApkUrl} className="lp-nav-download"><Download size={16} aria-hidden="true"/>Download APK</a></header>
-    <main id="main-content">
-      <section className="lp-hero lp-frame"><div className="lp-intro">
-        <p className="lp-kicker"><AudioLines size={17}/> Household voice assistant</p>
-        <h1>Speak once.<br/><em>Run the home.</em></h1>
-        <p className="lp-lead">A milk delivery, a day off, a change of plan. Say it the way you speak at home. Unisay turns it into a note for each helper, in their language.</p>
-        <div className="lp-buttons"><Link className="lp-primary" to="/app/household"><Mic size={18}/>Try Unisay</Link><a className="lp-secondary" href="#demo"><Play size={16}/>Watch the demo</a></div>
-      </div><figure className="lp-plate"><img src={base + 'landing/courtyard.webp'} width="1440" height="960" alt="An illustrated Indian courtyard at dusk, with a milk can, a parked scooter and laundry hanging above the stairs." fetchPriority="high"/><VoiceSample/></figure></section>
-      <div className="lp-languages"><div className="lp-frame"><span><Languages size={19}/> Helper languages</span><ul>{[['ta','தமிழ்'],['hi','हिन्दी'],['bn','বাংলা'],['te','తెలుగు'],['or','ଓଡ଼ିଆ'],['en','English']].map(([lang,label]) => <li lang={lang} key={lang}>{label}</li>)}</ul></div></div>
-      <section id="how" className="lp-walk lp-frame"><div className="lp-section-copy">
-        <p className="lp-kicker"><MessageCircle size={17}/> How it works</p><h2>A sentence becomes a household note.</h2>
-        <p>Pick an example. This preview uses the app’s own parser to prepare the recipient and translation. In Household, you review the wording before you send.</p>
-        <div className="lp-examples" role="group" aria-label="Preview examples">{examples.map((item,index) => <button key={item.title} aria-pressed={selected===index} onClick={() => setSelected(index)}>{item.title}</button>)}</div>
-      </div><div className="lp-preview" aria-live="polite"><div className="lp-preview-top"><span><House size={17}/> Household</span><span>Example</span></div>
-        <div className="lp-input-quote"><AudioLines size={18}/><p>“{example.note}”</p></div>
-        {helper && draft && <div className="lp-note"><div><b>{helper.name.charAt(0)}</b><span><strong>{helper.name}</strong><small>{LANGS[helper.lang].native}</small></span><Volume2 size={20} aria-hidden="true"/></div><p lang={helper.lang}>{draft.native || draft.en}</p><small>{draft.en}</small></div>}
-        <div className="lp-review"><Check size={16}/> Ready for review</div>
-      </div></section>
-      <section id="workspace" className="lp-work lp-frame"><p className="lp-kicker"><Smartphone size={17}/> Inside Unisay</p><h2>Your household workspace.</h2>
-        <div className="lp-work-grid">{workspaces.map(({icon:Icon,title,body,to}) => <Link key={title} to={to}><Icon size={26}/><h3>{title}</h3><p>{body}</p></Link>)}</div>
-      </section>
-      <section id="demo" className="lp-film lp-frame"><div>
-        <p className="lp-kicker"><Play size={17}/> Product demo</p><h2>One note. Two helpers.</h2>
-        <p>Watch a Hinglish instruction become two reviewed notes and a dated milk delivery in Hisaab.</p>
-        <a className="lp-secondary" href={base + 'demo/Unisay-Pitch-and-Workflow.pdf'}><BookOpen size={16}/>Read the pitch deck</a>
-      </div><video controls playsInline preload="none" poster={base + 'demo/poster.jpg'} aria-label="Unisay narrated product demonstration with on-screen captions" width="1920" height="1080">
-        <source src={base + 'demo/Unisay-Demo.mp4'} type="video/mp4"/>
-        <a href={base + 'demo/Unisay-Demo.mp4'}>Download the demo</a>
-      </video></section>
-      <section id="questions" className="lp-questions lp-frame"><div><p className="lp-kicker"><CalendarCheck size={17}/> Getting started</p><h2>Before you try it.</h2></div>
-        <div>{faq.map(([q,a]) => <details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div></section>
-    </main><footer className="lp-footer lp-frame"><Brand/><div><a href="https://github.com/dakshu007/scalar-wisperflow-hackaton">GitHub</a><Link to="/stage">Demo stage</Link><a href={androidApkUrl}><Download size={15} aria-hidden="true"/>Download APK</a></div></footer>
-  </div>
+  useTheme()
+  const [open, setOpen] = useState(0)
+  return (
+    <div className="u lp">
+      <header className="lp-nav">
+        <a href="#top" className="lp-brand"><Orb size={40} /> Unisay</a>
+        <nav className="lp-links">
+          <a href="#how">How it works</a>
+          <a href="#features">Features</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a className="u-btn primary lp-nav-cta" href={APK}>Get the app</a>
+      </header>
+
+      <main id="top">
+        <section className="lp-hero">
+          <motion.div className="lp-hero-orb" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 14 }}>
+            <Orb size={220} mode="speaking" />
+          </motion.div>
+          <p className="u-eyebrow">Voice notes for the people who run your home</p>
+          <h1 className="lp-h1">Speak once.<br />Run the home.</h1>
+          <p className="lp-lead">Say it the way you talk at home. Your cook, house help, milkman and press-wala each hear it in <em>their</em> language — and the month’s bills add themselves up.</p>
+          <div className="lp-ctas">
+            <a className="u-btn primary" href={APK}><IPhone size={20} /> Download for Android</a>
+            <Link className="u-btn ghost" to="/app"><IMic size={20} /> Try it in your browser</Link>
+          </div>
+          <p className="lp-note">Free · Android 7+ · works without an account · no keys needed to start</p>
+        </section>
+
+        <section className="lp-phones" aria-label="Unisay screens">
+          <Phone shot="chat" alt="A household conversation in Unisay" tilt={-4} />
+          <Phone shot="talk" alt="Talk panel listening" />
+          <Phone shot="home" alt="Month at a glance with insights" tilt={4} />
+        </section>
+
+        <section className="lp-say">
+          <div className="lp-say-col">
+            <p className="u-eyebrow">One sentence</p>
+            <h2 className="lp-h2">From Tanglish to four languages, in one breath.</h2>
+            <p className="lp-lead" style={{ textAlign: 'left', margin: 0 }}>Today a trip out of town means four calls, three WhatsApps nobody can read, and a milk packet going sour at the door. With Unisay you say it once.</p>
+          </div>
+          <div className="lp-say-demo">
+            <div className="u-speaker right"><b>You</b><span>7:42 pm</span></div>
+            <p className="u-bubble you">Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave.</p>
+            <div className="u-speaker"><span className="u-speaker-orb"><Orb size={26} draw={false} /></span><b>Unisay</b><span>7:42 pm</span></div>
+            <div className="u-bubble ai">
+              <p>Sent to Ramesh, Manoj and Sunita — in हिन्दी, తెలుగు and বাংলা.</p>
+              {[
+                ['R', '#CFF5DC', 'Ramesh', 'रमेश, शुक्रवार से रविवार तक दूध मत देना।'],
+                ['M', '#C9E4FF', 'Manoj', 'మనోజ్, శుక్రవారం నుండి ఆదివారం వరకు పేపర్ వద్దు.'],
+                ['S', '#F0D7FF', 'Sunita', 'সুনিতা, শুক্রবার থেকে শনিবার পর্যন্ত আপনার ছুটি।'],
+              ].map(([i, c, n, t]) => (
+                <div className="u-recipient" key={n}>
+                  <span className="u-av" style={{ width: 36, height: 36, background: c, fontSize: 15 }}>{i}</span>
+                  <div className="txt"><b>{n}</b><span>{t}</span></div>
+                  <span className="u-play soft" style={{ width: 34, height: 34 }}><svg width="14" height="14" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor" /></svg></span>
+                </div>
+              ))}
+              <p className="u-heard"><ICheck size={15} /> Ledger updated · 10-second undo</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="how" className="lp-section">
+          <p className="u-eyebrow" style={{ textAlign: 'center' }}>How it works</p>
+          <h2 className="lp-h2" style={{ textAlign: 'center' }}>Four steps. No typing.</h2>
+          <div className="lp-steps">
+            {STEPS.map((s, i) => (
+              <motion.article key={s.title} className="lp-step" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ delay: i * 0.08 }}>
+                <div className="lp-step-art"><s.art style={{ width: '90%', height: 'auto' }} /></div>
+                <span className="lp-step-n">{i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </motion.article>
+            ))}
+          </div>
+        </section>
+
+        <section className="lp-split">
+          <div className="lp-split-shots">
+            <Phone shot="helper" alt="A helper’s screen in Bengali" tilt={-3} />
+            <Phone shot="ledger" alt="Ledger with the monthly bill" tilt={3} />
+          </div>
+          <div>
+            <p className="u-eyebrow">Built for the helper too</p>
+            <h2 className="lp-h2">Every household app treats her as data. This one gives her a voice.</h2>
+            <ul className="lp-ticks">
+              {['Hears every note in her own language', 'Replies by voice — “gas khatam”, “500 advance”', 'Hears the same monthly bill you see', 'A record she can show for a loan or rent'].map((t) => (
+                <li key={t}><ICheck size={18} /> {t}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="features" className="lp-section">
+          <p className="u-eyebrow" style={{ textAlign: 'center' }}>Everything in one calm app</p>
+          <h2 className="lp-h2" style={{ textAlign: 'center' }}>Made for real homes.</h2>
+          <div className="lp-features">
+            {FEATURES.map((f) => (
+              <article key={f.title} className="lp-feature">
+                <span className="lp-feature-ic"><f.icon size={24} /></span>
+                <h3>{f.title}</h3>
+                <p>{f.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="lp-stats">
+          {[
+            ['4.75M+', 'domestic workers in India officially — up to 50M by other estimates'],
+            ['0', 'words a helper has to read or type'],
+            ['1', 'sentence to reach the whole household'],
+          ].map(([n, t]) => (
+            <div key={n}><b>{n}</b><span>{t}</span></div>
+          ))}
+        </section>
+
+        <section className="lp-ai">
+          <div className="lp-ai-art"><ArtConnect style={{ width: '100%', height: 'auto' }} /></div>
+          <div>
+            <p className="u-eyebrow">Bring your own AI — or none</p>
+            <h2 className="lp-h2">Works offline. Gets smarter with a key.</h2>
+            <p className="lp-lead" style={{ textAlign: 'left', margin: 0 }}>Paste one key and Unisay recognises it — Claude, Gemini or OpenAI for understanding anything, ElevenLabs for natural voices. It’s tested before saving and stays on your phone.</p>
+          </div>
+        </section>
+
+        <section id="faq" className="lp-section lp-faq">
+          <h2 className="lp-h2" style={{ textAlign: 'center' }}>Good questions</h2>
+          <div className="u-list" style={{ marginTop: 24 }}>
+            {FAQ.map(([q, a], i) => (
+              <div key={q}>
+                <button className="u-item" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
+                  <span style={{ flex: 1, fontWeight: 500 }}>{q}</span>
+                  <IChevron size={20} style={{ transform: open === i ? 'rotate(90deg)' : undefined, transition: 'transform .2s' }} />
+                </button>
+                {open === i && <p className="lp-faq-a">{a}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="lp-final">
+          <Orb size={120} mode="speaking" />
+          <Handwritten text="Say it once." size={78} />
+          <p className="lp-lead">Everyone at home understands.</p>
+          <div className="lp-ctas">
+            <a className="u-btn primary" href={APK}><IPhone size={20} /> Download for Android</a>
+            <Link className="u-btn ghost" to="/app">Open in browser</Link>
+          </div>
+        </section>
+      </main>
+
+      <footer className="lp-foot">
+        <span className="lp-brand" style={{ fontSize: 18 }}><Orb size={30} draw={false} /> Unisay</span>
+        <span>Speak once. Run the home. · Made for the Voice-First India hackathon</span>
+        <a href={REPO}>Source on GitHub</a>
+      </footer>
+    </div>
+  )
 }
