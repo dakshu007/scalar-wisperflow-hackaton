@@ -3,7 +3,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Mic, X } from 'lucide-react'
 import type { Phase } from './Flow'
 import { Mark } from '../ui/Art'
+import { useEffect } from 'react'
 import { haptic } from '../../lib/native'
+import { pushLayer } from '../../lib/back'
 
 const HINTS = [
   '“Friday to Sunday we’re away — no milk, no paper.”',
@@ -21,6 +23,7 @@ export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, o
   onRetry: () => void
   onClose: () => void
 }) {
+  useEffect(() => (open ? pushLayer(onClose) : undefined), [open, onClose])
   const recent = levels.slice(-6)
   const level = recent.reduce((a, b) => a + b, 0) / Math.max(1, recent.length)
   const status = phase === 'listening' ? 'Listening' : phase === 'thinking' ? 'Understanding' : phase === 'error' ? 'Didn’t catch that' : ''

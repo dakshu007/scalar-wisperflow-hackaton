@@ -6,6 +6,7 @@ import type { Helper, Lang } from '../../lib/types'
 import { ROLES } from '../../lib/i18n'
 import { haptic } from '../../lib/native'
 import { play, stopPlayback } from '../../lib/voice'
+import { pushLayer } from '../../lib/back'
 
 /* ---------------- Avatar ---------------- */
 
@@ -33,7 +34,11 @@ export function Sheet({ open, onClose, title, action, children, label }: {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    const pop = pushLayer(onClose)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      pop()
+    }
   }, [open, onClose])
   return (
     <AnimatePresence>
