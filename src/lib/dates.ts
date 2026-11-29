@@ -101,14 +101,14 @@ export function findDates(text: string, base = today()): Found[] {
   for (const [re, n] of rel) {
     while ((m = re.exec(lower))) {
       if (isCovered(m.index)) continue
-      // "day after tomorrow" contains "tomorrow" — skip the inner match
+      // "day after tomorrow" contains "tomorrow" - skip the inner match
       if (n === 1 && /day after\s*$/i.test(lower.slice(0, m.index))) continue
       found.push({ index: m.index, dates: [iso(addDays(base, n))], text: m[0] })
       covered.push([m.index, m.index + m[0].length])
     }
   }
 
-  // Durations: "two days", "2 din", "rendu naal" — resolved later against context
+  // Durations: "two days", "2 din", "rendu naal" - resolved later against context
   return found.sort((a, b) => a.index - b.index)
 }
 
@@ -129,7 +129,7 @@ export function expandDuration(start: string, n: number) {
   return range(fromIso(start), addDays(fromIso(start), n - 1))
 }
 
-/** Human readable date list in English: "Fri 21 – Sun 23 Nov" */
+/** Human readable date list in English: "Fri 21 - Sun 23 Nov" */
 export function describeDates(dates: string[]): string {
   if (!dates.length) return ''
   const t = iso(today())
@@ -141,7 +141,7 @@ export function describeDates(dates: string[]): string {
     return `${WEEKDAYS_SHORT[d.getDay()]} ${d.getDate()}`
   }
   if (dates.length === 1) return one(dates[0])
-  if (isContiguous(dates)) return `${one(dates[0])} – ${one(dates[dates.length - 1])}`
+  if (isContiguous(dates)) return `${one(dates[0])} - ${one(dates[dates.length - 1])}`
   return dates.map(one).join(', ')
 }
 

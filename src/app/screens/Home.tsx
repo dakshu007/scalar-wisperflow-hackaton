@@ -90,7 +90,7 @@ function BatchBlock({ b, helpers, onOpen }: { b: Extract<Block, { kind: 'batch' 
         <p>
           {bill
             ? `Sent this month’s bill to ${joinNames(people.map((p) => p.name))}, read aloud in their language.`
-            : `Sent to ${joinNames(people.map((p) => p.name))} — in ${joinNames(langs)}.`}
+            : `Sent to ${joinNames(people.map((p) => p.name))} - in ${joinNames(langs)}.`}
         </p>
         <div className="u-recipients">
           {b.items.map((m) => {
@@ -120,7 +120,7 @@ function ReplyBlock({ m, helper }: { m: Message; helper: Helper }) {
     <motion.div className="u-thread" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <Speaker who={`${helper.name} · in ${LANGS[m.nativeLang].name}`} at={m.createdAt} avatar={<Avatar helper={helper} size={26} />} />
       <div className="u-bubble helper" style={{ borderLeftColor: helper.color }}>
-        <p className="en">{m.translated === 'none' ? 'Couldn’t translate this one — tap play to listen.' : `“${m.en}”`}</p>
+        <p className="en">{m.translated === 'none' ? 'Couldn’t translate this one - tap play to listen.' : `“${m.en}”`}</p>
         <div className="orig">
           <PlayButton text={m.native} lang={m.nativeLang} audio={m.audio} size={32} />
           <span style={langStyle(m.nativeLang)}>{m.native}</span>
@@ -135,7 +135,7 @@ function ReplyBlock({ m, helper }: { m: Message; helper: Helper }) {
                 onClick={() => {
                   applyChip(m.id, c, helper)
                   haptic('success')
-                  toast(c.kind === 'shopping' ? `${c.item} added to the shopping list` : c.kind === 'advance' ? `₹${c.amount} advance written in ${helper.name}’s ledger` : 'Done — ledger updated')
+                  toast(c.kind === 'shopping' ? `${c.item} added to the shopping list` : c.kind === 'advance' ? `₹${c.amount} advance written in ${helper.name}’s ledger` : 'Done - ledger updated')
                 }}
               >
                 {c.done ? <ICheck size={15} /> : c.kind === 'shopping' ? <IBasket size={15} /> : <ISpark size={15} />}
@@ -309,7 +309,7 @@ export default function Home() {
         <section className="u-hero-card" style={{ marginTop: 20, textAlign: 'center' }}>
           <div className="u-hero-art"><ArtPeople style={{ width: '80%', height: 'auto' }} /></div>
           <h3>Add the people who help at home</h3>
-          <p>Cook, house help, milk, paper, press, driver — each one hears you in their own language.</p>
+          <p>Cook, house help, milk, paper, press, driver - each one hears you in their own language.</p>
           <button className="u-btn primary block" onClick={() => { haptic('medium'); setAdding(true) }} data-tip="add"><IPeople size={20} /> Add your first person</button>
           <button className="u-btn ghost block" style={{ marginTop: 10 }} onClick={() => { haptic('light'); loadDemo() }}>Try a sample household</button>
         </section>

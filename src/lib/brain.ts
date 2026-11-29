@@ -31,7 +31,7 @@ export const DEFAULT_MODEL: Record<BrainProvider, string> = {
   openai: 'gpt-5-mini',
 }
 
-// Jessica: a premade ElevenLabs voice every account has — bright, warm and clear.
+// Jessica: a premade ElevenLabs voice every account has - bright, warm and clear.
 const FALLBACK_VOICE = { id: 'cgSgspJ2msm6clMCkdW9', name: 'Jessica' }
 // Medium pace, steady and clear for listeners who don't read.
 const VOICE_SETTINGS = { stability: 0.6, similarity_boost: 0.8, style: 0, use_speaker_boost: true, speed: 0.95 }

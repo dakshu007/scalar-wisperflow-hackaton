@@ -1,6 +1,6 @@
-# Unisay — Speak once. Run the home.
+# Unisay - Speak once. Run the home.
 
-Say it once, the way you talk at home — English, Tanglish, Hinglish. Unisay works out who needs to hear what, writes each person a short note in their own language (Hindi, Bengali, Odia, Tamil, Telugu, English), reads it aloud for helpers who don't read, and keeps a monthly ledger that both sides hear.
+Say it once, the way you talk at home - English, Tanglish, Hinglish. Unisay works out who needs to hear what, writes each person a short note in their own language (Hindi, Bengali, Odia, Tamil, Telugu, English), reads it aloud for helpers who don't read, and keeps a monthly ledger that both sides hear.
 
 **Android app:** [Download Unisay.apk](https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk) (built by GitHub Actions on every push, same signing key every time).
 
@@ -8,7 +8,7 @@ Say it once, the way you talk at home — English, Tanglish, Hinglish. Unisay wo
 
 - **Android:** install [Unisay.apk](https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk).
 - **Landing page:** https://dakshu007.github.io/scalar-wisperflow-hackaton/
-- **Demo video (2:12):** https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/Unisay-Demo.mp4 (script and shot list: `video/SCRIPT.md`; rendered by `video/record.cjs`)
+- **Demo video (2:12):** https://youtu.be/7w3tCbQ9ejs (also at https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/Unisay-Demo.mp4) (script and shot list: `video/SCRIPT.md`; rendered by `video/record.cjs`)
 - **Pitch deck (PDF):** https://dakshu007.github.io/scalar-wisperflow-hackaton/Unisay-Pitch-Deck.pdf (source: `deck/deck.html`, render with `node scripts/deck.cjs`)
 - **Web app:** open the [app in your browser](https://dakshu007.github.io/scalar-wisperflow-hackaton/app).
 - **Docker (one command, no keys, no `.env`):**
@@ -36,11 +36,11 @@ npm run build:android  # web build + Capacitor sync for Android Studio
 | **People** | Everyone who helps at home: job, language, pay rule, UPI, today's status, this month so far. Add, edit or remove people. |
 | **Ledger** | The month written by voice: calendar of leave, pauses, extras and advances, the bill, the bill as a voice note in the helper's language, UPI QR and a WhatsApp share. Every entry shows who said it and can be removed. |
 | **Helper phones** (side button) | The helper's side: big play buttons, nothing to read, one big mic to reply, and their own bill read aloud. |
-| **Menu / Settings** | Left drawer with shopping list and month-end bills; Settings for AI keys, speaking language, light/dark/system theme, Easy mode, haptics, notifications, sample household and fresh start. |
+| **Menu / Settings** | Left drawer with shopping list and month-end bills; Settings for AI status, speaking language, light/dark/system theme, Easy mode, haptics, notifications, sample household and fresh start. |
 
-### AI is optional and stays on the phone
+### AI is built in
 
-Paste a key in the **Give Unisay a brain** card. The app recognises the provider from the key and tests it before saving: **Claude**, **Gemini** or **OpenAI** for understanding and translation, **ElevenLabs** for natural voices in every language. Once a brain is connected the card disappears. Without keys, an offline parser and verified templates handle everyday English, Tanglish and Hinglish, and the phone's own voice reads messages aloud.
+The Android app ships with **Claude** (understanding and translation) and **ElevenLabs** (natural voices in every language) already connected, so it never asks for a key. Settings → AI shows both as "built into this app". Settings also accepts your own **Claude**, **Gemini**, **OpenAI** or **ElevenLabs** key: the provider is recognised from the key and tested before saving. Without keys, an offline parser and verified templates handle everyday English, Tanglish and Hinglish, and the phone's own voice reads messages aloud.
 
 ### When things go wrong
 
@@ -53,7 +53,7 @@ Paste a key in the **Give Unisay a brain** card. The app recognises the provider
 
 ## Built-in AI keys (Android build only)
 
-The Android workflow can bake AI keys into the APK from repository secrets, so testers don't need to paste anything:
+The Android workflow bakes AI keys into the APK from repository secrets, so testers never paste anything:
 
 | Secret | Value |
 |---|---|
@@ -61,7 +61,7 @@ The Android workflow can bake AI keys into the APK from repository secrets, so t
 | `UNISAY_VOICE_KEY` | An ElevenLabs key (`sk_…`), read aloud with the Jessica voice |
 | `UNISAY_BRAIN_MODEL` | Optional model override |
 
-The keys are used on first launch and can be removed in Settings. The website and Docker builds never receive them. Anyone who unpacks the APK can read them, so use keys with spending limits and rotate them after testing.
+The keys are loaded on first launch; the app never shows a key prompt. The website and Docker builds never receive them. Anyone who unpacks the APK can read them, so use keys with spending limits and rotate them after testing.
 
 ## Android build
 

@@ -50,7 +50,7 @@ export function localSummary(i: Insights): string[] {
   const top = [...i.people].sort((a, b) => b.total - a.total)[0]
   if (top) lines.push(`The biggest bill is ${top.name}’s at ${inr(top.total)}.`)
   if (i.saved) lines.push(`Pauses and unpaid leave saved ${inr(i.saved)} this month.`)
-  if (i.pending.length) lines.push(`${i.pending.length === 1 ? 'One request is' : `${i.pending.length} requests are`} waiting for you — ${i.pending.slice(0, 2).map((p) => `${p.who}: ${p.what.toLowerCase()}`).join('; ')}.`)
+  if (i.pending.length) lines.push(`${i.pending.length === 1 ? 'One request is' : `${i.pending.length} requests are`} waiting for you - ${i.pending.slice(0, 2).map((p) => `${p.who}: ${p.what.toLowerCase()}`).join('; ')}.`)
   if (i.toBuy) lines.push(`${i.toBuy} ${i.toBuy === 1 ? 'thing' : 'things'} on the shopping list.`)
   return lines
 }

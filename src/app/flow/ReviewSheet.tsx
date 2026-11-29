@@ -214,7 +214,7 @@ export function ReviewSheet({ open, said, drafts, setDrafts, clarifications, set
                     <p style={langStyle(h.lang)}>{d.native}</p>
                   </>
                 ) : (
-                  <p className="u-muted" style={{ fontSize: 14 }}>No translation offline for this sentence. Connect AI on Home to translate anything — {h.name} hears it in English for now.</p>
+                  <p className="u-muted" style={{ fontSize: 14 }}>No translation offline for this sentence. Connect AI in Settings to translate anything - {h.name} hears it in English for now.</p>
                 )}
               </div>
             </div>
@@ -225,7 +225,7 @@ export function ReviewSheet({ open, said, drafts, setDrafts, clarifications, set
       {!drafts.length && !clarifications.length && (
         <div style={{ textAlign: 'center', padding: '20px 10px' }}>
           <p style={{ fontSize: 20, margin: 0 }}>I couldn’t tell who that was for.</p>
-          <p className="u-muted">Mention a name or a job — “Sunita”, “milk”, “press”.</p>
+          <p className="u-muted">Mention a name or a job - “Sunita”, “milk”, “press”.</p>
         </div>
       )}
 

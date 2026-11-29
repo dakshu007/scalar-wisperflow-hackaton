@@ -14,7 +14,7 @@ import { IBack, ISend } from '../ui/Icons'
 import { Switch } from '../ui/kit'
 
 const STEPS = [
-  { art: 'home', title: 'Speak once', body: 'Tap Talk and say it the way you talk at home — Tamil, Hindi, English or a mix. No typing needed.' },
+  { art: 'home', title: 'Speak once', body: 'Tap Talk and say it the way you talk at home - Tamil, Hindi, English or a mix. No typing needed.' },
   { art: 'phone', title: 'Everyone hears it in theirs', body: 'Unisay sends each person a short voice note in their own language. They don’t need to read anything.' },
   { art: 'people', title: 'You check before it goes', body: 'You see one card for each person and hear it read back. Say “yes” or tap Send. Money is never guessed.' },
   { art: 'ledger', title: 'The month adds itself up', body: 'Leave, extra milk and advances go into one fair bill. Both sides hear the same amount on the 1st.' },
@@ -105,7 +105,7 @@ export function Welcome() {
               </label>
               <div className="u-list" style={{ marginTop: 18 }}>
                 <div className="u-item" style={{ cursor: 'default' }}>
-                  <span style={{ flex: 1 }}>Easy mode<small>Bigger text and one big Talk button — great for parents and grandparents.</small></span>
+                  <span style={{ flex: 1 }}>Easy mode<small>Bigger text and one big Talk button - great for parents and grandparents.</small></span>
                   <Switch label="Easy mode" checked={prefs.easy} onChange={(v) => setPrefs({ easy: v })} />
                 </div>
               </div>

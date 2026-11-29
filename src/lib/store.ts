@@ -27,7 +27,7 @@ function persist() {
   try {
     localStorage.setItem(KEY, JSON.stringify(state))
   } catch {
-    // Storage full (audio clips) — drop the oldest audio and retry once.
+    // Storage full (audio clips) - drop the oldest audio and retry once.
     const withAudio = state.messages.filter((m) => m.audio)
     if (withAudio.length) {
       const oldest = withAudio[0].id

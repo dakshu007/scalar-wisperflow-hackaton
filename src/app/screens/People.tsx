@@ -37,7 +37,7 @@ export default function People() {
         <section style={{ textAlign: 'center', marginTop: 30 }}>
           <ArtPeople style={{ width: '80%', height: 'auto' }} />
           <h2 style={{ fontSize: 22, fontWeight: 500, margin: '12px 0 4px' }}>Add the people who help at home</h2>
-          <p className="u-muted">Cook, house help, milk, paper, press, driver — each hears you in their own language.</p>
+          <p className="u-muted">Cook, house help, milk, paper, press, driver - each hears you in their own language.</p>
         </section>
       ) : (
         <div className="u-list" style={{ marginTop: 20 }}>

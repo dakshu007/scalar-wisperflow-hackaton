@@ -49,7 +49,7 @@ export default function Stage() {
       <header className="relative z-10 mx-auto flex max-w-[1500px] items-center gap-4 px-6 pt-5">
         <Link to="/" className="inline-flex items-center gap-2 text-cream/80 hover:text-cream"><ArrowLeft size={18} /></Link>
         <Logo dark />
-        <span className="ml-auto hidden text-[13px] text-cream/60 md:block">Every screen is live and in sync — speak on the left, watch the helpers' phones on the right.</span>
+        <span className="ml-auto hidden text-[13px] text-cream/60 md:block">Every screen is live and in sync - speak on the left, watch the helpers' phones on the right.</span>
         <button onClick={() => { if (confirm('Reset demo data?')) resetState() }} className="inline-flex items-center gap-1.5 rounded-lg border border-cream/30 px-3 py-1.5 text-[13px] font-semibold text-cream hover:bg-cream/10">
           <RotateCcw size={14} /> Reset
         </button>
@@ -74,7 +74,7 @@ export default function Stage() {
       {/* Mobile fallback */}
       <div className="relative z-10 mx-auto max-w-md space-y-3 px-6 pt-8 pb-14 lg:hidden">
         <p className="text-center text-cream/70">Open the stage on a laptop to see every phone side by side. On a phone, open each screen in its own tab:</p>
-        <Link to="/app/household" className="btn-lilac block px-4 py-3 text-center">Employer — speak</Link>
+        <Link to="/app/household" className="btn-lilac block px-4 py-3 text-center">Employer - speak</Link>
         {helpers.map((h) => (
           <Link key={h.id} to={`/h/${h.id}`} className="flex items-center justify-between rounded-xl border border-cream/25 px-4 py-3 text-cream">
             <span>{h.name} · {ROLES[h.role].label} · {LANGS[h.lang].native}</span> <ExternalLink size={15} />

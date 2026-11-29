@@ -1,4 +1,4 @@
-/** Ledger: the month written by voice — calendar, bill, UPI and every entry with who said it. */
+/** Ledger: the month written by voice - calendar, bill, UPI and every entry with who said it. */
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import QRCode from 'qrcode'
@@ -142,7 +142,7 @@ export default function Ledger() {
             }}><Trash2 size={16} /></button>
           </div>
         ))}
-        {!entries.length && <div className="u-item u-muted" style={{ cursor: 'default' }}>No changes this month — normal days.</div>}
+        {!entries.length && <div className="u-item u-muted" style={{ cursor: 'default' }}>No changes this month - normal days.</div>}
       </div>
     </main>
   )

@@ -57,7 +57,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
       <div className="u-list">
         <div className="u-item" style={{ cursor: 'default' }}>
           <span style={{ width: 22, textAlign: 'center', fontWeight: 600, fontSize: 18 }}>Aa</span>
-          <span style={{ flex: 1 }}>Easy mode<small>Bigger text and one big Talk button — for parents and grandparents</small></span>
+          <span style={{ flex: 1 }}>Easy mode<small>Bigger text and one big Talk button - for parents and grandparents</small></span>
           <Switch label="Easy mode" checked={prefs.easy} onChange={(v) => { setPrefs({ easy: v }); haptic('medium') }} />
         </div>
         <div className="u-item" style={{ cursor: 'default' }}>
@@ -92,7 +92,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
           if (!confirm('Remove everyone and start fresh?')) return
           resetState()
           haptic('medium')
-          toast('Fresh start — add your people.')
+          toast('Fresh start - add your people.')
         }}>
           <RotateCcw size={22} style={{ transform: 'scaleX(-1)' }} />
           <span style={{ flex: 1 }}>Start fresh<small>Remove all people, notes and ledger entries</small></span>

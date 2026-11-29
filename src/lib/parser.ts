@@ -49,7 +49,7 @@ function findMentions(text: string, helpers: Helper[]): Mention[] {
     let m: RegExpExecArray | null
     while ((m = re.exec(lower))) out.push({ helperId: h.id, start: m.index, end: m.index + m[0].length, how: 'name' })
   }
-  // Fuzzy names ("Sunitha", "Ramessh") — only for capitalised-ish words of similar length
+  // Fuzzy names ("Sunitha", "Ramessh") - only for capitalised-ish words of similar length
   const words = [...lower.matchAll(/[a-z]{4,}/g)]
   for (const w of words) {
     if (out.some((o) => w.index! >= o.start && w.index! < o.end)) continue
@@ -235,7 +235,7 @@ export function replyChips(text: string, helper: Helper) {
     for (const [re, name] of SHOP_ITEMS) if (re.test(text)) chips.push({ id: uid(), kind: 'shopping', label: `Add ${name.toLowerCase()} to shopping list`, item: name })
   }
   if (R_ADV.test(text)) {
-    chips.push(num ? { id: uid(), kind: 'advance', label: `Approve ₹${num} advance`, amount: num } : { id: uid(), kind: 'advance', label: 'Advance requested — set amount', amount: 0 })
+    chips.push(num ? { id: uid(), kind: 'advance', label: `Approve ₹${num} advance`, amount: num } : { id: uid(), kind: 'advance', label: 'Advance requested - set amount', amount: 0 })
   }
   if (R_LEAVE.test(text)) {
     const d = findDates(text)

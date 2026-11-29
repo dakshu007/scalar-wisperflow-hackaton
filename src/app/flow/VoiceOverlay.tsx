@@ -1,7 +1,7 @@
 /**
  * Talk panel: rises from the bottom like a voice call. A status chip,
  * the living orb that moves with your voice, your words as you say them,
- * and three round controls — type instead, finish, or cancel.
+ * and three round controls - type instead, finish, or cancel.
  */
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -13,7 +13,7 @@ import { pushLayer } from '../../lib/back'
 import { Layer, useLayer } from '../../lib/layers'
 
 const HINTS = [
-  '“Friday to Sunday we’re away — no milk, no paper.”',
+  '“Friday to Sunday we’re away - no milk, no paper.”',
   '“Sunita akka ku two days paid leave.”',
   '“Kal guests aa rahe hain, 6 roti extra.”',
 ]

@@ -120,7 +120,7 @@ export function actionSentence(a: Action, h: Helper, lang: Lang): string {
     case 'leave':
       return a.paid !== false
         ? {
-            en: `You have paid leave ${e} — no salary cut.`,
+            en: `You have paid leave ${e} - no salary cut.`,
             hi: `${d} आपकी छुट्टी है, पैसे नहीं कटेंगे।`,
             bn: `${d} আপনার ছুটি, টাকা কাটা হবে না।`,
             or: `${d} ଆପଣଙ୍କ ଛୁଟି, ଟଙ୍କା କଟିବ ନାହିଁ।`,

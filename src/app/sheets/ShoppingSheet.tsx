@@ -1,4 +1,4 @@
-/** The household's shared shopping list — helpers add to it by voice. */
+/** The household's shared shopping list - helpers add to it by voice. */
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { setState, uid, useStore } from '../../lib/store'

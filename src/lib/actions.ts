@@ -62,7 +62,7 @@ export function addReply(msg: Omit<Message, 'id' | 'createdAt' | 'from' | 'kind'
   const m: Message = { ...msg, id: uid(), createdAt: Date.now(), from: 'helper', kind: 'reply' }
   setState((st) => ({ ...st, messages: [...st.messages, m] }))
   const name = getState().helpers.find((h) => h.id === m.helperId)?.name ?? 'A helper'
-  void notify(`${name} replied`, m.translated === 'none' ? 'Voice reply — tap to listen.' : m.en)
+  void notify(`${name} replied`, m.translated === 'none' ? 'Voice reply - tap to listen.' : m.en)
   return m
 }
 

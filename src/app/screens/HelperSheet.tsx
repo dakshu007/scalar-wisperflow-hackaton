@@ -46,7 +46,7 @@ function HelperForm({ initial, onSave, onCancel }: { initial?: Helper; onSave: (
       </label>
       <label className="u-field">Hears messages in
         <select value={h.lang} onChange={(e) => setH({ ...h, lang: e.target.value as Lang })}>
-          {Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>{v.native} — {v.name}</option>)}
+          {Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>{v.native} - {v.name}</option>)}
         </select>
       </label>
       <div className="u-field">Pay

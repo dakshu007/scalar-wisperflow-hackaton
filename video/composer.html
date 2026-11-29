@@ -81,9 +81,9 @@
       <div style="display:grid; grid-template-columns: repeat(3, 440px); gap:26px; margin-top:54px">
         <div class="card pop"><b>Different languages</b><span>Helpers speak Bengali, Odia or Telugu. The family speaks Tamil or English.</span></div>
         <div class="card pop"><b>Can’t read a text</b><span>WhatsApp messages don’t reach people who don’t read.</span></div>
-        <div class="card pop"><b>“How many days?”</b><span>Leave, packets and advances live in memory — the worker usually loses.</span></div>
+        <div class="card pop"><b>“How many days?”</b><span>Leave, packets and advances live in memory - the worker usually loses.</span></div>
       </div>
-      <div class="pop" id="s2stat" style="margin-top:50px; display:flex; gap:26px; align-items:baseline"><span class="stat">4.75M → 50M</span><span style="font-size:28px; color:var(--text-2); max-width:420px; text-align:left">domestic workers in India — official count to wider estimates</span></div>
+      <div class="pop" id="s2stat" style="margin-top:50px; display:flex; gap:26px; align-items:baseline"><span class="stat">4.75M → 50M</span><span style="font-size:28px; color:var(--text-2); max-width:420px; text-align:left">domestic workers in India - official count to wider estimates</span></div>
     </div>
   </section>
 
@@ -101,7 +101,7 @@
     <div class="points" id="s4p">
       <div class="point pop"><i>✓</i>Split by person, automatically</div>
       <div class="point pop"><i>✓</i>Dates and amounts understood</div>
-      <div class="point pop"><i>✓</i>One card each — हिन्दी · తెలుగు · বাংলা · ଓଡ଼ିଆ</div>
+      <div class="point pop"><i>✓</i>One card each - हिन्दी · తెలుగు · বাংলা · ଓଡ଼ିଆ</div>
       <div class="point pop"><i>✓</i>Read back before anything goes</div>
       <div class="point pop"><i>✓</i>Asks about names · never guesses money</div>
     </div>
@@ -110,7 +110,7 @@
     <p class="eyebrow">2 · Everyone hears it in theirs</p>
     <h2>A voice note in her own language.</h2>
     <div class="points" id="s5p">
-      <div class="point pop"><i>✓</i>No reading, no typing — just play</div>
+      <div class="point pop"><i>✓</i>No reading, no typing - just play</div>
       <div class="point pop"><i>✓</i>One big mic to reply, in Bengali</div>
       <div class="point pop"><i>✓</i>You read it in English</div>
       <div class="point pop"><i>✓</i>One tap: shopping list · approve advance</div>
@@ -297,7 +297,7 @@ async function run() {
   // S3
   await until(A(2) - 0.8); show('s2', false); show('s3'); voiceAmp = 7
   await until(A(2) + 2.6); $('s3sub').classList.add('in')
-  // S4 — talk & review
+  // S4 - talk & review
   await until(A(3) - 1.0); show('s3', false); show('s4'); show('brandbar'); $('phone').classList.add('in'); $('caption').classList.add('side'); voiceAmp = 2
   await until(A(3) + 0.6)
   dictation = 'Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave. Raju, school uniform mattum iron pannunga.'
@@ -307,7 +307,7 @@ async function run() {
   await until(A(3) + 13); await scrollSheet(420)
   await until(A(3) + 16.5); await scrollSheet(900)
   await until(A(3) + 19); await scrollSheet(4000)
-  // S5 — send, helper phone, reply
+  // S5 - send, helper phone, reply
   await until(A(4) - 0.6); show('s4', false); show('s5')
   await tap('Send to')
   await until(A(4) + 3.0); await go('/h/sunita')
@@ -318,7 +318,7 @@ async function run() {
   await until(A(4) + 13.2); await go('/app'); await scrollPage(99999, 900)
   await until(A(4) + 16.4); await tap('Add gas')
   await until(A(4) + 18.6); await tap('Approve ₹500 advance')
-  // S6 — ledger & insights
+  // S6 - ledger & insights
   await until(A(5) - 0.6); show('s5', false); show('s6')
   await go('/app/ledger')
   for (const [k, el] of [...document.querySelectorAll('#s6p .pop')].entries()) { setTimeout(() => el.classList.add('in'), (k * 5 + 0.6) * 1000) }
@@ -327,7 +327,7 @@ async function run() {
   await until(A(5) + 10.5); await go('/app')
   await until(A(5) + 11.5); await tap('Summarise insights')
   await until(A(5) + 14); await scrollPage(260, 1000)
-  // S7 — for everyone
+  // S7 - for everyone
   await until(A(6) - 0.6); show('s6', false); show('s7')
   for (const [k, el] of [...document.querySelectorAll('#s7p .pop')].entries()) { setTimeout(() => el.classList.add('in'), (k * 3.1 + 0.4) * 1000) }
   localStorage.setItem('unisay:prefs', JSON.stringify({ onboarded: false, tipsSeen: true, theme: 'light' }))
@@ -335,7 +335,7 @@ async function run() {
   await until(A(6) + 3.4); localStorage.setItem('unisay:prefs', JSON.stringify({ onboarded: true, tipsSeen: true, theme: 'light', easy: true })); await go('/app')
   await until(A(6) + 8.2); localStorage.setItem('unisay:prefs', JSON.stringify({ onboarded: true, tipsSeen: true, theme: 'dark' })); await go('/app')
   await until(A(6) + 12.0); await tap('Settings'); await wait(900); const sh = doc().querySelector('.u-sheet'); if (sh) sh.scrollTo({ top: 260, behavior: 'smooth' })
-  // S8 — close
+  // S8 - close
   await until(A(7) - 0.8); $('phone').classList.remove('in'); $('caption').classList.remove('side'); show('s7', false); show('brandbar', false); show('s8'); voiceAmp = 6
   await until(A(7) + 2.2); $('s8sub').classList.add('in')
   await until(A(7) + 3.4); $('s8links').classList.add('in')

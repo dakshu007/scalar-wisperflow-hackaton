@@ -56,7 +56,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
         result = await parseWithAI(clean, helpers)
       } catch (e) {
         console.warn(e)
-        toast('AI didn’t answer — understood it on the phone instead.')
+        toast('AI didn’t answer - understood it on the phone instead.')
         result = parseOffline(clean, helpers)
       }
     } else {

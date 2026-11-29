@@ -1,4 +1,4 @@
-/** Unisay landing page — built from the app's own design system. */
+/** Unisay landing page - built from the app's own design system. */
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
@@ -33,26 +33,26 @@ function Phone({ shot, alt, tilt = 0 }: { shot: string; alt: string; tilt?: numb
 }
 
 const STEPS = [
-  { art: ArtHome, title: 'Speak once', body: 'Tap Talk and say it the way you talk at home — Tamil, Hindi, English, or all three in one sentence.' },
+  { art: ArtHome, title: 'Speak once', body: 'Tap Talk and say it the way you talk at home - Tamil, Hindi, English, or all three in one sentence.' },
   { art: ArtPhone, title: 'Everyone hears it in theirs', body: 'Unisay writes each person a short note in their own language and reads it aloud. Nothing to read, no app for them.' },
   { art: ArtPeople, title: 'You check before it goes', body: 'One card per person, read back to you. Say “yes”, “seri” or “haan”. Names are confirmed and money is never guessed.' },
-  { art: ArtLedger, title: 'The month adds itself up', body: 'Leave, extra milk, paused papers and advances become one fair bill that both sides hear — with UPI to pay.' },
+  { art: ArtLedger, title: 'The month adds itself up', body: 'Leave, extra milk, paused papers and advances become one fair bill that both sides hear - with UPI to pay.' },
 ]
 
 const FEATURES = [
   { icon: ITalk, title: 'Any language mix', body: 'English, Tanglish, Hinglish, Tamil or Hindi in. Bengali, Odia, Hindi, Tamil, Telugu or English out.' },
   { icon: IPhone, title: 'A phone for helpers', body: 'Big play buttons and one mic. Replies come back translated, with one tap to act.' },
-  { icon: ISpark, title: 'Summarise insights', body: 'Month total, already paid, still to give and who’s waiting on you — in plain words.' },
+  { icon: ISpark, title: 'Summarise insights', body: 'Month total, already paid, still to give and who’s waiting on you - in plain words.' },
   { icon: ILedger, title: 'Ledger both sides trust', body: 'Every entry shows who said it. Bills are read aloud in each person’s language.' },
   { icon: IPeople, title: 'Easy mode', body: 'Bigger text and one big “Tap and speak” button, for parents and grandparents.' },
-  { icon: IKey, title: 'Your keys, your phone', body: 'Works offline for everyday sentences. Paste a Claude, Gemini or OpenAI key for anything, ElevenLabs for natural voices.' },
+  { icon: IKey, title: 'AI ready out of the box', body: 'The Android app comes with Claude and ElevenLabs voices built in. Nothing to paste, nothing to set up. Everyday sentences still work offline.' },
 ]
 
 const FAQ = [
-  ['Does my helper need the app?', 'No. Unisay shows you exactly what each helper hears on their screen — big play buttons and one mic. You can also share any note on WhatsApp.'],
+  ['Does my helper need the app?', 'No. Unisay shows you exactly what each helper hears on their screen - big play buttons and one mic. You can also share any note on WhatsApp.'],
   ['What if it mishears me?', 'You always see one card per person and hear it read back before anything goes. Unsure names are confirmed (“Did you mean Ramesh?”), numbers and days are highlighted, money is never guessed, and every send has a 10-second undo.'],
-  ['Which languages work?', 'You can speak English, Tamil or Hindi — or mix them. Helpers hear Bengali, Odia, Hindi, Tamil, Telugu or English, in their own script and read aloud.'],
-  ['Do I need an AI key?', 'No. Everyday sentences are understood on the phone. Add a Claude, Gemini or OpenAI key to understand anything, and an ElevenLabs key for natural voices. Keys are tested and stay on your phone.'],
+  ['Which languages work?', 'You can speak English, Tamil or Hindi - or mix them. Helpers hear Bengali, Odia, Hindi, Tamil, Telugu or English, in their own script and read aloud.'],
+  ['Do I need an AI key?', 'No. The Android app already has Claude for understanding and ElevenLabs for natural voices built in, so it never asks for a key. Without internet, everyday sentences are still understood on the phone.'],
   ['Is it fair to the helper?', 'Each ledger entry shows who said it, both sides hear the same bill in their own language, and helpers can reply by voice to question anything.'],
 ]
 
@@ -78,12 +78,12 @@ export default function Landing() {
           </motion.div>
           <p className="u-eyebrow">Voice notes for the people who run your home</p>
           <h1 className="lp-h1">Speak once.<br />Run the home.</h1>
-          <p className="lp-lead">Say it the way you talk at home. Your cook, house help, milkman and press-wala each hear it in <em>their</em> language — and the month’s bills add themselves up.</p>
+          <p className="lp-lead">Say it the way you talk at home. Your cook, house help, milkman and press-wala each hear it in <em>their</em> language - and the month’s bills add themselves up.</p>
           <div className="lp-ctas">
             <a className="u-btn primary" href={APK}><IPhone size={20} /> Download for Android</a>
             <Link className="u-btn ghost" to="/app"><IMic size={20} /> Try it in your browser</Link>
           </div>
-          <p className="lp-note">Free · Android 7+ · works without an account · no keys needed to start</p>
+          <p className="lp-note">Free · Android 7+ · no account · AI built in, no keys to paste</p>
         </section>
 
         <section className="lp-phones" aria-label="Unisay screens">
@@ -95,6 +95,7 @@ export default function Landing() {
         <section className="lp-video" id="demo">
           <p className="u-eyebrow" style={{ textAlign: 'center' }}>Watch the 2-minute demo</p>
           <video controls preload="none" poster={`${base}demo/poster.jpg`} src={`${base}demo/Unisay-Demo.mp4`} />
+          <p className="lp-note" style={{ textAlign: 'center' }}>Also on <a href="https://youtu.be/7w3tCbQ9ejs" style={{ color: 'var(--accent-text)' }}>YouTube</a></p>
         </section>
 
         <section className="lp-say">
@@ -108,7 +109,7 @@ export default function Landing() {
             <p className="u-bubble you">Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave.</p>
             <div className="u-speaker"><span className="u-speaker-orb"><Orb size={26} draw={false} /></span><b>Unisay</b><span>7:42 pm</span></div>
             <div className="u-bubble ai">
-              <p>Sent to Ramesh, Manoj and Sunita — in हिन्दी, తెలుగు and বাংলা.</p>
+              <p>Sent to Ramesh, Manoj and Sunita - in हिन्दी, తెలుగు and বাংলা.</p>
               {[
                 ['R', '#CFF5DC', 'Ramesh', 'रमेश, शुक्रवार से रविवार तक दूध मत देना।'],
                 ['M', '#C9E4FF', 'Manoj', 'మనోజ్, శుక్రవారం నుండి ఆదివారం వరకు పేపర్ వద్దు.'],
@@ -149,7 +150,7 @@ export default function Landing() {
             <p className="u-eyebrow">Built for the helper too</p>
             <h2 className="lp-h2">Every household app treats her as data. This one gives her a voice.</h2>
             <ul className="lp-ticks">
-              {['Hears every note in her own language', 'Replies by voice — “gas khatam”, “500 advance”', 'Hears the same monthly bill you see', 'A record she can show for a loan or rent'].map((t) => (
+              {['Hears every note in her own language', 'Replies by voice - “gas khatam”, “500 advance”', 'Hears the same monthly bill you see', 'A record she can show for a loan or rent'].map((t) => (
                 <li key={t}><ICheck size={18} /> {t}</li>
               ))}
             </ul>
@@ -172,7 +173,7 @@ export default function Landing() {
 
         <section className="lp-stats">
           {[
-            ['4.75M+', 'domestic workers in India officially — up to 50M by other estimates'],
+            ['4.75M+', 'domestic workers in India officially - up to 50M by other estimates'],
             ['0', 'words a helper has to read or type'],
             ['1', 'sentence to reach the whole household'],
           ].map(([n, t]) => (
@@ -183,9 +184,9 @@ export default function Landing() {
         <section className="lp-ai">
           <div className="lp-ai-art"><ArtConnect style={{ width: '100%', height: 'auto' }} /></div>
           <div>
-            <p className="u-eyebrow">Bring your own AI — or none</p>
-            <h2 className="lp-h2">Works offline. Gets smarter with a key.</h2>
-            <p className="lp-lead" style={{ textAlign: 'left', margin: 0 }}>Paste one key and Unisay recognises it — Claude, Gemini or OpenAI for understanding anything, ElevenLabs for natural voices. It’s tested before saving and stays on your phone.</p>
+            <p className="u-eyebrow">AI built in - and offline too</p>
+            <h2 className="lp-h2">Smart from the first tap.</h2>
+            <p className="lp-lead" style={{ textAlign: 'left', margin: 0 }}>The Android app ships with Claude to understand any sentence and ElevenLabs to read every note aloud in a clear, natural voice. You never paste a key. Offline, the on-phone parser and verified templates still handle everyday English, Tanglish and Hinglish.</p>
           </div>
         </section>
 

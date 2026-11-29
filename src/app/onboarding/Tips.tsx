@@ -14,9 +14,9 @@ export function Tips() {
   const tips: Tip[] = [
     hasPeople
       ? { target: 'talk', title: 'Tap Talk', body: 'Say what’s happening at home. You’ll check every message before it goes.' }
-      : { target: 'add', title: 'Start here', body: 'Add the people who help at home — their job and the language they hear.' },
+      : { target: 'add', title: 'Start here', body: 'Add the people who help at home - their job and the language they hear.' },
     { target: 'tabs', title: 'Hold and slide', body: 'Press the bar and slide your finger to switch between Home, People and Ledger.' },
-    { target: 'side', title: 'Their phone', body: 'See exactly what each helper hears and how they reply — no reading needed.' },
+    { target: 'side', title: 'Their phone', body: 'See exactly what each helper hears and how they reply - no reading needed.' },
   ]
   const [i, setI] = useState(0)
   const [rect, setRect] = useState<DOMRect | null>(null)

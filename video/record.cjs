@@ -10,7 +10,7 @@ const LEAD = 1.0
 const TAIL = 3.0
 // Scene windows (seconds into the narration) found with ffmpeg silencedetect.
 const SCENES = [
-  [0.0, 13.6, 'Every home in India runs on its helpers. The cook. The house help. The milkman. The press-wala. And every instruction — no milk tomorrow, two days leave, extra rotis for guests — is another phone call. Often, in the wrong language.'],
+  [0.0, 13.6, 'Every home in India runs on its helpers. The cook. The house help. The milkman. The press-wala. And every instruction - no milk tomorrow, two days leave, extra rotis for guests - is another phone call. Often, in the wrong language.'],
   [15.78, 28.01, "Many helpers speak Bengali, Odia or Telugu, and many can't read a text message. Things get missed. And at the end of the month, nobody agrees on how many days, how many packets, or how much advance was paid."],
   [30.21, 35.7, 'So I built Unisay. Speak once, and everyone at home hears it in their own language.'],
   [38.11, 58.08, 'I tap Talk, and say it the way I talk at home, in Tanglish. Unisay splits it by person, understands the dates and the amounts, and shows me one card for each person, in Hindi, Telugu, Bengali and Odia. It reads it back before anything goes. If it mishears a name, it asks. And it never guesses money.'],

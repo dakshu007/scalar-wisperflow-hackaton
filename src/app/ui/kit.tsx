@@ -167,7 +167,7 @@ export function PlayButton({ text, lang, audio, soft, size = 40, onPlayed }: { t
       onClick={async (e) => {
         e.stopPropagation()
         const r = await toggle(text, lang, audio)
-        if (r.fallback && lang !== 'en') toast('No voice for this language on this phone — played in Hindi.')
+        if (r.fallback && lang !== 'en') toast('No voice for this language on this phone - played in Hindi.')
         onPlayed?.()
       }}
     >
