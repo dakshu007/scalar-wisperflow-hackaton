@@ -1,37 +1,39 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Route, Routes, Navigate, Outlet } from 'react-router-dom'
-import './styles.css'
-import './workspace.css'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Capacitor } from '@capacitor/core'
-import Assistant, { Tasks, Studio } from './pages/Assistant'
-import { ToastProvider } from './components/ui'
+import './styles.css'
+import './app/app.css'
+import { AppRoot, Shell } from './app/shell/Shell'
+import { Toasts } from './app/ui/kit'
+import Home from './app/screens/Home'
+import People from './app/screens/People'
+import Ledger from './app/screens/Ledger'
+import HelperPhone from './app/screens/HelperPhone'
 import Landing from './pages/Landing'
-import Home from './pages/Home'
-import Hisaab from './pages/Hisaab'
-import Helpers from './pages/Helpers'
-import HelperPhone from './pages/HelperPhone'
 import Stage from './pages/Stage'
+
+const app = (node: JSX.Element) => <AppRoot><Toasts>{node}</Toasts></AppRoot>
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-      <ToastProvider>
-        <Routes>
-          <Route path="/" element={Capacitor.isNativePlatform() ? <Navigate to="/app" replace /> : <Landing />} />
-          <Route path="/app" element={<div className="ghar-app"><Outlet /></div>}>
-            <Route index element={<Assistant />} />
-            <Route path="household" element={<Home />} />
-            <Route path="tasks" element={<Tasks />} />
-            <Route path="studio" element={<Studio />} />
-            <Route path="hisaab" element={<Hisaab />} />
-            <Route path="helpers" element={<Helpers />} />
-          </Route>
-          <Route path="/h/:id" element={<div className="ghar-app"><HelperPhone /></div>} />
-          <Route path="/stage" element={<Stage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </ToastProvider>
+      <Routes>
+        <Route path="/" element={Capacitor.isNativePlatform() ? <Navigate to="/app" replace /> : <Landing />} />
+        <Route path="/app" element={app(<Shell />)}>
+          <Route index element={<Home />} />
+          <Route path="people" element={<People />} />
+          <Route path="ledger" element={<Ledger />} />
+          {/* Older links keep working. */}
+          <Route path="household" element={<Navigate to="/app" replace />} />
+          <Route path="hisaab" element={<Navigate to="/app/ledger" replace />} />
+          <Route path="helpers" element={<Navigate to="/app/people" replace />} />
+          <Route path="*" element={<Navigate to="/app" replace />} />
+        </Route>
+        <Route path="/h/:id" element={app(<HelperPhone />)} />
+        <Route path="/stage" element={<Stage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </BrowserRouter>
   </StrictMode>,
 )

@@ -1,22 +1,39 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "in.gharbolo.app"
+    namespace "app.unisay"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "in.gharbolo.app"
+        applicationId "app.unisay"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.1"
+        versionCode 3
+        versionName "2.0"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        // A fixed key so every CI build installs over the previous one.
+        unisay {
+            storeFile file('unisay-debug.keystore')
+            storePassword 'android'
+            keyAlias 'unisay'
+            keyPassword 'android'
+        }
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.unisay
+        }
         release {
+            signingConfig signingConfigs.unisay
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

@@ -1,11 +1,21 @@
-import type { CapacitorConfig } from '@capacitor/cli';
+import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: 'in.gharbolo.app',
-  appName: 'GharBolo',
+  appId: 'app.unisay',
+  appName: 'Unisay',
   webDir: 'dist',
   loggingBehavior: 'none',
-  android: { webContentsDebuggingEnabled: false, backgroundColor: '#0C0C0D', adjustMarginsForEdgeToEdge: 'force' }
-};
+  android: {
+    webContentsDebuggingEnabled: false,
+    backgroundColor: '#F4F3EF',
+    adjustMarginsForEdgeToEdge: 'force',
+  },
+  plugins: {
+    LocalNotifications: {
+      smallIcon: 'ic_stat_unisay',
+      iconColor: '#1E7A5C',
+    },
+  },
+}
 
-export default config;
+export default config

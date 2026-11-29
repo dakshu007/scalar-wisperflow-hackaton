@@ -1,0 +1,244 @@
+/**
+ * Check before sending: one card per person, in their language, read back aloud.
+ * Nothing goes out while a question is open, and money is never guessed.
+ */
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { CircleAlert, Mic, Pencil, Send, Trash2 } from 'lucide-react'
+import type { Action, Clarification, Draft, Helper } from '../../lib/types'
+import { LANGS, ROLES, composeMessage, langStyle } from '../../lib/i18n'
+import { describeDates } from '../../lib/dates'
+import { findNumber } from '../../lib/numbers'
+import { listenForYesNo } from '../../lib/speech'
+import { translateText } from '../../lib/ai'
+import { useStore } from '../../lib/store'
+import { haptic } from '../../lib/native'
+import { play, stopPlayback } from '../../lib/voice'
+import { Avatar, PlayButton, Sheet } from '../ui/kit'
+
+type SetList<T> = (v: T[] | ((v: T[]) => T[])) => void
+
+function shortSummary(d: Draft, h: Helper) {
+  const parts = d.actions.map((a: Action) => {
+    const dt = describeDates(a.dates)
+    switch (a.type) {
+      case 'leave': return `${a.paid === false ? 'unpaid ' : ''}leave ${dt}`
+      case 'pause': return h.role === 'milkman' ? `no milk ${dt}` : h.role === 'paper' ? `no paper ${dt}` : `no need to come ${dt}`
+      case 'extra': return `${a.qty} extra ${dt}`
+      case 'count': return `${a.qty} clothes`
+      case 'advance': return `${a.amount} rupees advance`
+      case 'note': return a.noteKey === 'only_iron' ? `only ${a.item}` : 'a note'
+    }
+  })
+  return `${h.name}, ${parts.join(', ')}`
+}
+
+function summarySpeech(drafts: Draft[], helpers: Helper[]) {
+  const lines = drafts.map((d) => shortSummary(d, helpers.find((h) => h.id === d.helperId)!))
+  return `${drafts.length === 1 ? 'One message' : `${drafts.length} messages`}. ${lines.join('. ')}. Say yes to send.`
+}
+
+/** Numbers and days are highlighted so a misheard one stands out. */
+function Highlight({ text }: { text: string }) {
+  const parts = text.split(/(₹?\d[\d,]*|\b(?:today|tomorrow|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b)/g)
+  return <>{parts.map((p, i) => (i % 2 ? <mark key={i} className="u-hl">{p}</mark> : <span key={i}>{p}</span>))}</>
+}
+
+export function ReviewSheet({ open, said, drafts, setDrafts, clarifications, setClarifications, onSend, onAgain, onClose }: {
+  open: boolean
+  said: string
+  drafts: Draft[]
+  setDrafts: SetList<Draft>
+  clarifications: Clarification[]
+  setClarifications: SetList<Clarification>
+  onSend: () => void
+  onAgain: () => void
+  onClose: () => void
+}) {
+  const helpers = useStore((s) => s.helpers)
+  const [editing, setEditing] = useState<string | null>(null)
+  const [editText, setEditText] = useState('')
+  const [amount, setAmount] = useState('')
+  const [voiceState, setVoiceState] = useState<'idle' | 'speaking' | 'awaiting'>('idle')
+  const H = (id: string) => helpers.find((h) => h.id === id)!
+  const blocking = clarifications.length > 0
+  const languages = new Set(drafts.map((d) => H(d.helperId)?.lang)).size
+
+  // Read back, then listen for “yes / seri / haan” or “no / venaam”.
+  const latest = useRef({ drafts, clarifications, helpers, onSend, onAgain })
+  latest.current = { drafts, clarifications, helpers, onSend, onAgain }
+  const spokeFor = useRef('')
+  const cancelListen = useRef<() => void>(() => {})
+  const key = open && drafts.length ? drafts.map((d) => d.helperId + d.en).join('|') + '#' + clarifications.length : ''
+  useEffect(() => {
+    if (!key || spokeFor.current === key) return
+    spokeFor.current = key
+    cancelListen.current()
+    const { drafts: ds, clarifications: cs, helpers: hs } = latest.current
+    const question = cs[0]
+    setVoiceState('speaking')
+    void play(question ? `One question before I send. ${question.text.replace(/[“”]/g, '')}` : summarySpeech(ds, hs), 'en', { device: true }).then(() => {
+      if (question || spokeFor.current !== key) return setVoiceState('idle')
+      setVoiceState('awaiting')
+      const l = listenForYesNo(7000)
+      cancelListen.current = l.cancel
+      void l.promise.then((v) => {
+        setVoiceState('idle')
+        if (spokeFor.current !== key) return
+        if (v === 'yes') latest.current.onSend()
+        else if (v === 'no') latest.current.onAgain()
+      })
+    })
+  }, [key])
+
+  useEffect(() => {
+    if (open) return
+    spokeFor.current = ''
+    cancelListen.current()
+    stopPlayback()
+    setVoiceState('idle')
+    setEditing(null)
+  }, [open])
+
+  const resolveWho = (c: Extract<Clarification, { kind: 'who' }>, helperId: string | null) => {
+    haptic('light')
+    setClarifications((cs) => cs.filter((x) => x.id !== c.id))
+    if (c.guessId && helperId === null) return setDrafts((ds) => ds.filter((d) => d.helperId !== c.guessId))
+    if (c.guessId && helperId === c.guessId) return setDrafts((ds) => ds.map((d) => (d.helperId === c.guessId ? { ...d, confidence: 0.95 } : d)))
+    if (helperId && c.actions.length) {
+      const h = H(helperId)
+      const en = `${h.name}, ${c.segment}`
+      setDrafts((ds) => ds.some((d) => d.helperId === helperId)
+        ? ds.map((d) => (d.helperId === helperId ? { ...d, actions: [...d.actions, ...c.actions], en: `${d.en} ${c.segment}` } : d))
+        : [...ds, { helperId, actions: c.actions, en, native: '', confidence: 0.9, translated: 'none' }])
+      void translateText(en, h.lang).then((t) => t && setDrafts((ds) => ds.map((d) => (d.helperId === helperId && !d.native ? { ...d, native: t.text, translated: t.via } : d))))
+    }
+  }
+
+  const resolveAmount = (c: Extract<Clarification, { kind: 'amount' }>, value: number) => {
+    haptic('light')
+    const h = H(c.helperId)
+    const action: Action = { type: 'advance', dates: c.dates, amount: value }
+    setDrafts((ds) => {
+      const has = ds.find((d) => d.helperId === h.id)
+      if (has) {
+        const actions = [...has.actions, action]
+        return ds.map((d) => (d.helperId === h.id ? { ...d, actions, en: composeMessage(h, actions, 'en'), native: d.translated === 'ai' ? d.native : composeMessage(h, actions, h.lang) } : d))
+      }
+      return [...ds, { helperId: h.id, actions: [action], en: composeMessage(h, [action], 'en'), native: composeMessage(h, [action], h.lang), confidence: 0.95, translated: 'template' }]
+    })
+    setClarifications((cs) => cs.filter((x) => x.id !== c.id))
+    setAmount('')
+  }
+
+  const saveEdit = async (d: Draft) => {
+    const h = H(d.helperId)
+    setEditing(null)
+    setDrafts((ds) => ds.map((x) => (x.helperId === d.helperId ? { ...x, en: editText, native: '', translated: 'none' } : x)))
+    const t = await translateText(editText, h.lang)
+    setDrafts((ds) => ds.map((x) => (x.helperId === d.helperId ? { ...x, native: t?.text ?? '', translated: t?.via ?? 'none' } : x)))
+  }
+
+  return (
+    <Sheet open={open} onClose={onClose} label="Review messages" title="Review">
+      {said && <p className="u-bubble me" style={{ marginBottom: 14 }}>{said}</p>}
+      <p className="u-eyebrow" style={{ margin: '0 4px 12px' }}>
+        {drafts.length ? `${drafts.length} ${drafts.length === 1 ? 'message' : 'messages'} · ${languages} ${languages === 1 ? 'language' : 'languages'}` : 'Nothing to send yet'}
+      </p>
+
+      <AnimatePresence initial={false}>
+        {clarifications.map((c) => (
+          <motion.div key={c.id} className="u-ask" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0, padding: 0 }}>
+            <p><CircleAlert size={18} style={{ flexShrink: 0, marginTop: 2 }} /> {c.text}</p>
+            {c.kind === 'who' && c.guessId && (
+              <div className="u-row" style={{ gap: 8 }}>
+                <button className="u-btn primary" style={{ height: 44 }} onClick={() => resolveWho(c, c.guessId!)}>Yes, {H(c.guessId)?.name}</button>
+                <button className="u-btn ghost" style={{ height: 44 }} onClick={() => resolveWho(c, null)}>No, remove</button>
+              </div>
+            )}
+            {c.kind === 'who' && !c.guessId && (
+              <div className="u-quick" style={{ flexWrap: 'wrap', margin: 0 }}>
+                {helpers.map((h) => (
+                  <button key={h.id} className="u-chip" onClick={() => resolveWho(c, h.id)}><Avatar helper={h} size={24} /> {h.name}</button>
+                ))}
+                <button className="u-chip" onClick={() => resolveWho(c, null)}>Skip</button>
+              </div>
+            )}
+            {c.kind === 'amount' && (
+              <>
+                <div className="u-quick" style={{ flexWrap: 'wrap', margin: '0 0 10px' }}>
+                  {[200, 500, 1000].map((v) => <button key={v} className="u-chip" onClick={() => resolveAmount(c, v)}>₹{v}</button>)}
+                </div>
+                <form className="u-paste" style={{ height: 52 }} onSubmit={(e) => { e.preventDefault(); const n = findNumber(amount); if (n) resolveAmount(c, n) }}>
+                  <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="text" placeholder="Amount, e.g. 750 or dhai sau" aria-label="Advance amount" style={{ paddingLeft: 10 }} />
+                  <button className="u-btn primary" style={{ height: 40 }}>Set</button>
+                </form>
+              </>
+            )}
+          </motion.div>
+        ))}
+      </AnimatePresence>
+
+      {drafts.map((d, i) => {
+        const h = H(d.helperId)
+        if (!h) return null
+        return (
+          <motion.article key={d.helperId} className="u-review-card" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07, type: 'spring', stiffness: 300, damping: 28 }}>
+            <div className="u-review-head">
+              <Avatar helper={h} size={42} />
+              <div style={{ flex: 1, lineHeight: 1.2 }}>
+                <div style={{ fontWeight: 500, fontSize: 17 }}>{h.name}</div>
+                <div className="u-muted" style={{ fontSize: 13.5 }}>{ROLES[h.role].label} · hears {LANGS[h.lang].native}</div>
+              </div>
+              {d.confidence < 0.7 && <span className="u-pill off">Unsure</span>}
+              <button className="u-icon-btn" style={{ width: 40, height: 40 }} aria-label={`Edit message to ${h.name}`} onClick={() => { haptic('tick'); setEditing(editing === d.helperId ? null : d.helperId); setEditText(d.en) }}><Pencil size={17} /></button>
+              <button className="u-icon-btn" style={{ width: 40, height: 40 }} aria-label={`Remove ${h.name}`} onClick={() => { haptic('light'); setDrafts((ds) => ds.filter((x) => x.helperId !== d.helperId)) }}><Trash2 size={17} /></button>
+            </div>
+            <div className="u-review-body">
+              {editing === d.helperId ? (
+                <form onSubmit={(e) => { e.preventDefault(); void saveEdit(d) }}>
+                  <label className="u-field"><textarea rows={3} value={editText} onChange={(e) => setEditText(e.target.value)} autoFocus aria-label="Message" /></label>
+                  <div className="u-row" style={{ marginTop: 10, gap: 8 }}>
+                    <button className="u-btn primary" style={{ height: 44 }}>Save & translate</button>
+                    <button type="button" className="u-btn ghost" style={{ height: 44 }} onClick={() => setEditing(null)}>Cancel</button>
+                  </div>
+                </form>
+              ) : (
+                <div style={{ fontSize: 16, color: 'var(--text-2)' }}><Highlight text={d.en} /></div>
+              )}
+              <div className="u-native">
+                {d.native ? (
+                  <>
+                    <PlayButton text={d.native} lang={h.lang} />
+                    <p style={langStyle(h.lang)}>{d.native}</p>
+                  </>
+                ) : (
+                  <p className="u-muted" style={{ fontSize: 14 }}>No translation offline for this sentence. Connect AI on Home to translate anything — {h.name} hears it in English for now.</p>
+                )}
+              </div>
+            </div>
+          </motion.article>
+        )
+      })}
+
+      {!drafts.length && !clarifications.length && (
+        <div style={{ textAlign: 'center', padding: '20px 10px' }}>
+          <p style={{ fontSize: 20, margin: 0 }}>I couldn’t tell who that was for.</p>
+          <p className="u-muted">Mention a name or a job — “Sunita”, “milk”, “press”.</p>
+        </div>
+      )}
+
+      <div className="u-sticky-actions">
+        <div style={{ flex: 1, fontSize: 13.5, color: 'var(--muted)' }} role="status">
+          {voiceState === 'speaking' && 'Reading it back…'}
+          {voiceState === 'awaiting' && <>Say <b style={{ color: 'var(--text)' }}>“yes”</b>, <b style={{ color: 'var(--text)' }}>“seri”</b> or <b style={{ color: 'var(--text)' }}>“haan”</b></>}
+          {voiceState === 'idle' && blocking && 'Answer the question first'}
+        </div>
+        <button className="u-btn ghost" style={{ height: 50, padding: '0 16px' }} onClick={() => { haptic('light'); onAgain() }} aria-label="Say it again"><Mic size={18} /></button>
+        <button className="u-btn primary" disabled={blocking || !drafts.length} onClick={onSend}>
+          <Send size={17} /> Send{drafts.length ? ` to ${drafts.length}` : ''}
+        </button>
+      </div>
+    </Sheet>
+  )
+}

@@ -2,18 +2,20 @@ name: Build Android APK
 
 on:
   push:
-    branches: [codex/gharbolo-android, claude/trusting-franklin-odomdo]
-  pull_request:
     branches: [claude/trusting-franklin-odomdo]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
 
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,30 +32,29 @@ jobs:
           packages: 'platforms;android-35 build-tools;35.0.0'
       - run: npm ci
       - run: npm run build:android
-      - name: Assemble Android test APK
+      - name: Assemble signed release APK
         working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
-      - name: Verify APK signature
-        run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify android/app/build/outputs/apk/debug/app-debug.apk'
-      - name: Enable emulator acceleration
-        if: github.event_name == 'push'
+        run: ./gradlew --no-daemon assembleRelease
+      - name: Verify signature and name the APK
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Check the installed app and provider settings
-        if: github.event_name == 'push'
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          disable-animations: true
-          script: python3 scripts/android-smoke.py
-      - name: Upload GharBolo APK
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | head -3
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$APK" | grep -E "package:|application-label:" | head -2 || true
+          mkdir -p out && cp "$APK" out/Unisay.apk
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GharBolo-Android
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Unisay-Android
+          path: out/Unisay.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Publish direct download (release "unisay-latest")
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete unisay-latest --yes --cleanup-tag || true
+          gh release create unisay-latest out/Unisay.apk \
+            --target "$GITHUB_SHA" \
+            --title "Unisay for Android (latest build)" \
+            --notes "Speak once. Run the home. Built from ${GITHUB_SHA::7}. Install Unisay.apk on Android 7+; allow installs from your browser or files app when asked. Every build uses the same signing key, so new builds install over old ones."

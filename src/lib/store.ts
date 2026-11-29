@@ -2,8 +2,8 @@ import { useSyncExternalStore } from 'react'
 import type { State } from './types'
 import { seedState } from './seed'
 
-const KEY = 'gharbolo:v1'
-const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('gharbolo') : null
+const KEY = 'unisay:v1'
+const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('unisay') : null
 
 function load(): State {
   try {

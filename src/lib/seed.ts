@@ -46,6 +46,8 @@ function seedMessages(): Message[] {
   return [
     {
       id: 'seed-m1',
+      batchId: 'seed-b1',
+      said: 'Ramesh bhaiya, kal ek packet extra doodh dena.',
       helperId: 'ramesh',
       from: 'employer',
       createdAt: at(19, 42),
@@ -82,8 +84,6 @@ export function seedState(): State {
     ],
     settings: {
       employerName: 'Dakshesh',
-      geminiKey: '',
-      model: 'gemini-2.5-flash',
       upiId: '',
       recogLang: 'en-IN',
     },

@@ -1,0 +1,93 @@
+/** Settings: profile, AI, speaking language, appearance, feel and data. */
+import { Bell, Moon, RotateCcw, Vibrate } from 'lucide-react'
+import { resetState, setState, useStore } from '../../lib/store'
+import type { Settings } from '../../lib/types'
+import { setPrefs, usePrefs, type ThemeChoice } from '../../lib/prefs'
+import { ensureNotificationPermission, haptic, isNative } from '../../lib/native'
+import { Segmented, Sheet, Switch, useToast } from '../ui/kit'
+import { ConnectRows } from './ConnectAI'
+
+export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const settings = useStore((s) => s.settings)
+  const helpers = useStore((s) => s.helpers.length)
+  const prefs = usePrefs()
+  const toast = useToast()
+  const set = (patch: Partial<Settings>) => setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }))
+
+  return (
+    <Sheet open={open} onClose={onClose} label="Settings" title="Settings" action={<button className="u-done" onClick={onClose}>Done</button>}>
+      <p className="u-group-label">You</p>
+      <div className="u-list">
+        <div className="u-item" style={{ cursor: 'default' }}>
+          <span className="u-avatar-btn" style={{ boxShadow: 'none', flexShrink: 0 }}>{(settings.employerName.trim()[0] ?? 'U').toUpperCase()}</span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <input
+              aria-label="Your name"
+              value={settings.employerName}
+              onChange={(e) => set({ employerName: e.target.value })}
+              placeholder="Your name"
+              style={{ width: '100%', border: 0, outline: 'none', background: 'transparent', fontSize: 18, fontWeight: 500 }}
+            />
+            <small>Household · {helpers} {helpers === 1 ? 'person' : 'people'}</small>
+          </div>
+        </div>
+      </div>
+
+      <p className="u-group-label">AI</p>
+      <ConnectRows />
+
+      <p className="u-group-label">I mostly speak</p>
+      <Segmented
+        label="Speaking language"
+        value={settings.recogLang}
+        onChange={(v) => set({ recogLang: v })}
+        options={[{ value: 'en-IN', label: 'English mix' }, { value: 'ta-IN', label: 'தமிழ்' }, { value: 'hi-IN', label: 'हिन्दी' }]}
+      />
+      <p className="u-muted" style={{ fontSize: 13, margin: '8px 6px 0' }}>“English mix” understands Tanglish and Hinglish best.</p>
+
+      <p className="u-group-label">Appearance</p>
+      <Segmented<ThemeChoice>
+        label="Theme"
+        value={prefs.theme}
+        onChange={(v) => setPrefs({ theme: v })}
+        options={[{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]}
+      />
+
+      <p className="u-group-label">Feel</p>
+      <div className="u-list">
+        <div className="u-item" style={{ cursor: 'default' }}>
+          <Vibrate size={22} />
+          <span style={{ flex: 1 }}>Haptics<small>A gentle tap on every touch</small></span>
+          <Switch label="Haptics" checked={prefs.haptics} onChange={(v) => { setPrefs({ haptics: v }); if (v) haptic('medium') }} />
+        </div>
+        <div className="u-item" style={{ cursor: 'default' }}>
+          <Bell size={22} />
+          <span style={{ flex: 1 }}>Notifications<small>When a helper replies</small></span>
+          <Switch label="Notifications" checked={prefs.notifications} onChange={async (v) => {
+            setPrefs({ notifications: v })
+            if (v && isNative && !(await ensureNotificationPermission())) {
+              toast('Allow notifications for Unisay in Android settings.')
+            }
+          }} />
+        </div>
+      </div>
+
+      <p className="u-group-label">Data</p>
+      <div className="u-list">
+        <button className="u-item" onClick={() => {
+          if (!confirm('Reset all household data to the demo?')) return
+          resetState()
+          haptic('medium')
+          toast('Demo household restored.')
+        }}>
+          <RotateCcw size={22} />
+          <span style={{ flex: 1 }}>Reset demo household<small>Everything stays on this phone</small></span>
+        </button>
+      </div>
+
+      <p className="u-muted" style={{ textAlign: 'center', fontSize: 13, margin: '24px 0 4px', display: 'flex', justifyContent: 'center', gap: 6, alignItems: 'center' }}>
+        <Moon size={13} /> Unisay 2.0 · Speak once. Run the home.
+      </p>
+    </Sheet>
+  )
+}

@@ -31,9 +31,9 @@ jobs:
           curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 1 http://localhost:8080/ --output /dev/null
       - name: Review and send a household note without provider keys
         run: |
-          python3 -m venv "$RUNNER_TEMP/gharbolo-check"
-          "$RUNNER_TEMP/gharbolo-check/bin/pip" install playwright==1.55.0
-          "$RUNNER_TEMP/gharbolo-check/bin/python" scripts/check-submission.py http://localhost:8080/ "$(command -v google-chrome)"
+          python3 -m venv "$RUNNER_TEMP/unisay-check"
+          "$RUNNER_TEMP/unisay-check/bin/pip" install playwright==1.55.0
+          "$RUNNER_TEMP/unisay-check/bin/python" scripts/check-submission.py http://localhost:8080/ "$(command -v google-chrome)"
       - name: Stop the submission container
         if: always()
         run: docker compose -f docker-compose.yml down

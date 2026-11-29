@@ -109,5 +109,5 @@ export function todayStatus(h: Helper, ledger: LedgerEntry[]): { label: string; 
 
 export function upiLink(h: Helper, amount: number, payeeName = h.name) {
   const pa = h.upi || 'helper@upi'
-  return `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent('GharBolo monthly hisaab')}`
+  return `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent('Unisay monthly bill')}`
 }

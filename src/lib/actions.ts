@@ -4,6 +4,7 @@ import { getState, setState, uid } from './store'
 import { iso, today } from './dates'
 import { billSentence } from './i18n'
 import { computeBill } from './ledger'
+import { notify } from './native'
 
 function entriesFor(helperId: string, actions: Action[], source: LedgerEntry['source']): LedgerEntry[] {
   const out: LedgerEntry[] = []
@@ -23,9 +24,10 @@ function entriesFor(helperId: string, actions: Action[], source: LedgerEntry['so
 }
 
 /** Send all confirmed drafts. Returns ids so the caller can offer an undo. */
-export function sendDrafts(drafts: Draft[]) {
+export function sendDrafts(drafts: Draft[], said?: string) {
   const now = Date.now()
   const s = getState()
+  const batchId = uid()
   const msgs: Message[] = drafts.map((d, i) => {
     const h = s.helpers.find((x) => x.id === d.helperId)!
     return {
@@ -39,6 +41,8 @@ export function sendDrafts(drafts: Draft[]) {
       actions: d.actions,
       translated: d.translated,
       kind: 'instruction',
+      batchId,
+      ...(i === 0 && said ? { said } : {}),
     }
   })
   const entries = drafts.flatMap((d) => entriesFor(d.helperId, d.actions, 'voice'))
@@ -57,6 +61,8 @@ export function undoSend(ids: { messageIds: string[]; entryIds: string[] }) {
 export function addReply(msg: Omit<Message, 'id' | 'createdAt' | 'from' | 'kind'>) {
   const m: Message = { ...msg, id: uid(), createdAt: Date.now(), from: 'helper', kind: 'reply' }
   setState((st) => ({ ...st, messages: [...st.messages, m] }))
+  const name = getState().helpers.find((h) => h.id === m.helperId)?.name ?? 'A helper'
+  void notify(`${name} replied`, m.translated === 'none' ? 'Voice reply — tap to listen.' : m.en)
   return m
 }
 

@@ -4,11 +4,11 @@ import { addDays, fromIso, iso, isContiguous, today } from './dates'
 
 export const LANGS: Record<Lang, { name: string; native: string; bcp: string; font: string }> = {
   en: { name: 'English', native: 'English', bcp: 'en-IN', font: '' },
-  hi: { name: 'Hindi', native: 'हिन्दी', bcp: 'hi-IN', font: "'Noto Sans Devanagari'" },
-  bn: { name: 'Bengali', native: 'বাংলা', bcp: 'bn-IN', font: "'Noto Sans Bengali'" },
-  or: { name: 'Odia', native: 'ଓଡ଼ିଆ', bcp: 'or-IN', font: "'Noto Sans Oriya'" },
-  ta: { name: 'Tamil', native: 'தமிழ்', bcp: 'ta-IN', font: "'Noto Sans Tamil'" },
-  te: { name: 'Telugu', native: 'తెలుగు', bcp: 'te-IN', font: "'Noto Sans Telugu'" },
+  hi: { name: 'Hindi', native: 'हिन्दी', bcp: 'hi-IN', font: "'Noto Sans Devanagari Variable', 'Noto Sans Devanagari'" },
+  bn: { name: 'Bengali', native: 'বাংলা', bcp: 'bn-IN', font: "'Noto Sans Bengali Variable', 'Noto Sans Bengali'" },
+  or: { name: 'Odia', native: 'ଓଡ଼ିଆ', bcp: 'or-IN', font: "'Noto Sans Oriya Variable', 'Noto Sans Oriya'" },
+  ta: { name: 'Tamil', native: 'தமிழ்', bcp: 'ta-IN', font: "'Noto Sans Tamil Variable', 'Noto Sans Tamil'" },
+  te: { name: 'Telugu', native: 'తెలుగు', bcp: 'te-IN', font: "'Noto Sans Telugu Variable', 'Noto Sans Telugu'" },
 }
 
 export const ROLES: Record<Role, { label: string; emoji: string }> = {
@@ -233,5 +233,5 @@ export function billSentence(h: Helper, lang: Lang, work: number, advance: numbe
 }
 
 export function langStyle(lang: Lang): CSSProperties {
-  return LANGS[lang].font ? { fontFamily: `${LANGS[lang].font}, var(--font-sans)` } : {}
+  return LANGS[lang].font ? { fontFamily: `'Google Sans Variable', ${LANGS[lang].font}, var(--font, sans-serif)` } : {}
 }

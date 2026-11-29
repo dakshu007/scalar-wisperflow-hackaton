@@ -71,6 +71,10 @@ export interface Message {
   translated?: 'ai' | 'template' | 'free' | 'none' | 'preset'
   heard?: boolean
   kind?: 'instruction' | 'bill' | 'reply'
+  /** Messages created from one spoken instruction share a batch. */
+  batchId?: string
+  /** What the employer actually said, kept on the first message of a batch. */
+  said?: string
 }
 
 export interface ShoppingItem {
@@ -83,8 +87,6 @@ export interface ShoppingItem {
 
 export interface Settings {
   employerName: string
-  geminiKey: string
-  model: string
   upiId: string
   recogLang: 'en-IN' | 'hi-IN' | 'ta-IN'
 }

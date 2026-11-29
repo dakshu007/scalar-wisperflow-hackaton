@@ -1,11 +1,11 @@
-/** Structured Claude/Gemini requests and the keyless translation fallback. */
-import type { Action, Chip, Clarification, Draft, Helper, Lang, Settings } from './types'
+/** Household understanding: AI brain when connected, keyless translation fallback otherwise. */
+import type { Action, Chip, Clarification, Draft, Helper, Lang } from './types'
 import { iso, today, WEEKDAYS_EN } from './dates'
 import { LANGS, canTemplate, composeMessage } from './i18n'
 import { uid } from './store'
-import { assistantRequest, connectionConfigured } from './assistant'
+import { askJSON, hasBrain } from './brain'
 
-const SYSTEM = `You are the brain of GharBolo, a voice app an Indian household uses to instruct its daily helpers (cook, maid, milkman, newspaper vendor, press-wala, driver).
+const SYSTEM = `You are the brain of Unisay, a voice app a household uses to instruct its daily helpers (cook, maid, milkman, newspaper vendor, press-wala, driver).
 The employer speaks casually and often mixes Indian languages with English (Tanglish, Hinglish, Kanglish). Speech recognition may mishear words. Understand the meaning, not the exact words. Keep Indian words like paal, doodh, roti, akka, didi when natural.
 Rules:
 - Split the instruction into one entry per helper it concerns. A sentence can concern several helpers.
@@ -26,37 +26,7 @@ interface AIItem {
 }
 interface AIClar { kind: 'who' | 'amount'; text: string; helperId?: string; guessId?: string }
 
-async function structuredReply(settings: Settings, prompt: string, schemaHint: string) {
-  if (connectionConfigured()) {
-    try {
-      const { text } = await assistantRequest<{ text: string }>('chat', {
-        mode: 'household',
-        messages: [{ role: 'user', content: `${SYSTEM}\n\n${prompt}\n\nReturn only JSON matching: ${schemaHint}` }],
-      })
-      return JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''))
-    } catch (error) {
-      if (!settings.geminiKey.trim()) throw error
-    }
-  }
-
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.model || 'gemini-2.5-flash')}:generateContent?key=${encodeURIComponent(settings.geminiKey)}`
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM }] },
-      contents: [{ role: 'user', parts: [{ text: `${prompt}\n\nRespond ONLY with JSON matching: ${schemaHint}` }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
-    }),
-    signal: AbortSignal.timeout(30_000),
-  })
-  if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`)
-  const data = await res.json()
-  const text: string = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('') ?? ''
-  return JSON.parse(text.replace(/^```json\s*|```$/g, ''))
-}
-
-export async function parseWithAI(transcript: string, helpers: Helper[], settings: Settings): Promise<{ drafts: Draft[]; clarifications: Clarification[] }> {
+export async function parseWithAI(transcript: string, helpers: Helper[]): Promise<{ drafts: Draft[]; clarifications: Clarification[] }> {
   if (!helpers.length) return { drafts: [], clarifications: [] }
   const t = today()
   const helperList = helpers.map((h) => `- id "${h.id}": ${h.name}, ${h.role}, speaks ${LANGS[h.lang].name} (${h.lang})`).join('\n')
@@ -66,7 +36,7 @@ ${helperList}
 
 Employer said (raw speech transcript): """${transcript}"""`
   const schema = `{"items":[{"helperId":string,"confidence":number,"actions":[{"type":"leave|pause|extra|count|advance|note","dates":[ "YYYY-MM-DD" ],"qty"?:number,"amount"?:number,"paid"?:boolean,"item"?:string,"noteText"?:string}],"en":string,"native":string}],"clarifications":[{"kind":"who|amount","text":string,"helperId"?:string,"guessId"?:string}]}`
-  const out = (await structuredReply(settings, prompt, schema)) as { items: AIItem[]; clarifications?: AIClar[] }
+  const out = await askJSON<{ items: AIItem[]; clarifications?: AIClar[] }>(SYSTEM, `${prompt}\n\nJSON shape: ${schema}`)
   const drafts: Draft[] = (out.items || [])
     .filter((i) => helpers.some((h) => h.id === i.helperId))
     .map((i) => {
@@ -91,7 +61,7 @@ Employer said (raw speech transcript): """${transcript}"""`
   return { drafts, clarifications }
 }
 
-export async function understandReply(text: string, helper: Helper, settings: Settings): Promise<{ en: string; chips: Chip[] }> {
+export async function understandReply(text: string, helper: Helper): Promise<{ en: string; chips: Chip[] }> {
   const prompt = `A ${helper.role} named ${helper.name} replied by voice in ${LANGS[helper.lang].name}. Transcript: """${text}"""
 Translate it to natural English for the employer and extract any requests:
 - shopping: something in the house is finished/needed (item = short English name)
@@ -100,7 +70,7 @@ Translate it to natural English for the employer and extract any requests:
 - count: number of clothes taken for ironing (qty)
 - rate: new price per unit (amount)`
   const schema = `{"en":string,"chips":[{"kind":"shopping|advance|leave|count|rate","label":string,"item"?:string,"amount"?:number,"qty"?:number,"dates"?:string[]}]}`
-  const out = await structuredReply(settings, prompt, schema)
+  const out = await askJSON<{ en: string; chips?: Chip[] }>(SYSTEM, `${prompt}\n\nJSON shape: ${schema}`)
   return { en: out.en, chips: (out.chips || []).map((c: Chip) => ({ ...c, id: uid() })) }
 }
 
@@ -118,14 +88,14 @@ export async function freeTranslate(text: string, from: Lang, to: Lang): Promise
   }
 }
 
-export const hasAI = (s: Settings) => connectionConfigured() || s.geminiKey.trim().length > 10
+export const hasAI = () => hasBrain()
 
 /** Translate a short English instruction into the helper's language (AI if available, else free API). */
-export async function translateText(text: string, to: Lang, settings: Settings): Promise<{ text: string; via: 'ai' | 'free' } | null> {
+export async function translateText(text: string, to: Lang): Promise<{ text: string; via: 'ai' | 'free' } | null> {
   if (to === 'en') return { text, via: 'free' }
-  if (hasAI(settings)) {
+  if (hasAI()) {
     try {
-      const out = await structuredReply(settings, `Translate this instruction for a household helper into ${LANGS[to].name}, in its native script, simple spoken style: """${text}"""`, `{"text":string}`)
+      const out = await askJSON<{ text: string }>(SYSTEM, `Translate this instruction for a household helper into ${LANGS[to].name}, in its native script, simple spoken style: """${text}"""\n\nJSON shape: {"text":string}`)
       if (out?.text) return { text: out.text, via: 'ai' }
     } catch {
       /* fall back */

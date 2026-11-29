@@ -1,0 +1,35 @@
+/** Per-device preferences: theme, haptics and notifications. */
+import { useSyncExternalStore } from 'react'
+
+export type ThemeChoice = 'system' | 'light' | 'dark'
+export interface Prefs { theme: ThemeChoice; haptics: boolean; notifications: boolean }
+
+const STORE = 'unisay:prefs'
+const DEFAULTS: Prefs = { theme: 'system', haptics: true, notifications: true }
+let prefs: Prefs = read()
+const listeners = new Set<() => void>()
+
+function read(): Prefs {
+  try {
+    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(STORE) ?? '{}') }
+  } catch {
+    return DEFAULTS
+  }
+}
+
+export const getPrefs = () => prefs
+
+export function setPrefs(patch: Partial<Prefs>) {
+  prefs = { ...prefs, ...patch }
+  try { localStorage.setItem(STORE, JSON.stringify(prefs)) } catch { /* private mode */ }
+  listeners.forEach((l) => l())
+}
+
+export function usePrefs() {
+  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => prefs)
+}
+
+export function subscribePrefs(l: () => void) {
+  listeners.add(l)
+  return () => listeners.delete(l)
+}

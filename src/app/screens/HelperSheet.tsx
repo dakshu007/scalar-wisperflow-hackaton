@@ -1,0 +1,188 @@
+/** One person: today, this month, recent notes, their phone, and edit. */
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { MessageCircle, Pencil, Smartphone, Trash2 } from 'lucide-react'
+import { setState, uid, useStore } from '../../lib/store'
+import type { Helper, Lang, PayRule, Role } from '../../lib/types'
+import { LANGS, ROLES, langStyle } from '../../lib/i18n'
+import { computeBill, todayStatus } from '../../lib/ledger'
+import { today } from '../../lib/dates'
+import { haptic } from '../../lib/native'
+import { HELPER_COLORS } from '../../lib/seed'
+import { Avatar, PlayButton, Segmented, Sheet, useToast } from '../ui/kit'
+
+function defaultPay(role: Role): PayRule {
+  if (role === 'milkman') return { kind: 'perUnit', unitPrice: 30, defaultQty: 2, unit: 'packets' }
+  if (role === 'paper') return { kind: 'perUnit', unitPrice: 8, defaultQty: 1, unit: 'papers' }
+  if (role === 'press') return { kind: 'perItem', rate: 10, unit: 'clothes' }
+  return { kind: 'monthly', amount: 5000 }
+}
+
+export function payLabel(p: PayRule) {
+  if (p.kind === 'monthly') return `₹${p.amount.toLocaleString('en-IN')} a month`
+  if (p.kind === 'perUnit') return `${p.defaultQty} ${p.unit} a day × ₹${p.unitPrice}`
+  return `₹${p.rate} per ${p.unit === 'clothes' ? 'piece' : p.unit.replace(/s$/, '')}`
+}
+
+function HelperForm({ initial, onSave, onCancel }: { initial?: Helper; onSave: (h: Helper) => void; onCancel: () => void }) {
+  const [h, setH] = useState<Helper>(initial ?? { id: '', name: '', role: 'maid', lang: 'hi', pay: defaultPay('maid'), color: HELPER_COLORS[Math.floor(Math.random() * HELPER_COLORS.length)], upi: '' })
+  const num = (v: string) => Math.max(0, Number(v) || 0)
+  const p = h.pay
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!h.name.trim()) return
+        const id = initial?.id ?? (h.name.trim().toLowerCase().replace(/[^a-z]/g, '') || uid()) + (initial ? '' : `-${uid().slice(0, 3)}`)
+        onSave({ ...h, name: h.name.trim(), id })
+      }}
+      style={{ display: 'grid', gap: 14 }}
+    >
+      <label className="u-field">Name<input value={h.name} onChange={(e) => setH({ ...h, name: e.target.value })} placeholder="e.g. Kamala" autoFocus={!initial} /></label>
+      <label className="u-field">Job
+        <select value={h.role} onChange={(e) => { const role = e.target.value as Role; setH({ ...h, role, pay: initial ? h.pay : defaultPay(role) }) }}>
+          {Object.entries(ROLES).map(([k, v]) => <option key={k} value={k}>{v.emoji}  {v.label}</option>)}
+        </select>
+      </label>
+      <label className="u-field">Hears messages in
+        <select value={h.lang} onChange={(e) => setH({ ...h, lang: e.target.value as Lang })}>
+          {Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>{v.native} — {v.name}</option>)}
+        </select>
+      </label>
+      <div className="u-field">Pay
+        <div style={{ marginTop: 6 }}>
+          <Segmented
+            label="Pay rule"
+            value={p.kind}
+            onChange={(k) => setH({ ...h, pay: k === 'monthly' ? { kind: 'monthly', amount: 5000 } : k === 'perUnit' ? { kind: 'perUnit', unitPrice: 30, defaultQty: 1, unit: 'packets' } : { kind: 'perItem', rate: 10, unit: 'clothes' } })}
+            options={[{ value: 'monthly', label: 'Monthly' }, { value: 'perUnit', label: 'Daily' }, { value: 'perItem', label: 'Per item' }]}
+          />
+        </div>
+      </div>
+      {p.kind === 'monthly' && <label className="u-field">Salary (₹ a month)<input inputMode="numeric" value={p.amount} onChange={(e) => setH({ ...h, pay: { ...p, amount: num(e.target.value) } })} /></label>}
+      {p.kind === 'perUnit' && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
+          <label className="u-field">Per day<input inputMode="numeric" value={p.defaultQty} onChange={(e) => setH({ ...h, pay: { ...p, defaultQty: num(e.target.value) } })} /></label>
+          <label className="u-field">Unit<input value={p.unit} onChange={(e) => setH({ ...h, pay: { ...p, unit: e.target.value } })} /></label>
+          <label className="u-field">₹ each<input inputMode="numeric" value={p.unitPrice} onChange={(e) => setH({ ...h, pay: { ...p, unitPrice: num(e.target.value) } })} /></label>
+        </div>
+      )}
+      {p.kind === 'perItem' && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <label className="u-field">₹ per item<input inputMode="numeric" value={p.rate} onChange={(e) => setH({ ...h, pay: { ...p, rate: num(e.target.value) } })} /></label>
+          <label className="u-field">Item<input value={p.unit} onChange={(e) => setH({ ...h, pay: { ...p, unit: e.target.value } })} /></label>
+        </div>
+      )}
+      <label className="u-field">UPI ID<input value={h.upi ?? ''} onChange={(e) => setH({ ...h, upi: e.target.value })} placeholder="name@upi" autoCapitalize="none" /></label>
+      <div className="u-row" style={{ gap: 10, marginTop: 4 }}>
+        <button className="u-btn primary" style={{ flex: 1 }} disabled={!h.name.trim()}>{initial ? 'Save' : 'Add to household'}</button>
+        <button type="button" className="u-btn ghost" onClick={onCancel}>Cancel</button>
+      </div>
+    </form>
+  )
+}
+
+export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null; adding?: boolean; onClose: () => void }) {
+  const messages = useStore((s) => s.messages)
+  const ledger = useStore((s) => s.ledger)
+  const live = useStore((s) => s.helpers.find((h) => h.id === helper?.id)) ?? helper
+  const [editing, setEditing] = useState(false)
+  const nav = useNavigate()
+  const toast = useToast()
+  useEffect(() => setEditing(false), [helper?.id])
+
+  const t = today()
+  const bill = useMemo(() => (live ? computeBill(live, ledger, t.getFullYear(), t.getMonth(), false) : null), [live, ledger, t])
+  const recent = useMemo(() => messages.filter((m) => m.helperId === live?.id).sort((a, b) => b.createdAt - a.createdAt).slice(0, 4), [messages, live])
+  const open = Boolean(helper) || Boolean(adding)
+
+  if (adding) {
+    return (
+      <Sheet open={open} onClose={onClose} label="Add a person" title="Add a person">
+        <HelperForm
+          onCancel={onClose}
+          onSave={(h) => {
+            setState((s) => ({ ...s, helpers: [...s.helpers, h] }))
+            haptic('success')
+            toast(`${h.name} joined your household.`)
+            onClose()
+          }}
+        />
+      </Sheet>
+    )
+  }
+
+  const last = recent.find((m) => m.from === 'employer')
+  const st = live ? todayStatus(live, ledger) : null
+  return (
+    <Sheet open={open} onClose={onClose} label={live?.name ?? 'Person'} title={editing ? 'Edit' : ''}>
+      {live && (editing ? (
+        <HelperForm
+          initial={live}
+          onCancel={() => setEditing(false)}
+          onSave={(h) => {
+            setState((s) => ({ ...s, helpers: s.helpers.map((x) => (x.id === live.id ? h : x)) }))
+            haptic('success')
+            setEditing(false)
+          }}
+        />
+      ) : (
+        <>
+          <div style={{ textAlign: 'center', marginTop: -6 }}>
+            <Avatar helper={live} size={88} ring={st?.tone === 'off' ? 'off' : 'ok'} />
+            <h2 style={{ fontSize: 28, fontWeight: 500, margin: '12px 0 2px' }}>{live.name}</h2>
+            <p className="u-muted" style={{ margin: 0 }}>{ROLES[live.role].label} · hears <span style={langStyle(live.lang)}>{LANGS[live.lang].native}</span></p>
+            {st && <span className={`u-pill ${st.tone}`} style={{ marginTop: 10 }}>{st.label}</span>}
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 20 }}>
+            <button className="u-card" style={{ padding: '14px 6px', display: 'grid', placeItems: 'center', gap: 6, fontSize: 14 }} onClick={() => { haptic('light'); onClose(); nav(`/h/${live.id}`) }}>
+              <Smartphone size={22} /> Their phone
+            </button>
+            <a className="u-card" style={{ padding: '14px 6px', display: 'grid', placeItems: 'center', gap: 6, fontSize: 14, color: 'inherit', textDecoration: 'none' }}
+              href={`https://wa.me/?text=${encodeURIComponent(last ? `${last.native}\n\n${last.en}` : `Hello ${live.name}`)}`} target="_blank" rel="noreferrer" onClick={() => haptic('light')}>
+              <MessageCircle size={22} /> WhatsApp
+            </a>
+            <button className="u-card" style={{ padding: '14px 6px', display: 'grid', placeItems: 'center', gap: 6, fontSize: 14 }} onClick={() => { haptic('tick'); setEditing(true) }}>
+              <Pencil size={22} /> Edit
+            </button>
+          </div>
+
+          <p className="u-group-label">This month so far</p>
+          <div className="u-list">
+            <div className="u-item" style={{ cursor: 'default' }}>
+              <span style={{ flex: 1 }}>{payLabel(live.pay)}<small>{bill && (live.pay.kind === 'monthly' ? `${bill.work} paid days · ${bill.unpaidLeave} unpaid` : `${bill.work} ${'unit' in live.pay ? live.pay.unit : ''}`)}{bill?.advance ? ` · ₹${bill.advance} advance` : ''}</small></span>
+              <span style={{ fontSize: 22, fontWeight: 500 }}>₹{bill?.total.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+
+          {recent.length > 0 && (
+            <>
+              <p className="u-group-label">Recent</p>
+              <div className="u-list">
+                {recent.map((m) => (
+                  <div key={m.id} className="u-item" style={{ cursor: 'default', alignItems: 'flex-start' }}>
+                    <PlayButton text={m.native} lang={m.nativeLang} audio={m.audio} size={36} soft={m.from === 'employer'} />
+                    <span style={{ flex: 1, fontSize: 15 }}>
+                      {m.from === 'helper' ? `${live.name}: ` : ''}{m.en}
+                      <small>{new Date(m.createdAt).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}{m.from === 'employer' && m.heard ? ' · heard' : ''}</small>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          <button className="u-btn ghost block" style={{ marginTop: 22, color: 'var(--warm-ink)' }} onClick={() => {
+            if (!confirm(`Remove ${live.name} from your household?`)) return
+            setState((s) => ({ ...s, helpers: s.helpers.filter((x) => x.id !== live.id) }))
+            haptic('medium')
+            onClose()
+          }}>
+            <Trash2 size={17} /> Remove {live.name}
+          </button>
+        </>
+      ))}
+    </Sheet>
+  )
+}

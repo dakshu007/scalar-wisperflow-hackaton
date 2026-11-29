@@ -14,6 +14,7 @@ with sync_playwright() as playwright:
     page.route("**/*", lambda route: route.continue_()
                if urlparse(route.request.url).netloc == origin else route.abort())
     page.goto(base_url)
+    page.get_by_role("button", name="Examples").click()
     page.get_by_role("button", name="Hinglish").click()
 
     review = page.get_by_role("dialog")
