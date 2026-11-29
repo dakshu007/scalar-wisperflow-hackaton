@@ -14,6 +14,11 @@ with sync_playwright() as playwright:
     page.route("**/*", lambda route: route.continue_()
                if urlparse(route.request.url).netloc == origin else route.abort())
     page.goto(base_url)
+    # First run: skip the welcome tour and tips, then load the sample household.
+    page.get_by_role("button", name="Skip").click()
+    page.get_by_role("button", name="Start using Unisay").click()
+    page.get_by_role("button", name="Skip").click()
+    page.get_by_role("button", name="Try a sample household").click()
     page.get_by_role("button", name="Examples").click()
     page.get_by_role("button", name="Hinglish").click()
 

@@ -78,7 +78,7 @@ export function ReviewSheet({ open, said, drafts, setDrafts, clarifications, set
     const { drafts: ds, clarifications: cs, helpers: hs } = latest.current
     const question = cs[0]
     setVoiceState('speaking')
-    void play(question ? `One question before I send. ${question.text.replace(/[“”]/g, '')}` : summarySpeech(ds, hs), 'en', { device: true }).then(() => {
+    void play(question ? `One question before I send. ${question.text.replace(/[“”]/g, '')}` : summarySpeech(ds, hs), 'en').then(() => {
       if (question || spokeFor.current !== key) return setVoiceState('idle')
       setVoiceState('awaiting')
       const l = listenForYesNo(7000)

@@ -74,7 +74,19 @@ function seedMessages(): Message[] {
   ]
 }
 
+/** A fresh install: no people yet, so the app starts with “Add people”. */
 export function seedState(): State {
+  return {
+    helpers: [],
+    ledger: [],
+    messages: [],
+    shopping: [],
+    settings: { employerName: '', upiId: '', recogLang: 'en-IN' },
+  }
+}
+
+/** A sample household for trying the app or recording a demo. */
+export function demoState(): State {
   return {
     helpers: SEED_HELPERS,
     ledger: seedLedger(),

@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import type { State } from './types'
-import { seedState } from './seed'
+import { demoState, seedState } from './seed'
 
-const KEY = 'unisay:v1'
+const KEY = 'unisay:v2'
 const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('unisay') : null
 
 function load(): State {
@@ -48,8 +48,18 @@ export function getState() {
   return state
 }
 
+/** Start over with an empty household (keeps your name and speaking language). */
 export function resetState() {
-  state = seedState()
+  state = { ...seedState(), settings: state.settings }
+  persist()
+  emit()
+  channel?.postMessage('sync')
+}
+
+/** Replace the household with the sample one, keeping your name. */
+export function loadDemo() {
+  const demo = demoState()
+  state = { ...demo, settings: { ...demo.settings, employerName: state.settings.employerName || demo.settings.employerName } }
   persist()
   emit()
   channel?.postMessage('sync')

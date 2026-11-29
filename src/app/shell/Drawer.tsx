@@ -28,7 +28,7 @@ export function Drawer({ open, onClose, onOpen }: { open: boolean; onClose: () =
   const go = (to: string) => {
     haptic('light')
     onClose()
-    if (to !== pathname) nav(to)
+    if (to !== pathname) nav(to, { replace: true })
   }
 
   return (

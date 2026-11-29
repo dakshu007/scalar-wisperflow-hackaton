@@ -1,9 +1,8 @@
 /** Small shared building blocks for the Unisay app. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { IPause as Pause, IPlay as Play } from './Icons'
+import { IPause as Pause, IPlay as Play, ICook, IBroom, IMilk, IPaper, IIron, ICar, IUser } from './Icons'
 import type { Helper, Lang } from '../../lib/types'
-import { ROLES } from '../../lib/i18n'
 import { haptic } from '../../lib/native'
 import { play, stopPlayback } from '../../lib/voice'
 import { pushLayer } from '../../lib/back'
@@ -11,11 +10,18 @@ import { Layer, useLayer } from '../../lib/layers'
 
 /* ---------------- Avatar ---------------- */
 
+const ROLE_ICON = { cook: ICook, maid: IBroom, milkman: IMilk, paper: IPaper, press: IIron, driver: ICar, other: IUser } as const
+
+/** A clean initial on a soft colour, with a small hand-drawn job badge. */
 export function Avatar({ helper, size = 44, ring }: { helper: Helper; size?: number; ring?: 'ok' | 'off' }) {
+  const Icon = ROLE_ICON[helper.role] ?? IUser
+  const b = Math.max(18, Math.round(size * 0.42))
   return (
-    <span className={`u-av${ring ? ` ring${ring === 'off' ? ' off' : ''}` : ''}`} style={{ width: size, height: size, background: helper.color, fontSize: size * 0.4 }} aria-hidden>
-      {helper.name[0]}
-      <span className="role" style={{ width: size * 0.46, height: size * 0.46, fontSize: size * 0.24 }}>{ROLES[helper.role].emoji}</span>
+    <span className="u-av" style={{ width: size, height: size, background: helper.color, fontSize: size * 0.42 }} aria-hidden>
+      {helper.name[0]?.toUpperCase()}
+      <span className={`role${ring === 'off' ? ' off' : ''}`} style={{ width: b, height: b }}>
+        <Icon size={Math.round(b * 0.7)} strokeWidth={2.1} />
+      </span>
     </span>
   )
 }
@@ -141,7 +147,7 @@ export function usePlayer() {
     stopOthers = () => setPlaying(false)
     setPlaying(true)
     haptic('light')
-    const r = await play(text, lang, { audio, rate: 0.92 })
+    const r = await play(text, lang, { audio, rate: 0.95 })
     if (run.current === id) setPlaying(false)
     return r
   }, [playing])

@@ -41,7 +41,7 @@ export function TabBar({ badge, onSide }: { badge?: number; onSide: () => void }
       return
     }
     haptic('light')
-    nav(TABS[i].to)
+    nav(TABS[i].to, { replace: true })
   }
 
   return (
@@ -49,6 +49,7 @@ export function TabBar({ badge, onSide }: { badge?: number; onSide: () => void }
       <div
         ref={bar}
         className={`u-tabs u-glass${pressing ? ' pressing' : ''}`}
+        data-tip="tabs"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId)
           const i = indexAt(e.clientX)
@@ -93,7 +94,7 @@ export function TabBar({ badge, onSide }: { badge?: number; onSide: () => void }
           )
         })}
       </div>
-      <button type="button" className="u-side u-glass" aria-label="Helper phones" onClick={() => { haptic('light'); onSide() }}>
+      <button type="button" className="u-side u-glass" data-tip="side" aria-label="Helper phones" onClick={() => { haptic('light'); onSide() }}>
         <IPhone size={25} />
       </button>
     </nav>

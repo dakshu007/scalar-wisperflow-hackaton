@@ -1,0 +1,74 @@
+/** Small in-app tips after the welcome: a spotlight on the thing to try next. */
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { setPrefs, usePrefs } from '../../lib/prefs'
+import { useStore } from '../../lib/store'
+import { haptic } from '../../lib/native'
+import { Layer } from '../../lib/layers'
+
+interface Tip { target: string; title: string; body: string }
+
+export function Tips() {
+  const prefs = usePrefs()
+  const hasPeople = useStore((s) => s.helpers.length > 0)
+  const tips: Tip[] = [
+    hasPeople
+      ? { target: 'talk', title: 'Tap Talk', body: 'Say what’s happening at home. You’ll check every message before it goes.' }
+      : { target: 'add', title: 'Start here', body: 'Add the people who help at home — their job and the language they hear.' },
+    { target: 'tabs', title: 'Hold and slide', body: 'Press the bar and slide your finger to switch between Home, People and Ledger.' },
+    { target: 'side', title: 'Their phone', body: 'See exactly what each helper hears and how they reply — no reading needed.' },
+  ]
+  const [i, setI] = useState(0)
+  const [rect, setRect] = useState<DOMRect | null>(null)
+  const active = prefs.onboarded && !prefs.tipsSeen && !location.search.includes('embed')
+
+  useLayoutEffect(() => {
+    if (!active) return
+    const find = () => {
+      const el = document.querySelector(`[data-tip="${tips[i]?.target}"]`)
+      setRect(el ? el.getBoundingClientRect() : null)
+    }
+    const t = setTimeout(find, 450)
+    window.addEventListener('resize', find)
+    return () => { clearTimeout(t); window.removeEventListener('resize', find) }
+  }, [active, i, hasPeople]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { if (active) haptic('tick') }, [active, i])
+  if (!active || !rect) return null
+
+  const tip = tips[i]
+  const done = () => { haptic('success'); setPrefs({ tipsSeen: true }) }
+  const pad = 8
+  const above = rect.top > window.innerHeight / 2
+  return (
+    <Layer>
+      <AnimatePresence>
+        <motion.div key={i} className="u-tip-layer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => (i < tips.length - 1 ? setI(i + 1) : done())}>
+          <motion.div
+            className="u-tip-hole"
+            initial={{ opacity: 0, scale: 1.2 }}
+            animate={{ opacity: 1, scale: 1 }}
+            style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2, borderRadius: Math.min(40, rect.height / 2 + pad) }}
+          />
+          <motion.div
+            className="u-tip"
+            initial={{ opacity: 0, y: above ? 10 : -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            style={above ? { bottom: window.innerHeight - rect.top + 22 } : { top: rect.bottom + 22 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <b>{tip.title}</b>
+            <p>{tip.body}</p>
+            <div className="u-row" style={{ justifyContent: 'space-between' }}>
+              <span className="u-muted" style={{ fontSize: 13 }}>{i + 1} of {tips.length}</span>
+              <div className="u-row" style={{ gap: 8 }}>
+                <button className="u-chip" onClick={done}>Skip</button>
+                <button className="u-chip on" onClick={() => (i < tips.length - 1 ? setI(i + 1) : done())}>{i < tips.length - 1 ? 'Next' : 'Got it'}</button>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      </AnimatePresence>
+    </Layer>
+  )
+}

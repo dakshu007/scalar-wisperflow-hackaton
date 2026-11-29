@@ -1,8 +1,8 @@
-/** Home: a conversation with your household. */
+/** Home: your month at a glance, then a clear conversation with your household. */
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ISend as ArrowUp, ITalk as AudioLines, ICheck as Check, IChevron as ChevronRight, IMic as Mic, IPlus as Plus, IBasket as ShoppingBasket, ISpark as Sparkles, IClose as X } from '../ui/Icons'
-import { setState, useStore } from '../../lib/store'
+import { ISend, ITalk, ICheck, IChevron, IMic, IPlus, IBasket, ISpark, IClose, IPeople } from '../ui/Icons'
+import { getState, loadDemo, setState, useStore } from '../../lib/store'
 import type { Helper, Message } from '../../lib/types'
 import { LANGS, langStyle } from '../../lib/i18n'
 import { addDays, greeting, today } from '../../lib/dates'
@@ -10,9 +10,12 @@ import { todayStatus } from '../../lib/ledger'
 import { applyChip } from '../../lib/actions'
 import { haptic } from '../../lib/native'
 import { recognitionSupported, useVoice } from '../../lib/speech'
+import { computeInsights, inr, summarize } from '../../lib/insights'
+import { usePrefs } from '../../lib/prefs'
 import { useFlow } from '../flow/Flow'
 import { useShell } from '../shell/Shell'
-import { ArtHome } from '../ui/Art'
+import { ArtHome, ArtPeople } from '../ui/Art'
+import { Orb } from '../ui/Orb'
 import { Avatar, PlayButton, useToast } from '../ui/kit'
 import { ConnectCard } from '../sheets/ConnectAI'
 import { HelperSheet } from './HelperSheet'
@@ -37,7 +40,7 @@ type Block =
   | { kind: 'reply'; id: string; at: number; m: Message }
 
 function buildBlocks(messages: Message[]): Block[] {
-  const since = addDays(today(), -3).getTime()
+  const since = addDays(today(), -6).getTime()
   const out: Block[] = []
   for (const m of [...messages].filter((x) => x.createdAt >= since).sort((a, b) => a.createdAt - b.createdAt)) {
     if (m.from === 'helper') {
@@ -56,8 +59,18 @@ function buildBlocks(messages: Message[]): Block[] {
   return out
 }
 
-function joinNames(xs: string[]) {
-  return xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`
+const joinNames = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
+
+/* ---------------- Conversation ---------------- */
+
+function Speaker({ who, at, side = 'left', avatar }: { who: string; at: number; side?: 'left' | 'right'; avatar?: React.ReactNode }) {
+  return (
+    <div className={`u-speaker ${side}`}>
+      {avatar}
+      <b>{who}</b>
+      <span>{time(at)}</span>
+    </div>
+  )
 }
 
 function BatchBlock({ b, helpers, onOpen }: { b: Extract<Block, { kind: 'batch' }>; helpers: Helper[]; onOpen: (h: Helper) => void }) {
@@ -66,34 +79,37 @@ function BatchBlock({ b, helpers, onOpen }: { b: Extract<Block, { kind: 'batch' 
   const bill = b.items.every((m) => m.kind === 'bill')
   const heard = b.items.filter((m) => m.heard).length
   return (
-    <motion.div className="u-msgs" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-      {b.said && <p className="u-bubble me">{b.said}</p>}
-      <p className="u-bubble">
-        {bill
-          ? `Sent this month’s bill to ${joinNames(people.map((p) => p.name))}, read aloud in their language.`
-          : `Sent to ${joinNames(people.map((p) => p.name))}${langs.length > 1 ? ` — in ${joinNames(langs)}` : ` in ${langs[0]}`}.`}
-      </p>
-      <div className="u-recipients">
-        {b.items.map((m) => {
-          const h = helpers.find((x) => x.id === m.helperId)
-          if (!h) return null
-          return (
-            <div key={m.id} className="u-recipient" role="button" tabIndex={0} onClick={() => { haptic('light'); onOpen(h) }} onKeyDown={(e) => e.key === 'Enter' && onOpen(h)}>
-              <Avatar helper={h} size={38} />
-              <div className="txt">
-                <b>{h.name}</b>
-                <span style={langStyle(m.nativeLang)}>{m.native}</span>
+    <motion.div className="u-thread" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+      {b.said && (
+        <>
+          <Speaker who="You" at={b.at} side="right" />
+          <p className="u-bubble you">{b.said}</p>
+        </>
+      )}
+      <Speaker who="Unisay" at={b.at} avatar={<span className="u-speaker-orb"><Orb size={26} draw={false} /></span>} />
+      <div className="u-bubble ai">
+        <p>
+          {bill
+            ? `Sent this month’s bill to ${joinNames(people.map((p) => p.name))}, read aloud in their language.`
+            : `Sent to ${joinNames(people.map((p) => p.name))} — in ${joinNames(langs)}.`}
+        </p>
+        <div className="u-recipients">
+          {b.items.map((m) => {
+            const h = helpers.find((x) => x.id === m.helperId)
+            if (!h) return null
+            return (
+              <div key={m.id} className="u-recipient" role="button" tabIndex={0} onClick={() => { haptic('light'); onOpen(h) }} onKeyDown={(e) => e.key === 'Enter' && onOpen(h)}>
+                <Avatar helper={h} size={36} />
+                <div className="txt">
+                  <b>{h.name}</b>
+                  <span style={langStyle(m.nativeLang)}>{m.native}</span>
+                </div>
+                <PlayButton text={m.native} lang={m.nativeLang} size={36} soft />
               </div>
-              {m.heard && <Check size={17} style={{ color: 'var(--accent)' }} aria-label="Heard" />}
-              <PlayButton text={m.native} lang={m.nativeLang} size={36} soft />
-            </div>
-          )
-        })}
-      </div>
-      <div className="u-outline-card" style={{ marginTop: 4, padding: '12px 16px', fontSize: 15 }}>
-        <span className="u-check-circle" style={{ width: 26, height: 26 }}><Check size={14} /></span>
-        <span style={{ flex: 1 }}>{heard === b.items.length ? 'Heard by everyone' : `Heard by ${heard} of ${b.items.length}`}</span>
-        <span className="u-muted" style={{ fontSize: 13 }}>{time(b.at)}</span>
+            )
+          })}
+        </div>
+        <p className="u-heard"><ICheck size={15} /> {heard === b.items.length ? 'Heard by everyone' : `Heard by ${heard} of ${b.items.length}`}</p>
       </div>
     </motion.div>
   )
@@ -102,43 +118,90 @@ function BatchBlock({ b, helpers, onOpen }: { b: Extract<Block, { kind: 'batch' 
 function ReplyBlock({ m, helper }: { m: Message; helper: Helper }) {
   const toast = useToast()
   return (
-    <motion.div className="u-reply" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-      <div className="who">
-        <Avatar helper={helper} size={30} />
-        <span style={{ flex: 1 }}>{helper.name} replied in {LANGS[m.nativeLang].name}</span>
-        <span className="u-muted" style={{ fontWeight: 400 }}>{time(m.createdAt)}</span>
-      </div>
-      <p className="en">{m.translated === 'none' ? 'Couldn’t translate this one — tap play to listen.' : `“${m.en}”`}</p>
-      <div className="orig">
-        <PlayButton text={m.native} lang={m.nativeLang} audio={m.audio} size={34} />
-        <span style={{ ...langStyle(m.nativeLang), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.native}</span>
-      </div>
-      {!!m.chips?.length && (
-        <div className="chips">
-          {m.chips.map((c) => (
-            <button
-              key={c.id}
-              className={`u-chip ${c.done ? 'done' : 'on'}`}
-              disabled={c.done || (c.kind === 'advance' && !c.amount)}
-              onClick={() => {
-                applyChip(m.id, c, helper)
-                haptic('success')
-                toast(c.kind === 'shopping' ? `${c.item} added to the shopping list` : c.kind === 'advance' ? `₹${c.amount} advance written in ${helper.name}’s ledger` : 'Done — ledger updated')
-              }}
-            >
-              {c.done ? <Check size={15} /> : c.kind === 'shopping' ? <ShoppingBasket size={15} /> : <Sparkles size={15} />}
-              {c.label}
-            </button>
-          ))}
+    <motion.div className="u-thread" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+      <Speaker who={`${helper.name} · in ${LANGS[m.nativeLang].name}`} at={m.createdAt} avatar={<Avatar helper={helper} size={26} />} />
+      <div className="u-bubble helper" style={{ borderLeftColor: helper.color }}>
+        <p className="en">{m.translated === 'none' ? 'Couldn’t translate this one — tap play to listen.' : `“${m.en}”`}</p>
+        <div className="orig">
+          <PlayButton text={m.native} lang={m.nativeLang} audio={m.audio} size={32} />
+          <span style={langStyle(m.nativeLang)}>{m.native}</span>
         </div>
-      )}
+        {!!m.chips?.length && (
+          <div className="chips">
+            {m.chips.map((c) => (
+              <button
+                key={c.id}
+                className={`u-chip ${c.done ? 'done' : 'on'}`}
+                disabled={c.done || (c.kind === 'advance' && !c.amount)}
+                onClick={() => {
+                  applyChip(m.id, c, helper)
+                  haptic('success')
+                  toast(c.kind === 'shopping' ? `${c.item} added to the shopping list` : c.kind === 'advance' ? `₹${c.amount} advance written in ${helper.name}’s ledger` : 'Done — ledger updated')
+                }}
+              >
+                {c.done ? <ICheck size={15} /> : c.kind === 'shopping' ? <IBasket size={15} /> : <ISpark size={15} />}
+                {c.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </motion.div>
   )
 }
 
-function Composer() {
+/* ---------------- Insights ---------------- */
+
+function InsightsCard() {
+  const state = useStore((s) => s)
+  const i = useMemo(() => computeInsights(state), [state])
+  const [lines, setLines] = useState<string[] | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [ai, setAi] = useState(false)
+  const run = async () => {
+    haptic('medium')
+    setBusy(true)
+    const r = await summarize(computeInsights(getState()))
+    setLines(r.lines)
+    setAi(r.ai)
+    setBusy(false)
+    haptic('success')
+  }
+  return (
+    <section className="u-insights" aria-label="This month">
+      <div className="u-insights-head">
+        <span>{i.month} at a glance</span>
+        {i.pending.length > 0 && <span className="u-pill off">{i.pending.length} waiting</span>}
+      </div>
+      <div className="u-stats">
+        <div><small>Month total</small><b>{inr(i.cost)}</b></div>
+        <div><small>Already paid</small><b>{inr(i.paid)}</b></div>
+        <div className="hl"><small>Still to give</small><b>{inr(i.toGive)}</b></div>
+      </div>
+      <AnimatePresence initial={false}>
+        {lines && (
+          <motion.ul className="u-summary" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
+            {lines.map((l, k) => (
+              <motion.li key={l} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 * k }}>{l}</motion.li>
+            ))}
+            <li className="src">{ai ? 'Summarised by your AI' : 'Worked out on this phone'}</li>
+          </motion.ul>
+        )}
+      </AnimatePresence>
+      <button className="u-summarize" onClick={() => void run()} disabled={busy}>
+        {busy ? <Orb size={26} mode="thinking" draw={false} /> : <ISpark size={18} />}
+        {busy ? 'Summarising…' : lines ? 'Summarise again' : 'Summarise insights'}
+      </button>
+    </section>
+  )
+}
+
+/* ---------------- Composer ---------------- */
+
+function Composer({ easy }: { easy: boolean }) {
   const { talk, understand, phase } = useFlow()
   const lang = useStore((s) => s.settings.recogLang)
+  const hasPeople = useStore((s) => s.helpers.length > 0)
   const dictation = useVoice({ lang })
   const [text, setText] = useState('')
   const [tray, setTray] = useState(false)
@@ -149,6 +212,15 @@ function Composer() {
     haptic('medium')
     setText('')
     await understand(t)
+  }
+  if (easy) {
+    return (
+      <div className="u-composer-wrap">
+        <button className="u-talk-big" onClick={talk} disabled={busy || !hasPeople} data-tip="talk">
+          <IMic size={30} /> {busy ? 'Understanding…' : 'Tap and speak'}
+        </button>
+      </div>
+    )
   }
   return (
     <div className="u-composer-wrap">
@@ -166,32 +238,32 @@ function Composer() {
       </AnimatePresence>
       <form className="u-composer" onSubmit={(e) => { e.preventDefault(); void submit() }}>
         <button type="button" className="u-icon-btn" aria-label={tray ? 'Close examples' : 'Examples'} aria-expanded={tray} onClick={() => { haptic('tick'); setTray(!tray) }}>
-          {tray ? <X size={24} /> : <Plus size={26} strokeWidth={1.8} />}
+          {tray ? <IClose size={24} /> : <IPlus size={26} />}
         </button>
         <textarea
           rows={1}
           value={text}
-          disabled={busy}
+          disabled={busy || !hasPeople}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void submit() } }}
-          placeholder={busy ? 'Understanding…' : dictation.listening ? 'Listening…' : 'Tell your home…'}
+          placeholder={!hasPeople ? 'Add people first' : busy ? 'Understanding…' : dictation.listening ? 'Listening…' : 'Tell your home…'}
           aria-label="Message your household"
         />
-        {recognitionSupported() && !text.trim() && (
+        {recognitionSupported() && !text.trim() && hasPeople && (
           <button type="button" className="u-icon-btn" aria-label={dictation.listening ? 'Stop dictation' : 'Dictate'} onClick={async () => {
             if (dictation.listening) return dictation.stop()
             haptic('light')
             const r = await dictation.start()
             if (r.transcript) setText((t) => `${t} ${r.transcript}`.trim())
           }}>
-            <Mic size={23} style={dictation.listening ? { color: 'var(--warm)' } : undefined} />
+            <IMic size={23} style={dictation.listening ? { color: 'var(--warm)' } : undefined} />
           </button>
         )}
         {text.trim() ? (
-          <button className="u-send" aria-label="Review and send" disabled={busy}><ArrowUp size={23} /></button>
+          <button className="u-send" aria-label="Review and send" disabled={busy}><ISend size={23} /></button>
         ) : (
-          <button type="button" className="u-talk" onClick={talk} disabled={busy}>
-            <AudioLines size={19} /> Talk
+          <button type="button" className="u-talk" onClick={talk} disabled={busy || !hasPeople} data-tip="talk">
+            <ITalk size={20} /> Talk
           </button>
         )}
       </form>
@@ -199,16 +271,20 @@ function Composer() {
   )
 }
 
+/* ---------------- Screen ---------------- */
+
 export default function Home() {
   const helpers = useStore((s) => s.helpers)
   const messages = useStore((s) => s.messages)
   const ledger = useStore((s) => s.ledger)
   const shopping = useStore((s) => s.shopping)
   const name = useStore((s) => s.settings.employerName)
+  const { easy } = usePrefs()
   const { understand } = useFlow()
   const shell = useShell()
   const [hideConnect, setHideConnect] = useState(() => sessionStorage.getItem('unisay:hide-connect') === '1')
   const [open, setOpen] = useState<Helper | null>(null)
+  const [adding, setAdding] = useState(false)
   const blocks = useMemo(() => buildBlocks(messages), [messages])
   const end = useRef<HTMLDivElement>(null)
   const toBuy = shopping.filter((s) => !s.done)
@@ -231,21 +307,39 @@ export default function Home() {
       <p className="u-eyebrow">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
       <h1 className="u-title">{greeting()},<br />{name.trim() || 'there'}.</h1>
 
-      <div className="u-quick" style={{ margin: '18px -18px 0', padding: '4px 18px 8px', gap: 14 }} aria-label="Today at home">
-        {helpers.map((h) => {
-          const st = todayStatus(h, ledger)
-          return (
-            <button key={h.id} onClick={() => { haptic('light'); setOpen(h) }} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, width: 66, flexShrink: 0 }}>
-              <Avatar helper={h} size={54} ring={st.tone === 'off' ? 'off' : 'ok'} />
-              <span style={{ fontSize: 13, fontWeight: 500 }}>{h.name}</span>
-              <span style={{ fontSize: 11, color: st.tone === 'off' ? 'var(--warm-ink)' : 'var(--muted)', marginTop: -6, textAlign: 'center', lineHeight: 1.2 }}>{st.tone === 'off' ? st.label.replace(' today', '') : st.tone === 'note' ? st.label.replace(' today', '') : 'Today'}</span>
+      {!helpers.length ? (
+        <section className="u-hero-card" style={{ marginTop: 20, textAlign: 'center' }}>
+          <div className="u-hero-art"><ArtPeople style={{ width: '80%', height: 'auto' }} /></div>
+          <h3>Add the people who help at home</h3>
+          <p>Cook, house help, milk, paper, press, driver — each one hears you in their own language.</p>
+          <button className="u-btn primary block" onClick={() => { haptic('medium'); setAdding(true) }} data-tip="add"><IPeople size={20} /> Add your first person</button>
+          <button className="u-btn ghost block" style={{ marginTop: 10 }} onClick={() => { haptic('light'); loadDemo() }}>Try a sample household</button>
+        </section>
+      ) : (
+        <>
+          <div className="u-quick" style={{ margin: '18px -18px 0', padding: '4px 18px 8px', gap: 12 }} aria-label="Today at home">
+            {helpers.map((h) => {
+              const st = todayStatus(h, ledger)
+              return (
+                <button key={h.id} className="u-person" onClick={() => { haptic('light'); setOpen(h) }}>
+                  <Avatar helper={h} size={56} ring={st.tone === 'off' ? 'off' : 'ok'} />
+                  <span className="n">{h.name}</span>
+                  <span className={`s ${st.tone}`}>{st.tone === 'ok' ? 'Coming' : st.label.replace(' today', '')}</span>
+                </button>
+              )
+            })}
+            <button className="u-person" onClick={() => { haptic('light'); setAdding(true) }} aria-label="Add a person">
+              <span className="u-add-av"><IPlus size={24} /></span>
+              <span className="n">Add</span>
             </button>
-          )
-        })}
-      </div>
+          </div>
+
+          <InsightsCard />
+        </>
+      )}
 
       <AnimatePresence>
-        {!hideConnect && (
+        {!hideConnect && !easy && helpers.length > 0 && (
           <div style={{ marginTop: 16 }}>
             <ConnectCard onDismiss={() => { sessionStorage.setItem('unisay:hide-connect', '1'); setHideConnect(true) }} />
           </div>
@@ -254,56 +348,60 @@ export default function Home() {
 
       {toBuy.length > 0 && (
         <button className="u-outline-card" style={{ width: '100%', marginTop: 16, textAlign: 'left' }} onClick={() => { haptic('light'); shell.open('shopping') }}>
-          <span className="u-check-circle"><ShoppingBasket size={16} /></span>
+          <span className="u-check-circle"><IBasket size={16} /></span>
           <span style={{ flex: 1, minWidth: 0 }}>
             {toBuy.length} to buy
             <span className="u-muted" style={{ display: 'block', fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{toBuy.map((s) => s.name).join(', ')}</span>
           </span>
-          <span className="u-muted" style={{ fontSize: 15 }}>See list</span>
-          <ChevronRight size={18} className="u-muted" />
+          <IChevron size={18} className="u-muted" />
         </button>
       )}
 
-      {!blocks.length ? (
-        <section style={{ textAlign: 'center', marginTop: 26 }} className="u-fade-in">
-          <ArtHome style={{ width: '82%', height: 'auto' }} />
-          <h2 style={{ fontSize: 24, fontWeight: 500, margin: '12px 0 4px' }}>What’s happening at home?</h2>
-          <p className="u-muted" style={{ margin: '0 0 18px' }}>Say it once in any language. Everyone hears it in theirs.</p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {EXAMPLES.slice(0, 2).map((ex) => (
-              <button key={ex.tag} className="u-outline-card" style={{ textAlign: 'left', fontSize: 15 }} onClick={() => { haptic('light'); void understand(ex.text) }}>
-                <span className="u-pill ok">{ex.tag}</span>
-                <span style={{ flex: 1 }}>{ex.text}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-      ) : (
-        <section style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 14 }} aria-label="Conversation">
-          {blocks.map((b) => {
-            const d = dayLabel(b.at)
-            const showDay = d !== lastDay
-            lastDay = d
-            return (
-              <Fragment key={b.id}>
-                {showDay && <p className="u-day">{d}</p>}
-                {b.kind === 'batch' ? (
-                  <BatchBlock b={b} helpers={helpers} onOpen={setOpen} />
-                ) : (
-                  (() => {
-                    const h = helpers.find((x) => x.id === b.m.helperId)
-                    return h ? <ReplyBlock m={b.m} helper={h} /> : null
-                  })()
-                )}
-              </Fragment>
-            )
-          })}
-          <div ref={end} />
-        </section>
+      {helpers.length > 0 && (
+        !blocks.length ? (
+          <section style={{ textAlign: 'center', marginTop: 26 }} className="u-fade-in">
+            <ArtHome style={{ width: '82%', height: 'auto' }} />
+            <h2 style={{ fontSize: 24, fontWeight: 500, margin: '12px 0 4px' }}>What’s happening at home?</h2>
+            <p className="u-muted" style={{ margin: '0 0 18px' }}>Tap <b>Talk</b> and say it once, in any language. Everyone hears it in theirs.</p>
+            {!easy && helpers.some((h) => h.id === 'sunita') && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {EXAMPLES.slice(0, 2).map((ex) => (
+                  <button key={ex.tag} className="u-outline-card" style={{ textAlign: 'left', fontSize: 15 }} onClick={() => { haptic('light'); void understand(ex.text) }}>
+                    <span className="u-pill ok">{ex.tag}</span>
+                    <span style={{ flex: 1 }}>{ex.text}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        ) : (
+          <section className="u-conversation" aria-label="Conversation">
+            {blocks.map((b) => {
+              const d = dayLabel(b.at)
+              const showDay = d !== lastDay
+              lastDay = d
+              return (
+                <Fragment key={b.id}>
+                  {showDay && <p className="u-day"><span>{d}</span></p>}
+                  {b.kind === 'batch' ? (
+                    <BatchBlock b={b} helpers={helpers} onOpen={setOpen} />
+                  ) : (
+                    (() => {
+                      const h = helpers.find((x) => x.id === b.m.helperId)
+                      return h ? <ReplyBlock m={b.m} helper={h} /> : null
+                    })()
+                  )}
+                </Fragment>
+              )
+            })}
+            <div ref={end} />
+          </section>
+        )
       )}
 
-      <Composer />
+      <Composer easy={easy} />
       <HelperSheet helper={open} onClose={() => setOpen(null)} />
+      <HelperSheet helper={null} adding={adding} onClose={() => setAdding(false)} />
     </main>
   )
 }

@@ -4,11 +4,13 @@
  */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { useLocation, useOutlet } from 'react-router-dom'
+import { useLocation, useNavigate, useOutlet } from 'react-router-dom'
 import { useStore } from '../../lib/store'
 import { haptic, setSystemBars } from '../../lib/native'
-import { subscribePrefs, getPrefs } from '../../lib/prefs'
+import { subscribePrefs, getPrefs, usePrefs } from '../../lib/prefs'
 import { scrollPageTop } from '../../lib/layers'
+import { exitApp, setBackHandler } from '../../lib/back'
+import { useToast } from '../ui/kit'
 import { Orb } from '../ui/Orb'
 import { IMenu } from '../ui/Icons'
 import { FlowProvider, useFlow } from '../flow/Flow'
@@ -17,6 +19,8 @@ import { Drawer } from './Drawer'
 import { ShoppingSheet } from '../sheets/ShoppingSheet'
 import { SettingsSheet } from '../sheets/SettingsSheet'
 import { PhonesSheet } from '../sheets/PhonesSheet'
+import { Welcome } from '../onboarding/Welcome'
+import { Tips } from '../onboarding/Tips'
 
 type SheetName = 'drawer' | 'shopping' | 'settings' | 'phones' | null
 const ShellCtx = createContext<{ open: (s: SheetName) => void }>({ open: () => {} })
@@ -92,9 +96,38 @@ function Pages() {
   )
 }
 
+/** Back from an inner tab goes Home; on Home, the first back asks and the second quits. */
+function useBackRules() {
+  const nav = useNavigate()
+  const toast = useToast()
+  const { pathname } = useLocation()
+  const lastBack = useRef(0)
+  useEffect(() => {
+    setBackHandler(() => {
+      if (/\/app\/(people|ledger)\/?$/.test(pathname)) {
+        nav('/app', { replace: true })
+        return true
+      }
+      if (/\/app\/?$/.test(pathname)) {
+        if (Date.now() - lastBack.current < 2200) {
+          exitApp()
+        } else {
+          lastBack.current = Date.now()
+          haptic('medium')
+          toast('Swipe back again to quit Unisay', { ms: 2200 })
+        }
+        return true
+      }
+      return false
+    })
+    return () => setBackHandler(null)
+  }, [pathname, nav, toast])
+}
+
 export function Shell() {
   const [sheet, setSheet] = useState<SheetName>(null)
   const { pathname } = useLocation()
+  useBackRules()
   const unheard = useStore((s) => s.messages.filter((m) => m.from === 'helper' && !m.heard).length)
   const close = () => setSheet(null)
   return (
@@ -107,17 +140,42 @@ export function Shell() {
         <ShoppingSheet open={sheet === 'shopping'} onClose={close} />
         <SettingsSheet open={sheet === 'settings'} onClose={close} />
         <PhonesSheet open={sheet === 'phones'} onClose={close} />
+        <Tips />
       </FlowProvider>
     </ShellCtx.Provider>
   )
 }
 
-export function AppRoot({ children }: { children: ReactNode }) {
+/** When a field is focused, keep it in view once the keyboard has opened. */
+function useKeepFocusVisible() {
+  useEffect(() => {
+    const onFocus = (e: FocusEvent) => {
+      const el = e.target as HTMLElement
+      if (!el.matches?.('input, textarea')) return
+      setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 320)
+    }
+    const onResize = () => {
+      const el = document.activeElement as HTMLElement | null
+      if (el?.matches?.('input, textarea')) el.scrollIntoView({ block: 'center' })
+    }
+    document.addEventListener('focusin', onFocus)
+    window.visualViewport?.addEventListener('resize', onResize)
+    return () => {
+      document.removeEventListener('focusin', onFocus)
+      window.visualViewport?.removeEventListener('resize', onResize)
+    }
+  }, [])
+}
+
+export function AppRoot({ children, welcome }: { children: ReactNode; welcome?: boolean }) {
   useTheme()
+  useKeepFocusVisible()
+  const { easy } = usePrefs()
   return (
-    <div className="u">
+    <div className="u" data-easy={easy ? '' : undefined}>
       <div className="u-page" id="u-page">{children}</div>
       <div id="u-layers" />
+      {welcome && <Welcome />}
     </div>
   )
 }

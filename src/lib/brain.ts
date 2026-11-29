@@ -31,8 +31,10 @@ export const DEFAULT_MODEL: Record<BrainProvider, string> = {
   openai: 'gpt-5-mini',
 }
 
-// A premade, multilingual ElevenLabs voice every account can use.
-const FALLBACK_VOICE = { id: 'JBFqnCBsd6RMkjVDRZzb', name: 'George' }
+// Jessica: a premade ElevenLabs voice every account has — bright, warm and clear.
+const FALLBACK_VOICE = { id: 'cgSgspJ2msm6clMCkdW9', name: 'Jessica' }
+// Medium pace, steady and clear for listeners who don't read.
+const VOICE_SETTINGS = { stability: 0.6, similarity_boost: 0.8, style: 0, use_speaker_boost: true, speed: 0.95 }
 
 const STORE = 'unisay:ai'
 let config: AIConfig = read()
@@ -155,7 +157,7 @@ async function elevenFetch(path: string, key: string, init: RequestInit = {}) {
 async function synth(v: VoiceConfig, text: string, model: string) {
   const res = await elevenFetch(`/v1/text-to-speech/${v.voiceId}?output_format=mp3_44100_64`, v.key, {
     method: 'POST',
-    body: JSON.stringify({ text, model_id: model }),
+    body: JSON.stringify({ text, model_id: model, voice_settings: VOICE_SETTINGS }),
   })
   if (!res.ok) throw new Error(explain(res.status, 'ElevenLabs'))
   return URL.createObjectURL(await res.blob())
@@ -192,18 +194,9 @@ export async function connectKey(raw: string): Promise<{ kind: KeyKind; detail: 
   if (!kind) throw new Error('That doesn’t look like a Claude, Gemini, OpenAI or ElevenLabs key.')
 
   if (kind === 'elevenlabs') {
-    let voice = FALLBACK_VOICE
-    try {
-      const res = await elevenFetch('/v1/voices', key)
-      if (res.status === 401) throw new Error(explain(401, 'ElevenLabs'))
-      if (res.ok) {
-        const data = await res.json()
-        const pick = (data.voices ?? []).find((x: { category?: string }) => x.category === 'premade') ?? data.voices?.[0]
-        if (pick?.voice_id) voice = { id: pick.voice_id, name: pick.name }
-      }
-    } catch (e) {
-      if (e instanceof Error && /rejected/.test(e.message)) throw e
-    }
+    const voice = FALLBACK_VOICE
+    const check = await elevenFetch('/v1/user', key).catch(() => null)
+    if (check && check.status === 401) throw new Error(explain(401, 'ElevenLabs'))
     const v: VoiceConfig = { key, voiceId: voice.id, voiceName: voice.name }
     await synth(v, 'Hello', 'eleven_multilingual_v2')
     write({ ...config, voice: v })

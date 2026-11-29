@@ -13,14 +13,14 @@ import HelperPhone from './app/screens/HelperPhone'
 import Landing from './pages/Landing'
 import Stage from './pages/Stage'
 
-const app = (node: JSX.Element) => <AppRoot><Toasts>{node}</Toasts></AppRoot>
+const app = (node: JSX.Element, welcome = false) => <AppRoot welcome={welcome}><Toasts>{node}</Toasts></AppRoot>
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <Routes>
         <Route path="/" element={Capacitor.isNativePlatform() ? <Navigate to="/app" replace /> : <Landing />} />
-        <Route path="/app" element={app(<Shell />)}>
+        <Route path="/app" element={app(<Shell />, true)}>
           <Route index element={<Home />} />
           <Route path="people" element={<People />} />
           <Route path="ledger" element={<Ledger />} />

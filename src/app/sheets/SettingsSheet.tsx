@@ -1,6 +1,6 @@
 /** Settings: profile, AI, speaking language, appearance, feel and data. */
 import { Bell, Moon, RotateCcw, Vibrate } from 'lucide-react'
-import { resetState, setState, useStore } from '../../lib/store'
+import { loadDemo, resetState, setState, useStore } from '../../lib/store'
 import type { Settings } from '../../lib/types'
 import { setPrefs, usePrefs, type ThemeChoice } from '../../lib/prefs'
 import { ensureNotificationPermission, haptic, isNative } from '../../lib/native'
@@ -56,6 +56,11 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
       <p className="u-group-label">Feel</p>
       <div className="u-list">
         <div className="u-item" style={{ cursor: 'default' }}>
+          <span style={{ width: 22, textAlign: 'center', fontWeight: 600, fontSize: 18 }}>Aa</span>
+          <span style={{ flex: 1 }}>Easy mode<small>Bigger text and one big Talk button — for parents and grandparents</small></span>
+          <Switch label="Easy mode" checked={prefs.easy} onChange={(v) => { setPrefs({ easy: v }); haptic('medium') }} />
+        </div>
+        <div className="u-item" style={{ cursor: 'default' }}>
           <Vibrate size={22} />
           <span style={{ flex: 1 }}>Haptics<small>A gentle tap on every touch</small></span>
           <Switch label="Haptics" checked={prefs.haptics} onChange={(v) => { setPrefs({ haptics: v }); if (v) haptic('medium') }} />
@@ -72,16 +77,29 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         </div>
       </div>
 
-      <p className="u-group-label">Data</p>
+      <p className="u-group-label">Household</p>
       <div className="u-list">
         <button className="u-item" onClick={() => {
-          if (!confirm('Reset all household data to the demo?')) return
-          resetState()
+          if (!confirm('Replace your household with the sample one?')) return
+          loadDemo()
           haptic('medium')
-          toast('Demo household restored.')
+          toast('Sample household loaded.')
         }}>
           <RotateCcw size={22} />
-          <span style={{ flex: 1 }}>Reset demo household<small>Everything stays on this phone</small></span>
+          <span style={{ flex: 1 }}>Try the sample household<small>Five helpers in five languages, for a quick tour</small></span>
+        </button>
+        <button className="u-item" onClick={() => {
+          if (!confirm('Remove everyone and start fresh?')) return
+          resetState()
+          haptic('medium')
+          toast('Fresh start — add your people.')
+        }}>
+          <RotateCcw size={22} style={{ transform: 'scaleX(-1)' }} />
+          <span style={{ flex: 1 }}>Start fresh<small>Remove all people, notes and ledger entries</small></span>
+        </button>
+        <button className="u-item" onClick={() => { setPrefs({ onboarded: false, tipsSeen: false }); onClose() }}>
+          <Moon size={22} />
+          <span style={{ flex: 1 }}>Show the welcome tour again</span>
         </button>
       </div>
 
