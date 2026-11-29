@@ -1,7 +1,7 @@
 /** One person: today, this month, recent notes, their phone, and edit. */
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MessageCircle, Pencil, Smartphone, Trash2 } from 'lucide-react'
+import { IMessage as MessageCircle, IPencil as Pencil, IPhone as Smartphone, ITrash as Trash2 } from '../ui/Icons'
 import { setState, uid, useStore } from '../../lib/store'
 import type { Helper, Lang, PayRule, Role } from '../../lib/types'
 import { LANGS, ROLES, langStyle } from '../../lib/i18n'

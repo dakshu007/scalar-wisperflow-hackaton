@@ -4,7 +4,8 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CircleAlert, Mic, Pencil, Send, Trash2 } from 'lucide-react'
+import { CircleAlert } from 'lucide-react'
+import { IMic as Mic, IPencil as Pencil, ISend as Send, ITrash as Trash2 } from '../ui/Icons'
 import type { Action, Clarification, Draft, Helper } from '../../lib/types'
 import { LANGS, ROLES, composeMessage, langStyle } from '../../lib/i18n'
 import { describeDates } from '../../lib/dates'

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import QRCode from 'qrcode'
-import { MessageCircle, Mic, Send, Trash2, Volume2, Wallet } from 'lucide-react'
+import { IMessage as MessageCircle, IMic as Mic, ISend as Send, ITrash as Trash2, ISpeaker as Volume2, IWallet as Wallet } from '../ui/Icons'
 import { setState, useStore } from '../../lib/store'
 import type { Helper, LedgerEntry } from '../../lib/types'
 import { MONTHS, WEEKDAYS_SHORT, fromIso, today } from '../../lib/dates'

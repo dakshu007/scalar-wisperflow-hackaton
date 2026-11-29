@@ -6,13 +6,14 @@
 import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, MessageCircle, Smartphone, Users } from 'lucide-react'
+import { IHome, ILedger, IPeople, IPhone } from '../ui/Icons'
 import { haptic } from '../../lib/native'
+import { scrollPageTop } from '../../lib/layers'
 
 export const TABS = [
-  { to: '/app', label: 'Home', icon: MessageCircle },
-  { to: '/app/people', label: 'People', icon: Users },
-  { to: '/app/ledger', label: 'Ledger', icon: BookOpen },
+  { to: '/app', label: 'Home', icon: IHome },
+  { to: '/app/people', label: 'People', icon: IPeople },
+  { to: '/app/ledger', label: 'Ledger', icon: ILedger },
 ] as const
 
 export function activeTab(pathname: string) {
@@ -36,7 +37,7 @@ export function TabBar({ badge, onSide }: { badge?: number; onSide: () => void }
 
   const go = (i: number) => {
     if (i === current) {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      scrollPageTop(true)
       return
     }
     haptic('light')
@@ -84,7 +85,7 @@ export function TabBar({ badge, onSide }: { badge?: number; onSide: () => void }
             >
               {i === shown && <motion.span layoutId="u-tab-pill" className="u-tab-pill" transition={{ type: 'spring', stiffness: 520, damping: 38 }} />}
               <motion.span style={{ position: 'relative', zIndex: 1, display: 'grid', placeItems: 'center' }} animate={{ scale: pressing && i === shown ? 1.12 : 1 }}>
-                <Icon size={23} strokeWidth={i === current ? 2.2 : 1.8} fill={i === current && t.icon === MessageCircle ? 'currentColor' : 'none'} />
+                <Icon size={25} strokeWidth={i === current ? 2.1 : 1.8} filled={i === current} />
               </motion.span>
               <span style={{ position: 'relative', zIndex: 1, fontWeight: i === current ? 600 : 500 }}>{t.label}</span>
               {t.to === '/app' && !!badge && <span className="u-badge">{badge}</span>}
@@ -93,7 +94,7 @@ export function TabBar({ badge, onSide }: { badge?: number; onSide: () => void }
         })}
       </div>
       <button type="button" className="u-side u-glass" aria-label="Helper phones" onClick={() => { haptic('light'); onSide() }}>
-        <Smartphone size={24} />
+        <IPhone size={25} />
       </button>
     </nav>
   )

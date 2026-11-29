@@ -1,6 +1,6 @@
 /** Switch to a helper's phone: the screen they see, in their language. */
 import { useNavigate } from 'react-router-dom'
-import { ChevronRight } from 'lucide-react'
+import { IChevron as ChevronRight } from '../ui/Icons'
 import { useStore } from '../../lib/store'
 import { LANGS, ROLES, UI, langStyle } from '../../lib/i18n'
 import { haptic } from '../../lib/native'

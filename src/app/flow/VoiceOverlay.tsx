@@ -1,11 +1,16 @@
-/** Full-screen talk mode: a living orb, the words as you say them, and one big Done. */
+/**
+ * Talk panel: rises from the bottom like a voice call. A status chip,
+ * the living orb that moves with your voice, your words as you say them,
+ * and three round controls — type instead, finish, or cancel.
+ */
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Mic, X } from 'lucide-react'
 import type { Phase } from './Flow'
-import { Mark } from '../ui/Art'
-import { useEffect } from 'react'
+import { Orb } from '../ui/Orb'
+import { IClose, IMic, IMicOff, IPlus, ISend } from '../ui/Icons'
 import { haptic } from '../../lib/native'
 import { pushLayer } from '../../lib/back'
+import { Layer, useLayer } from '../../lib/layers'
 
 const HINTS = [
   '“Friday to Sunday we’re away — no milk, no paper.”',
@@ -13,7 +18,7 @@ const HINTS = [
   '“Kal guests aa rahe hain, 6 roti extra.”',
 ]
 
-export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, onRetry, onClose }: {
+export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, onRetry, onClose, onType }: {
   open: boolean
   phase: Phase
   transcript: string
@@ -22,50 +27,65 @@ export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, o
   onDone: () => void
   onRetry: () => void
   onClose: () => void
+  onType: (text: string) => void
 }) {
+  const [typed, setTyped] = useState('')
+  useLayer('sheet', open)
   useEffect(() => (open ? pushLayer(onClose) : undefined), [open, onClose])
-  const recent = levels.slice(-6)
+  useEffect(() => { if (!open) setTyped('') }, [open])
+
+  const recent = levels.slice(-5)
   const level = recent.reduce((a, b) => a + b, 0) / Math.max(1, recent.length)
-  const status = phase === 'listening' ? 'Listening' : phase === 'thinking' ? 'Understanding' : phase === 'error' ? 'Didn’t catch that' : ''
+  const chip = phase === 'listening' ? 'Listening · microphone on' : phase === 'thinking' ? 'Understanding…' : phase === 'error' ? 'Didn’t catch that' : 'Connecting…'
+  const mode = phase === 'listening' ? 'listening' : phase === 'thinking' ? 'thinking' : 'idle'
+
   return (
+    <Layer>
     <AnimatePresence>
       {open && (
-        <motion.div className="u-voice" role="dialog" aria-modal aria-label="Talk to your home" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <motion.div className="u-voice-orb" initial={{ scale: 0.6 }} animate={{ scale: phase === 'listening' ? 1 + Math.min(0.22, level * 0.5) : phase === 'thinking' ? [0.94, 1.02, 0.94] : 0.9 }}
-            transition={phase === 'thinking' ? { duration: 1.4, repeat: Infinity } : { type: 'spring', stiffness: 260, damping: 18 }}>
-            <div className="halo" />
-            <div className="blob" style={phase === 'thinking' ? { animationDuration: '2.4s' } : undefined} />
-            <div className="mark"><Mark size={92} color="#FFF8EC" voice="#FFC2A4" /></div>
-          </motion.div>
+        <>
+          <motion.div className="u-talk-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.section
+            className="u-talk-panel"
+            role="dialog"
+            aria-modal
+            aria-label="Talk to your home"
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ type: 'spring', stiffness: 340, damping: 34 }}
+          >
+            <motion.span key={chip} className="u-talk-chip" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} role="status">
+              {phase === 'listening' && <i className="u-live-dot" />}{chip}
+            </motion.span>
 
-          <p className="u-voice-status" role="status">{status}{phase === 'listening' || phase === 'thinking' ? '…' : ''}</p>
+            <div className="u-talk-orb">
+              <Orb size={170} mode={mode} level={level} line="var(--orb-line)" />
+            </div>
 
-          <div className="u-voice-text">
-            {phase === 'error' ? (
-              <span>{error}</span>
-            ) : transcript ? (
-              <span>{transcript}</span>
-            ) : (
-              <span className="hint">Say it the way you talk at home — any language mix.<br /><br />{HINTS[new Date().getMinutes() % HINTS.length]}</span>
-            )}
-          </div>
+            <p className="u-talk-text">
+              {phase === 'error' ? error : transcript || <span className="hint">Say it the way you talk at home.<br />{HINTS[new Date().getMinutes() % HINTS.length]}</span>}
+            </p>
 
-          <div className="u-voice-controls">
-            <button type="button" className="u-voice-cancel" aria-label="Cancel" onClick={() => { haptic('light'); onClose() }}>
-              <X size={26} />
-            </button>
-            {phase === 'error' ? (
-              <button type="button" className="u-voice-done" onClick={() => { haptic('medium'); onRetry() }}>
-                <Mic size={22} /> Try again
-              </button>
-            ) : (
-              <button type="button" className="u-voice-done" disabled={phase !== 'listening'} onClick={() => { haptic('medium'); onDone() }}>
-                <Check size={22} /> Done
-              </button>
-            )}
-          </div>
-        </motion.div>
+            <div className="u-talk-row">
+              <form className="u-talk-input" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { haptic('medium'); onType(typed.trim()) } }}>
+                <IPlus size={24} style={{ color: 'var(--muted)', flexShrink: 0 }} />
+                <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Type instead" aria-label="Type instead" disabled={phase === 'thinking'} />
+                {typed.trim() && <button className="u-talk-send" aria-label="Review"><ISend size={20} /></button>}
+              </form>
+              {phase === 'error' ? (
+                <button type="button" className="u-talk-round" aria-label="Try again" onClick={() => { haptic('medium'); onRetry() }}><IMic size={26} /></button>
+              ) : (
+                <button type="button" className={`u-talk-round${phase === 'listening' ? ' live' : ''}`} aria-label="Finish speaking" disabled={phase !== 'listening'} onClick={() => { haptic('medium'); onDone() }}>
+                  <IMicOff size={26} />
+                </button>
+              )}
+              <button type="button" className="u-talk-round" aria-label="Cancel" onClick={() => { haptic('light'); onClose() }}><IClose size={26} /></button>
+            </div>
+          </motion.section>
+        </>
       )}
     </AnimatePresence>
+    </Layer>
   )
 }

@@ -146,6 +146,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
         onDone={() => voice.stop()}
         onRetry={() => void talk()}
         onClose={closeOverlay}
+        onType={(text) => { voice.cancel(); void understand(text) }}
       />
       <ReviewSheet
         open={review}

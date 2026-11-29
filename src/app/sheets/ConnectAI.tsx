@@ -5,7 +5,8 @@
  */
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowUp, Check, KeyRound, Loader2, Sparkles, X } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import { ISend as ArrowUp, ICheck as Check, IKey as KeyRound, ISpark as Sparkles, IClose as X } from '../ui/Icons'
 import { PROVIDER_LABEL, connectKey, detectKey, forget, useAI } from '../../lib/brain'
 import { haptic } from '../../lib/native'
 import { ArtConnect } from '../ui/Art'

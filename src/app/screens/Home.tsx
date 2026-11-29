@@ -1,7 +1,7 @@
 /** Home: a conversation with your household. */
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUp, AudioLines, Check, ChevronRight, Mic, Plus, ShoppingBasket, Sparkles, X } from 'lucide-react'
+import { ISend as ArrowUp, ITalk as AudioLines, ICheck as Check, IChevron as ChevronRight, IMic as Mic, IPlus as Plus, IBasket as ShoppingBasket, ISpark as Sparkles, IClose as X } from '../ui/Icons'
 import { setState, useStore } from '../../lib/store'
 import type { Helper, Message } from '../../lib/types'
 import { LANGS, langStyle } from '../../lib/i18n'
@@ -253,7 +253,7 @@ export default function Home() {
       </AnimatePresence>
 
       {toBuy.length > 0 && (
-        <button className="u-outline-card" style={{ width: '100%', marginTop: 16, textAlign: 'left' }} onClick={() => { haptic('light'); shell.open('menu') }}>
+        <button className="u-outline-card" style={{ width: '100%', marginTop: 16, textAlign: 'left' }} onClick={() => { haptic('light'); shell.open('shopping') }}>
           <span className="u-check-circle"><ShoppingBasket size={16} /></span>
           <span style={{ flex: 1, minWidth: 0 }}>
             {toBuy.length} to buy

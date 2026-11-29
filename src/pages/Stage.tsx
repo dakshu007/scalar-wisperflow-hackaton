@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, ExternalLink, RotateCcw } from 'lucide-react'
 import { resetState, useStore } from '../lib/store'
 import { LANGS, ROLES } from '../lib/i18n'
-import { Mark } from '../app/ui/Art'
+import { Orb } from '../app/ui/Orb'
 
 function Logo({ dark }: { dark?: boolean }) {
-  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 20, color: dark ? '#FFF8EC' : '#1B1B1A' }}><Mark size={30} color="currentColor" voice="#FFB38A" />Unisay</span>
+  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 20, color: dark ? '#FFF8EC' : '#1B1B1A' }}><Orb size={36} line="currentColor" fill="#8C90F2" />Unisay</span>
 }
 
 function Phone({ src, w, h, label, sub }: { src: string; w: number; h: number; label: string; sub: string }) {

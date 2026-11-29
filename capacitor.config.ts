@@ -13,7 +13,7 @@ const config: CapacitorConfig = {
   plugins: {
     LocalNotifications: {
       smallIcon: 'ic_stat_unisay',
-      iconColor: '#1E7A5C',
+      iconColor: '#5A60D8',
     },
   },
 }

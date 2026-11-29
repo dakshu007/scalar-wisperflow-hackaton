@@ -1,7 +1,12 @@
 /** People: everyone who keeps the home running, and how today looks for each. */
 import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { ChevronRight, Plus } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useNavigate } from 'react-router-dom'
+import { IChevron as ChevronRight, IPlus as Plus, IClose, IPhone, IReceipt, IBasket, IPeople } from '../ui/Icons'
+import { Layer } from '../../lib/layers'
+import { sendBill } from '../../lib/actions'
+import { useShell } from '../shell/Shell'
+import { useToast } from '../ui/kit'
 import { useStore } from '../../lib/store'
 import type { Helper } from '../../lib/types'
 import { LANGS, ROLES, langStyle } from '../../lib/i18n'
@@ -16,6 +21,10 @@ export default function People() {
   const ledger = useStore((s) => s.ledger)
   const [open, setOpen] = useState<Helper | null>(null)
   const [adding, setAdding] = useState(false)
+  const [fan, setFan] = useState(false)
+  const shell = useShell()
+  const nav = useNavigate()
+  const toast = useToast()
   const languages = new Set(helpers.map((h) => h.lang)).size
 
   return (
@@ -55,9 +64,41 @@ export default function People() {
         <p style={{ marginBottom: 4 }}>Every ledger entry shows who said it. Each person hears the same monthly bill in their language and can reply by voice to question anything.</p>
       </section>
 
-      <button type="button" className="u-fab" aria-label="Add a person" onClick={() => { haptic('medium'); setAdding(true) }}>
-        <Plus size={30} />
+      <button type="button" className="u-fab" aria-label="Quick actions" aria-expanded={fan} onClick={() => { haptic('medium'); setFan(true) }}>
+        <Plus size={32} />
       </button>
+      <Layer>
+        <AnimatePresence>
+          {fan && (
+            <>
+              <motion.div className="u-fan-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setFan(false)} />
+              <div className="u-fan" role="menu">
+                {[
+                  { label: 'Add a person', icon: IPeople, run: () => setAdding(true) },
+                  { label: 'Send month-end bills', icon: IReceipt, run: () => { helpers.forEach((h) => sendBill(h)); haptic('success'); toast(`Voice bills sent to ${helpers.length} people.`) } },
+                  { label: 'Shopping list', icon: IBasket, run: () => shell.open('shopping') },
+                  { label: helpers[0] ? `Open ${helpers[0].name}’s phone` : 'Helper phones', icon: IPhone, run: () => (helpers[0] ? nav(`/h/${helpers[0].id}`) : shell.open('phones')) },
+                ].map((a, i, all) => (
+                  <motion.button
+                    key={a.label}
+                    role="menuitem"
+                    initial={{ opacity: 0, y: 30, scale: 0.8 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 20, scale: 0.85 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 26, delay: (all.length - 1 - i) * 0.045 }}
+                    onClick={() => { haptic('light'); setFan(false); a.run() }}
+                  >
+                    <span className="ic"><a.icon size={20} /></span>{a.label}
+                  </motion.button>
+                ))}
+              </div>
+              <motion.button className="u-fan-close" aria-label="Close" initial={{ opacity: 0, rotate: -90 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: 90 }} onClick={() => { haptic('light'); setFan(false) }}>
+                <IClose size={26} />
+              </motion.button>
+            </>
+          )}
+        </AnimatePresence>
+      </Layer>
       <HelperSheet helper={open} onClose={() => setOpen(null)} />
       <HelperSheet helper={null} adding={adding} onClose={() => setAdding(false)} />
     </main>

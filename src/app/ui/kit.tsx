@@ -1,12 +1,13 @@
 /** Small shared building blocks for the Unisay app. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { Pause, Play } from 'lucide-react'
+import { IPause as Pause, IPlay as Play } from './Icons'
 import type { Helper, Lang } from '../../lib/types'
 import { ROLES } from '../../lib/i18n'
 import { haptic } from '../../lib/native'
 import { play, stopPlayback } from '../../lib/voice'
 import { pushLayer } from '../../lib/back'
+import { Layer, useLayer } from '../../lib/layers'
 
 /* ---------------- Avatar ---------------- */
 
@@ -30,6 +31,7 @@ export function Sheet({ open, onClose, title, action, children, label }: {
   children: ReactNode
 }) {
   const drag = useDragControls()
+  useLayer('sheet', open)
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -41,6 +43,7 @@ export function Sheet({ open, onClose, title, action, children, label }: {
     }
   }, [open, onClose])
   return (
+    <Layer>
     <AnimatePresence>
       {open && (
         <>
@@ -78,6 +81,7 @@ export function Sheet({ open, onClose, title, action, children, label }: {
         </>
       )}
     </AnimatePresence>
+    </Layer>
   )
 }
 
@@ -196,6 +200,7 @@ export function Toasts({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
+      <Layer>
       <div className="u-toast-wrap" aria-live="polite">
         <AnimatePresence>
           {items.map((t) => (
@@ -218,6 +223,7 @@ export function Toasts({ children }: { children: ReactNode }) {
           ))}
         </AnimatePresence>
       </div>
+      </Layer>
     </ToastCtx.Provider>
   )
 }

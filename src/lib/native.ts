@@ -56,7 +56,7 @@ export async function notify(title: string, body: string) {
   if (permission !== 'granted') return
   try {
     await LocalNotifications.schedule({
-      notifications: [{ id: notifyId++, title, body, smallIcon: 'ic_stat_unisay', iconColor: '#1E7A5C' }],
+      notifications: [{ id: notifyId++, title, body, smallIcon: 'ic_stat_unisay', iconColor: '#5A60D8' }],
     })
   } catch {
     /* notifications are best-effort */
