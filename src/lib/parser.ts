@@ -130,8 +130,14 @@ export function parseOffline(transcript: string, helpers: Helper[]): ParseResult
 
   mentions.forEach((m, i) => {
     const helper = helpers.find((h) => h.id === m.helperId)!
-    const segStart = i === 0 ? sentenceStart(text, m.start) : Math.max(mentions[i - 1].end, sentenceStart(text, m.start))
     const segEnd = i + 1 < mentions.length ? Math.min(mentions[i + 1].start, sentenceEnd(text, m.end)) : sentenceEnd(text, m.end)
+    // Indian word order puts the instruction after the name ("Raju, iron only the uniform"),
+    // and speech recognition often drops full stops. So read forward from the mention first,
+    // and only reach back to the words before it ("two days leave for Sunita") when nothing follows.
+    const sStart = sentenceStart(text, m.start)
+    const forward = text.slice(m.start, segEnd)
+    const backStart = i === 0 ? sStart : Math.max(mentions[i - 1].end, sStart)
+    const segStart = hasInstruction(forward, m) || backStart >= m.start ? m.start : backStart
     const seg = text.slice(segStart, segEnd)
     const segDates = findDates(seg)
     let dates = segDates.length ? segDates.flatMap((d) => d.dates) : contextDatesAt(m.start)
@@ -195,6 +201,13 @@ export function parseOffline(transcript: string, helpers: Helper[]): ParseResult
   })
 
   return { drafts, clarifications }
+}
+
+/** Does this stretch, read from the helper's mention onward, say what to do? */
+function hasInstruction(rest: string, m: Mention) {
+  return LEAVE.test(rest) || ADVANCE.test(rest) || EXTRA.test(rest) || ONLY.test(rest) || GIVEN.test(rest) || NEG.test(rest)
+    || /out of town|ooru la irukka maatom|bahar|not home|veetla illa|away/i.test(rest)
+    || (m.how === 'role' && findDates(rest).length > 0)
 }
 
 function sentenceStart(text: string, pos: number) {

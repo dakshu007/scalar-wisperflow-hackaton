@@ -84,7 +84,15 @@ export default function HelperPhone() {
   const embed = new URLSearchParams(location.search).has('embed')
   const thread = useMemo(() => messages.filter((m) => m.helperId === id).sort((a, b) => a.createdAt - b.createdAt), [messages, id])
 
-  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [thread.length])
+  // Scroll this phone's own page (not a parent stage page) so the newest note sits above the mic.
+  useEffect(() => {
+    if (!thread.length) return
+    const t = window.setTimeout(() => {
+      const sc = document.getElementById('u-page') ?? document.scrollingElement
+      sc?.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' })
+    }, 120)
+    return () => window.clearTimeout(t)
+  }, [thread.length])
   useEffect(() => () => stopPlayback(), [])
 
   if (!helper) {

@@ -1,36 +1,38 @@
-import { useEffect, useState } from 'react'
+/**
+ * Live stage for demos on a projector: the employer's phone on the left and
+ * three helpers' phones on the right, all live and in sync (BroadcastChannel).
+ */
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ExternalLink, RotateCcw } from 'lucide-react'
-import { resetState, useStore } from '../lib/store'
+import QRCode from 'qrcode'
+import { loadDemo, useStore } from '../lib/store'
 import { LANGS, ROLES } from '../lib/i18n'
 import { Orb } from '../app/ui/Orb'
+import './stage.css'
 
-function Logo({ dark }: { dark?: boolean }) {
-  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 20, color: dark ? '#FFF8EC' : '#1B1B1A' }}><Orb size={36} line="currentColor" fill="#8C90F2" />Unisay</span>
-}
+const APK = 'https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk'
+const BASE = import.meta.env.BASE_URL
+const STAGE_W = 1520
+const STAGE_H = 860
 
-function Phone({ src, w, h, label, sub }: { src: string; w: number; h: number; label: string; sub: string }) {
+function Phone({ src, w, h, label, sub, main }: { src: string; w: number; h: number; label: string; sub: string; main?: boolean }) {
   return (
-    <div className="flex shrink-0 flex-col items-center gap-3">
-      <div className="rounded-[46px] bg-ink p-[10px] shadow-[0_30px_80px_-20px_rgba(0,0,0,.6)] ring-1 ring-white/10" style={{ width: w + 20 }}>
-        <div className="relative overflow-hidden rounded-[36px] bg-cream" style={{ width: w, height: h }}>
-          <div className="absolute top-2 left-1/2 z-10 h-[22px] w-[90px] -translate-x-1/2 rounded-full bg-ink" />
-          <iframe title={label} src={src} className="h-full w-full border-0" allow="microphone; autoplay" />
+    <figure className={`st-phone${main ? ' main' : ''}`}>
+      <div className="st-frame" style={{ width: w + 20 }}>
+        <div className="st-screen" style={{ width: w, height: h }}>
+          <iframe title={label} src={src} allow="microphone; autoplay" />
         </div>
       </div>
-      <div className="text-center leading-tight text-cream">
-        <p className="font-semibold">{label}</p>
-        <p className="text-[12px] text-cream/60">{sub}</p>
-      </div>
-    </div>
+      <figcaption>
+        <b>{label}</b>
+        <span>{sub}</span>
+      </figcaption>
+    </figure>
   )
 }
 
-const STAGE_W = 1500
-const STAGE_H = 870
-
 function useFitScale() {
-  const calc = () => Math.min(1, (window.innerWidth - 48) / STAGE_W, (window.innerHeight - 190) / STAGE_H)
+  const calc = () => Math.min(1, (window.innerWidth - 48) / STAGE_W, (window.innerHeight - 200) / STAGE_H)
   const [s, setS] = useState(calc)
   useEffect(() => {
     const on = () => setS(calc())
@@ -43,42 +45,74 @@ function useFitScale() {
 export default function Stage() {
   const helpers = useStore((s) => s.helpers)
   const scale = useFitScale()
-  const shown = ['sunita', 'raju', 'ramesh'].map((id) => helpers.find((h) => h.id === id)).filter(Boolean).concat(helpers.filter((h) => !['sunita', 'raju', 'ramesh'].includes(h.id))).slice(0, 3)
+  const [qr, setQr] = useState('')
+  const [armed, setArmed] = useState(false)
+  const timer = useRef<number>()
+
+  useEffect(() => {
+    void QRCode.toDataURL(APK, { margin: 1, width: 220, color: { dark: '#16183d', light: '#ffffff' } }).then(setQr)
+    // An empty household on the stage means nothing to show: start from the sample one.
+    if (!helpers.length) loadDemo()
+  }, [])
+
+  const reset = () => {
+    if (!armed) {
+      setArmed(true)
+      window.clearTimeout(timer.current)
+      timer.current = window.setTimeout(() => setArmed(false), 3000)
+      return
+    }
+    setArmed(false)
+    loadDemo()
+  }
+
+  const order = ['sunita', 'raju', 'ramesh']
+  const shown = [...order.map((id) => helpers.find((h) => h.id === id)), ...helpers.filter((h) => !order.includes(h.id))]
+    .filter((h): h is NonNullable<typeof h> => Boolean(h))
+    .slice(0, 3)
+
   return (
-    <div className="grain relative min-h-screen overflow-hidden bg-forest">
-      <header className="relative z-10 mx-auto flex max-w-[1500px] items-center gap-4 px-6 pt-5">
-        <Link to="/" className="inline-flex items-center gap-2 text-cream/80 hover:text-cream"><ArrowLeft size={18} /></Link>
-        <Logo dark />
-        <span className="ml-auto hidden text-[13px] text-cream/60 md:block">Every screen is live and in sync - speak on the left, watch the helpers' phones on the right.</span>
-        <button onClick={() => { if (confirm('Reset demo data?')) resetState() }} className="inline-flex items-center gap-1.5 rounded-lg border border-cream/30 px-3 py-1.5 text-[13px] font-semibold text-cream hover:bg-cream/10">
-          <RotateCcw size={14} /> Reset
+    <div className="st">
+      <header className="st-head">
+        <Link to="/" className="st-brand" aria-label="Unisay home">
+          <Orb size={40} line="#f2f1ec" fill="#8c90f2" />
+          <span>Unisay</span>
+        </Link>
+        <span className="st-tag">Speak once. Run the home.</span>
+        <button className={`st-reset${armed ? ' armed' : ''}`} onClick={reset}>
+          {armed ? 'Tap again to reset' : 'Reset demo'}
         </button>
       </header>
 
-      <div className="relative z-10 mx-auto max-w-[1500px] px-6 pt-8 text-center">
-        <h1 className="serif text-[52px] leading-none text-cream sm:text-[72px]">
-          One voice. <em>Every language.</em>
-        </h1>
-      </div>
+      <h1 className="st-title">One voice. <em>Every language.</em></h1>
+      <p className="st-sub">Speak on the left. Each helper hears it on their own phone, in their own language.</p>
 
-      {/* Desktop stage */}
-      <div className="relative z-10 hidden justify-center pt-8 pb-10 lg:flex" style={{ height: STAGE_H * scale + 60 }}>
-        <div className="flex items-end justify-center gap-8" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})`, transformOrigin: 'top center' }}>
-          <Phone src={`${import.meta.env.BASE_URL}app?embed=1`} w={400} h={780} label="You (employer)" sub="Speaks Tanglish" />
-          <div className="flex items-end gap-6">
-            {shown.map((h) => h && <Phone key={h.id} src={`${import.meta.env.BASE_URL}h/${h.id}?embed=1`} w={300} h={620} label={`${h.name} · ${ROLES[h.role].label}`} sub={`Hears ${LANGS[h.lang].native}`} />)}
+      <main className="st-stage" style={{ height: STAGE_H * scale + 40 }}>
+        <div className="st-row" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}>
+          <Phone main src={`${BASE}app?embed=1`} w={400} h={780} label="You" sub="Speak English, Tamil, Hindi or a mix" />
+          <div className="st-helpers">
+            {shown.map((h) => (
+              <Phone key={h.id} src={`${BASE}h/${h.id}?embed=1`} w={300} h={620} label={`${h.name} · ${ROLES[h.role].label}`} sub={`Hears ${LANGS[h.lang].native} · ${LANGS[h.lang].name}`} />
+            ))}
           </div>
         </div>
-      </div>
+      </main>
 
-      {/* Mobile fallback */}
-      <div className="relative z-10 mx-auto max-w-md space-y-3 px-6 pt-8 pb-14 lg:hidden">
-        <p className="text-center text-cream/70">Open the stage on a laptop to see every phone side by side. On a phone, open each screen in its own tab:</p>
-        <Link to="/app/household" className="btn-lilac block px-4 py-3 text-center">Employer - speak</Link>
+      {qr && (
+        <aside className="st-qr">
+          <img src={qr} alt="QR code to download the Unisay Android app" />
+          <div>
+            <b>Try it now</b>
+            <span>Scan to install the Android app</span>
+          </div>
+        </aside>
+      )}
+
+      <div className="st-mobile">
+        <p>Open the stage on a laptop to see every phone side by side. On a phone, open each screen on its own:</p>
+        <Link to="/app" className="st-link primary">You · speak</Link>
         {helpers.map((h) => (
-          <Link key={h.id} to={`/h/${h.id}`} className="flex items-center justify-between rounded-xl border border-cream/25 px-4 py-3 text-cream">
-            <span>{h.name} · {ROLES[h.role].label} · {LANGS[h.lang].native}</span> <ExternalLink size={15} />
-          </Link>
+          <Link key={h.id} to={`/h/${h.id}`} className="st-link">{h.name} · {ROLES[h.role].label} · {LANGS[h.lang].native}</Link>
         ))}
       </div>
     </div>

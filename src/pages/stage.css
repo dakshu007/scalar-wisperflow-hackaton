@@ -1,0 +1,60 @@
+/* Live stage: projector friendly, dark, in the Unisay look. */
+/* Same font stack as the app (fonts are loaded by app.css). */
+.st {
+  --st-font: "Google Sans Variable", "Noto Sans Devanagari Variable", "Noto Sans Bengali Variable", "Noto Sans Oriya Variable", "Noto Sans Tamil Variable", "Noto Sans Telugu Variable", system-ui, sans-serif;
+  position: relative; min-height: 100vh; overflow: hidden;
+  background: radial-gradient(1200px 700px at 50% 108%, #23264f 0%, rgba(35, 38, 79, 0) 70%), #111110;
+  color: #f2f1ec; font-family: var(--st-font);
+}
+.st a { color: inherit; text-decoration: none; }
+
+.st-head { display: flex; align-items: center; gap: 18px; max-width: 1520px; margin: 0 auto; padding: 18px 24px 0; }
+.st-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 500; letter-spacing: -0.01em; }
+.st-tag { color: #94938c; font-size: 16px; }
+.st-reset {
+  margin-left: auto; height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.04);
+  color: #cfcec8; font: 500 14px var(--st-font); transition: background .2s, color .2s;
+}
+.st-reset:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.st-reset.armed { background: #e5775c; border-color: #e5775c; color: #fff; }
+
+.st-title { margin: 14px 0 0; text-align: center; font-size: clamp(40px, 4.4vw, 68px); line-height: 1.05; font-weight: 500; letter-spacing: -0.035em; }
+.st-title em { font-style: normal; color: #a8adff; }
+.st-sub { margin: 10px 0 0; text-align: center; color: #94938c; font-size: 18px; }
+
+.st-stage { display: none; justify-content: center; padding-top: 26px; }
+.st-row { display: flex; align-items: flex-end; justify-content: center; gap: 40px; transform-origin: top center; }
+.st-helpers { display: flex; align-items: flex-end; gap: 26px; }
+
+.st-phone { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; flex-shrink: 0; }
+.st-frame { padding: 10px; border-radius: 46px; background: #2a2a2e; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.st-phone.main .st-frame { background: #34355a; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 0 0 3px rgba(168, 173, 255, 0.35); }
+.st-screen { position: relative; overflow: hidden; border-radius: 36px; background: #f4f3ef; }
+.st-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+.st-phone figcaption { text-align: center; line-height: 1.3; }
+.st-phone figcaption b { display: block; font-size: 19px; font-weight: 500; }
+.st-phone figcaption span { display: block; margin-top: 2px; font-size: 14px; color: #94938c; }
+.st-phone.main figcaption b { color: #a8adff; }
+
+.st-qr {
+  position: absolute; right: 24px; top: 74px; z-index: 5; display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px 10px 10px; border-radius: 20px; background: #1d1d1b; border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.st-qr img { width: 72px; height: 72px; border-radius: 10px; display: block; }
+.st-qr b { display: block; font-size: 16px; font-weight: 500; }
+.st-qr span { display: block; margin-top: 2px; font-size: 13px; color: #94938c; max-width: 130px; }
+
+.st-mobile { max-width: 440px; margin: 0 auto; padding: 28px 20px 60px; display: grid; gap: 10px; }
+.st-mobile p { margin: 0 0 6px; color: #cfcec8; text-align: center; line-height: 1.5; }
+.st-link { display: block; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.14); }
+.st-link.primary { background: #a8adff; border-color: #a8adff; color: #16183d !important; text-align: center; font-weight: 500; }
+
+@media (min-width: 1024px) {
+  .st-stage { display: flex; }
+  .st-mobile { display: none; }
+}
+@media (max-width: 1023px) {
+  .st-qr { display: none; }
+  .st-tag { display: none; }
+}

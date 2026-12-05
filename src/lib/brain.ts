@@ -111,8 +111,9 @@ function explain(status: number, provider: string) {
   return `${provider} returned an error (${status}). Try again.`
 }
 
-async function callBrain(b: BrainConfig, system: string, user: string, json: boolean, maxTokens = 2048): Promise<string> {
-  const signal = AbortSignal.timeout(40_000)
+// Short timeouts keep the app snappy on weak networks: the offline parser takes over fast.
+async function callBrain(b: BrainConfig, system: string, user: string, json: boolean, maxTokens = 2048, timeoutMs = 15_000): Promise<string> {
+  const signal = AbortSignal.timeout(timeoutMs)
   if (b.provider === 'claude') {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -160,10 +161,10 @@ async function callBrain(b: BrainConfig, system: string, user: string, json: boo
 }
 
 /** Ask the connected brain for JSON. Throws when no brain is connected. */
-export async function askJSON<T>(system: string, user: string): Promise<T> {
+export async function askJSON<T>(system: string, user: string, timeoutMs = 15_000): Promise<T> {
   const b = config.brain
   if (!b) throw new Error('No AI connected.')
-  const text = await callBrain(b, system, `${user}\n\nReturn only JSON.`, true)
+  const text = await callBrain(b, system, `${user}\n\nReturn only JSON.`, true, 2048, timeoutMs)
   return JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')) as T
 }
 
@@ -172,7 +173,7 @@ export async function askJSON<T>(system: string, user: string): Promise<T> {
 async function elevenFetch(path: string, key: string, init: RequestInit = {}) {
   return fetch(`https://api.elevenlabs.io${path}`, {
     ...init,
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(10_000),
     headers: { 'xi-api-key': key, ...(init.body ? { 'content-type': 'application/json' } : {}), ...(init.headers ?? {}) },
   })
 }
@@ -227,7 +228,7 @@ export async function connectKey(raw: string): Promise<{ kind: KeyKind; detail: 
   }
 
   const brain: BrainConfig = { provider: kind, key, model: DEFAULT_MODEL[kind] }
-  const reply = await callBrain(brain, 'Reply with the single word OK.', 'Say OK.', false, 16)
+  const reply = await callBrain(brain, 'Reply with the single word OK.', 'Say OK.', false, 16, 30_000)
   if (!reply.trim()) throw new Error(`${PROVIDER_LABEL[kind]} replied with nothing. Try again.`)
   write({ ...config, brain })
   return { kind, detail: brain.model }

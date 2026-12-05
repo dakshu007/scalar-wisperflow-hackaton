@@ -77,7 +77,7 @@ Translate it to natural English for the employer and extract any requests:
 /** Free, keyless translation fallback for short phrases. */
 export async function freeTranslate(text: string, from: Lang, to: Lang): Promise<string | null> {
   try {
-    const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`, { signal: AbortSignal.timeout(9000) })
+    const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`, { signal: AbortSignal.timeout(7000) })
     if (!res.ok) return null
     const data = await res.json()
     const out: string | undefined = data?.responseData?.translatedText
@@ -95,7 +95,7 @@ export async function translateText(text: string, to: Lang): Promise<{ text: str
   if (to === 'en') return { text, via: 'free' }
   if (hasAI()) {
     try {
-      const out = await askJSON<{ text: string }>(SYSTEM, `Translate this instruction for a household helper into ${LANGS[to].name}, in its native script, simple spoken style: """${text}"""\n\nJSON shape: {"text":string}`)
+      const out = await askJSON<{ text: string }>(SYSTEM, `Translate this instruction for a household helper into ${LANGS[to].name}, in its native script, simple spoken style: """${text}"""\n\nJSON shape: {"text":string}`, 10_000)
       if (out?.text) return { text: out.text, via: 'ai' }
     } catch {
       /* fall back */
