@@ -3,8 +3,10 @@
  *   speak or type → understand (AI or offline) → review per person → send.
  */
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
-import type { Clarification, Draft } from '../../lib/types'
-import { useStore } from '../../lib/store'
+import type { Clarification, Draft, Helper } from '../../lib/types'
+import { setState, uid, useStore } from '../../lib/store'
+import { looksLikeAddPeople, understandPeople, type NewPerson } from '../../lib/people'
+import { HELPER_COLORS } from '../../lib/seed'
 import { parseOffline } from '../../lib/parser'
 import { hasAI, parseWithAI, translateText } from '../../lib/ai'
 import { brainLabel } from '../../lib/brain'
@@ -15,16 +17,22 @@ import { play, recordVoices } from '../../lib/voice'
 import { useToast } from '../ui/kit'
 import { VoiceOverlay } from './VoiceOverlay'
 import { ReviewSheet, type Understood } from './ReviewSheet'
+import { AddPeopleSheet } from './AddPeopleSheet'
 
 export type Phase = 'idle' | 'listening' | 'thinking' | 'error'
 
+/** 'people' = the next thing said names who helps at home, even when the household already has people. */
+type Mode = 'auto' | 'people'
+
 interface FlowApi {
-  talk: () => void
-  understand: (text: string) => Promise<void>
+  talk: (mode?: Mode) => void
+  understand: (text: string, mode?: Mode) => Promise<void>
+  /** Called with the manual "add a person" form opener by screens that have one. */
+  onManualAdd: (fn: (() => void) | null) => void
   phase: Phase
 }
 
-const FlowCtx = createContext<FlowApi>({ talk: () => {}, understand: async () => {}, phase: 'idle' })
+const FlowCtx = createContext<FlowApi>({ talk: () => {}, understand: async () => {}, onManualAdd: () => {}, phase: 'idle' })
 export const useFlow = () => useContext(FlowCtx)
 
 const HEARING_TROUBLE = 'Sorry, I couldn’t hear that. Come a little closer to the phone and try again.'
@@ -43,15 +51,32 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const [clar, setClar] = useState<Clarification[]>([])
   const [review, setReview] = useState(false)
   const [via, setVia] = useState<Understood | null>(null)
+  const [people, setPeople] = useState<NewPerson[]>([])
+  const [adding, setAdding] = useState(false)
+  const mode = useRef<Mode>('auto')
+  const manualAdd = useRef<(() => void) | null>(null)
   const busy = useRef(false)
 
-  const understand = useCallback(async (text: string) => {
+  const understand = useCallback(async (text: string, as?: Mode) => {
     const clean = text.trim()
     if (!clean || busy.current) return
     busy.current = true
     setSaid(clean)
     setPhase('thinking')
     const started = Date.now()
+    // "Sunita is my cook, she speaks Bengali": that names people, it doesn't instruct them.
+    if ((as ?? mode.current) === 'people' || looksLikeAddPeople(clean, helpers)) {
+      const r = await understandPeople(clean)
+      await new Promise((res) => setTimeout(res, Math.max(0, 700 - (Date.now() - started))))
+      setPeople(r.people)
+      setVia({ by: r.by, name: brainLabel(), ms: Date.now() - started })
+      setPhase('idle')
+      setOverlay(false)
+      setAdding(true)
+      haptic('medium')
+      busy.current = false
+      return
+    }
     const t0 = performance.now()
     let result
     let how: Understood
@@ -87,11 +112,12 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     busy.current = false
   }, [helpers, toast])
 
-  const talk = useCallback(async () => {
+  const talk = useCallback(async (as: Mode = 'auto') => {
     if (voice.listening) {
       voice.stop()
       return
     }
+    mode.current = as
     haptic('medium')
     setError('')
     setOverlay(true)
@@ -143,8 +169,26 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     setTimeout(() => void talk(), 260)
   }, [talk])
 
+  const addPeople = useCallback(() => {
+    const taken = new Set(helpers.map((h) => h.id))
+    const fresh: Helper[] = people.filter((p) => p.lang && p.name.trim()).map((p, i) => {
+      const base = p.name.trim().toLowerCase().replace(/[^a-z]/g, '') || uid()
+      const id = taken.has(base) ? `${base}-${uid().slice(0, 3)}` : base
+      taken.add(id)
+      return { id, name: p.name.trim(), role: p.role, lang: p.lang!, pay: p.pay, color: HELPER_COLORS[(helpers.length + i) % HELPER_COLORS.length], upi: '', ...(p.phone ? { phone: p.phone } : {}) }
+    })
+    if (!fresh.length) return
+    setState((s) => ({ ...s, helpers: [...s.helpers, ...fresh] }))
+    haptic('success')
+    chime()
+    setAdding(false)
+    setPeople([])
+    const names = fresh.map((h) => h.name)
+    toast(names.length === 1 ? `${names[0]} joined your household.` : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} joined your household.`, { ms: 4200 })
+  }, [people, helpers, toast])
+
   return (
-    <FlowCtx.Provider value={{ talk: () => void talk(), understand, phase }}>
+    <FlowCtx.Provider value={{ talk: (as) => void talk(as), understand, onManualAdd: (fn) => { manualAdd.current = fn }, phase }}>
       {children}
       <VoiceOverlay
         open={overlay}
@@ -153,9 +197,21 @@ export function FlowProvider({ children }: { children: ReactNode }) {
         levels={voice.levels}
         error={error}
         onDone={() => voice.stop()}
-        onRetry={() => void talk()}
+        onRetry={() => void talk(mode.current)}
         onClose={closeOverlay}
         onType={(text) => { voice.cancel(); void understand(text) }}
+        people={mode.current === 'people' || !helpers.length}
+      />
+      <AddPeopleSheet
+        open={adding}
+        said={said}
+        via={via}
+        people={people}
+        setPeople={setPeople}
+        onAdd={addPeople}
+        onAgain={() => { setAdding(false); setTimeout(() => void talk('people'), 260) }}
+        onManual={() => { setAdding(false); setTimeout(() => manualAdd.current?.(), 260) }}
+        onClose={() => setAdding(false)}
       />
       <ReviewSheet
         open={review}

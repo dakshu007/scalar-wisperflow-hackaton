@@ -54,7 +54,7 @@ function TopBar({ onMenu, onProfile }: { onMenu: () => void; onProfile: () => vo
   return (
     <header className="u-top">
       <button type="button" className="u-round" aria-label="Menu" onClick={() => { haptic('light'); onMenu() }}><IMenu size={26} /></button>
-      <button type="button" className="u-orb" aria-label="Talk to your home" onClick={talk}>
+      <button type="button" className="u-orb" aria-label="Talk to your home" onClick={() => talk()}>
         <Orb size={58} mode={phase === 'thinking' ? 'thinking' : 'idle'} />
       </button>
       <button type="button" className="u-avatar-btn" aria-label="Settings" onClick={() => { haptic('light'); onProfile() }}>

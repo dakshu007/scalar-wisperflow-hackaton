@@ -54,6 +54,29 @@ const CASES = [
   { say: 'Lakshmi ku ainooru advance kudunga', expect: { lakshmi: ['₹500 advance'] } },
 ]
 
+// "name role language pay [phone]" per person. "?" means the language was not said and must be asked.
+const PEOPLE = [
+  { say: 'Sunita is my cook, she speaks Bengali, salary 6000. Ramesh is the milkman, Hindi, two packets a day at 30 rupees each.', people: ['Sunita cook bn 6000', 'Ramesh milkman hi 2x30'] },
+  { say: 'Sunita is my cook she speaks Bengali salary 6000 Ramesh is the milkman Hindi two packets a day Raju is our press wala he speaks Odia', people: ['Sunita cook bn 6000', 'Ramesh milkman hi 2x30', 'Raju press or 10'] },
+  { say: 'Add Kamala as maid, Kannada, 4500 a month', people: ['Kamala maid kn 4500'] },
+  { say: 'My cook is Sunita and my driver is Arjun', people: ['Sunita cook ? 5000', 'Arjun driver ? 5000'] },
+  { say: 'Add a driver named Arjun, he speaks Telugu, fifteen thousand a month, his number is 98765 43210', people: ['Arjun driver te 15000 9876543210'] },
+  { say: 'Lakshmi akka is our maid, Tamil, salary paanch hazaar', people: ['Lakshmi maid ta 5000'] },
+  { say: 'Manoj brings the newspaper, he speaks Telugu, 8 rupees per paper', people: ['Manoj paper te 1x8'] },
+  { say: 'cook Sunita Bengali 6000, maid Kamala Kannada 4500', people: ['Sunita cook bn 6000', 'Kamala maid kn 4500'] },
+  { say: 'sunita is my cook and she speaks bengali', people: ['Sunita cook bn 5000'] },
+  { say: 'Our cook comes at 8 in the morning', people: [] },
+]
+const INTENT = [
+  ['Kamala is our new maid, she speaks Kannada', true],
+  ['Add a driver named Arjun', true],
+  ['Add one more person', true],
+  ['Sunita, make 6 extra rotis tomorrow', false],
+  ['Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam', false],
+  ['Give Sunita 500 advance and tell the milkman no milk tomorrow', false],
+  ['Sunita is my cook, give her two days leave', false],
+]
+
 // The demo line must give the same four cards on every day of finale week.
 const DEMO = CASES[1].say
 for (let d = 7; d <= 13; d++) {
@@ -81,12 +104,13 @@ globalThis.localStorage = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) =>
 globalThis.window ??= globalThis
 globalThis.addEventListener ??= () => {}
 export { parseOffline } from ${JSON.stringify(resolve(root, 'src/lib/parser.ts'))}
+export { parsePeopleOffline, looksLikeAddPeople } from ${JSON.stringify(resolve(root, 'src/lib/people.ts'))}
 export { demoState } from ${JSON.stringify(resolve(root, 'src/lib/seed.ts'))}
 `)
 
 try {
   await build({ entryPoints: [entry], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' })
-  const { parseOffline, demoState } = await import(out)
+  const { parseOffline, demoState, parsePeopleOffline, looksLikeAddPeople } = await import(out)
   const helpers = demoState().helpers
   let failed = 0
   for (const c of CASES) {
@@ -106,7 +130,22 @@ try {
       console.log(`FAIL  ${c.on ? `[${c.on}] ` : ''}${c.say}\n      ${problems.join('\n      ')}`)
     } else console.log(`ok    ${c.on ? `[${c.on}] ` : ''}${c.say}`)
   }
-  console.log(`\n${CASES.length - failed}/${CASES.length} passed`)
+  // Adding people by voice: who was named, their job, language, pay and number.
+  setDay()
+  for (const c of PEOPLE) {
+    const got = parsePeopleOffline(c.say).map((p) => [p.name, p.role, p.lang ?? '?', p.pay.kind === 'monthly' ? p.pay.amount : p.pay.kind === 'perUnit' ? `${p.pay.defaultQty}x${p.pay.unitPrice}` : p.pay.rate, ...(p.phone ? [p.phone] : [])].join(' '))
+    const ok = JSON.stringify(got) === JSON.stringify(c.people)
+    if (!ok) failed++
+    console.log(ok ? `ok    ${c.say}` : `FAIL  ${c.say}\n      got      ${JSON.stringify(got)}\n      expected ${JSON.stringify(c.people)}`)
+  }
+  // Introductions go to "add people"; instructions to people already at home do not.
+  for (const [say, want] of INTENT) {
+    const got = looksLikeAddPeople(say, helpers)
+    if (got !== want) failed++
+    console.log(got === want ? `ok    [${want ? 'add people' : 'instruction'}] ${say}` : `FAIL  [expected ${want ? 'add people' : 'instruction'}] ${say}`)
+  }
+  const total = CASES.length + PEOPLE.length + INTENT.length
+  console.log(`\n${total - failed}/${total} passed`)
   process.exitCode = failed ? 1 : 0
 } finally {
   rmSync(dir, { recursive: true, force: true })

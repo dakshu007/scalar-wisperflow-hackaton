@@ -1,0 +1,223 @@
+/**
+ * Add people by speaking: "Sunita is my cook, she speaks Bengali, salary 6000.
+ * Ramesh is the milkman, Hindi, two packets a day at 30 rupees."
+ *
+ * The offline reader below handles everyday English and Hinglish phrasing with no
+ * key; the connected AI handles anything freer. Nothing is added until the person
+ * is checked on screen, and a language is never guessed.
+ */
+import type { Helper, Lang, PayRule, Role } from './types'
+import { findNumber } from './numbers'
+import { askJSON, hasBrain } from './brain'
+
+export interface NewPerson {
+  name: string
+  role: Role
+  /** null when the language was not said: the review asks for it. */
+  lang: Lang | null
+  pay: PayRule
+  /** true when the pay was said, false when it is the usual default for the job. */
+  paySaid: boolean
+  phone?: string
+}
+
+export function defaultPay(role: Role): PayRule {
+  if (role === 'milkman') return { kind: 'perUnit', unitPrice: 30, defaultQty: 2, unit: 'packets' }
+  if (role === 'paper') return { kind: 'perUnit', unitPrice: 8, defaultQty: 1, unit: 'papers' }
+  if (role === 'press') return { kind: 'perItem', rate: 10, unit: 'clothes' }
+  return { kind: 'monthly', amount: 5000 }
+}
+
+const ROLE_PHRASES: [RegExp, Role][] = [
+  [/\b(cook|cooks|cooking|chef|rasoiya|samayal(?:\s*kaari)?|aduge(?:yavalu|yavaru)?)\b/i, 'cook'],
+  [/\b(maid|house ?help|house ?keeper|cleaner|cleaning lady|cleaning|bai|kaamwali|kaam ?wali|kelasadavalu|velaikaari)\b/i, 'maid'],
+  [/\b(milk ?man|milk ?wala|doodh ?wala|milk|doodh|paal(?:\s*kaaran)?|haalu)\b/i, 'milkman'],
+  [/\b(news ?paper(?: boy| man| vendor| wala)?|paper ?(?:boy|man|wala|vendor)|paper|akhbar ?wala)\b/i, 'paper'],
+  [/\b(press ?-?wala|press(?: guy| man)?|iron(?:ing)?(?: man| guy| wala)?|istri ?wala|dhobi|laundry(?: man| guy)?)\b/i, 'press'],
+  [/\b(driver|chauffeur)\b/i, 'driver'],
+  [/\b(gardener|maali|mali|watchman|security guard|guard|nanny|babysitter|care ?taker|helper|tutor)\b/i, 'other'],
+]
+const ROLE_ANY = new RegExp(ROLE_PHRASES.map(([r]) => r.source).join('|'), 'i')
+
+const LANG_WORDS: [RegExp, Lang][] = [
+  [/\b(hindi)\b|हिन्दी|हिंदी/i, 'hi'],
+  [/\b(bengali|bangla)\b|বাংলা/i, 'bn'],
+  [/\b(odia|oriya)\b|ଓଡ଼ିଆ/i, 'or'],
+  [/\b(tamil|thamizh|tamizh)\b|தமிழ்/i, 'ta'],
+  [/\b(telugu)\b|తెలుగు/i, 'te'],
+  [/\b(kannada)\b|ಕನ್ನಡ/i, 'kn'],
+  [/\b(english)\b/i, 'en'],
+]
+
+// Words that can sit where a name sits but are not names.
+const NOT_NAME = new Set([
+  'add', 'new', 'my', 'our', 'the', 'a', 'an', 'is', 'as', 'and', 'also', 'she', 'he', 'they', 'her', 'his', 'their', 'who', 'name', 'named', 'called',
+  'person', 'people', 'please', 'one', 'more', 'another', 'for', 'to', 'of', 'in', 'at', 'with', 'this', 'that', 'here', 'there', 'home', 'house',
+  'speaks', 'speak', 'speaking', 'hears', 'understands', 'knows', 'salary', 'pay', 'paid', 'monthly', 'month', 'rupees', 'rs', 'per', 'each', 'daily', 'day',
+  'comes', 'come', 'brings', 'delivers', 'gives', 'does', 'will', 'we', 'i', 'have', 'has', 'got', 'number', 'phone', 'whatsapp', 'mera', 'meri', 'hamara', 'hamari', 'en', 'enga', 'namma', 'nanna',
+  'hindi', 'bengali', 'bangla', 'odia', 'oriya', 'tamil', 'telugu', 'kannada', 'english', 'language',
+  'akka', 'didi', 'anna', 'bhaiya', 'amma', 'aunty', 'uncle', 'ji', 'sir', 'madam', 'bhai', 'chechi', 'chetta',
+  'then', 'so', 'now', 'today', 'tomorrow', 'every', 'only', 'just', 'two', 'three', 'four', 'five', 'six', 'ten', 'no', 'not', 'yes', 'ok', 'okay', 'hello', 'hi', 'hey', 'tell', 'ask', 'give', 'make', 'send',
+  'you', 'me', 'us', 'it', 'on', 'from', 'by', 'but', 'or', 'if', 'when', 'what', 'how', 'boy', 'man', 'lady', 'guy', 'wala', 'time', 'morning', 'evening', 'extra', 'leave', 'advance',
+])
+const HONORIFIC = /^(akka|didi|anna|bhaiya|amma|aunty|uncle|ji|bhai|chechi|chetta)$/i
+
+const isRoleWord = (w: string) => new RegExp(`^(?:${ROLE_ANY.source})$`, 'i').test(w)
+const nameOk = (w?: string) => Boolean(w) && /^[A-Za-z][A-Za-z'.-]{1,24}$/.test(w!) && !NOT_NAME.has(w!.toLowerCase()) && !isRoleWord(w!)
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
+
+/** Does this sentence introduce someone ("X is my cook", "add a driver named Y") rather than instruct them? */
+export function looksLikeAddPeople(text: string, helpers: Helper[]): boolean {
+  if (!helpers.length) return true
+  const t = text.toLowerCase()
+  if (/\b(add|new)\b[^.?!]{0,40}\b(person|people|helper|member)\b/.test(t)) return true
+  if (new RegExp(`\\badd\\b[^.?!]{0,30}(?:${ROLE_ANY.source})`, 'i').test(t) && !helpers.some((h) => new RegExp(`\\b${h.name.toLowerCase()}\\b`).test(t))) return true
+  const intro = [...t.matchAll(new RegExp(`\\b([a-z][a-z'.-]+)(?:\\s+(?:akka|didi|anna|bhaiya|amma|ji))?\\s+is\\s+(?:my|our|the|a)\\s+(?:new\\s+)?(?:${ROLE_ANY.source})`, 'gi'))]
+  return intro.some((m) => nameOk(m[1]) && !helpers.some((h) => h.name.toLowerCase() === m[1].toLowerCase()))
+}
+
+interface Anchor { index: number; name: string; role: Role }
+
+function roleOf(text: string): Role | null {
+  let best: { i: number; role: Role } | null = null
+  for (const [re, role] of ROLE_PHRASES) {
+    const m = text.match(re)
+    if (m && (best === null || m.index! < best.i)) best = { i: m.index!, role }
+  }
+  return best?.role ?? null
+}
+
+function findAnchors(text: string): Anchor[] {
+  const R = ROLE_ANY.source
+  const N = `([A-Za-z][A-Za-z'.-]+)`
+  const H = `(?:\\s+(?:akka|didi|anna|bhaiya|amma|aunty|ji))?`
+  const out: Anchor[] = []
+  const claimed: [number, number][] = []
+  // Typed in all lower case? Then capital letters can't tell us which word is a name.
+  const noCaps = !/[A-Z]/.test(text)
+  // [pattern, how to read (name, role phrase) from a match, strict]. Loose patterns only trust capitalised names.
+  const patterns: [RegExp, (m: RegExpMatchArray) => [string | undefined, string], boolean][] = [
+    // "Sunita is my cook", "Sunita akka is our new cook", "add Kamala as maid"
+    [new RegExp(`\\b${N}${H}\\s+(?:is|as)\\s+(?:my|our|the|a|an)?\\s*(?:new\\s+)?(${R})`, 'gi'), (m) => [m[1], m[2]], true],
+    // "Ramesh brings the milk"
+    [new RegExp(`\\b${N}${H}\\s+(?:brings|delivers|gives|does|comes for)\\s+(?:the|our|my)?\\s*(${R})`, 'gi'), (m) => [m[1], m[2]], true],
+    // "my cook is Sunita", "our driver's name is Raju", "the maid is called Kamala"
+    [new RegExp(`\\b(?:my|our|the)\\s+(${R})(?:'s)?(?:\\s+name)?\\s+is(?:\\s+called|\\s+named)?\\s+${N}`, 'gi'), (m) => [m[m.length - 1], m[1]], true],
+    // "add a cook named Sunita", "add driver Raju"
+    [new RegExp(`\\b(?:add|new)\\s+(?:a|an|my|our|one)?\\s*(?:new\\s+)?(${R})\\s+(?:named|called|name is|name)?\\s*${N}`, 'gi'), (m) => [m[m.length - 1], m[1]], true],
+    // Short forms: "cook Sunita", "Sunita cook"
+    [new RegExp(`\\b(${R})\\s+${N}`, 'gi'), (m) => [m[m.length - 1], m[1]], false],
+    [new RegExp(`\\b${N}${H}\\s*,?\\s+(${R})`, 'gi'), (m) => [m[1], m[2]], false],
+  ]
+  for (const [re, pick, strict] of patterns) {
+    for (const m of text.matchAll(re)) {
+      const start = m.index!
+      const end = start + m[0].length
+      // A looser pattern must not re-read words a stricter one already used.
+      if (claimed.some(([s, e]) => start < e && end > s)) continue
+      const [name, rolePhrase] = pick(m)
+      const role = roleOf(rolePhrase)
+      if (!name || !role || !nameOk(name) || HONORIFIC.test(name)) continue
+      if (!strict && !noCaps && !/^[A-Z]/.test(name)) continue
+      if (out.some((a) => a.name.toLowerCase() === name.toLowerCase())) continue
+      out.push({ index: start, name: cap(name), role })
+      claimed.push([start, end])
+    }
+  }
+  return out.sort((a, b) => a.index - b.index)
+}
+
+const PHONE = /(?:\+?91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b/
+
+function payFrom(clause: string, role: Role): { pay: PayRule; said: boolean } {
+  const base = defaultPay(role)
+  const t = clause.toLowerCase()
+  if (base.kind === 'perUnit') {
+    const qty = t.match(/\b(\d+|one|two|three|four|five|ek|do|teen|oru|rendu|ondu|eradu)\s*(packets?|litres?|liters?|papers?|bottles?)\b/)
+    const price = t.match(/(?:₹|rs\.?\s*|rupees?\s*)(\d+)|(\d+)\s*(?:rupees?|rs\.?|bucks)?\s*(?:each|per|a packet|a litre|a paper)/)
+    const q = qty ? findNumber(qty[1]) : undefined
+    const p = price ? Number(price[1] ?? price[2]) : undefined
+    const unit = qty ? (qty[2].replace(/s$/, '') === 'liter' ? 'litres' : `${qty[2].replace(/s$/, '')}s`) : base.unit
+    return { pay: { kind: 'perUnit', unitPrice: p && p < 1000 ? p : base.unitPrice, defaultQty: q && q <= 20 ? q : base.defaultQty, unit }, said: Boolean(q || p) }
+  }
+  if (base.kind === 'perItem') {
+    const price = t.match(/(?:₹|rs\.?\s*|rupees?\s*)(\d+)|(\d+)\s*(?:rupees?|rs\.?)?\s*(?:each|per|a piece|a cloth)/)
+    const p = price ? Number(price[1] ?? price[2]) : undefined
+    return { pay: { kind: 'perItem', rate: p && p <= 500 ? p : base.rate, unit: base.unit }, said: Boolean(p) }
+  }
+  const n = findNumber(t.replace(/\b\d{1,2}\s*(?:days?|hours?|hrs?|am|pm|times?)\b/g, ' '))
+  return n && n >= 500 && n <= 200000 ? { pay: { kind: 'monthly', amount: n }, said: true } : { pay: base, said: false }
+}
+
+export function parsePeopleOffline(transcript: string): NewPerson[] {
+  const text = transcript.replace(/\s+/g, ' ').trim()
+  const anchors = findAnchors(text)
+  return anchors.map((a, i) => {
+    let clause = text.slice(a.index, i + 1 < anchors.length ? anchors[i + 1].index : text.length)
+    const phone = clause.match(PHONE)?.[0]
+    if (phone) clause = clause.replace(phone, ' ')
+    const lang = LANG_WORDS.find(([re]) => re.test(clause))?.[1] ?? null
+    const { pay, said } = payFrom(clause, a.role)
+    return { name: a.name, role: a.role, lang, pay, paySaid: said, ...(phone ? { phone: phone.replace(/\D/g, '').slice(-10) } : {}) }
+  })
+}
+
+/* ---------------- With the connected AI ---------------- */
+
+const SYSTEM = `You set up a household in Unisay, a voice app Indian families use to instruct their daily helpers.
+The employer names the people who help at home, casually, often mixing English with Tamil, Hindi or Kannada. Speech recognition may mishear words.
+Return one entry per helper mentioned.
+- role: one of cook, maid, milkman, paper (newspaper), press (ironing), driver, other.
+- lang: the language that helper understands, as a code: en, hi (Hindi), bn (Bengali), or (Odia), ta (Tamil), te (Telugu), kn (Kannada). Use null if it was not said. Never guess a language from a name.
+- pay: {"kind":"monthly","amount":number} for a salary; {"kind":"perUnit","unitPrice":number,"defaultQty":number,"unit":"packets"|"papers"|"litres"} for milk or newspaper; {"kind":"perItem","rate":number,"unit":"clothes"} for ironing. Use null if no money or quantity was said. Never invent an amount.
+- phone: the helper's mobile number as digits, or null.
+- name: the helper's first name in Latin letters, capitalised, without honorifics like akka, didi, anna, bhaiya.`
+
+interface AIPerson { name?: string; role?: string; lang?: string | null; pay?: PayRule | null; phone?: string | null }
+const ROLES: Role[] = ['cook', 'maid', 'milkman', 'paper', 'press', 'driver', 'other']
+const LANGS: Lang[] = ['en', 'hi', 'bn', 'or', 'ta', 'te', 'kn']
+
+function cleanPay(p: PayRule | null | undefined, role: Role): { pay: PayRule; said: boolean } {
+  const base = defaultPay(role)
+  if (!p || p.kind !== base.kind) return { pay: base, said: false }
+  if (p.kind === 'monthly') return p.amount > 0 ? { pay: { kind: 'monthly', amount: Math.round(p.amount) }, said: true } : { pay: base, said: false }
+  if (p.kind === 'perUnit' && base.kind === 'perUnit') return { pay: { kind: 'perUnit', unitPrice: p.unitPrice > 0 ? p.unitPrice : base.unitPrice, defaultQty: p.defaultQty > 0 ? p.defaultQty : base.defaultQty, unit: p.unit || base.unit }, said: true }
+  if (p.kind === 'perItem' && base.kind === 'perItem') return { pay: { kind: 'perItem', rate: p.rate > 0 ? p.rate : base.rate, unit: p.unit || base.unit }, said: true }
+  return { pay: base, said: false }
+}
+
+export async function parsePeopleWithAI(transcript: string): Promise<NewPerson[]> {
+  const out = await askJSON<{ people?: AIPerson[] }>(
+    SYSTEM,
+    `Employer said (raw speech transcript): """${transcript}"""\n\nJSON shape: {"people":[{"name":string,"role":string,"lang":string|null,"pay":object|null,"phone":string|null}]}`,
+  )
+  return (out.people ?? [])
+    .filter((p) => typeof p.name === 'string' && p.name.trim())
+    .map((p) => {
+      const role = ROLES.includes(p.role as Role) ? (p.role as Role) : 'other'
+      const { pay, said } = cleanPay(p.pay, role)
+      const digits = (p.phone ?? '').replace(/\D/g, '')
+      return {
+        name: p.name!.trim().slice(0, 30),
+        role,
+        lang: LANGS.includes(p.lang as Lang) ? (p.lang as Lang) : null,
+        pay,
+        paySaid: said,
+        ...(digits.length >= 10 ? { phone: digits.slice(-10) } : {}),
+      }
+    })
+}
+
+/** Who was named: the AI when connected, this phone otherwise or when the AI does not answer. */
+export async function understandPeople(transcript: string): Promise<{ people: NewPerson[]; by: 'ai' | 'phone' | 'fallback' }> {
+  if (hasBrain()) {
+    try {
+      const people = await parsePeopleWithAI(transcript)
+      if (people.length) return { people, by: 'ai' }
+    } catch (e) {
+      console.warn(e)
+      return { people: parsePeopleOffline(transcript), by: 'fallback' }
+    }
+  }
+  return { people: parsePeopleOffline(transcript), by: 'phone' }
+}

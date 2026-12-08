@@ -1,7 +1,7 @@
 /** Home: your month at a glance, then a clear conversation with your household. */
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ISend, ITalk, ICheck, IChevron, IMic, IPlus, IBasket, ISpark, IClose, IPeople } from '../ui/Icons'
+import { ISend, ITalk, ICheck, IChevron, IMic, IPlus, IBasket, ISpark, IClose } from '../ui/Icons'
 import { getState, loadDemo, setState, useStore } from '../../lib/store'
 import type { Helper, Message } from '../../lib/types'
 import { LANGS, langStyle } from '../../lib/i18n'
@@ -211,6 +211,7 @@ function Composer({ easy }: { easy: boolean }) {
   const { talk, understand, phase } = useFlow()
   const lang = useStore((s) => s.settings.recogLang)
   const hasPeople = useStore((s) => s.helpers.length > 0)
+  // With nobody at home yet, the same box and mic are used to say who helps.
   const dictation = useVoice({ lang })
   const [text, setText] = useState('')
   const [tray, setTray] = useState(false)
@@ -225,8 +226,8 @@ function Composer({ easy }: { easy: boolean }) {
   if (easy) {
     return (
       <div className="u-composer-wrap">
-        <button className="u-talk-big" onClick={talk} disabled={busy || !hasPeople} data-tip="talk">
-          <IMic size={30} /> {busy ? 'Understanding…' : 'Tap and speak'}
+        <button className="u-talk-big" onClick={() => talk()} disabled={busy} data-tip="talk">
+          <IMic size={30} /> {busy ? 'Understanding…' : hasPeople ? 'Tap and speak' : 'Say who helps at home'}
         </button>
       </div>
     )
@@ -252,13 +253,13 @@ function Composer({ easy }: { easy: boolean }) {
         <textarea
           rows={1}
           value={text}
-          disabled={busy || !hasPeople}
+          disabled={busy}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void submit() } }}
-          placeholder={!hasPeople ? 'Add people first' : busy ? 'Understanding…' : dictation.listening ? 'Listening…' : 'Tell your home…'}
+          placeholder={busy ? 'Understanding…' : dictation.listening ? 'Listening…' : hasPeople ? 'Tell your home…' : 'Who helps at home?'}
           aria-label="Message your household"
         />
-        {recognitionSupported() && !text.trim() && hasPeople && (
+        {recognitionSupported() && !text.trim() && (
           <button type="button" className="u-icon-btn" aria-label={dictation.listening ? 'Stop dictation' : 'Dictate'} onClick={async () => {
             if (dictation.listening) return dictation.stop()
             haptic('light')
@@ -271,7 +272,7 @@ function Composer({ easy }: { easy: boolean }) {
         {text.trim() ? (
           <button className="u-send" aria-label="Review and send" disabled={busy}><ISend size={23} /></button>
         ) : (
-          <button type="button" className="u-talk" onClick={talk} disabled={busy || !hasPeople} data-tip="talk">
+          <button type="button" className="u-talk" onClick={() => talk()} disabled={busy} data-tip="talk">
             <ITalk size={20} /> Talk
           </button>
         )}
@@ -289,10 +290,14 @@ export default function Home() {
   const shopping = useStore((s) => s.shopping)
   const name = useStore((s) => s.settings.employerName)
   const { easy } = usePrefs()
-  const { understand } = useFlow()
+  const { understand, talk, onManualAdd } = useFlow()
   const shell = useShell()
   const [open, setOpen] = useState<Helper | null>(null)
   const [adding, setAdding] = useState(false)
+  useEffect(() => {
+    onManualAdd(() => setAdding(true))
+    return () => onManualAdd(null)
+  }, [onManualAdd])
   const blocks = useMemo(() => buildBlocks(messages), [messages])
   const end = useRef<HTMLDivElement>(null)
   const toBuy = shopping.filter((s) => !s.done)
@@ -318,10 +323,13 @@ export default function Home() {
       {!helpers.length ? (
         <section className="u-hero-card" style={{ marginTop: 20, textAlign: 'center' }}>
           <div className="u-hero-art"><ArtPeople style={{ width: '80%', height: 'auto' }} /></div>
-          <h3>Add the people who help at home</h3>
-          <p>Cook, house help, milk, paper, press, driver - each one hears you in their own language.</p>
-          <button className="u-btn primary block" onClick={() => { haptic('medium'); setAdding(true) }} data-tip="add"><IPeople size={20} /> Add your first person</button>
-          <button className="u-btn ghost block" style={{ marginTop: 10 }} onClick={() => { haptic('light'); loadDemo() }}>Try a sample household</button>
+          <h3>Who helps at home?</h3>
+          <p>Just say it: “Sunita is my cook, she speaks Bengali, salary 6000. Ramesh is the milkman, Hindi.” Each one will hear you in their own language.</p>
+          <button className="u-btn primary block" onClick={() => talk('people')} data-tip="add"><IMic size={20} /> Say who helps at home</button>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
+            <button className="u-btn ghost u-btn-two" onClick={() => { haptic('medium'); setAdding(true) }}>Fill a form instead</button>
+            <button className="u-btn ghost u-btn-two" onClick={() => { haptic('light'); loadDemo() }}>Try a sample household</button>
+          </div>
         </section>
       ) : (
         <>

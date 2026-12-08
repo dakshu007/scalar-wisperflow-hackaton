@@ -18,8 +18,10 @@ const HINTS = [
   '“Kal guests aa rahe hain, 6 roti extra.”',
 ]
 
-export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, onRetry, onClose, onType }: {
+export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, onRetry, onClose, onType, people }: {
   open: boolean
+  /** Naming who helps at home, not instructing them. */
+  people?: boolean
   phase: Phase
   transcript: string
   levels: number[]
@@ -64,7 +66,7 @@ export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, o
             </div>
 
             <p className="u-talk-text">
-              {phase === 'error' ? error : transcript || <span className="hint">Say it the way you talk at home.<br />{HINTS[new Date().getMinutes() % HINTS.length]}</span>}
+              {phase === 'error' ? error : transcript || <span className="hint">{people ? <>Who helps at home?<br />“Sunita is my cook, she speaks Bengali, salary 6000.”</> : <>Say it the way you talk at home.<br />{HINTS[new Date().getMinutes() % HINTS.length]}</>}</span>}
             </p>
 
             <div className="u-talk-row">

@@ -1,12 +1,13 @@
 /** People: everyone who keeps the home running, and how today looks for each. */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import { IChevron as ChevronRight, IPlus as Plus, IClose, IPhone, IReceipt, IBasket, IPeople } from '../ui/Icons'
+import { IChevron as ChevronRight, IPlus as Plus, IClose, IMic, IPhone, IReceipt, IBasket, IPeople } from '../ui/Icons'
 import { Layer } from '../../lib/layers'
 import { sendBill } from '../../lib/actions'
 import { recordVoices } from '../../lib/voice'
 import { useShell } from '../shell/Shell'
+import { useFlow } from '../flow/Flow'
 import { useToast } from '../ui/kit'
 import { useStore } from '../../lib/store'
 import type { Helper } from '../../lib/types'
@@ -26,6 +27,11 @@ export default function People() {
   const shell = useShell()
   const nav = useNavigate()
   const toast = useToast()
+  const { talk, onManualAdd } = useFlow()
+  useEffect(() => {
+    onManualAdd(() => setAdding(true))
+    return () => onManualAdd(null)
+  }, [onManualAdd])
   const languages = new Set(helpers.map((h) => h.lang)).size
 
   return (
@@ -39,6 +45,8 @@ export default function People() {
           <ArtPeople style={{ width: '80%', height: 'auto' }} />
           <h2 style={{ fontSize: 22, fontWeight: 500, margin: '12px 0 4px' }}>Add the people who help at home</h2>
           <p className="u-muted">Cook, house help, milk, paper, press, driver - each hears you in their own language.</p>
+          <button className="u-btn primary block" style={{ marginTop: 16 }} onClick={() => talk('people')}><IMic size={20} /> Say who helps at home</button>
+          <button className="u-btn ghost block" style={{ marginTop: 10 }} onClick={() => { haptic('medium'); setAdding(true) }}><IPeople size={20} /> Fill a form instead</button>
         </section>
       ) : (
         <div className="u-list" style={{ marginTop: 20 }}>
@@ -75,6 +83,7 @@ export default function People() {
               <motion.div className="u-fan-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setFan(false)} />
               <div className="u-fan" role="menu">
                 {[
+                  { label: 'Add people by voice', icon: IMic, run: () => talk('people') },
                   { label: 'Add a person', icon: IPeople, run: () => setAdding(true) },
                   { label: 'Send month-end bills', icon: IReceipt, run: () => { void recordVoices(helpers.map((h) => sendBill(h).message.id)); haptic('success'); toast(`Voice bills sent to ${helpers.length} people.`) } },
                   { label: 'Shopping list', icon: IBasket, run: () => shell.open('shopping') },

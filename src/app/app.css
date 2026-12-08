@@ -667,6 +667,15 @@ html, body { background: var(--bg); }
 .u-hint { display: block; margin: 6px 4px 0; font-size: 12.5px; color: var(--muted); }
 .u-hint.bad { color: var(--warm-ink); }
 
+.u-btn.u-btn-two { height: auto; min-height: 52px; padding: 8px 12px; font-size: 15px; line-height: 1.25; white-space: normal; }
+/* Adding people by voice: the review cards */
+.u-name-input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 19px; font-weight: 500; color: var(--text); padding: 6px 0; border-bottom: 1.5px solid transparent; }
+.u-name-input:focus { border-bottom-color: var(--accent); }
+.u-person-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.u-person-grid .wide { grid-column: 1 / -1; }
+.u-field.ask { color: var(--warm-ink); font-weight: 500; }
+.u-field.ask select { border-color: var(--warm); background: var(--warm-soft); }
+
 /* Which brain understood the sentence */
 .u-via { display: flex; align-items: center; gap: 6px; margin: 0 4px 12px; font-size: 13px; color: var(--muted); }
 .u-via b { font-weight: 600; color: var(--text-2); }

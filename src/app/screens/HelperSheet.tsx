@@ -9,16 +9,11 @@ import { computeBill, todayStatus } from '../../lib/ledger'
 import { today } from '../../lib/dates'
 import { haptic } from '../../lib/native'
 import { HELPER_COLORS } from '../../lib/seed'
+import { defaultPay } from '../../lib/people'
 import { Avatar, PlayButton, Segmented, Sheet, useToast } from '../ui/kit'
 import { useWhatsApp } from '../ui/WhatsApp'
 import { prettyPhone, waNumber, waUrl } from '../../lib/whatsapp'
 
-function defaultPay(role: Role): PayRule {
-  if (role === 'milkman') return { kind: 'perUnit', unitPrice: 30, defaultQty: 2, unit: 'packets' }
-  if (role === 'paper') return { kind: 'perUnit', unitPrice: 8, defaultQty: 1, unit: 'papers' }
-  if (role === 'press') return { kind: 'perItem', rate: 10, unit: 'clothes' }
-  return { kind: 'monthly', amount: 5000 }
-}
 
 export function payLabel(p: PayRule) {
   if (p.kind === 'monthly') return `₹${p.amount.toLocaleString('en-IN')} a month`
