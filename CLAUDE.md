@@ -32,6 +32,7 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 4. Push only to `claude/trusting-franklin-odomdo`. Every push triggers the APK build and the Pages deploy. Keep everything public and working at least until the finale results.
 5. Don't commit changes to `tsconfig.tsbuildinfo` (it is rewritten by `tsc`); `git checkout -- tsconfig.tsbuildinfo` before committing.
 6. Don't create pull requests unless asked.
+7. **Talk to the owner in plain, simple English.** The owner is Tamil and does not know Hindi: don't use Hindi (or other Indian-language) phrases in chat replies unless quoting what the app says, and translate anything you quote.
 
 ## Stack
 
@@ -112,6 +113,12 @@ Then drive `http://localhost:4173/stage` with Playwright (Chromium is preinstall
 - Offline parser for Tanglish/Hinglish; reads instructions forward from each name so speech without punctuation works.
 - Landing page, README with banner/GIF/screens, pitch deck PDF, demo video, Docker one-command run, submission check in CI.
 - Live stage for the finale, QR to APK, faster AI fallbacks, demo kit.
+
+## Next priority (agreed on 8 Dec)
+
+**Build real WhatsApp delivery first** (item 3 below). The biggest question judges will ask is "How does the note actually reach the helper's phone?" Today the helper screen is a simulation on the same device. Goal: after Send, each helper's note (text in their language, plus the voice note where possible) can be shared to WhatsApp in one tap, using the helper's phone number from People. Keep the demo flow on `/stage` unchanged and working.
+
+The owner will separately show the app to 3 real people in Bengaluru and collect quotes for the pitch.
 
 ## Ideas to make it stronger before 13 Dec (pick carefully, demo stability first)
 
