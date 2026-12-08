@@ -29,14 +29,26 @@ export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', '
 
 /** Spoken weekday words in English, Hinglish, Tanglish and Kanglish → weekday index. */
 const WEEKDAY_WORDS: [RegExp, number][] = [
-  [/\b(sunday|sun|ravivar|itwar|nyayiru|gnayiru|bhanuvaa?ra|ravivaa?ra)\b|ஞாயிறு|रविवार/i, 0],
+  [/\b(sunday|ravivar|itwar|nyayiru|gnayiru|bhanuvaa?ra|ravivaa?ra)\b|ஞாயிறு|रविवार/i, 0],
   [/\b(monday|mon|somvar|thingal|somavaa?ra)\b|திங்கள்|सोमवार/i, 1],
   [/\b(tuesday|tue|tues|mangalvar|sevvai|mangalavaa?ra)\b|செவ்வாய்|मंगलवार/i, 2],
   [/\b(wednesday|wed|budhvar|budhan|pudhan|budhavaa?ra)\b|புதன்|बुधवार/i, 3],
   [/\b(thursday|thu|thurs|guruvar|viyazhan|vyazhan|guruvaa?ra)\b|வியாழன்|गुरुवार/i, 4],
   [/\b(friday|fri|shukravar|velli|shukravaa?ra)\b|வெள்ளி|शुक्रवार/i, 5],
-  [/\b(saturday|sat|shanivar|sani|shanivaa?ra)\b|சனி|शनिवार/i, 6],
+  [/\b(saturday|shanivar|sani|shanivaa?ra)\b|சனி|शनिवार/i, 6],
 ]
+
+// Days counted from today. Longest phrases first, so "day after tomorrow" is not read as "tomorrow".
+const REL_WORDS: [RegExp, number][] = [
+  [/\b(day after tomorrow|day after|parso|parson|nalaniku|naalanniku|naala marunaal|naadiddu|nadiddu|naadidu|ellundi)\b|परसों|ನಾಡಿದ್ದು/i, 2],
+  [/\b(yesterday|nethu|nettru|netru|ninne)\b|நேற்று/i, -1],
+  [/\b(today|tonight|aaj|aj|inniki|inniku|innaikku|indru|ippo|ivattu|ivathu|ivaththu)\b|இன்று|आज|আজ|ଆଜି|ఈరోజు|ಇಂದು|ಇವತ್ತು/i, 0],
+  [/\b(tomorrow|kal|naalaiku|nalaiku|naalai|nalai|naaliki|repu|naale|nale)\b|நாளை|कल|কাল|କାଲି|రేపు|ನಾಳೆ/i, 1],
+]
+// Hindi "kal" is also yesterday; these endings say the thing already happened.
+const KAL_PAST = /\b(diye the|diya tha|di thi|liye the|liya tha|le gaya|le gaye|gaye the|gaya tha|aaya tha|aayi thi|kiya tha|the kal|tha kal)\b/i
+
+const MONTH_WORDS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 
 const nextWeekday = (from: Date, wd: number) => {
   const diff = (wd - from.getDay() + 7) % 7
@@ -55,72 +67,111 @@ const range = (a: Date, b: Date) => {
 }
 
 interface Found { index: number; dates: string[]; text: string }
+interface DayRef { index: number; end: number; text: string; wd?: number; rel?: number }
+
+/** Every single-day word in the text ("friday", "tomorrow", "naale"), in order, without overlaps. */
+function dayRefs(lower: string): DayRef[] {
+  const out: DayRef[] = []
+  const taken = (i: number, e: number) => out.some((r) => i < r.end && e > r.index)
+  const scan = (re: RegExp, make: (m: RegExpExecArray) => Partial<DayRef>) => {
+    const g = new RegExp(re.source, 'gi')
+    let m: RegExpExecArray | null
+    while ((m = g.exec(lower))) {
+      const end = m.index + m[0].length
+      if (!taken(m.index, end)) out.push({ index: m.index, end, text: m[0], ...make(m) })
+    }
+  }
+  for (const [re, n] of REL_WORDS) scan(re, () => ({ rel: n }))
+  for (const [re, wd] of WEEKDAY_WORDS) scan(re, () => ({ wd }))
+  return out.sort((a, b) => a.index - b.index)
+}
 
 /** Find all date expressions in text with their positions. */
 export function findDates(text: string, base = today()): Found[] {
   const found: Found[] = []
   const lower = text.toLowerCase()
-
-  // Weekday ranges: "friday to sunday", "fri se sun tak", "friday la irundhu sunday varai"
-  const wdSrc = WEEKDAY_WORDS.map(([r]) => r.source).join('|')
-  const rangeRe = new RegExp(`(${wdSrc})\\s*(?:to|till|until|se|-|–|la irundhu|lerndhu|muthal|mudhal|thru|through)\\s*(${wdSrc})`, 'gi')
-  let m: RegExpExecArray | null
   const covered: [number, number][] = []
-  while ((m = rangeRe.exec(lower))) {
-    const seg = m[0]
-    const hits = WEEKDAY_WORDS
-      .map(([r, wd]) => ({ wd, i: seg.search(new RegExp(r.source, 'i')) }))
-      .filter((h) => h.i >= 0)
-      .sort((x, y) => x.i - y.i)
-    if (hits.length < 2) continue
-    const a = hits[0].wd
-    const b = hits[hits.length - 1].wd
-    const start = nextWeekday(base, a)
-    let end = nextWeekday(start, b)
-    if (end < start) end = addDays(end, 7)
-    found.push({ index: m.index, dates: range(start, end), text: m[0] })
-    covered.push([m.index, m.index + m[0].length])
+  const isCovered = (i: number, e = i + 1) => covered.some(([s, x]) => i < x && e > s)
+  const add = (index: number, end: number, dates: string[]) => {
+    found.push({ index, dates, text: text.slice(index, end) })
+    covered.push([index, end])
   }
+  let m: RegExpExecArray | null
 
   // "next week" → the coming Monday to Sunday; "this weekend" → the coming Saturday and Sunday.
   const nextWeekRe = /\b(next week|agle haft[ae]|agle saptah|adutha vaaram|mundina vaara|vachche vaaram)\b/gi
   while ((m = nextWeekRe.exec(lower))) {
     const monday = addDays(base, (1 - base.getDay() + 7) % 7 || 7)
-    found.push({ index: m.index, dates: range(monday, addDays(monday, 6)), text: m[0] })
-    covered.push([m.index, m.index + m[0].length])
+    add(m.index, m.index + m[0].length, range(monday, addDays(monday, 6)))
   }
   const weekendRe = /\b((this |is |indha |ee )?week ?end)\b/gi
   while ((m = weekendRe.exec(lower))) {
     const sat = base.getDay() === 0 ? addDays(base, -1) : nextWeekday(base, 6)
-    const days = [sat, addDays(sat, 1)].filter((d) => d >= base)
-    found.push({ index: m.index, dates: days.map(iso), text: m[0] })
-    covered.push([m.index, m.index + m[0].length])
+    add(m.index, m.index + m[0].length, [sat, addDays(sat, 1)].filter((d) => d >= base).map(iso))
   }
 
-  const isCovered = (i: number) => covered.some(([s, e]) => i >= s && i < e)
-
-  // Single weekdays
-  for (const [re, wd] of WEEKDAY_WORDS) {
-    const g = new RegExp(re.source, 'gi')
-    while ((m = g.exec(lower))) {
-      if (isCovered(m.index)) continue
-      found.push({ index: m.index, dates: [iso(nextWeekday(base, wd))], text: m[0] })
+  // A day of the month: "the 15th", "22nd December", "15 Dec". This month, or the next one if it has passed.
+  const domRe = new RegExp(`\\b(?:the\\s+)?(\\d{1,2})(?:(st|nd|rd|th)\\b(?:\\s+(?:of\\s+)?(${MONTH_WORDS.join('|')})[a-z]*)?|\\s+(${MONTH_WORDS.join('|')})[a-z]*)`, 'gi')
+  while ((m = domRe.exec(lower))) {
+    const day = Number(m[1])
+    const mon = m[3] ?? m[4]
+    if (day < 1 || day > 31 || isCovered(m.index, m.index + m[0].length)) continue
+    let d: Date
+    if (mon) {
+      d = new Date(base.getFullYear(), MONTH_WORDS.indexOf(mon.slice(0, 3)), day)
+      if (d < base) d = new Date(base.getFullYear() + 1, d.getMonth(), day)
+    } else {
+      d = new Date(base.getFullYear(), base.getMonth(), day)
+      if (d < base) d = new Date(base.getFullYear(), base.getMonth() + 1, day)
     }
+    if (d.getDate() !== day) continue // the 31st of a short month
+    add(m.index, m.index + m[0].length, [iso(d)])
   }
 
-  const rel: [RegExp, number][] = [
-    [/\b(today|tonight|aaj|aj|inniki|inniku|innaikku|indru|ippo|ivattu|ivathu|ivaththu)\b|இன்று|आज|আজ|ଆଜି|ఈరోజు|ಇಂದು|ಇವತ್ತು/gi, 0],
-    [/\b(day after tomorrow|parso|parson|nalaniku|naalanniku|naala marunaal|naadiddu|nadiddu|naadidu|ellundi)\b|परसों|ನಾಡಿದ್ದು/gi, 2],
-    [/\b(tomorrow|kal|naalaiku|nalaiku|naalai|nalai|naaliki|repu|naale|nale)\b|நாளை|कल|কাল|କାଲି|రేపు|ನಾಳೆ/gi, 1],
-  ]
-  for (const [re, n] of rel) {
-    while ((m = re.exec(lower))) {
-      if (isCovered(m.index)) continue
-      // "day after tomorrow" contains "tomorrow" - skip the inner match
-      if (n === 1 && /day after\s*$/i.test(lower.slice(0, m.index))) continue
-      found.push({ index: m.index, dates: [iso(addDays(base, n))], text: m[0] })
-      covered.push([m.index, m.index + m[0].length])
-    }
+  const refs = dayRefs(lower).filter((r) => !isCovered(r.index, r.end))
+  const resolve = (r: DayRef, from: Date) => {
+    if (r.wd !== undefined) return nextWeekday(from, r.wd)
+    if (r.rel === 1 && /^kal$/.test(r.text) && KAL_PAST.test(lower)) return addDays(base, -1)
+    return addDays(base, r.rel ?? 0)
+  }
+  const JOIN = /^\s*(?:to|till|until|upto|up to|se|-|–|la irundhu|lerndhu|muthal|mudhal|thru|through|inda|ninda|dinda)\s*(?:next\s+|this\s+|coming\s+)?$/
+  const LIST = /^\s*(?:,|and|aur|&|um|mattu)?\s*(?:,|and|aur|&)?\s*$/
+  const used = new Set<DayRef>()
+
+  // Ranges: "friday to sunday", "tomorrow to friday", "fri se sun tak", "shukravara inda bhanuvara".
+  for (let i = 0; i + 1 < refs.length; i++) {
+    const a = refs[i]
+    const b = refs[i + 1]
+    if (used.has(a) || !JOIN.test(lower.slice(a.end, b.index))) continue
+    const start = resolve(a, base)
+    let end = resolve(b, start)
+    if (end < start) end = addDays(end, 7)
+    add(a.index, b.end, range(start, end))
+    used.add(a)
+    used.add(b)
+  }
+
+  // "till Wednesday", "Wednesday varai": from tomorrow up to that day.
+  for (const r of refs) {
+    if (used.has(r)) continue
+    const before = /\b(?:till|until|upto|up to)\s+(?:next\s+|this\s+|coming\s+)?$/.exec(lower.slice(0, r.index))
+    const after = /^\s+(?:tak|varai|varaikkum|varaikum|varege|tanaka)\b/.exec(lower.slice(r.end))
+    if (!before && !after) continue
+    const start = addDays(base, 1)
+    const end = r.wd !== undefined ? nextWeekday(start, r.wd) : resolve(r, base)
+    add(before ? before.index : r.index, after ? r.end + after[0].length : r.end, end < start ? [iso(end)] : range(start, end))
+    used.add(r)
+  }
+
+  // Single days. In a list ("Saturday and Sunday") each weekday is the next one after the day before it,
+  // so a list said on a Sunday does not jump back to today.
+  let prev: { ref: DayRef; date: Date } | null = null
+  for (const r of refs) {
+    if (used.has(r)) { prev = null; continue }
+    const chained = prev && LIST.test(lower.slice(prev.ref.end, r.index))
+    const date = resolve(r, chained && r.wd !== undefined ? addDays(prev!.date, 1) : base)
+    add(r.index, r.end, [iso(date)])
+    prev = { ref: r, date }
   }
 
   // Durations: "two days", "2 din", "rendu naal" - resolved later against context
@@ -142,11 +193,10 @@ export const DURATION_RE = new RegExp(`\\b(${DUR_NUM}|a)\\s*(${DUR_DAYS}|${DUR_W
 /** "two days", "2 din", "rendu naal", "eradu dina" → 2; "one week" → 7 */
 export function findDuration(text: string): number | undefined {
   const t = text.toLowerCase()
-  const d = t.match(new RegExp(`\\b(${DUR_NUM})\\s*(${DUR_DAYS})\\b`))
+  const d = t.match(new RegExp(`(?<![\\d.])\\b(${DUR_NUM})\\s*(${DUR_DAYS})\\b`))
   if (d) return /^\d+$/.test(d[1]) ? Number(d[1]) : DUR_WORDS[d[1]]
-  const w = t.match(new RegExp(`\\b(${DUR_NUM}|a)\\s*(${DUR_WEEKS})\\b`))
-  // "next week" is a date, not a length.
-  if (w && !/\bnext\s*$/.test(t.slice(0, w.index))) return 7 * (/^\d+$/.test(w[1]) ? Number(w[1]) : DUR_WORDS[w[1]])
+  const w = t.match(new RegExp(`(?<![\\d.])\\b(${DUR_NUM}|a)\\s*(${DUR_WEEKS})\\b`))
+  if (w) return 7 * (/^\d+$/.test(w[1]) ? Number(w[1]) : DUR_WORDS[w[1]])
   return undefined
 }
 

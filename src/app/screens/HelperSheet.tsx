@@ -189,7 +189,7 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
 
           <button className="u-btn ghost block" style={{ marginTop: 22, color: 'var(--warm-ink)' }} onClick={() => {
             if (!confirm(`Remove ${live.name} from your household?`)) return
-            setState((s) => ({ ...s, helpers: s.helpers.filter((x) => x.id !== live.id) }))
+            setState((s) => ({ ...s, helpers: s.helpers.filter((x) => x.id !== live.id), messages: s.messages.filter((m) => m.helperId !== live.id), ledger: s.ledger.filter((e) => e.helperId !== live.id) }))
             haptic('medium')
             onClose()
           }}>

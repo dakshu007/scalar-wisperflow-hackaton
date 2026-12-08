@@ -1,10 +1,13 @@
 export type Lang = 'en' | 'hi' | 'bn' | 'or' | 'ta' | 'te' | 'kn'
 export type Role = 'cook' | 'maid' | 'milkman' | 'paper' | 'press' | 'driver' | 'other'
 
+/** The price before the last rate change: days up to `until` (YYYY-MM-DD) stay billed at it. */
+export interface OldPrice { price: number; until: string }
+
 export type PayRule =
   | { kind: 'monthly'; amount: number }
-  | { kind: 'perUnit'; unitPrice: number; defaultQty: number; unit: string }
-  | { kind: 'perItem'; rate: number; unit: string }
+  | { kind: 'perUnit'; unitPrice: number; defaultQty: number; unit: string; was?: OldPrice }
+  | { kind: 'perItem'; rate: number; unit: string; was?: OldPrice }
 
 export interface Helper {
   id: string

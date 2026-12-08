@@ -27,10 +27,14 @@ export async function recordVoices(messageIds: string[]) {
 }
 
 let current: HTMLAudioElement | null = null
+let finish: (() => void) | null = null
 
 export function stopPlayback() {
   current?.pause()
   current = null
+  // Whoever was waiting for that clip to end (the read-back, a "heard" tick) is told it ended.
+  finish?.()
+  finish = null
   stopSpeaking()
 }
 
@@ -42,9 +46,14 @@ export async function play(text: string, lang: Lang, opts: { audio?: string; rat
     return new Promise((resolve) => {
       const a = new Audio(src)
       current = a
-      a.onended = () => resolve({ fallback: false })
-      a.onerror = () => resolve({ fallback: false })
-      a.play().catch(() => resolve({ fallback: false }))
+      const done = () => {
+        if (finish === done) finish = null
+        resolve({ fallback: false })
+      }
+      finish = done
+      a.onended = done
+      a.onerror = done
+      a.play().catch(done)
     })
   }
   return new Promise((resolve) => {

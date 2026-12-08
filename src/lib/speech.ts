@@ -9,7 +9,9 @@ import { getPrefs } from './prefs'
 const android = Capacitor.getPlatform() === 'android'
 
 // If live words never arrive on this phone, the rest of the session uses the classic one-shot recogniser.
+// One silent try is not proof (you may just not have spoken), two in a row is.
 let liveWordsBroken = false
+let silentTries = 0
 
 /**
  * Android, live: words appear while you speak, and short pauses between sentences don't end it.
@@ -21,8 +23,8 @@ let liveWordsBroken = false
  */
 export async function nativeListenLive(lang: string, signal: AbortSignal, onReady: (() => void) | undefined, onPartial: (text: string) => void, control?: { finish?: () => void }): Promise<ListenResult> {
   const started = Date.now()
+  let done1 = '' // phrases already finished, when the phone starts its text again after a pause
   let latest = ''
-  let longest = ''
   let gotEvent = false
   let stopping = false
   let timer = 0
@@ -39,9 +41,17 @@ export async function nativeListenLive(lang: string, signal: AbortSignal, onRead
     gotEvent = true
     const t = (d.matches?.[0] ?? '').trim()
     if (t) {
-      latest = t
-      if (t.length > longest.length) longest = t
-      onPartial(t)
+      const was = latest.toLowerCase()
+      const now = t.toLowerCase()
+      if (was.length > now.length && was.endsWith(now)) {
+        // the closing result repeats the tail of what we already have: nothing new
+      } else {
+        // Much shorter and starting differently: the phone began a new phrase. Keep the one before it.
+        const restarted = was && t.length < latest.length * 0.6 && was.split(' ').slice(0, 2).join(' ') !== now.split(' ').slice(0, 2).join(' ')
+        if (restarted) done1 = `${done1} ${latest}`.trim()
+        latest = t
+      }
+      onPartial(`${done1} ${latest}`.trim())
     }
     if (stopping) after(500, settle)
     else after(2500, stop)
@@ -65,13 +75,12 @@ export async function nativeListenLive(lang: string, signal: AbortSignal, onRead
     if (control) control.finish = stop // "Finish speaking": stop now and keep what was heard
     onReady?.()
     after(8000, () => {
-      if (!gotEvent) liveWordsBroken = true
+      if (!gotEvent && ++silentTries >= 2) liveWordsBroken = true
       stop()
     })
     await done
-    // Some phones send only the last phrase at the very end: keep the fullest version we saw.
-    const transcript = latest.length >= longest.length * 0.6 ? latest : longest
-    return { transcript, durationMs: Date.now() - started }
+    if (gotEvent) silentTries = 0
+    return { transcript: `${done1} ${latest}`.trim(), durationMs: Date.now() - started }
   } finally {
     clearTimeout(timer)
     clearTimeout(cap)
@@ -346,6 +355,21 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
   return { listening, interim, level, levels, start, stop, cancel }
 }
 
+/**
+ * A spoken answer to "Say yes to send". Only a short, clear answer counts: a presenter saying
+ * "okay, so here are four cards" next to the mic must never send anything.
+ */
+export function yesNo(heard: string): 'yes' | 'no' | null {
+  const words = heard.toLowerCase().replace(/[^a-z\s]/g, ' ').trim().split(/\s+/).filter(Boolean)
+  if (!words.length || words.length > 3) return null
+  const filler = new Set(['please', 'it', 'them', 'now', 'pannu', 'pannunga', 'karo', 'do', 'kar'])
+  const core = words.filter((w) => !filler.has(w))
+  if (!core.length) return null
+  if (core.every((w) => /^(yes|yeah|yep|yup|send|seri|sari|haan|haanji|anuppu|bhej|bhejo|confirm|houdu|kalisi)$/.test(w))) return 'yes'
+  if (core.every((w) => /^(no|nope|venaam|vendam|venam|nahi|nahin|cancel|beda)$/.test(w))) return 'no'
+  return null
+}
+
 /** Listen briefly for a yes / no style answer ("seri", "haan", "send", "venaam"). */
 export function listenForYesNo(timeoutMs = 6000): { promise: Promise<'yes' | 'no' | null>; cancel: () => void } {
   if (android) {
@@ -353,10 +377,7 @@ export function listenForYesNo(timeoutMs = 6000): { promise: Promise<'yes' | 'no
     const timer = window.setTimeout(() => controller.abort(), timeoutMs)
     const promise = nativeListen('en-IN', controller.signal).then(({ transcript }) => {
       if (controller.signal.aborted) return null
-      const text = transcript.toLowerCase()
-      if (/\b(no|nope|change|venaam|vendam|venam|nahi|cancel|wait|stop|edit)\b/.test(text)) return 'no' as const
-      if (/\b(yes|yeah|yep|send|seri|sari|haan|ha|han|ok|okay|done|po|anuppu|bhej|confirm|correct)\b/.test(text)) return 'yes' as const
-      return null
+      return yesNo(transcript)
     }).catch(() => null).finally(() => clearTimeout(timer))
     return { promise, cancel: () => controller.abort() }
   }
@@ -374,9 +395,8 @@ export function listenForYesNo(timeoutMs = 6000): { promise: Promise<'yes' | 'no
       resolve(v)
     }
     r.onresult = (e: SR) => {
-      const t = Array.from(e.results as ArrayLike<SR>).map((x: SR) => x[0].transcript).join(' ').toLowerCase()
-      if (/\b(yes|yeah|yep|send|seri|sari|haan|ha|han|ok|okay|done|po|anuppu|bhej|confirm|correct)\b/.test(t)) done('yes')
-      else if (/\b(no|nope|change|venaam|vendam|venam|nahi|cancel|wait|stop|edit)\b/.test(t)) done('no')
+      const v = yesNo(Array.from(e.results as ArrayLike<SR>).map((x: SR) => x[0].transcript).join(' '))
+      if (v) done(v)
     }
     r.onend = () => done(null)
     r.onerror = () => done(null)

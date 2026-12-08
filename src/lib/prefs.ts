@@ -19,6 +19,15 @@ function read(): Prefs {
 
 export const getPrefs = () => prefs
 
+// Another tab or one of the stage's phones changed a preference: follow it.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORE) return
+    prefs = read()
+    listeners.forEach((l) => l())
+  })
+}
+
 export function setPrefs(patch: Partial<Prefs>) {
   prefs = { ...prefs, ...patch }
   try { localStorage.setItem(STORE, JSON.stringify(prefs)) } catch { /* private mode */ }

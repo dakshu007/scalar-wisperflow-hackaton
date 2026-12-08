@@ -64,8 +64,11 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     setSaid(clean)
     setPhase('thinking')
     const started = Date.now()
+    const how1 = as ?? mode.current
+    mode.current = 'auto' // "add people" applies to the one thing said right after asking for it
+    try {
     // "Sunita is my cook, she speaks Bengali": that names people, it doesn't instruct them.
-    if ((as ?? mode.current) === 'people' || looksLikeAddPeople(clean, helpers)) {
+    if (how1 === 'people' || looksLikeAddPeople(clean, helpers)) {
       const r = await understandPeople(clean)
       await new Promise((res) => setTimeout(res, Math.max(0, 700 - (Date.now() - started))))
       setPeople(r.people)
@@ -74,7 +77,6 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       setOverlay(false)
       setAdding(true)
       haptic('medium')
-      busy.current = false
       return
     }
     const t0 = performance.now()
@@ -109,7 +111,15 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     setOverlay(false)
     setReview(true)
     haptic('medium')
-    busy.current = false
+    } catch (e) {
+      // Whatever went wrong, the mic and the box must work again.
+      console.warn(e)
+      setPhase('idle')
+      setOverlay(false)
+      toast('Sorry, that didn’t work. Please say it again.')
+    } finally {
+      busy.current = false
+    }
   }, [helpers, toast])
 
   const talk = useCallback(async (as: Mode = 'auto') => {
@@ -143,6 +153,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   }, [voice, understand])
 
   const closeOverlay = useCallback(() => {
+    mode.current = 'auto'
     voice.cancel()
     setOverlay(false)
     setPhase('idle')

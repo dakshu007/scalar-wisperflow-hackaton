@@ -52,6 +52,76 @@ const CASES = [
   { say: 'Sunita ko paanch hazaar advance de do', expect: { sunita: ['₹5000 advance'] } },
   { say: 'Give Lakshmi fifteen hundred advance', expect: { lakshmi: ['₹1500 advance'] } },
   { say: 'Lakshmi ku ainooru advance kudunga', expect: { lakshmi: ['₹500 advance'] } },
+
+  // ---- Found by the 8 Dec roast: each of these used to come out wrong. Today is Sunday 13 Dec. ----
+  // The instruction comes before the item word.
+  { say: 'No milk tomorrow', expect: { ramesh: ['no milk needed tomorrow'] } },
+  { say: 'No paper tomorrow', expect: { manoj: ['no newspaper needed tomorrow'] } },
+  { say: "We don't need milk tomorrow", expect: { ramesh: ['no milk needed tomorrow'] } },
+  { say: 'Stop milk from Friday to Sunday', expect: { ramesh: ['no milk needed from Friday to Sunday'] } },
+  { say: 'Two extra packets of milk tomorrow', expect: { ramesh: ['2 extra milk tomorrow'] } },
+  { say: 'Kal guests aa rahe hain, 6 roti extra.', expect: { sunita: ['6 extra rotis tomorrow'] } },
+  { say: 'Make 3 extra rotis tomorrow', expect: { sunita: ['3 extra rotis tomorrow'] } },
+  { say: 'Do din doodh mat dena', expect: { ramesh: ['no milk needed tomorrow and Tuesday'] } },
+  { say: 'No milk and no paper tomorrow', expect: { ramesh: ['no milk needed tomorrow'], manoj: ['no newspaper needed tomorrow'] } },
+  { say: 'No milk, no paper from Friday to Sunday', expect: { ramesh: ['no milk needed from Friday to Sunday'], manoj: ['no newspaper needed from Friday to Sunday'] } },
+  // Two people, one instruction.
+  { say: 'Sunita and Lakshmi both leave tomorrow', expect: { sunita: ['paid leave tomorrow'], lakshmi: ['paid leave tomorrow'] } },
+  { say: 'Give Sunita and Lakshmi 500 advance each', expect: { sunita: ['₹500 advance'], lakshmi: ['₹500 advance'] } },
+  { say: 'Tell the cook and the maid not to come tomorrow', expect: { sunita: ['no need to come tomorrow'], lakshmi: ['no need to come tomorrow'] } },
+  // One person, two instructions.
+  { say: 'Sunita leave tomorrow. Sunita 500 advance.', expect: { sunita: ['paid leave tomorrow', '₹500 advance'] }, noQuestions: true },
+  { say: 'Sunita 2 days leave and 500 advance', expect: { sunita: ['paid leave tomorrow and Tuesday', '₹500 advance'] } },
+  { say: 'Ramesh, Monday 2 extra packets, Tuesday no milk', expect: { ramesh: ['2 extra milk tomorrow', 'o milk needed on Tuesday'] } },
+  { say: 'Sunita ko kal 6 roti extra aur 500 advance', expect: { sunita: ['6 extra rotis tomorrow', '₹500 advance'] } },
+  // Everyday verbs and negatives are not leave or "do not come".
+  { say: 'Ramesh, leave the milk packets outside the door tomorrow', expect: { ramesh: ['outside the door'] }, notLike: { ramesh: ['paid leave', 'no milk', 'Leave noted'] } },
+  { say: 'Sunita, leave the keys with the watchman', expect: { sunita: ['keys'] }, notLike: { sunita: ['paid leave'] } },
+  { say: "Sunita, don't add too much salt", expect: { sunita: ['salt'] }, notLike: { sunita: ['no need to come'] } },
+  { say: 'Sunita, no onion in the sabzi today', expect: { sunita: ['onion'] }, notLike: { sunita: ['no need to come'] } },
+  { say: "Lakshmi, don't forget to clean the balcony", expect: { lakshmi: ['balcony'] }, notLike: { lakshmi: ['no need to come'] } },
+  // Paid or unpaid, the way it was said.
+  { say: 'Sunita 2 days leave, no salary cut', expect: { sunita: ['paid leave'] } },
+  { say: 'Sunita ku naalaiku leave, salary cut illa', expect: { sunita: ['paid leave tomorrow'] } },
+  { say: 'Sunita leave tomorrow, cut salary', expect: { sunita: ['eave noted tomorrow'] }, notLike: { sunita: ['paid leave'] } },
+  { say: 'Sunita didi kal chutti pe hai, paise katenge', expect: { sunita: ['eave noted tomorrow'] }, notLike: { sunita: ['paid leave'] } },
+  // Saying no to leave must never grant leave.
+  { say: "Don't give leave to Sunita tomorrow", expect: { sunita: ['leave'] }, notLike: { sunita: ['you have paid leave', 'eave noted'] } },
+  { say: 'Sunita ko chutti mat dena', expect: { sunita: ['chutti'] }, notLike: { sunita: ['you have paid leave', 'eave noted'] } },
+  // Dates.
+  { say: 'Ramesh no milk from tomorrow to Friday', expect: { ramesh: ['no milk needed from tomorrow to Friday'] } },
+  { say: 'Paper vendam till Wednesday', expect: { manoj: ['no newspaper needed from tomorrow to Wednesday'] } },
+  { say: 'Ramesh no milk on Saturday and Sunday', expect: { ramesh: ['no milk needed on Saturday and Sunday'] } },
+  { say: 'Shukravara inda bhanuvara haalu beda', expect: { ramesh: ['no milk needed from Friday to Sunday'] } },
+  { say: 'Give Sunita leave on the 15th', expect: { sunita: ['paid leave on Tuesday'] } },
+  { say: 'Sunita leave on 22nd December', expect: { sunita: ['paid leave on Tuesday 22'] } },
+  { say: 'Ramesh no milk for the next 2 weeks', expect: { ramesh: ['no milk needed from tomorrow to Sunday 27'] } },
+  { say: 'Sunita leave for 10 days', expect: { sunita: ['paid leave from tomorrow to Wednesday 23'] } },
+  { say: 'Raju, I gave 10 clothes yesterday', expect: { raju: ['10 clothes given'] }, notLike: { raju: ['today', 'tomorrow'] } },
+  { say: 'Sunita, sun, kal chutti hai', expect: { sunita: ['paid leave tomorrow'] } },
+  // Money is never guessed.
+  { say: 'Lakshmi ku rendu aayiram advance kudunga', expect: { lakshmi: ['₹2000 advance'] } },
+  { say: 'Lakshmi ge eradu saavira advance kodi', expect: { lakshmi: ['₹2000 advance'] } },
+  { say: 'Give Lakshmi thirty five hundred advance', expect: { lakshmi: ['₹3500 advance'] } },
+  { say: 'Give Sunita forty five thousand advance', expect: { sunita: ['₹45000 advance'] } },
+  { say: 'Give Lakshmi three hundred and twenty advance', expect: { lakshmi: ['₹320 advance'] } },
+  { say: 'Sunita ko paanch sau pachas advance', expect: { sunita: ['₹550 advance'] } },
+  { say: 'Give Lakshmi an advance, please do so today', expect: {}, clarify: ['How much advance for Lakshmi?'] },
+  { say: "Sunita's number is 9876543210, give her advance", expect: {}, clarify: ['How much advance for Sunita?'] },
+  { say: 'Lakshmi 15th leave, 500 advance', expect: { lakshmi: ['paid leave on Tuesday', '₹500 advance'] } },
+  // A time or a head-count is not a quantity.
+  { say: 'Sunita, come at 7 tomorrow and make 2 extra rotis', expect: { sunita: ['2 extra rotis tomorrow'] } },
+  { say: 'Sunita didi kal 8 baje aana aur khana banana', expect: { sunita: ['8 baje'] }, notLike: { sunita: ['extra'] } },
+  { say: 'Raju, please do the ironing of clothes today', expect: { raju: ['ironing'] }, notLike: { raju: ['clothes given'] } },
+  // A word like "clothes" or "milk" inside someone's chore is not a message for another person.
+  { say: 'Lakshmi, wash the clothes tomorrow', expect: { lakshmi: ['wash the clothes tomorrow'] } },
+  { say: 'Sunita, boil the milk and keep it in the fridge', expect: { sunita: ['boil the milk and keep it in the fridge'] } },
+  // Notes don't repeat the name; common spellings of a name are the same person.
+  { say: 'Raju took 8 shirts today', expect: { raju: ['took 8 shirts today'] }, notLike: { raju: ['raju'] } },
+  { say: 'Laxmi 500 advance', expect: { lakshmi: ['₹500 advance'] }, noQuestions: true },
+  { say: 'Sunitha tomorrow leave', expect: { sunita: ['paid leave tomorrow'] }, noQuestions: true },
+  // Spoken in Hindi or Tamil script: at least ask who it is for, never silence.
+  { say: 'सुनीता दीदी को कल छुट्टी है', expect: {}, clarify: ['Who is this for?'] },
 ]
 
 // "name role language pay [phone]" per person. "?" means the language was not said and must be asked.
@@ -66,6 +136,7 @@ const PEOPLE = [
   { say: 'cook Sunita Bengali 6000, maid Kamala Kannada 4500', people: ['Sunita cook bn 6000', 'Kamala maid kn 4500'] },
   { say: 'sunita is my cook and she speaks bengali', people: ['Sunita cook bn 5000'] },
   { say: 'Our cook comes at 8 in the morning', people: [] },
+  { say: 'Sunita is my cook and Kamala is my maid, both speak Hindi, 6000 each', people: ['Sunita cook hi 6000', 'Kamala maid hi 6000'] },
 ]
 const INTENT = [
   ['Kamala is our new maid, she speaks Kannada', true],
@@ -75,6 +146,12 @@ const INTENT = [
   ['Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam', false],
   ['Give Sunita 500 advance and tell the milkman no milk tomorrow', false],
   ['Sunita is my cook, give her two days leave', false],
+  // Found by the roast: "add" plus an item word is an instruction, not a new person.
+  ['Add 2 extra milk packets tomorrow', false],
+  ['Add paper on Sunday', false],
+  ['Add 500 advance for the maid', false],
+  ['New guests, 6 people coming tomorrow, make extra rotis', false],
+  ['Mom is the cook today so Sunita take leave', false],
 ]
 
 // The demo line must give the same four cards on every day of finale week.
@@ -125,6 +202,7 @@ try {
     for (const id of Object.keys(cards)) if (!(id in c.expect)) problems.push(`${id}: unexpected card "${cards[id]}"`)
     for (const [id, words] of Object.entries(c.notLike ?? {})) for (const w of words) if (cards[id]?.includes(w)) problems.push(`${id}: should not say "${w}"`)
     for (const q of c.clarify ?? []) if (!r.clarifications.some((x) => x.text.includes(q))) problems.push(`missing question "${q}"`)
+    if (c.noQuestions && r.clarifications.length) problems.push(`unexpected question "${r.clarifications[0].text}"`)
     if (problems.length) {
       failed++
       console.log(`FAIL  ${c.on ? `[${c.on}] ` : ''}${c.say}\n      ${problems.join('\n      ')}`)

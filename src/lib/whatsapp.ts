@@ -26,7 +26,12 @@ function site() {
 
 /** Digits WhatsApp understands: country code + number. Ten digits are taken as an Indian mobile. */
 export function waNumber(raw?: string): string | null {
-  const d = (raw ?? '').replace(/\D/g, '').replace(/^0+/, '')
+  const typed = (raw ?? '').trim()
+  // Letters or an @ mean something else was typed here (a UPI id, a name).
+  if (/[a-z@]/i.test(typed)) return null
+  let d = typed.replace(/\D/g, '').replace(/^0+/, '')
+  // "+91 098765 43210": the trunk zero after the country code is not part of the number.
+  if (d.length === 13 && d.startsWith('910')) d = `91${d.slice(3)}`
   if (d.length === 10) return `91${d}`
   if (d.length >= 11 && d.length <= 15) return d
   return null

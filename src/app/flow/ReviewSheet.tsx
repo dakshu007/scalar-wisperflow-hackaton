@@ -7,7 +7,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { CircleAlert } from 'lucide-react'
 import { IMic as Mic, IPencil as Pencil, IPhone, ISend as Send, ISpark, ITrash as Trash2 } from '../ui/Icons'
 import type { Action, Clarification, Draft, Helper } from '../../lib/types'
-import { LANGS, ROLES, composeMessage, langStyle } from '../../lib/i18n'
+import { LANGS, ROLES, actionSentence, canTemplate, composeMessage, langStyle } from '../../lib/i18n'
+import { parseOffline } from '../../lib/parser'
 import { describeDates } from '../../lib/dates'
 import { findNumber } from '../../lib/numbers'
 import { listenForYesNo } from '../../lib/speech'
@@ -125,36 +126,58 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
     if (c.guessId && helperId === c.guessId) return setDrafts((ds) => ds.map((d) => (d.helperId === c.guessId ? { ...d, confidence: 0.95 } : d)))
     if (helperId && c.actions.length) {
       const h = H(helperId)
-      const en = `${h.name}, ${c.segment}`
-      setDrafts((ds) => ds.some((d) => d.helperId === helperId)
-        ? ds.map((d) => (d.helperId === helperId ? { ...d, actions: [...d.actions, ...c.actions], en: `${d.en} ${c.segment}` } : d))
-        : [...ds, { helperId, actions: c.actions, en, native: '', confidence: 0.9, translated: 'none' }])
-      void translateText(en, h.lang).then((t) => t && setDrafts((ds) => ds.map((d) => (d.helperId === helperId && !d.native ? { ...d, native: t.text, translated: t.via } : d))))
+      if (!h) return
+      // Read the sentence again now that we know who it is for: "leave tomorrow" becomes a real leave entry.
+      const again = parseOffline(`${h.name}, ${c.segment}`, [h]).drafts[0]
+      const actions = again?.actions.length ? again.actions : c.actions
+      const has = drafts.find((d) => d.helperId === helperId)
+      const all = [...(has?.actions ?? []), ...actions]
+      const en = has ? `${has.en} ${again ? again.en.replace(`${h.name}, `, '').replace(/^./, (x) => x.toUpperCase()) : c.segment}` : again?.en ?? `${h.name}, ${c.segment}`
+      const templ = all.every(canTemplate)
+      const next: Draft = { helperId, actions: all, en: templ ? composeMessage(h, all, 'en') : en, native: templ ? composeMessage(h, all, h.lang) : '', confidence: 0.9, translated: templ ? 'template' : 'none' }
+      setDrafts((ds) => (ds.some((d) => d.helperId === helperId) ? ds.map((d) => (d.helperId === helperId ? next : d)) : [...ds, next]))
+      // The whole message is translated again, so the helper hears the added part too.
+      if (!templ) void translateText(next.en, h.lang).then((t) => t && setDrafts((ds) => ds.map((d) => (d.helperId === helperId && d.en === next.en ? { ...d, native: t.text, translated: t.via } : d))))
     }
   }
 
   const resolveAmount = (c: Extract<Clarification, { kind: 'amount' }>, value: number) => {
     haptic('light')
     const h = H(c.helperId)
+    setClarifications((cs) => cs.filter((x) => x.id !== c.id))
+    setAmount('')
+    if (!h) return
     const action: Action = { type: 'advance', dates: c.dates, amount: value }
     setDrafts((ds) => {
       const has = ds.find((d) => d.helperId === h.id)
       if (has) {
         const actions = [...has.actions, action]
-        return ds.map((d) => (d.helperId === h.id ? { ...d, actions, en: composeMessage(h, actions, 'en'), native: d.translated === 'ai' ? d.native : composeMessage(h, actions, h.lang) } : d))
+        // A card made only of known wording is rebuilt; a freer one keeps its text and gains the advance sentence in both languages.
+        if (actions.every(canTemplate)) return ds.map((d) => (d.helperId === h.id ? { ...d, actions, en: composeMessage(h, actions, 'en'), native: composeMessage(h, actions, h.lang), translated: 'template' as const } : d))
+        return ds.map((d) => (d.helperId === h.id ? { ...d, actions, en: `${d.en} ${actionSentence(action, h, 'en')}`, native: d.native ? `${d.native} ${actionSentence(action, h, h.lang)}` : d.native } : d))
       }
       return [...ds, { helperId: h.id, actions: [action], en: composeMessage(h, [action], 'en'), native: composeMessage(h, [action], h.lang), confidence: 0.95, translated: 'template' }]
     })
-    setClarifications((cs) => cs.filter((x) => x.id !== c.id))
-    setAmount('')
   }
 
   const saveEdit = async (d: Draft) => {
     const h = H(d.helperId)
+    const text = editText.trim()
     setEditing(null)
-    setDrafts((ds) => ds.map((x) => (x.helperId === d.helperId ? { ...x, en: editText, native: '', translated: 'none' } : x)))
-    const t = await translateText(editText, h.lang)
-    setDrafts((ds) => ds.map((x) => (x.helperId === d.helperId ? { ...x, native: t?.text ?? '', translated: t?.via ?? 'none' } : x)))
+    if (!h || !text || text === d.en) return
+    // Read the edited words again, so the ledger records what the card now says (a new day, a new amount).
+    // If they no longer match anything we know, the card becomes a plain note and records nothing.
+    const again = parseOffline(new RegExp(`\\b${h.name.split(/\s+/)[0]}\\b`, 'i').test(text) ? text : `${h.name}, ${text}`, [h])
+    const re = again.drafts[0]
+    if (re && !again.clarifications.length && re.actions.every(canTemplate)) {
+      setDrafts((ds) => ds.map((x) => (x.helperId === d.helperId ? { ...x, actions: re.actions, en: re.en, native: re.native, translated: 'template', confidence: 0.95 } : x)))
+      return
+    }
+    // Partly recognised ("... and no need to come on Friday"): keep those entries, send the words as typed.
+    const actions: Action[] = re && !again.clarifications.length ? re.actions : [{ type: 'note', dates: [], noteText: text }]
+    setDrafts((ds) => ds.map((x) => (x.helperId === d.helperId ? { ...x, actions, en: text, native: '', translated: 'none' } : x)))
+    const t = await translateText(text, h.lang)
+    setDrafts((ds) => ds.map((x) => (x.helperId === d.helperId && x.en === text ? { ...x, native: t?.text ?? '', translated: t?.via ?? 'none' } : x)))
   }
 
   return (
@@ -192,6 +215,7 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
                   <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="text" placeholder="Amount, e.g. 750 or dhai sau" aria-label="Advance amount" style={{ paddingLeft: 10 }} />
                   <button className="u-btn primary" style={{ height: 40 }}>Set</button>
                 </form>
+                <button className="u-chip" style={{ marginTop: 10 }} onClick={() => { haptic('light'); setClarifications((cs) => cs.filter((x) => x.id !== c.id)) }}>No advance - skip</button>
               </>
             )}
           </motion.div>

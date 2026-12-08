@@ -36,12 +36,16 @@ export function computeBill(h: Helper, ledger: LedgerEntry[], year: number, mont
   const mine = ledger.filter((e) => e.helperId === h.id && e.date.startsWith(`${year}-${pad(month + 1)}`))
   const cells: DayCell[] = []
   let work = 0, leaveDays = 0, unpaidLeave = 0, pausedDays = 0, extras = 0, advance = 0
+  // Units billed at the price before a rate change, and at the price now.
+  let atOld = 0, atNew = 0
+  const was = h.pay.kind === 'monthly' ? undefined : h.pay.was
 
   for (let d = 1; d <= n; d++) {
     const date = `${year}-${pad(month + 1)}-${pad(d)}`
     const es = mine.filter((e) => e.date === date)
     const future = date > t
-    const leave = es.find((e) => e.type === 'leave')
+    // Said twice for the same day ("leave", then "make that unpaid"): the latest word wins.
+    const leave = es.filter((e) => e.type === 'leave').sort((a, b) => b.createdAt - a.createdAt)[0]
     const paused = es.some((e) => e.type === 'pause')
     const extra = es.filter((e) => e.type === 'extra').reduce((a, e) => a + (e.qty ?? 0), 0)
     const count = es.filter((e) => e.type === 'count').reduce((a, e) => a + (e.qty ?? 0), 0)
@@ -69,6 +73,8 @@ export function computeBill(h: Helper, ledger: LedgerEntry[], year: number, mont
       } else {
         if (status === 'paused' || status.startsWith('leave')) pausedDays++
         work += qty
+        if (was && date <= was.until) atOld += qty
+        else atNew += qty
       }
     }
     cells.push({ date, day: d, status, qty, extra, advance: adv, isToday: date === t })
@@ -77,22 +83,33 @@ export function computeBill(h: Helper, ledger: LedgerEntry[], year: number, mont
   const lines: { label: string; amount: number }[] = []
   let gross = 0
   if (h.pay.kind === 'monthly') {
-    gross = h.pay.amount
-    lines.push({ label: `Monthly salary`, amount: h.pay.amount })
-    if (unpaidLeave) {
-      const cut = Math.round((h.pay.amount / n) * unpaidLeave)
-      lines.push({ label: `${unpaidLeave} unpaid leave day${unpaidLeave > 1 ? 's' : ''}`, amount: -cut })
-      gross -= cut
-    }
     work = work + leaveDays // paid leave counts as paid days
-  } else if (h.pay.kind === 'perUnit') {
-    gross = work * h.pay.unitPrice
-    lines.push({ label: `${work} ${h.pay.unit} × ₹${h.pay.unitPrice}`, amount: gross })
+    if (projectToMonthEnd) {
+      gross = h.pay.amount
+      lines.push({ label: `Monthly salary`, amount: h.pay.amount })
+      if (unpaidLeave) {
+        const cut = Math.round((h.pay.amount / n) * unpaidLeave)
+        lines.push({ label: `${unpaidLeave} unpaid leave day${unpaidLeave > 1 ? 's' : ''}`, amount: -cut })
+        gross -= cut
+      }
+    } else {
+      // Earned so far: the paid days up to today, not the whole month.
+      gross = Math.round((h.pay.amount / n) * work)
+      lines.push({ label: `${work} of ${n} days`, amount: gross })
+    }
   } else {
-    gross = work * h.pay.rate
-    lines.push({ label: `${work} ${h.pay.unit} × ₹${h.pay.rate}`, amount: gross })
+    const price = h.pay.kind === 'perUnit' ? h.pay.unitPrice : h.pay.rate
+    if (was && atOld) {
+      lines.push({ label: `${atOld} ${h.pay.unit} × ₹${was.price}`, amount: atOld * was.price })
+      if (atNew) lines.push({ label: `${atNew} ${h.pay.unit} × ₹${price}`, amount: atNew * price })
+      gross = atOld * was.price + atNew * price
+    } else {
+      gross = work * price
+      lines.push({ label: `${work} ${h.pay.unit} × ₹${price}`, amount: gross })
+    }
   }
   if (advance) lines.push({ label: 'Advance already paid', amount: -advance })
+  if (advance > gross && projectToMonthEnd) lines.push({ label: 'Advance to adjust next month', amount: advance - gross })
   const total = Math.max(0, gross - advance)
   return { cells, work, leaveDays, unpaidLeave, pausedDays, extras, advance, gross, total, lines }
 }
@@ -109,5 +126,6 @@ export function todayStatus(h: Helper, ledger: LedgerEntry[]): { label: string; 
 
 export function upiLink(h: Helper, amount: number, payeeName = h.name) {
   const pa = h.upi || 'helper@upi'
-  return `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent('Unisay monthly bill')}`
+  // No amount when there is nothing to pay: a UPI app rejects am=0.
+  return `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(payeeName)}${amount > 0 ? `&am=${amount}` : ''}&cu=INR&tn=${encodeURIComponent('Unisay monthly bill')}`
 }

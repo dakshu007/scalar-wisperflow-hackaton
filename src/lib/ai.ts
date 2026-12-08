@@ -1,6 +1,6 @@
 /** Household understanding: AI brain when connected, keyless translation fallback otherwise. */
 import type { Action, Chip, Clarification, Draft, Helper, Lang } from './types'
-import { iso, today, WEEKDAYS_EN } from './dates'
+import { addDays, iso, today, WEEKDAYS_EN } from './dates'
 import { LANGS, composeMessage } from './i18n'
 import { uid } from './store'
 import { askJSON, hasBrain } from './brain'
@@ -16,7 +16,8 @@ Rules:
 - If a name is not in the helper list or you are unsure who is meant, set confidence below 0.7 and add a clarification of kind "who" with your best guessId.
 - "en" is a short, warm instruction addressed to the helper by name, in simple English.
 - "native" is the same message translated naturally into the helper's language, in that language's script, addressed by name, simple spoken style a non-reader would understand when read aloud.
-- To answer fast: when every action of an entry is leave, pause, extra, count or advance with complete dates and numbers, set "en" and "native" to "" for that entry. The app writes those from its own checked wording. Always write both when any action is a "note".`
+- To answer fast: set "en" and "native" to "" for an entry ONLY when every one of its actions is one of these with complete dates and numbers: leave; pause; advance; count for the press-wala; extra milk for the milkman, extra newspaper, or extra rotis for the cook. The app writes those from its own checked wording. In every other case (any "note", extra of anything else, anything unusual) write both "en" and "native" yourself.
+- One entry per helper: put everything for the same helper in one entry.`
 
 interface AIItem {
   helperId: string
@@ -38,29 +39,72 @@ ${helperList}
 Employer said (raw speech transcript): """${transcript}"""`
   const schema = `{"items":[{"helperId":string,"confidence":number,"actions":[{"type":"leave|pause|extra|count|advance|note","dates":[ "YYYY-MM-DD" ],"qty"?:number,"amount"?:number,"paid"?:boolean,"item"?:string,"noteText"?:string}],"en":string,"native":string}],"clarifications":[{"kind":"who|amount","text":string,"helperId"?:string,"guessId"?:string}]}`
   const out = await askJSON<{ items: AIItem[]; clarifications?: AIClar[] }>(SYSTEM, `${prompt}\n\nJSON shape: ${schema}`)
-  const drafts: Draft[] = (out.items || [])
-    .filter((i) => helpers.some((h) => h.id === i.helperId))
-    .map((i) => {
-      const h = helpers.find((x) => x.id === i.helperId)!
-      const actions = (i.actions || []).map((a) => ({ ...a, dates: a.dates || [], item: knownItem(a.item) }))
-      // Clean structured actions get our verified wording (what is said is exactly what is
-      // recorded); anything freer keeps the AI's own sentence and translation.
-      const templ = templatable(actions, h)
-      return {
-        helperId: i.helperId,
-        actions,
-        en: templ ? composeMessage(h, actions, 'en') : i.en || composeMessage(h, actions, 'en'),
-        native: templ ? composeMessage(h, actions, h.lang) : i.native || '',
-        confidence: typeof i.confidence === 'number' ? i.confidence : 0.9,
-        translated: templ ? ('template' as const) : ('ai' as const),
+  // The helper the AI means, whether it answered with our id or with the name.
+  const who = (ref?: string) => helpers.find((h) => h.id === ref) ?? helpers.find((h) => h.name.toLowerCase() === (ref ?? '').trim().toLowerCase())
+  // One card per helper, even if the AI split them.
+  const byHelper = new Map<string, AIItem>()
+  for (const i of out.items || []) {
+    const h = who(i.helperId)
+    if (!h) continue
+    const cur = byHelper.get(h.id)
+    if (cur) {
+      cur.actions = [...(cur.actions || []), ...(i.actions || [])]
+      cur.en = [cur.en, i.en].filter(Boolean).join(' ')
+      cur.native = cur.native && i.native ? `${cur.native} ${i.native}` : ''
+      cur.confidence = Math.min(cur.confidence ?? 0.9, i.confidence ?? 0.9)
+    } else byHelper.set(h.id, { ...i, helperId: h.id })
+  }
+  const drafts: Draft[] = [...byHelper.values()].map((i) => {
+    const h = helpers.find((x) => x.id === i.helperId)!
+    let confidence = typeof i.confidence === 'number' ? i.confidence : 0.9
+    const actions = (i.actions || []).map((raw) => {
+      const a = cleanAction(raw, i.en)
+      // A day was needed but not given: tomorrow is the usual meaning, and the card is marked unsure.
+      if (['leave', 'pause', 'extra'].includes(a.type) && !a.dates.length) {
+        a.dates = [iso(addDays(t, 1))]
+        confidence = Math.min(confidence, 0.6)
       }
+      return a
     })
-  const clarifications: Clarification[] = (out.clarifications || []).map((c) =>
-    c.kind === 'amount'
-      ? { id: uid(), kind: 'amount', helperId: c.helperId || drafts[0]?.helperId || helpers[0].id, text: c.text, dates: [iso(t)] }
-      : { id: uid(), kind: 'who', text: c.text, guessId: c.guessId, segment: '', actions: [] },
-  )
+    // Clean structured actions get our verified wording (what is said is exactly what is
+    // recorded); anything freer keeps the AI's own sentence and translation.
+    const templ = templatable(actions, h)
+    return {
+      helperId: i.helperId,
+      actions,
+      en: templ ? composeMessage(h, actions, 'en') : i.en || composeMessage(h, actions, 'en'),
+      native: templ ? composeMessage(h, actions, h.lang) : i.native || '',
+      confidence,
+      translated: templ ? ('template' as const) : ('ai' as const),
+    }
+  }).filter((d) => d.actions.length > 0 && d.en.replace(/^[^,]*,\s*/, '').trim().length > 0)
+  const clarifications: Clarification[] = (out.clarifications || []).flatMap((c): Clarification[] => {
+    if (c.kind !== 'amount') return [{ id: uid(), kind: 'who', text: c.text, guessId: who(c.guessId)?.id, segment: '', actions: [] }]
+    const h = who(c.helperId) ?? helpers.find((x) => x.id === drafts[0]?.helperId) ?? (helpers.length === 1 ? helpers[0] : undefined)
+    // An amount question that belongs to nobody cannot be answered: drop it.
+    return h ? [{ id: uid(), kind: 'amount', helperId: h.id, text: c.text, dates: [iso(t)] }] : []
+  })
   return { drafts, clarifications }
+}
+
+const ACTION_TYPES = ['leave', 'pause', 'extra', 'count', 'advance', 'note']
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && /^\s*\d+(\.\d+)?\s*$/.test(v) ? Number(v) : undefined)
+
+/** Whatever the AI returned, make it a well-formed action: real dates from today on, numbers as numbers, a known type. */
+function cleanAction(raw: Action, en: string): Action {
+  const floor = iso(addDays(today(), -1))
+  const type = ACTION_TYPES.includes(raw?.type) ? raw.type : 'note'
+  const dates = [...new Set((Array.isArray(raw?.dates) ? raw.dates : []).filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= floor))].sort()
+  const a: Action = { type, dates: type === 'note' ? [] : dates }
+  const qty = num(raw?.qty)
+  const amount = num(raw?.amount)
+  if (qty !== undefined && qty > 0) a.qty = qty
+  if (amount !== undefined && amount > 0) a.amount = amount
+  if (typeof raw?.paid === 'boolean') a.paid = raw.paid
+  const item = knownItem(typeof raw?.item === 'string' ? raw.item : undefined)
+  if (item) a.item = item
+  if (type === 'note') a.noteText = (typeof raw?.noteText === 'string' && raw.noteText.trim()) || en.replace(/^[^,]*,\s*/, '') || ''
+  return a
 }
 
 /** Map the AI's free item word onto the few items the verified wording knows. */

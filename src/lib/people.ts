@@ -70,10 +70,14 @@ const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
 export function looksLikeAddPeople(text: string, helpers: Helper[]): boolean {
   if (!helpers.length) return true
   const t = text.toLowerCase()
-  if (/\b(add|new)\b[^.?!]{0,40}\b(person|people|helper|member)\b/.test(t)) return true
-  if (new RegExp(`\\badd\\b[^.?!]{0,30}(?:${ROLE_ANY.source})`, 'i').test(t) && !helpers.some((h) => new RegExp(`\\b${h.name.toLowerCase()}\\b`).test(t))) return true
-  const intro = [...t.matchAll(new RegExp(`\\b([a-z][a-z'.-]+)(?:\\s+(?:akka|didi|anna|bhaiya|amma|ji))?\\s+is\\s+(?:my|our|the|a)\\s+(?:new\\s+)?(?:${ROLE_ANY.source})`, 'gi'))]
-  return intro.some((m) => nameOk(m[1]) && !helpers.some((h) => h.name.toLowerCase() === m[1].toLowerCase()))
+  // "Add a person", "add one more helper" - but not "6 people coming for dinner".
+  if (/\badd\s+(?:a|an|one|another|some|more|new|one more)?\s*(?:new\s+)?(?:person|people|helpers?|member|someone)\b/.test(t)) return true
+  // A sentence that names someone already at home is an instruction for them, whatever else it says.
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  if (helpers.some((h) => h.name.trim() && new RegExp(`(?<![a-z])${esc(h.name.trim().toLowerCase().split(/\s+/)[0])}(?![a-z])`).test(t))) return false
+  // Otherwise it must really introduce a person by name: "Kamala is our new maid", "add a driver named Arjun".
+  // "Add 2 extra milk packets" or "add paper on Sunday" names nobody, so it stays an instruction.
+  return parsePeopleOffline(text, true).length > 0
 }
 
 interface Anchor { index: number; name: string; role: Role }
@@ -87,7 +91,7 @@ function roleOf(text: string): Role | null {
   return best?.role ?? null
 }
 
-function findAnchors(text: string): Anchor[] {
+function findAnchors(text: string, strictOnly = false): Anchor[] {
   const R = ROLE_ANY.source
   const N = `([A-Za-z][A-Za-z'.-]+)`
   const H = `(?:\\s+(?:akka|didi|anna|bhaiya|amma|aunty|ji))?`
@@ -110,6 +114,7 @@ function findAnchors(text: string): Anchor[] {
     [new RegExp(`\\b${N}${H}\\s*,?\\s+(${R})`, 'gi'), (m) => [m[1], m[2]], false],
   ]
   for (const [re, pick, strict] of patterns) {
+    if (strictOnly && !strict) continue
     for (const m of text.matchAll(re)) {
       const start = m.index!
       const end = start + m[0].length
@@ -149,10 +154,10 @@ function payFrom(clause: string, role: Role): { pay: PayRule; said: boolean } {
   return n && n >= 500 && n <= 200000 ? { pay: { kind: 'monthly', amount: n }, said: true } : { pay: base, said: false }
 }
 
-export function parsePeopleOffline(transcript: string): NewPerson[] {
+export function parsePeopleOffline(transcript: string, strictOnly = false): NewPerson[] {
   const text = transcript.replace(/\s+/g, ' ').trim()
-  const anchors = findAnchors(text)
-  return anchors.map((a, i) => {
+  const anchors = findAnchors(text, strictOnly)
+  const people = anchors.map((a, i): NewPerson => {
     let clause = text.slice(a.index, i + 1 < anchors.length ? anchors[i + 1].index : text.length)
     const phone = clause.match(PHONE)?.[0]
     if (phone) clause = clause.replace(phone, ' ')
@@ -160,6 +165,14 @@ export function parsePeopleOffline(transcript: string): NewPerson[] {
     const { pay, said } = payFrom(clause, a.role)
     return { name: a.name, role: a.role, lang, pay, paySaid: said, ...(phone ? { phone: phone.replace(/\D/g, '').slice(-10) } : {}) }
   })
+  // "Sunita is my cook and Kamala is my maid, both speak Hindi, 6000 each": what is said for all goes to all.
+  if (people.length > 1 && /\b(both|all|each|everyone|every one|ellarum|dono|sab)\b/i.test(text)) {
+    const langs = [...new Set(people.map((p) => p.lang).filter(Boolean))]
+    if (langs.length === 1) for (const p of people) p.lang ??= langs[0]
+    const paid = people.filter((p) => p.paySaid && p.pay.kind === 'monthly')
+    if (paid.length === 1 && /\beach\b/i.test(text)) for (const p of people) if (!p.paySaid && p.pay.kind === 'monthly') { p.pay = { ...paid[0].pay }; p.paySaid = true }
+  }
+  return people
 }
 
 /* ---------------- With the connected AI ---------------- */

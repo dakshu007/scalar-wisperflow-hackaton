@@ -79,8 +79,13 @@ export function applyChip(messageId: string, chip: Chip, helper: Helper) {
     } else if (chip.kind === 'count' && chip.qty) {
       next.ledger = [...st.ledger, { id: uid(), helperId: helper.id, date: iso(today()), type: 'count', qty: chip.qty, source: 'reply', createdAt: now }]
     } else if (chip.kind === 'rate' && chip.amount) {
+      // The new rate starts tomorrow: what was delivered up to today keeps the old price.
+      const until = iso(today())
       next.helpers = st.helpers.map((h) =>
-        h.id !== helper.id ? h : h.pay.kind === 'perUnit' ? { ...h, pay: { ...h.pay, unitPrice: chip.amount! } } : h.pay.kind === 'perItem' ? { ...h, pay: { ...h.pay, rate: chip.amount! } } : h,
+        h.id !== helper.id ? h
+          : h.pay.kind === 'perUnit' ? { ...h, pay: { ...h.pay, unitPrice: chip.amount!, was: { price: h.pay.unitPrice, until } } }
+          : h.pay.kind === 'perItem' ? { ...h, pay: { ...h.pay, rate: chip.amount!, was: { price: h.pay.rate, until } } }
+          : h,
       )
     }
     next.messages = st.messages.map((m) => (m.id === messageId ? { ...m, chips: m.chips?.map((c) => (c.id === chip.id ? { ...c, done: true } : c)) } : m))

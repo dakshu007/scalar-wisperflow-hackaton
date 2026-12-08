@@ -8,6 +8,7 @@ import { LANGS, langStyle } from '../../lib/i18n'
 import { addDays, greeting, today } from '../../lib/dates'
 import { todayStatus } from '../../lib/ledger'
 import { applyChip } from '../../lib/actions'
+import { findNumber } from '../../lib/numbers'
 import { haptic } from '../../lib/native'
 import { recognitionSupported, useVoice } from '../../lib/speech'
 import { computeInsights, inr, summarize } from '../../lib/insights'
@@ -141,8 +142,14 @@ function ReplyBlock({ m, helper }: { m: Message; helper: Helper }) {
               <button
                 key={c.id}
                 className={`u-chip ${c.done ? 'done' : 'on'}`}
-                disabled={c.done || (c.kind === 'advance' && !c.amount)}
+                disabled={c.done}
                 onClick={() => {
+                  if (c.kind === 'advance' && !c.amount) {
+                    // No amount was said: ask, never guess.
+                    const n = findNumber(window.prompt(`How much advance for ${helper.name}? (₹)`) ?? '')
+                    if (!n || n <= 0) return
+                    c = { ...c, amount: n }
+                  }
                   applyChip(m.id, c, helper)
                   haptic('success')
                   toast(c.kind === 'shopping' ? `${c.item} added to the shopping list` : c.kind === 'advance' ? `₹${c.amount} advance written in ${helper.name}’s ledger` : 'Done - ledger updated')

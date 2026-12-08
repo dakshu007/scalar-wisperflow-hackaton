@@ -50,16 +50,19 @@ const RANGE: Record<Lang, (a: string, b: string) => string> = {
   en: (a, b) => `${a} to ${b}`,
   hi: (a, b) => `${a} से ${b} तक`,
   bn: (a, b) => `${a} থেকে ${b} পর্যন্ত`,
-  or: (a, b) => `${a}ରୁ ${b} ପର୍ଯ୍ୟନ୍ତ`,
+  or: (a, b) => `${a}${/\d$/.test(a) ? ' ' : ''}ରୁ ${b} ପର୍ଯ୍ୟନ୍ତ`,
   ta: (a, b) => `${a} முதல் ${b} வரை`,
   te: (a, b) => `${a} నుండి ${b} వరకు`,
-  kn: (a, b) => `${KN_FROM[a] ?? `${a}ದಿಂದ`} ${KN_TILL[b] ?? `${b}ದವರೆಗೆ`}`,
+  kn: (a, b) => `${KN_FROM[a] ?? (/\d$/.test(a) ? `${a} ರಿಂದ` : `${a}ದಿಂದ`)} ${KN_TILL[b] ?? (/\d$/.test(b) ? `${b} ರವರೆಗೆ` : `${b}ದವರೆಗೆ`)}`,
 }
 
 function dayWord(s: string, lang: Lang) {
   if (s === iso(today())) return REL[lang][0]
   if (s === iso(addDays(today(), 1))) return REL[lang][1]
-  return WD[lang][fromIso(s).getDay()]
+  const d = fromIso(s)
+  // More than a week away (or already past), the weekday alone could mean the wrong week: add the date.
+  const far = d.getTime() - today().getTime() > 7 * 86400000 || d < today()
+  return far ? `${WD[lang][d.getDay()]} ${d.getDate()}` : WD[lang][d.getDay()]
 }
 
 function enDates(dates: string[]) {
@@ -69,7 +72,7 @@ function enDates(dates: string[]) {
   if (dates.length === 1) return on(dates[0])
   if (dates.length === 2) return `${on(dates[0])} and ${w(dates[1])}`
   if (isContiguous(dates)) return `from ${w(dates[0])} to ${w(dates[dates.length - 1])}`
-  return `on ${dates.map(w).join(', ')}`
+  return `${on(dates[0])}, ${dates.slice(1, -1).map(w).join(', ')} and ${w(dates[dates.length - 1])}`
 }
 
 export function datesIn(dates: string[], lang: Lang) {
@@ -151,7 +154,8 @@ export function actionSentence(a: Action, h: Helper, lang: Lang): string {
       const make = h.role === 'cook'
       const label = it || ITEMS.packet[lang]
       return {
-        en: `${make ? 'Please make ' : ''}${q} extra ${label} ${e}.`,
+        // An item the wording does not know ("rice") is kept as it was said, in English.
+        en: `${make ? 'Please make ' : ''}${q} extra ${it || a.item || label} ${e}.`,
         hi: `${d} ${q} ${label} ज़्यादा ${make ? 'बनाना' : 'देना'}।`,
         bn: `${d} ${q}টা ${label} বেশি ${make ? 'বানিও' : 'দিও'}।`,
         or: `${d} ${q}ଟି ${label} ଅଧିକ ${make ? 'ବନାନ୍ତୁ' : 'ଦିଅନ୍ତୁ'}।`,
@@ -184,7 +188,7 @@ export function actionSentence(a: Action, h: Helper, lang: Lang): string {
       if (a.noteKey === 'only_iron') {
         const x = a.item || 'these clothes'
         return {
-          en: `Iron only the ${x}.`,
+          en: a.item ? `Iron only the ${x}.` : 'Iron only these clothes.',
           hi: `सिर्फ़ ${x} प्रेस करना।`,
           bn: `শুধু ${x} ইস্ত্রি করবে।`,
           or: `କେବଳ ${x} ଇସ୍ତ୍ରି କରନ୍ତୁ।`,

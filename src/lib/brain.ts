@@ -63,17 +63,38 @@ function read(): AIConfig {
   }
 }
 
-/** A connection saved by an older build moves to this build's model once; later choices in Settings stick. */
+/**
+ * A connection saved by an older build moves to this build's model once; later choices in Settings stick.
+ * Built-in keys always follow the build: a new APK with rotated keys must not keep using the old ones.
+ */
 function upgrade(cfg: AIConfig): AIConfig {
-  if (cfg.v === CONFIG_VERSION) return cfg
+  const built = builtInConfig()
   const next: AIConfig = { ...cfg, v: CONFIG_VERSION }
-  if (cfg.brain) {
-    const built = builtInConfig().brain
-    const model = cfg.brain.builtIn && built?.provider === cfg.brain.provider ? built.model : DEFAULT_MODEL[cfg.brain.provider]
+  let changed = cfg.v !== CONFIG_VERSION
+  if (cfg.brain && cfg.v !== CONFIG_VERSION) {
+    const model = cfg.brain.builtIn && built.brain?.provider === cfg.brain.provider ? built.brain.model : DEFAULT_MODEL[cfg.brain.provider]
     next.brain = { ...cfg.brain, model }
   }
+  if (next.brain?.builtIn && built.brain && built.brain.key !== next.brain.key) {
+    next.brain = { ...built.brain, model: built.brain.provider === next.brain.provider ? next.brain.model : built.brain.model }
+    changed = true
+  }
+  if (next.voice?.builtIn && built.voice && built.voice.key !== next.voice.key) {
+    next.voice = built.voice
+    changed = true
+  }
+  if (!changed) return cfg
   try { localStorage.setItem(STORE, JSON.stringify(next)) } catch { /* private mode */ }
   return next
+}
+
+// Keys pasted in one phone of the live stage reach the other phones (same browser) at once.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORE) return
+    config = read()
+    listeners.forEach((l) => l())
+  })
 }
 
 /**
@@ -218,11 +239,22 @@ export async function askJSON<T>(system: string, user: string, timeoutMs = 15_00
   const b = config.brain
   if (!b) throw new Error('No AI connected.')
   const text = await callBrain(b, system, `${user}\n\nReturn only JSON.`, true, 8000, timeoutMs)
-  // Tolerate a code fence or a stray sentence around the object.
+  // Tolerate a code fence or a stray sentence around the object: take the first complete {...}.
   const body = text.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')
   const a = body.indexOf('{')
-  const z = body.lastIndexOf('}')
-  return JSON.parse(a >= 0 && z > a ? body.slice(a, z + 1) : body) as T
+  if (a < 0) return JSON.parse(body) as T
+  let depth = 0
+  let inString = false
+  for (let i = a; i < body.length; i++) {
+    const ch = body[i]
+    if (inString) {
+      if (ch === '\\') i++
+      else if (ch === '"') inString = false
+    } else if (ch === '"') inString = true
+    else if (ch === '{') depth++
+    else if (ch === '}' && --depth === 0) return JSON.parse(body.slice(a, i + 1)) as T
+  }
+  return JSON.parse(body.slice(a)) as T
 }
 
 /** Which brain is answering, for the "Understood by ..." line. */
