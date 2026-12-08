@@ -1,0 +1,217 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Unisay Finale Demo Kit</title><style>
+@font-face{font-family:GS;src:url(../../node_modules/@fontsource-variable/google-sans/files/google-sans-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:Ben;src:url(../../node_modules/@fontsource-variable/noto-sans-bengali/files/noto-sans-bengali-bengali-wght-normal.woff2)}
+@font-face{font-family:Dev;src:url(../../node_modules/@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2)}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0}
+body{font-family:GS,Ben,Dev,sans-serif;color:#1b1b1a;font-size:10.5pt;line-height:1.5;-webkit-font-smoothing:antialiased}
+.page{width:210mm;height:297mm;padding:16mm 16mm 14mm;page-break-after:always;position:relative;overflow:hidden;background:#fff}
+.page:last-child{page-break-after:auto}
+.foot{position:absolute;left:16mm;right:16mm;bottom:8mm;display:flex;justify-content:space-between;color:#9a9992;font-size:8.5pt}
+.eyebrow{color:#5a60d8;font-weight:600;font-size:9.5pt;letter-spacing:.06em;text-transform:uppercase}
+h1{font-size:30pt;line-height:1.05;font-weight:500;letter-spacing:-.03em;margin-top:3mm}
+h1 em{font-style:normal;color:#5a60d8}
+h2{font-size:17pt;font-weight:500;letter-spacing:-.015em;margin:0 0 3mm}
+h3{font-size:11.5pt;font-weight:600;margin:5mm 0 1.5mm}
+p{margin:0 0 2mm}
+.lead{font-size:12pt;color:#4a4a46;margin-top:3mm}
+.hero{margin-top:6mm;width:100%;border-radius:4mm;display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.card{border:1px solid #e3e2dc;border-radius:3.5mm;padding:4mm 4.5mm;background:#fff}
+.card.soft{background:#ecedfc;border-color:#ecedfc}
+.card.warm{background:#fbe6dd;border-color:#fbe6dd}
+.card b.t{display:block;font-size:10.5pt;margin-bottom:1mm}
+.kv{display:grid;grid-template-columns:30mm 1fr;row-gap:1.6mm;font-size:10pt}
+.kv b{color:#4a4a46;font-weight:600}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:9pt;word-break:break-all}
+table{width:100%;border-collapse:collapse;font-size:9.8pt}
+th{text-align:left;font-weight:600;color:#4a4a46;font-size:9pt;text-transform:uppercase;letter-spacing:.04em;padding:2mm 2.5mm;border-bottom:1.5px solid #1b1b1a}
+td{vertical-align:top;padding:2.4mm 2.5mm;border-bottom:1px solid #e3e2dc}
+td.time{white-space:nowrap;font-weight:600;color:#5a60d8;width:15mm}
+td.do{width:58mm;color:#4a4a46}
+.say{font-style:italic}
+.line{background:#f4f3ef;border-left:3px solid #5a60d8;border-radius:2mm;padding:3mm 4mm;margin:2mm 0 3mm;font-size:10.5pt}
+ul{margin:1mm 0 2mm;padding-left:5mm}
+li{margin:0 0 1.2mm}
+.check li{list-style:none;position:relative;padding-left:1mm}
+.check li:before{content:"";position:absolute;left:-5mm;top:1.3mm;width:3mm;height:3mm;border:1.4px solid #5a60d8;border-radius:.8mm}
+.frames{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin-top:3mm}
+.frames figure{margin:0}
+.frames img{width:100%;display:block;border-radius:2.5mm}
+.frames figcaption{font-size:8.5pt;color:#7a7973;margin-top:1mm}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.qa .card{padding:3.2mm 4mm}
+.qa b{display:block;font-size:10pt;margin-bottom:.8mm}
+.qa p{font-size:9.4pt;color:#33332f;margin:0}
+.pill{display:inline-block;padding:.5mm 2.5mm;border-radius:99px;background:#ecedfc;color:#3f44b5;font-size:8.5pt;font-weight:600}
+</style></head><body>
+
+<!-- 1. Cover + setup -->
+<section class="page">
+  <div class="eyebrow">Finale · 13 December · Scaler campus, Electronic City, Bengaluru</div>
+  <h1>Unisay demo kit.<br><em>Speak once. Run the home.</em></h1>
+  <p class="lead">Everything for the finale on one sheet: the setup, a 3-minute script, what to do if something breaks, judge questions and a checklist.</p>
+  <img class="hero" src="hero.jpg" alt="Unisay live stage">
+  <div class="grid2" style="margin-top:5mm">
+    <div class="card soft">
+      <b class="t">The setup</b>
+      <p><b>Laptop on the projector:</b> the live stage. Your phone on the left, Sunita, Raju and Ramesh on the right. Every screen updates live.</p>
+      <p style="margin:0"><b>Android phone in your hand:</b> the real app, to show Easy mode and to hand to a judge.</p>
+    </div>
+    <div class="card">
+      <b class="t">Links to open</b>
+      <div class="kv">
+        <b>Live stage</b><span class="mono">dakshu007.github.io/scalar-wisperflow-hackaton/stage</span>
+        <b>Website</b><span class="mono">dakshu007.github.io/scalar-wisperflow-hackaton</span>
+        <b>APK</b><span>QR code on the stage, top right</span>
+        <b>Backup video</b><span class="mono">youtu.be/7w3tCbQ9ejs</span>
+      </div>
+    </div>
+  </div>
+  <div class="card warm" style="margin-top:4mm">
+    <b class="t">Important: the website has no AI keys</b>
+    <p style="margin:0">The keys live only in the APK. On the demo laptop, open <span class="mono">dakshu007.github.io/scalar-wisperflow-hackaton/app</span>, tap the round <b>D</b> button at the top right to open Settings, and paste your Claude key, then your ElevenLabs key, in the AI section. They stay in that laptop's browser only, and every phone on the stage then uses Claude and the natural ElevenLabs voices. Remove them in Settings after the finale.</p>
+  </div>
+  <div class="foot"><span>Unisay · Finale demo kit</span><span>1</span></div>
+</section>
+
+<!-- 2. Run of show -->
+<section class="page">
+  <div class="eyebrow">Run of show · 3 minutes</div>
+  <h2 style="margin-top:2mm">What to do and what to say</h2>
+  <p style="color:#4a4a46">Before you start: tap <b>Reset demo</b> twice, so the stage shows the sample household. Speak slowly. Point at the screen you are talking about.</p>
+  <table>
+    <tr><th>Time</th><th>Do</th><th>Say</th></tr>
+    <tr><td class="time">0:00</td><td class="do">Stand next to the screen. Nothing to tap yet.</td><td class="say">"Every home in India runs on its helpers: the cook, the milkman, the press-wala. Many speak Bengali, Odia or Telugu, and many can't read a text message. So every small change becomes five phone calls in five languages, and at month end nobody agrees on the bill."</td></tr>
+    <tr><td class="time">0:20</td><td class="do">On your phone screen, tap <b>Talk</b> and say the demo line (below).</td><td class="say">"Unisay fixes that. I just speak, the way I talk at home, in Tanglish."</td></tr>
+    <tr><td class="time">0:40</td><td class="do">Review sheet opens. Point at the four cards.</td><td class="say">"It split one sentence by person, understood the dates, and wrote each helper a note in their own language: Hindi, Telugu, Bengali, Odia. It reads everything back before anything goes."</td></tr>
+    <tr><td class="time">1:00</td><td class="do">Tap <b>Send to 4</b> (or say "seri"). Tap play on Sunita's phone.</td><td class="say">"One tap, and each helper gets a voice note. Sunita doesn't need to read. She just presses play."</td></tr>
+    <tr><td class="time">1:20</td><td class="do">On Sunita's phone: <b>Demo replies</b> → the gas and advance reply.</td><td class="say">"She replies by voice, in Bengali. On my side it arrives in English, with one-tap actions."</td></tr>
+    <tr><td class="time">1:40</td><td class="do">Tap <b>Approve ₹500 advance</b>, then the <b>Ledger</b> tab.</td><td class="say">"Everything that's said becomes the ledger: leave, paused milk, extras, advances. One fair bill that both of us hear, in her language, with UPI to pay."</td></tr>
+    <tr><td class="time">2:10</td><td class="do">Hold up the Android phone. Turn on Easy mode.</td><td class="say">"This is the real Android app. Easy mode gives my parents bigger text and one big Talk button. Everyday sentences work offline too."</td></tr>
+    <tr><td class="time">2:35</td><td class="do">Point at the QR code.</td><td class="say">"4.75 million domestic workers officially, up to 50 million by other estimates. Zero words for a helper to read. One sentence to run the whole home. Scan the code and try it. Thank you."</td></tr>
+  </table>
+  <h3>The demo line (tested, works online and offline)</h3>
+  <div class="line">Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave. Raju, school uniform mattum iron pannunga.</div>
+  <p style="font-size:9.6pt;color:#4a4a46">Result: Ramesh (Hindi) no milk Friday to Sunday · Manoj (Telugu) no paper Friday to Sunday · Sunita (Bengali) paid leave Friday and Saturday · Raju (Odia) iron only the school uniform.</p>
+  <div class="foot"><span>Unisay · Finale demo kit</span><span>2</span></div>
+</section>
+
+<!-- 3. Frames + short version -->
+<section class="page">
+  <div class="eyebrow">What the judges will see</div>
+  <div class="frames">
+    <figure><img src="k1.jpg"><figcaption>0:40 · One sentence, four cards, four languages</figcaption></figure>
+    <figure><img src="k2.jpg"><figcaption>1:00 · Sent: every helper's phone lights up</figcaption></figure>
+    <figure><img src="k3.jpg"><figcaption>1:20 · Sunita replies in Bengali, arrives in English</figcaption></figure>
+    <figure><img src="k4.jpg"><figcaption>1:40 · The advance is in the ledger, bill updated</figcaption></figure>
+  </div>
+  <h3 style="margin-top:6mm">If you only get 60 seconds</h3>
+  <div class="line" style="font-style:italic">"Every home in India runs on helpers who speak different languages, and many can't read. With Unisay I speak once, in Tanglish" <span style="font-style:normal">(speak the line)</span> "and it splits it by person, translates it, and sends each helper a voice note in their own language" <span style="font-style:normal">(tap Send, play Sunita's note)</span>. "They reply by voice, and everything adds up into one fair monthly bill. Speak once. Run the home."</div>
+  <h3>Three rules for the stage</h3>
+  <ul>
+    <li><b>Never wait in silence.</b> If something takes more than 3 seconds, keep talking about the problem.</li>
+    <li><b>Show, then say.</b> Tap first, then explain what they are looking at.</li>
+    <li><b>End on the ask.</b> The QR code and "try it" is your last line, every time.</li>
+  </ul>
+  <div class="foot"><span>Unisay · Finale demo kit</span><span>3</span></div>
+</section>
+
+<!-- 4. Backup plans -->
+<section class="page">
+  <div class="eyebrow">If something breaks</div>
+  <h2 style="margin-top:2mm">Backup plans</h2>
+  <table>
+    <tr><th>Problem</th><th>Do this</th><th>Say this</th></tr>
+    <tr><td><b>Mic doesn't hear you or the hall is noisy</b></td><td>Tap <b>+</b> → <b>Examples</b> → <b>Tanglish</b>. Same sentence, one tap.</td><td class="say">"It's loud in here, so here's the same sentence."</td></tr>
+    <tr><td><b>Internet is slow</b></td><td>Keep going. After 15 seconds the app switches to the offline parser by itself. Switch the laptop to your phone hotspot afterwards.</td><td class="say">"That's the offline brain. It runs on the phone, no internet needed."</td></tr>
+    <tr><td><b>No internet at all</b></td><td>The parser and the verified templates still work. Voices may switch to the device voice.</td><td class="say">"Everyday sentences work fully offline."</td></tr>
+    <tr><td><b>Stage shows old messages</b></td><td>Tap <b>Reset demo</b> twice. Takes 2 seconds.</td><td>Nothing, just reset.</td></tr>
+    <tr><td><b>Laptop or projector fails</b></td><td>Demo on the Android phone: Home → Talk → Send → tap the side button for the helper's phone. Show the YouTube video on the phone if needed.</td><td class="say">"Let me show you on the real phone."</td></tr>
+    <tr><td><b>No sound from the laptop</b></td><td>Hold the laptop speaker near the mic, or connect HDMI audio. Text in each language is on screen anyway.</td><td class="say">"She hears this, in Bengali."</td></tr>
+    <tr><td><b>Claude or ElevenLabs out of credit</b></td><td>Offline parser and device voice take over. Check both dashboards the night before.</td><td>Nothing, it keeps working.</td></tr>
+    <tr><td><b>A judge's sentence comes out wrong</b></td><td>Open the card, edit or delete it, then send.</td><td class="say">"That's why it always reads back before sending. You stay in control."</td></tr>
+  </table>
+  <div class="card soft" style="margin-top:5mm">
+    <b class="t">Let a judge try it</b>
+    <p style="margin:0">If a judge wants a go, hand them the Android phone and say: <i>"Tell your cook something, any language you like."</i> Easy sentences work best: <i>"Sunita, make 6 extra rotis tomorrow"</i> or <i>"Ramesh bhaiya kal do packet extra doodh dena."</i> Both are tested.</p>
+  </div>
+  <div class="foot"><span>Unisay · Finale demo kit</span><span>4</span></div>
+</section>
+
+<!-- 5. Judge Q&A -->
+<section class="page">
+  <div class="eyebrow">Judge questions</div>
+  <h2 style="margin-top:2mm">Short, honest answers</h2>
+  <div class="qa">
+    <div class="card"><b>Does the helper need a smartphone?</b><p>The helper screen shows their side: play buttons, nothing to read, one mic. Any note or bill can also be shared on WhatsApp, which most helpers already use. A phone call or IVR version for basic phones is the next step.</p></div>
+    <div class="card"><b>Why not just send WhatsApp voice notes?</b><p>That's five notes in five languages, and nothing is remembered. Unisay splits one sentence by person, translates it, and turns it into a ledger both sides agree on.</p></div>
+    <div class="card"><b>What if it mishears?</b><p>It reads every card back before sending, asks "Did you mean Ramesh?" for unclear names, never guesses money, and has a 10-second undo.</p></div>
+    <div class="card"><b>How does it understand mixed languages?</b><p>An on-phone parser handles everyday English, Tanglish and Hinglish: dates, kal / naalaiku, vendam / mat / nahi, amounts. Claude handles everything else. If AI is slow, it falls back to the phone in seconds.</p></div>
+    <div class="card"><b>Which languages?</b><p>You can speak English, Tamil, Hindi or a mix. Helpers hear Hindi, Bengali, Odia, Tamil, Telugu or English, in their own script and read aloud. Adding a language means adding its templates and a voice.</p></div>
+    <div class="card"><b>What about privacy?</b><p>No account and no server. The household, messages and ledger stay on the phone. Keys stay on the device.</p></div>
+    <div class="card"><b>What does it cost to run?</b><p>Everyday sentences run on the phone for free. AI and natural voices are used only when needed, so the cost per household stays low. A free tier with paid AI voices is the plan.</p></div>
+    <div class="card"><b>Who pays? How does it grow?</b><p>Households first, then housing societies and helper agencies. For helpers, the ledger becomes a record of income they can show for a loan or rent.</p></div>
+    <div class="card"><b>Why voice-first?</b><p>Many helpers can't read, and employers are cooking, driving or rushing out. Speaking is the only interface both sides already use.</p></div>
+    <div class="card"><b>How big is this?</b><p>4.75 million domestic workers in India officially, up to 50 million by other estimates, plus every milkman, newspaper vendor and press-wala.</p></div>
+    <div class="card"><b>What did you build it with?</b><p>React and TypeScript, Capacitor for Android, on-device speech recognition, an offline parser, Claude for understanding and ElevenLabs for voices.</p></div>
+    <div class="card"><b>What's next?</b><p>A pilot with real households in Bengaluru, WhatsApp delivery for helpers, and a call-in line for basic phones. Measure: calls saved per week and bill disputes at month end.</p></div>
+  </div>
+  <p style="margin-top:4mm;font-size:9.5pt;color:#4a4a46">If you don't know an answer, say: <i>"Good question. I haven't tested that yet, and here's how I would."</i> Never guess a number.</p>
+  <div class="foot"><span>Unisay · Finale demo kit</span><span>5</span></div>
+</section>
+
+<!-- 6. Checklists -->
+<section class="page">
+  <div class="eyebrow">Checklists</div>
+  <h2 style="margin-top:2mm">Before the finale</h2>
+  <div class="grid2">
+    <div>
+      <h3>This week</h3>
+      <ul class="check">
+        <li>Fill the second form or email when it arrives.</li>
+        <li>Rehearse the 3-minute run 3 times with a timer, out loud.</li>
+        <li>Rehearse the 60-second version twice.</li>
+        <li>Rehearse each backup plan once, especially Examples → Tanglish.</li>
+        <li>Install the latest APK on your phone from the link.</li>
+        <li>Download the demo video and the deck PDF to the laptop and phone, for offline use.</li>
+      </ul>
+      <h3>Night before (12 Dec)</h3>
+      <ul class="check">
+        <li>Check Claude and ElevenLabs credits in their dashboards.</li>
+        <li>On the laptop: open the stage, paste both keys in Settings → AI, test the demo line once with sound.</li>
+        <li>Allow microphone access for the site in Chrome.</li>
+        <li>Charge the laptop, phone and power bank.</li>
+        <li>Pack everything in the list on the right.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What to bring</h3>
+      <ul class="check">
+        <li>Laptop and charger</li>
+        <li>Android phone with Unisay and charger</li>
+        <li>Power bank</li>
+        <li>HDMI or USB-C display adapter</li>
+        <li>Phone hotspot with data, as backup internet</li>
+        <li>Earphones, to check audio quietly</li>
+        <li>ID card and the RSVP confirmation email</li>
+      </ul>
+      <h3>Right before you go on</h3>
+      <ul class="check">
+        <li>Laptop: Chrome full screen (F11), zoom 100%, other tabs closed, notifications off.</li>
+        <li>Phone: Do Not Disturb on, brightness up, Unisay open.</li>
+        <li>Tap <b>Reset demo</b> twice on the stage.</li>
+        <li>Volume up. Say one test word into Talk.</li>
+        <li>Backup video open in a second tab.</li>
+        <li>Breathe. You built this.</li>
+      </ul>
+      <h3>After the finale</h3>
+      <ul class="check">
+        <li>Remove the keys from the laptop in Settings → AI.</li>
+        <li>Revoke the Claude and ElevenLabs keys and delete the UNISAY_* GitHub secrets.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Unisay · Finale demo kit</span><span>6</span></div>
+</section>
+</body></html>
