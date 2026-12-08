@@ -172,7 +172,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     setReview(false)
     const names = drafts.map((d) => helpers.find((h) => h.id === d.helperId)?.name).filter(Boolean)
     toast(`Sent to ${names.join(', ')}`, {
-      ms: 7000,
+      ms: 10000,
       action: { label: 'Undo', run: () => { undoSend(ids); toast('Unsent. Nothing was recorded.') } },
     })
     setDrafts([])

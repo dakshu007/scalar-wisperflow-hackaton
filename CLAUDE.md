@@ -23,6 +23,7 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 | Demo video | https://youtu.be/7w3tCbQ9ejs (also `public/demo/Unisay-Demo.mp4`) |
 | Pitch deck | `public/Unisay-Pitch-Deck.pdf` (source `deck/deck.html`, render `node scripts/deck.cjs`) |
 | Finale demo kit | `docs/finale/Unisay-Finale-Demo-Kit.pdf` (source `docs/finale/kit.html`, rendered with Playwright `page.pdf`, A4) |
+| Finale preparation guide (for the owner) | `docs/finale/Unisay-Finale-Preparation-Guide.pdf` (source `docs/finale/guide.html`, pictures in `docs/finale/guide/`): how the app works, practice plan, demo script, 60 judge questions with answers, checklists |
 | Listen page (opened from WhatsApp) | https://dakshu007.github.io/scalar-wisperflow-hackaton/n/#... |
 
 ## Rules (keep these)
@@ -129,6 +130,7 @@ Then drive `http://localhost:4173/stage` with Playwright (Chromium is preinstall
 - Offline parser for Tanglish/Hinglish; reads instructions forward from each name so speech without punctuation works.
 - Landing page, README with banner/GIF/screens, pitch deck PDF, demo video, Docker one-command run, submission check in CI.
 - Live stage for the finale, QR to APK, faster AI fallbacks, demo kit.
+- 8 Dec, final pass: the real WhatsApp mark as the icon; a padding audit over 161 app screens, the landing page and the stage at five projector sizes (all clean); the stage scales to the room it measures; the finale preparation guide PDF.
 - 8 Dec, roast (see `docs/ROAST.md`): add people by voice, Kannada as a helper language, replies from the listen page, saved voice clips, live words on Android, honest status line, parser rewrite with 108 tests, bill fixes (latest leave wins, rate change keeps old price, pro-rata "so far"), strict "say yes to send", checked AI answers.
 - 8 Dec: WhatsApp delivery (number per person, per-note button, batch stepper, listen page `/n`, Android voice-file share in `UnisayNative.shareWhatsApp`), "Understood by ..." line on the review sheet, Opus 5.5 with low effort and fast mode, Kanglish and more dates / amounts in the parser, stage live line and landing glow, "Delivered to N phones" instead of "Heard by 0 of N".
 
