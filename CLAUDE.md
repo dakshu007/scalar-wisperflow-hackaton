@@ -45,7 +45,7 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 
 ## Rules (keep these)
 
-1. **Never use em dashes or en dashes** in anything user-facing: UI text, README, deck, kit, guide, commit messages, chat replies. Use a plain hyphen `-`. The owner asked for this explicitly. (The only allowed one is inside the date-range regex in `src/lib/dates.ts`, which parses user input.) Check with: `git diff -U0 | grep '^+' | grep -c $'–\|—'` (must be 0).
+1. **Never use em dashes or en dashes** in anything user-facing: UI text, README, deck, kit, guide, commit messages, chat replies. Use a plain hyphen `-`. The owner asked for this explicitly. (The only allowed one is inside the date-range regex in `src/lib/dates.ts`, which parses user input.) Check with: `git diff -U0 | python3 -c "import sys; print(sum(l.count(chr(0x2013))+l.count(chr(0x2014)) for l in sys.stdin if l.startswith('+')))"` (must print 0).
 2. **Never print, log, commit or paste API keys.** Keys live only in GitHub secrets (below). The website and Docker builds must stay keyless: the hackathon rule is "app starts without any secret keys".
 3. **Don't break the demo.** Run "Verify before you push" before every push.
 4. **Tests first for the parser.** Before changing `parser.ts`, `dates.ts`, `numbers.ts` or `people.ts`, add the failing sentence to `scripts/test-parser.mjs`, then fix. The count only goes up.
