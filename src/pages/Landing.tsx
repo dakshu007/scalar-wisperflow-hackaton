@@ -40,8 +40,8 @@ const STEPS = [
 ]
 
 const FEATURES = [
-  { icon: ITalk, title: 'Any language mix', body: 'English, Tanglish, Hinglish, Tamil or Hindi in. Bengali, Odia, Hindi, Tamil, Telugu or English out.' },
-  { icon: IPhone, title: 'A phone for helpers', body: 'Big play buttons and one mic. Replies come back translated, with one tap to act.' },
+  { icon: ITalk, title: 'Any language mix', body: 'English, Tanglish, Hinglish, Kannada-English, Tamil or Hindi in. Hindi, Kannada, Bengali, Odia, Tamil, Telugu or English out.' },
+  { icon: IPhone, title: 'A phone for helpers', body: 'Each note reaches their own WhatsApp with one big play button. They answer with one tap or by voice.' },
   { icon: ISpark, title: 'Summarise insights', body: 'Month total, already paid, still to give and who’s waiting on you - in plain words.' },
   { icon: ILedger, title: 'Ledger both sides trust', body: 'Every entry shows who said it. Bills are read aloud in each person’s language.' },
   { icon: IPeople, title: 'Easy mode', body: 'Bigger text and one big “Tap and speak” button, for parents and grandparents.' },
@@ -49,9 +49,9 @@ const FEATURES = [
 ]
 
 const FAQ = [
-  ['Does my helper need the app?', 'No. One tap sends each note to their own WhatsApp: the words in their language, a tap-to-listen link, and from the Android app the voice itself. Nothing to install on their side.'],
+  ['Does my helper need the app?', 'No. One tap per person opens their WhatsApp chat with the note ready: the words in their language, a tap-to-listen link, and from the Android app the voice itself. You press send. Nothing to install on their side.'],
   ['What if it mishears me?', 'You always see one card per person and hear it read back before anything goes. Unsure names are confirmed (“Did you mean Ramesh?”), numbers and days are highlighted, money is never guessed, and every send has a 10-second undo.'],
-  ['Which languages work?', 'You can speak English, Tamil or Hindi - or mix them. Helpers hear Bengali, Odia, Hindi, Tamil, Telugu or English, in their own script and read aloud.'],
+  ['Which languages work?', 'You can speak English, Tamil, Hindi or Kannada-English - or mix them. Helpers hear Hindi, Kannada, Bengali, Odia, Tamil, Telugu or English, in their own script and read aloud.'],
   ['Do I need an AI key?', 'No. The Android app already has Claude for understanding and ElevenLabs for natural voices built in, so it never asks for a key. Without internet, everyday sentences are still understood on the phone.'],
   ['Is it fair to the helper?', 'Each ledger entry shows who said it, both sides hear the same bill in their own language, and helpers can reply by voice to question anything.'],
 ]

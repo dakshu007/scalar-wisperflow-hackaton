@@ -44,7 +44,7 @@ function Phone({ src, w, h, label, sub, main, landed }: { src: string; w: number
 }
 
 function useFitScale() {
-  const calc = () => Math.min(1, (window.innerWidth - 48) / STAGE_W, (window.innerHeight - 200) / STAGE_H)
+  const calc = () => Math.min(1, (window.innerWidth - 48) / STAGE_W, (window.innerHeight - 216) / STAGE_H)
   const [s, setS] = useState(calc)
   useEffect(() => {
     const on = () => setS(calc())
@@ -115,7 +115,7 @@ export default function Stage() {
       {live ? (
         <p className="st-sub st-live" role="status" key={lastBatch[0].batchId}>
           <span><i /> Sent to <b>{live.people}</b> {live.people === 1 ? 'person' : 'people'} in <b>{live.langs}</b> {live.langs === 1 ? 'language' : 'languages'}</span>
-          <span className={live.heard ? 'on' : ''}>Heard by <b>{live.heard}</b> of {live.people}</span>
+          {live.heard ? <span className="on">Heard by <b>{live.heard}</b> of {live.people}</span> : <span><b>{live.people}</b> voice {live.people === 1 ? 'note' : 'notes'} ready</span>}
           {live.wa > 0 && <span className="on wa"><b>{live.wa}</b> on WhatsApp</span>}
           {live.replies > 0 && <span className="on">{live.replies} {live.replies === 1 ? 'reply' : 'replies'} back</span>}
         </p>

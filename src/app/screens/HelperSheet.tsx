@@ -22,21 +22,26 @@ export function payLabel(p: PayRule) {
 }
 
 function HelperForm({ initial, onSave, onCancel }: { initial?: Helper; onSave: (h: Helper) => void; onCancel: () => void }) {
+  const others = useStore((s) => s.helpers).filter((x) => x.id !== initial?.id)
   const [h, setH] = useState<Helper>(initial ?? { id: '', name: '', role: 'maid', lang: 'hi', pay: defaultPay('maid'), color: HELPER_COLORS[Math.floor(Math.random() * HELPER_COLORS.length)], upi: '', phone: '' })
   const phoneOk = !h.phone?.trim() || Boolean(waNumber(h.phone))
+  // Two people with the same name cannot be told apart when you speak.
+  const twin = others.some((x) => x.name.trim().toLowerCase() === h.name.trim().toLowerCase())
   const num = (v: string) => Math.max(0, Number(v) || 0)
   const p = h.pay
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        if (!h.name.trim()) return
+        if (!h.name.trim() || !phoneOk || twin) return
         const id = initial?.id ?? (h.name.trim().toLowerCase().replace(/[^a-z]/g, '') || uid()) + (initial ? '' : `-${uid().slice(0, 3)}`)
         onSave({ ...h, name: h.name.trim(), phone: h.phone?.trim() || undefined, id })
       }}
       style={{ display: 'grid', gap: 14 }}
     >
-      <label className="u-field">Name<input value={h.name} onChange={(e) => setH({ ...h, name: e.target.value })} placeholder="e.g. Kamala" autoFocus={!initial} /></label>
+      <label className="u-field">Name<input value={h.name} maxLength={30} onChange={(e) => setH({ ...h, name: e.target.value })} placeholder="e.g. Kamala" autoFocus={!initial} />
+        {twin && <small className="u-hint bad">You already have a {h.name.trim()}. Add a second name, like “{h.name.trim()} Devi”, so Unisay can tell them apart.</small>}
+      </label>
       <label className="u-field">Job
         <select value={h.role} onChange={(e) => { const role = e.target.value as Role; setH({ ...h, role, pay: initial ? h.pay : defaultPay(role) }) }}>
           {Object.entries(ROLES).map(([k, v]) => <option key={k} value={k}>{v.emoji}  {v.label}</option>)}
@@ -79,7 +84,7 @@ function HelperForm({ initial, onSave, onCancel }: { initial?: Helper; onSave: (
       )}
       <label className="u-field">UPI ID<input value={h.upi ?? ''} onChange={(e) => setH({ ...h, upi: e.target.value })} placeholder="name@upi" autoCapitalize="none" /></label>
       <div className="u-row" style={{ gap: 10, marginTop: 4 }}>
-        <button className="u-btn primary" style={{ flex: 1 }} disabled={!h.name.trim()}>{initial ? 'Save' : 'Add to household'}</button>
+        <button className="u-btn primary" style={{ flex: 1 }} disabled={!h.name.trim() || !phoneOk || twin}>{initial ? 'Save' : 'Add to household'}</button>
         <button type="button" className="u-btn ghost" onClick={onCancel}>Cancel</button>
       </div>
     </form>

@@ -325,7 +325,7 @@ export default function Home() {
   return (
     <main className="u-screen with-composer">
       <p className="u-eyebrow">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-      <h1 className="u-title">{greeting()},<br />{name.trim() || 'there'}.</h1>
+      <h1 className="u-title">{name.trim() ? <>{greeting()},<br />{name.trim()}.</> : <>{greeting()}.</>}</h1>
 
       {!helpers.length ? (
         <section className="u-hero-card" style={{ marginTop: 20, textAlign: 'center' }}>
@@ -410,7 +410,7 @@ export default function Home() {
                 </Fragment>
               )
             })}
-            <div ref={end} />
+            <div ref={end} className="u-end" />
           </section>
         )
       )}

@@ -27,7 +27,7 @@ function useConnect() {
       toast(r.kind === 'elevenlabs' ? `ElevenLabs connected · ${r.detail}` : `${PROVIDER_LABEL[r.kind]} connected - Unisay understands any sentence now.`)
     } catch (e) {
       haptic('heavy')
-      setError(e instanceof Error ? e.message : 'Couldn’t connect. Check the key and your internet.')
+      setError(e instanceof Error && !/failed to fetch|networkerror|load failed|timed? ?out|aborted/i.test(e.message) ? e.message : 'Couldn’t reach the service. Check your internet and try again.')
     } finally {
       setBusy(false)
     }

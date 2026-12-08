@@ -128,6 +128,22 @@ export function findDates(text: string, base = today()): Found[] {
     add(m.index, m.index + m[0].length, [iso(d)])
   }
 
+  // "from 20 to 22", "20th to 22nd December": a run of days in this month (or into the next one).
+  const domRangeRe = new RegExp(`\\b(?:from\\s+(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?|(\\d{1,2})(?:st|nd|rd|th))\\s+(?:to|till|until|-)\\s+(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\b(?!\\s*(?:rupees?|rs|packets?|clothes|rotis?|days?))(?:\\s+(?:of\\s+)?(${MONTH_WORDS.join('|')})[a-z]*)?`, 'gi')
+  while ((m = domRangeRe.exec(lower))) {
+    const a = Number(m[1] ?? m[2])
+    const b = Number(m[3])
+    if (a < 1 || a > 31 || b < 1 || b > 31) continue
+    const month = m[4] ? MONTH_WORDS.indexOf(m[4].slice(0, 3)) : base.getMonth()
+    let start = new Date(base.getFullYear(), month, a)
+    if (start < base && !m[4]) start = new Date(base.getFullYear(), month + 1, a)
+    else if (start < base) start = new Date(base.getFullYear() + 1, month, a)
+    const end = b >= a ? new Date(start.getFullYear(), start.getMonth(), b) : new Date(start.getFullYear(), start.getMonth() + 1, b)
+    // Drop whatever the single-day pass above made of these two numbers.
+    for (let i = found.length - 1; i >= 0; i--) if (found[i].index >= m.index && found[i].index < m.index + m[0].length) found.splice(i, 1)
+    add(m.index, m.index + m[0].length, range(start, end))
+  }
+
   const refs = dayRefs(lower).filter((r) => !isCovered(r.index, r.end))
   const resolve = (r: DayRef, from: Date) => {
     if (r.wd !== undefined) return nextWeekday(from, r.wd)

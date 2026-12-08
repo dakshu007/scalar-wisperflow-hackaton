@@ -200,7 +200,7 @@ export function Toasts({ children }: { children: ReactNode }) {
   const push = useCallback<Push>((text, opts = {}) => {
     const id = ++n.current
     const ms = opts.ms ?? 3200
-    setItems((x) => [...x.slice(-2), { id, text, action: opts.action, ms }])
+    setItems((x) => [...x.filter((i) => i.text !== text).slice(-1), { id, text, action: opts.action, ms }])
     setTimeout(() => setItems((x) => x.filter((i) => i.id !== id)), ms)
   }, [])
   return (

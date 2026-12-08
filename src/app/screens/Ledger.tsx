@@ -96,7 +96,7 @@ export default function Ledger() {
         </div>
         <div className="acts">
           <button onClick={() => void player.toggle(voiceBill, h.lang)}><Volume2 size={17} /> {player.playing ? 'Stop' : 'Play'}</button>
-          <button className="soft" onClick={() => { void recordVoices([sendBill(h).message.id]); haptic('success'); toast(`Bill sent to ${h.name} in ${LANGS[h.lang].name}.`) }}><Send size={16} /> Send to {h.name}</button>
+          <button className="soft" onClick={() => { const r = sendBill(h); void recordVoices([r.message.id]); haptic('success'); toast(r.again ? `${h.name} already has this bill.` : `Bill sent to ${h.name} in ${LANGS[h.lang].name}.`) }}><Send size={16} /> Send to {h.name}</button>
         </div>
       </motion.section>
 

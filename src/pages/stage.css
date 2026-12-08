@@ -80,3 +80,7 @@
   .st-qr { display: none; }
   .st-tag { display: none; }
 }
+/* Narrow projectors: the QR card would sit on the title, so it moves below the phones. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .st-qr { position: static; width: fit-content; margin: 14px auto 18px; }
+}

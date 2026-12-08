@@ -120,6 +120,15 @@ const CASES = [
   { say: 'Raju took 8 shirts today', expect: { raju: ['took 8 shirts today'] }, notLike: { raju: ['raju'] } },
   { say: 'Laxmi 500 advance', expect: { lakshmi: ['₹500 advance'] }, noQuestions: true },
   { say: 'Sunitha tomorrow leave', expect: { sunita: ['paid leave tomorrow'] }, noQuestions: true },
+  // Found by the walkthrough review.
+  { say: 'Sunita leave from 20 to 22', expect: { sunita: ['paid leave from Sunday to Tuesday 22'] } },
+  { say: 'Sunita leave from 20th to 22nd', expect: { sunita: ['paid leave from Sunday to Tuesday 22'] } },
+  { say: 'cancel Sunita leave tomorrow', expect: { sunita: ['leave'] }, notLike: { sunita: ['you have paid leave', 'eave noted'] } },
+  { say: 'Lakshmi 2000 advance and leave tomorrow', expect: { lakshmi: ['₹2000 advance', 'paid leave tomorrow'] } },
+  { say: 'Ramesh 3 packets tomorrow', expect: { ramesh: ['3 packets tomorrow'] }, notLike: { ramesh: ['ramesh'] } },
+  { say: 'Everyone, we are away next week', expect: { sunita: ['no need to come from tomorrow to Sunday'], lakshmi: ['no need to come'], raju: ['no clothes needed'], ramesh: ['no milk needed from tomorrow to Sunday'], manoj: ['no newspaper needed'] }, noQuestions: true },
+  { say: 'Everyone take leave tomorrow', expect: { sunita: ['paid leave tomorrow'], lakshmi: ['paid leave tomorrow'], raju: ['no clothes needed tomorrow'], ramesh: ['no milk needed tomorrow'], manoj: ['no newspaper needed tomorrow'] }, noQuestions: true },
+  { say: 'Lakshmi unpaid leave tomorrow', expect: { lakshmi: ['eave noted tomorrow - unpaid'] } },
   // Spoken in Hindi or Tamil script: at least ask who it is for, never silence.
   { say: 'सुनीता दीदी को कल छुट्टी है', expect: {}, clarify: ['Who is this for?'] },
 ]
@@ -137,6 +146,8 @@ const PEOPLE = [
   { say: 'sunita is my cook and she speaks bengali', people: ['Sunita cook bn 5000'] },
   { say: 'Our cook comes at 8 in the morning', people: [] },
   { say: 'Sunita is my cook and Kamala is my maid, both speak Hindi, 6000 each', people: ['Sunita cook hi 6000', 'Kamala maid hi 6000'] },
+  { say: 'Reena does the house keeping, she speaks Hindi, salary 5000', people: ['Reena maid hi 5000'] },
+  { say: 'Reena is my housekeeper and she speaks Tamil', people: ['Reena maid ta 5000'] },
 ]
 const INTENT = [
   ['Kamala is our new maid, she speaks Kannada', true],

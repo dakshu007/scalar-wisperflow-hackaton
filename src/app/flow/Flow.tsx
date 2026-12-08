@@ -159,8 +159,12 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     setPhase('idle')
   }, [voice])
 
+  const sending = useRef(false)
   const send = useCallback(() => {
-    if (!drafts.length) return
+    // A second tap (or a spoken "yes" landing with a tap) must not send the same notes again.
+    if (!drafts.length || sending.current) return
+    sending.current = true
+    setTimeout(() => { sending.current = false }, 900)
     const ids = sendDrafts(drafts, said)
     void recordVoices(ids.messageIds)
     haptic('success')
@@ -168,7 +172,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     setReview(false)
     const names = drafts.map((d) => helpers.find((h) => h.id === d.helperId)?.name).filter(Boolean)
     toast(`Sent to ${names.join(', ')}`, {
-      ms: 10000,
+      ms: 7000,
       action: { label: 'Undo', run: () => { undoSend(ids); toast('Unsent. Nothing was recorded.') } },
     })
     setDrafts([])

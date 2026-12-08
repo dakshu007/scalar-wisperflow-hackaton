@@ -30,7 +30,7 @@ export function defaultPay(role: Role): PayRule {
 
 const ROLE_PHRASES: [RegExp, Role][] = [
   [/\b(cook|cooks|cooking|chef|rasoiya|samayal(?:\s*kaari)?|aduge(?:yavalu|yavaru)?)\b/i, 'cook'],
-  [/\b(maid|house ?help|house ?keeper|cleaner|cleaning lady|cleaning|bai|kaamwali|kaam ?wali|kelasadavalu|velaikaari)\b/i, 'maid'],
+  [/\b(maid|house ?help|house ?keep(?:er|ing)|cleaner|cleaning lady|cleaning|bai|kaamwali|kaam ?wali|kelasadavalu|velaikaari)\b/i, 'maid'],
   [/\b(milk ?man|milk ?wala|doodh ?wala|milk|doodh|paal(?:\s*kaaran)?|haalu)\b/i, 'milkman'],
   [/\b(news ?paper(?: boy| man| vendor| wala)?|paper ?(?:boy|man|wala|vendor)|paper|akhbar ?wala)\b/i, 'paper'],
   [/\b(press ?-?wala|press(?: guy| man)?|iron(?:ing)?(?: man| guy| wala)?|istri ?wala|dhobi|laundry(?: man| guy)?)\b/i, 'press'],

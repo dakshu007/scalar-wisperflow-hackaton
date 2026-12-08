@@ -78,7 +78,7 @@ Leave, paused deliveries, extras and advances become one fair bill that both sid
 |---|---|
 | **First launch** | A five-step welcome tour with a handwritten "Super!" finish, your name, optional Easy mode, then three in-app tips. The household starts empty with "Add your first person" (or "Try a sample household"). |
 | **Home** | Month at a glance (total, already paid, still to give) with **Summarise insights**, then a conversation with your household. Clear **You**, **Unisay** and helper bubbles. Helper replies arrive translated, with one-tap actions: add to shopping list, approve an advance, approve leave, log clothes, update a rate. 10-second undo. |
-| **People** | Everyone who helps at home: job, language, WhatsApp number, pay rule, UPI, today's status, this month so far. |
+| **People** | Everyone who helps at home: job, language, WhatsApp number, pay rule, UPI, today's status, this month so far. Add people by voice or with a form. |
 | **Ledger** | Calendar of leave, pauses, extras and advances, the bill, the bill as a voice note in the helper's language, UPI QR and the bill on the helper's WhatsApp. Every entry shows who said it. |
 | **Helper phone** | The helper's side: big play buttons, nothing to read, one big mic to reply, and their own bill read aloud. |
 | **Listen page** | What a helper opens from WhatsApp: one big play button that reads the note aloud in their language. No app, no account. |
@@ -93,8 +93,11 @@ Leave, paused deliveries, extras and advances become one fair bill that both sid
 **🗣️ Mixed-language understanding**<br>
 Tanglish, Hinglish and Kanglish: weekday ranges, *kal / naalaiku / naale / parso*, *next week*, *vendam / mat / beda*, *dhai sau / ainooru / paanch hazaar*, all understood on the phone.
 
-**🌐 Six languages, native scripts**<br>
-हिन्दी · தமிழ் · తెలుగు · বাংলা · ଓଡ଼ିଆ · English, with bundled Noto fonts so every script renders correctly.
+**🌐 Seven languages, native scripts**<br>
+हिन्दी · ಕನ್ನಡ · தமிழ் · తెలుగు · বাংলা · ଓଡ଼ିଆ · English, with bundled Noto fonts so every script renders correctly.
+
+**🙋 Add people by speaking**<br>
+"Sunita is my cook, she speaks Bengali, salary 6000. Ramesh is the milkman, Hindi." One card per person, check, add. A language is never guessed.
 
 **🧠 AI built in**<br>
 The Android app ships with **Claude** for understanding and translation and **ElevenLabs** for natural voices. It never asks for a key. The review sheet shows which brain understood each sentence, and how fast.
@@ -203,8 +206,13 @@ After **Send**, every note has a green WhatsApp button, and one **Send on WhatsA
 
 - **Phone numbers** are saved per person in People (a 10-digit number gets +91). Without a number, WhatsApp opens and you pick the contact.
 - **Tap-to-listen link:** the message ends with a link to `/n`. The whole note travels inside the link (after the `#`), so no server sees or stores it. The page shows one big play button and reads the note aloud in the helper's language.
+- **Replies:** with your own number saved in Settings, the listen page shows "Okay" and a voice-reply button that open WhatsApp back to you.
 - **Voice file (Android app):** with natural voices connected, the note's audio is attached as an MP3 the helper plays inside WhatsApp. It can be turned off in Settings.
 - No WhatsApp Business account, no backend and no keys are needed. Fully automatic sending through the Business API is the next step.
+
+## Tested, then roasted
+
+`npm run test:parser` runs 118 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people, and the demo line on every weekday. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
 
 ## Built-in AI keys (Android build only)
 

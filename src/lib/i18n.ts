@@ -142,13 +142,14 @@ export function actionSentence(a: Action, h: Helper, lang: Lang): string {
             kn: `${d} ನಿಮಗೆ ರಜೆ, ಸಂಬಳ ಕಡಿತ ಇಲ್ಲ.`,
           }[lang]
         : {
-            en: `Leave noted ${e}.`,
-            hi: `${d} छुट्टी लिख ली है।`,
-            bn: `${d} ছুটি লিখে রাখা হলো।`,
-            or: `${d} ଛୁଟି ଲେଖି ରଖାଗଲା।`,
-            ta: `${d} லீவு குறிச்சு வச்சாச்சு.`,
-            te: `${d} సెలవు రాసుకున్నాం.`,
-            kn: `${d} ರಜೆ ಬರೆದುಕೊಂಡಿದ್ದೇವೆ.`,
+            // Unpaid leave says so plainly, in the same words the paid one uses for "no cut".
+            en: `Leave noted ${e} - unpaid.`,
+            hi: `${d} छुट्टी लिख ली है, पैसे कटेंगे।`,
+            bn: `${d} ছুটি লিখে রাখা হলো, টাকা কাটা হবে।`,
+            or: `${d} ଛୁଟି ଲେଖି ରଖାଗଲା, ଟଙ୍କା କଟିବ।`,
+            ta: `${d} லீவு குறிச்சு வச்சாச்சு, சம்பளம் பிடிப்போம்.`,
+            te: `${d} సెలవు రాసుకున్నాం, జీతం కట్ అవుతుంది.`,
+            kn: `${d} ರಜೆ ಬರೆದುಕೊಂಡಿದ್ದೇವೆ, ಸಂಬಳ ಕಡಿತ ಆಗುತ್ತೆ.`,
           }[lang]
     case 'extra': {
       const make = h.role === 'cook'
@@ -224,14 +225,16 @@ export const UI: Record<Lang, { listen: string; reply: string; hisaab: string; r
 /** Month-end voice bill. */
 export function billSentence(h: Helper, lang: Lang, work: number, advance: number, total: number) {
   const kind = h.pay.kind
+  // What is counted: packets for milk, papers for the newspaper.
+  const each = (l: Lang) => (h.role === 'paper' ? ITEMS.paper[l] : ITEMS.packet[l])
   const workTxt = {
     en: kind === 'monthly' ? `${work} days worked` : kind === 'perUnit' ? `${work} ${h.pay.unit}` : `${work} ${h.pay.unit}`,
-    hi: kind === 'monthly' ? `${work} दिन काम` : kind === 'perUnit' ? `${work} पैकेट` : `${work} कपड़े`,
-    bn: kind === 'monthly' ? `${work} দিন কাজ` : kind === 'perUnit' ? `${work} প্যাকেট` : `${work}টা কাপড়`,
-    or: kind === 'monthly' ? `${work} ଦିନ କାମ` : kind === 'perUnit' ? `${work} ପ୍ୟାକେଟ` : `${work}ଟି ଲୁଗା`,
-    ta: kind === 'monthly' ? `${work} நாள் வேலை` : kind === 'perUnit' ? `${work} பாக்கெட்` : `${work} துணி`,
-    te: kind === 'monthly' ? `${work} రోజులు పని` : kind === 'perUnit' ? `${work} ప్యాకెట్లు` : `${work} బట్టలు`,
-    kn: kind === 'monthly' ? `${work} ದಿನ ಕೆಲಸ` : kind === 'perUnit' ? `${work} ಪ್ಯಾಕೆಟ್` : `${work} ಬಟ್ಟೆ`,
+    hi: kind === 'monthly' ? `${work} दिन काम` : kind === 'perUnit' ? `${work} ${each('hi')}` : `${work} कपड़े`,
+    bn: kind === 'monthly' ? `${work} দিন কাজ` : kind === 'perUnit' ? `${work} ${each('bn')}` : `${work}টা কাপড়`,
+    or: kind === 'monthly' ? `${work} ଦିନ କାମ` : kind === 'perUnit' ? `${work} ${each('or')}` : `${work}ଟି ଲୁଗା`,
+    ta: kind === 'monthly' ? `${work} நாள் வேலை` : kind === 'perUnit' ? `${work} ${each('ta')}` : `${work} துணி`,
+    te: kind === 'monthly' ? `${work} రోజులు పని` : kind === 'perUnit' ? `${work} ${each('te')}` : `${work} బట్టలు`,
+    kn: kind === 'monthly' ? `${work} ದಿನ ಕೆಲಸ` : kind === 'perUnit' ? `${work} ${each('kn')}` : `${work} ಬಟ್ಟೆ`,
   }[lang]
   const adv = advance
     ? {

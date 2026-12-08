@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { Phase } from './Flow'
 import { Orb } from '../ui/Orb'
-import { IClose, IMic, IMicOff, IPlus, ISend } from '../ui/Icons'
+import { ICheck, IClose, IMic, IPlus, ISend } from '../ui/Icons'
 import { haptic } from '../../lib/native'
 import { pushLayer } from '../../lib/back'
 import { Layer, useLayer } from '../../lib/layers'
@@ -35,6 +35,12 @@ export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, o
   useLayer('sheet', open)
   useEffect(() => (open ? pushLayer(onClose) : undefined), [open, onClose])
   useEffect(() => { if (!open) setTyped('') }, [open])
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
 
   const recent = levels.slice(-5)
   const level = recent.reduce((a, b) => a + b, 0) / Math.max(1, recent.length)
@@ -79,7 +85,7 @@ export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, o
                 <button type="button" className="u-talk-round" aria-label="Try again" onClick={() => { haptic('medium'); onRetry() }}><IMic size={26} /></button>
               ) : (
                 <button type="button" className={`u-talk-round${phase === 'listening' ? ' live' : ''}`} aria-label="Finish speaking" disabled={phase !== 'listening'} onClick={() => { haptic('medium'); onDone() }}>
-                  <IMicOff size={26} />
+                  <ICheck size={28} strokeWidth={2.4} />
                 </button>
               )}
               <button type="button" className="u-talk-round" aria-label="Cancel" onClick={() => { haptic('light'); onClose() }}><IClose size={26} /></button>

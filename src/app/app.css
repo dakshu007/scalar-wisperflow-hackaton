@@ -115,6 +115,9 @@ html, body { background: var(--bg); }
   padding: calc(var(--top) + 76px) 18px calc(var(--bottom) + 120px);
 }
 .u-screen.with-composer { padding-bottom: calc(var(--bottom) + 196px); }
+/* The end of the conversation: scrolling to it leaves the last bubble fully above the composer and the tab bar. */
+.u-end { height: 1px; scroll-margin-bottom: calc(var(--bottom) + 190px); }
+.u[data-easy] .u-end { scroll-margin-bottom: calc(var(--bottom) + 230px); }
 
 .u-eyebrow { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0.01em; }
 .u-title { font-size: 34px; line-height: 1.05; font-weight: 500; letter-spacing: -0.02em; margin: 4px 0 0; }
@@ -711,7 +714,7 @@ html, body { background: var(--bg); }
 .u-bubble.helper .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
 .u-person { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 70px; flex-shrink: 0; }
-.u-person .n { font-size: 13.5px; font-weight: 500; margin-top: 4px; }
+.u-person .n { font-size: 13.5px; font-weight: 500; margin-top: 4px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .u-person .s { font-size: 11.5px; color: var(--accent-text); line-height: 1.2; text-align: center; }
 .u-person .s.off { color: var(--warm-ink); }
 .u-person .s.note { color: #8a6400; }

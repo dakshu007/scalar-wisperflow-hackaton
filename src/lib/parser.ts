@@ -14,7 +14,7 @@ const ROLE_WORDS: Record<Role, RegExp> = {
   paper: /\b(paper|papers|newspaper|news paper|akhbar|pepar|paperboy)\b|பேப்பர்|अखबार/gi,
   press: /\b(press|presswala|press-wala|iron|ironing|istri|isthiri|dhobi|clothes|kapde|kapda|thuni|uniforms?)\b|இஸ்திரி|प्रेस/gi,
   cook: /\b(cook|cooking|khana|samayal|roti|rotis|chapati|chapathi|dinner|lunch|breakfast|tiffin|sabzi)\b|சமையல்|खाना/gi,
-  maid: /\b(maid|bai|jhadu|pocha|cleaning|vessels|bartan|paathiram|house ?help)\b/gi,
+  maid: /\b(maid|bai|jhadu|pocha|cleaning|vessels|bartan|paathiram|house ?help|house ?keep(?:er|ing))\b/gi,
   driver: /\b(driver|car|gaadi|vandi|pick ?up|drop)\b/gi,
   other: /$^/g,
 }
@@ -41,6 +41,7 @@ const PHONE = /(?:\+?91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b/g
 const HEADS = /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:people|guests|persons|members|log|peru|jana)\b/gi
 // Words that join two clauses, or two people who share one instruction.
 const SEP = /[,;&]|\b(?:and|aur|so|but|also|then|tell|ask|plus)\b/gi
+const EVERYONE = /\b(everyone|everybody|all of you|ellarum|ellaarum|ellaru|ellarigu|sab log|sab ko|sabko|sabhi)\b[\s,]*/i
 const CONNECT = /^[\s,&]*(?:(?:and|aur|um|the|didi|akka|anna|bhaiya|amma|ji|both|ko|ku|kum)\b[\s,&]*)*$/i
 const FILLER = new Set(['please', 'pls', 'ku', 'ko', 'ki', 'ge', 'ji', 'akka', 'didi', 'anna', 'bhaiya', 'amma', 'the', 'a', 'to', 'for', 'on', 'from', 'need', 'needed', 'we', 'i', 'is', 'it', 'dena', 'do', 'nu', 'sollunga', 'bolo', 'heli'])
 
@@ -298,8 +299,19 @@ export function parseOffline(transcript: string, helpers: Helper[]): ParseResult
     return !named || instructionIn(text.slice(b.back, b.sepAfter ? b.sepAfter.start : b.limit))
   })
 
+  // "Everyone, we are away next week": said to nobody by name, so it is for the whole household.
+  const everyone = !mentions.length && EVERYONE.test(text)
+    ? helpers.map((helper) => {
+        const r = readSegment(text.replace(EVERYONE, ' ').trim(), helper, { helperId: helper.id, start: 0, end: 0, how: 'role' }, {})
+        // People who deliver or are paid by the piece don't take "leave": for them it means "don't come".
+        const actions = r.actions.filter((a) => a.type !== 'note').map((a): Action => (a.type === 'leave' && helper.pay.kind !== 'monthly' ? { type: 'pause', dates: a.dates } : a))
+        return { helper, actions, conf: r.conf }
+      }).filter((x) => x.actions.length)
+    : []
+  for (const e of everyone) byHelper.set(e.helper.id, { actions: e.actions, confidence: Math.min(e.conf, 0.85) })
+
   // Sentences without any helper mention → ask "who is this for?"
-  const sentences = text.split(/(?<=[.!?।])\s+/)
+  const sentences = everyone.length ? [] : text.split(/(?<=[.!?।])\s+/)
   let cursor = 0
   for (const s of sentences) {
     const start = text.indexOf(s, cursor)

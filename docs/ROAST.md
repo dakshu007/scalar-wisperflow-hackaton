@@ -1,0 +1,121 @@
+# Unisay roast - 8 December 2026
+
+An honest list of what was wrong with the app five days before the finale, where each problem came from, and what was done about it. Three passes were made:
+
+1. **The owner's pass** - using the app and asking "why do I have to do this by hand?"
+2. **A judge's pass** - what a skeptical judge would attack in the product and the pitch.
+3. **Two independent reviews** - one ran about 240 real sentences through the offline parser and read the logic line by line; one walked through every screen as a first-time user.
+
+Status words used below:
+
+- **Fixed** - changed, tested here, pushed.
+- **Test on your phone** - built, but it needs a real Android phone or a real API key to prove.
+- **Open** - not fixed, with the reason.
+
+---
+
+## 1. Product weaknesses a judge would attack
+
+| # | The roast | Status |
+|---|---|---|
+| 1.1 | **"You call it voice-first, but I have to fill a form to add each person."** | **Fixed.** Say who helps at home: "Sunita is my cook, she speaks Bengali, salary 6000. Ramesh is the milkman, Hindi." One card per person, then Add. A language is never guessed; the card asks. The form is still there as "Fill a form instead". |
+| 1.2 | **"The finale is in Bengaluru and it does not speak Kannada."** | **Fixed.** Kannada is a helper language (wording, font, voice setting), and Kannada-English input is understood. The Kannada wording was written by AI: ask one Kannada speaker to read the six sentences before the finale. |
+| 1.3 | **"The helper can hear the note. How do they answer?"** | **Fixed.** The listen page has two big buttons, "Okay" and a voice reply, that go back to you on WhatsApp. Add your own number in Settings. Replies arrive in WhatsApp, not inside Unisay: that is the honest limit until the Business API. |
+| 1.4 | **"Delivered to 4 phones" - delivered how?** The status line claimed delivery before anything left the phone. | **Fixed.** It now says "4 voice notes ready", then "On WhatsApp: 2 of 4", then "Heard by ...". |
+| 1.5 | **Voice notes could stall for up to 20 seconds on bad Wi-Fi**, exactly when you tap play on stage. | **Fixed.** Each note's voice is fetched once at send time and saved with the note. Play is instant on every screen and works after the network drops. The wait before the device voice takes over is 7 seconds, not 20. |
+| 1.6 | **On the phone, nothing appears while you speak**, and a pause between sentences could end the recording. | **Test on your phone.** Words now appear as you speak and short pauses are allowed. If the mic stops too early or misses words, turn off Settings - "Show words while I speak". |
+| 1.7 | **"No server" is not the whole truth.** With AI on, the sentence goes to Claude and the note text to ElevenLabs. | **Fixed** in the demo kit answer: no Unisay server, AI providers only when AI is on, nothing leaves the phone offline. |
+| 1.8 | **Saying "Okay, so here are four cards" near the mic could send the notes.** After the read-back the app listened for yes or no, and "ok", "done", "wait", "stop" all counted. | **Fixed.** Only a short clear answer counts (yes, send, seri, haan / no, cancel). A sentence never does. |
+| 1.9 | Sending is one tap per helper, not automatic. | **Open, by choice.** Automatic sending needs the WhatsApp Business API, a server and Meta approval. Say it as the next step. |
+| 1.10 | The API keys inside the APK can be pulled out by anyone who unpacks it. | **Open, known.** Use keys with a spending limit and revoke them after the finale (already in the checklist). A new APK with new keys now replaces the old keys on a phone that already had the app. |
+| 1.11 | Everything lives on one phone: no backup, no second family member. | **Open.** Honest answer: family sharing and backup are on the roadmap. |
+
+## 2. The offline parser said the wrong thing (found by the code review)
+
+The connected AI handles free sentences, so these only showed when Claude was off or slow. But "works offline" is a claim on the slide, so the offline answers must not be wrong. The test file grew from 29 to 118 cases, written before the fixes.
+
+| # | What was said | What came out before | Status |
+|---|---|---|---|
+| 2.1 | "No milk tomorrow" | "Ramesh, milk tomorrow" (the "No" was lost). Same for "Two extra packets of milk tomorrow" and the app's own hint "Kal guests aa rahe hain, 6 roti extra" (Hindi: guests are coming tomorrow, 6 extra rotis). | **Fixed** |
+| 2.2 | "Ramesh, leave the milk packets outside the door" | Paid leave for the milkman. "Sunita, don't add too much salt" became "no need to come tomorrow". | **Fixed** - these are plain notes now. |
+| 2.3 | "Sunita 2 days leave, no salary cut" | Unpaid. And "cut salary" came out as paid. | **Fixed** |
+| 2.4 | "Don't give leave to Sunita tomorrow" | Paid leave tomorrow. | **Fixed** - never grants leave; the card is marked Unsure. |
+| 2.5 | "Sunita and Lakshmi both leave tomorrow" | Lakshmi fine, Sunita got a broken card "Sunita, sunita and". | **Fixed** |
+| 2.6 | "Sunita 2 days leave and 500 advance" | Only the advance; the leave vanished. | **Fixed** - one person can get several instructions. |
+| 2.7 | "Lakshmi, wash the clothes tomorrow" | A second card for the press-wala: "Raju, clothes tomorrow". | **Fixed** |
+| 2.8 | "rendu aayiram" (Tamil: two thousand), "eradu saavira" (Kannada: two thousand), "thirty five hundred" | ₹1000, ₹1000, ₹500. | **Fixed** |
+| 2.9 | "Sunita's number is 9876543210, give her advance" | ₹9876543210 advance. "please do so" became ₹200. | **Fixed** - it asks for the amount. |
+| 2.10 | "Sunita, come at 7 tomorrow and make 2 extra rotis" | 7 extra rotis. | **Fixed** - a clock time or a head-count is never a quantity. |
+| 2.11 | "from tomorrow to Friday", "till Wednesday", "the 15th", "next 2 weeks", "Saturday and Sunday" said on a Sunday | Wrong days, or just tomorrow. | **Fixed** |
+| 2.12 | "Sunita leave for 10 days" | The note said "from tomorrow to Wednesday", which sounds like 3 days. | **Fixed** - far days carry their date: "Wednesday 23". |
+| 2.13 | "Laxmi 500 advance" (the usual spelling from speech) | "Who is this for?" | **Fixed** - Laxmi is Lakshmi, Sunitha is Sunita. |
+| 2.14 | Speaking language set to Tamil or Hindi, and a name is said | Nothing at all: no card, no question. | **Fixed halfway.** It now asks "Who is this for?". Matching a name written in Tamil or Hindi script to "Sunita" still needs the AI. |
+| 2.15 | A helper named "C++" or "A*" | The parser crashed and the app stayed on "thinking" until reload. | **Fixed** - names are safe, and a failed parse always frees the mic. |
+| 2.16 | Any free note | The name twice: "Raju, raju took 8 shirts today". | **Fixed** |
+
+## 3. Bill and ledger
+
+| # | The roast | Status |
+|---|---|---|
+| 3.1 | Say "leave", then correct it to "unpaid leave": the bill kept the first one. | **Fixed** - the latest word for a day wins. |
+| 3.2 | A milk rate change re-priced the days already delivered. | **Fixed** - the old price stays for days up to today; the bill shows both lines. |
+| 3.3 | "So far" for a cook showed the whole month's salary on the 13th. | **Fixed** - it counts the paid days up to today. |
+| 3.4 | An advance larger than the salary just disappeared. | **Fixed** - the bill shows "Advance to adjust next month". |
+| 3.5 | The UPI link sent an amount of 0 when nothing was due. | **Fixed** |
+| 3.6 | The sample UPI ids (sunita@upi) are not real, so a judge who scans the Pay QR sees an error. | **Open.** Do not offer the QR for scanning on stage, or put a real UPI id on one person. |
+
+## 4. Review screen and AI answers
+
+| # | The roast | Status |
+|---|---|---|
+| 4.1 | Editing a card changed the words but not what was recorded (say Friday, record tomorrow). | **Fixed** - the edited words are read again. |
+| 4.2 | Answering "Who is this for?" for someone who already had a card added the sentence in English only. | **Fixed** |
+| 4.3 | Setting an advance on an AI-written card left the helper's message without it. | **Fixed** |
+| 4.4 | An amount question could not be skipped, and with a bad AI answer could not be answered at all. | **Fixed** - "No advance - skip". |
+| 4.5 | The "Advance requested - set amount" button on a reply was dead, and kept "1 waiting" on Home for ever. | **Fixed** - it asks for the amount. |
+| 4.6 | A sloppy AI answer could put the word "undefined", an empty card, a past date or text instead of a number into the ledger. | **Fixed** - every AI answer is checked before it becomes a card. |
+| 4.7 | Keys pasted in one phone of the stage did not reach the other three until reload. | **Fixed** |
+| 4.8 | The real Claude and ElevenLabs path has only been tested against fake servers in the cloud session. | **Test on your phone or laptop.** Say the demo line once with the real keys and read the "Understood by Claude in ..." line. |
+
+## 5. Add people by voice (new, then roasted)
+
+| # | The roast | Status |
+|---|---|---|
+| 5.1 | "Add 2 extra milk packets tomorrow" opened the add-people screen with nobody in it. | **Fixed** |
+| 5.2 | "Mom is the cook today so Sunita take leave" offered to add "Mom". | **Fixed** - a sentence that names someone already at home is an instruction. |
+| 5.3 | After "Add people by voice", the next typed message was still treated as adding people. | **Fixed** |
+| 5.4 | "both speak Hindi, 6000 each" reached only the last person. | **Fixed** |
+
+## 6. First-time user walkthrough (found by the second review)
+
+| # | The roast | Status |
+|---|---|---|
+| 6.1 | **On the stage, the "Approve ₹500 advance" button landed under the tab bar** after Sunita's reply. The key step of the demo needed an unplanned scroll, and a miss switched tabs. | **Fixed.** The newest bubble now stops above the composer. Checked at 1920x1080, 1366x768, 1280x720 and 1024x768 with no scrolling. |
+| 6.2 | **A double tap on Send sent everything twice:** 8 notes, doubled ledger rows. | **Fixed** - a second tap does nothing. |
+| 6.3 | The stage's big line read "Heard by 0 of 4" right after sending, which looks like a failure. | **Fixed** - "4 voice notes ready" until the first play. |
+| 6.4 | The stage did not fit small projectors: at 1024 wide the QR card sat on the title; at 1366x768 the page was a few pixels too tall. | **Fixed** - the QR moves below the phones on narrow screens and the phones scale a little smaller. Still, ask the venue for 1920x1080. |
+| 6.5 | Toasts piled up three deep and the "Sent ... Undo" toast stayed 10 seconds over other screens. | **Fixed** - two at most, never the same line twice, 7 seconds. |
+| 6.6 | An unpaid leave note said only "Leave noted", hiding the pay cut. | **Fixed** - it says "unpaid" in every language. |
+| 6.7 | The person form saved a bad phone number and a second person with the same name. | **Fixed** - Save is blocked with a plain reason. |
+| 6.8 | "Send to Sunita" tapped three times sent the bill three times. The newspaper man's bill counted "packets". | **Fixed** |
+| 6.9 | Removing a person left their notes and ledger rows behind. | **Fixed** |
+| 6.10 | "Everyone, we are away next week" gave "I couldn't tell who that was for". | **Fixed** - it goes to the whole household. |
+| 6.11 | The landing page said replies "come back translated" and "one tap sends each note", and left Kannada out. | **Fixed** in the text. **Open:** the phone pictures on the landing page are from November and do not show the WhatsApp buttons. |
+| 6.12 | With no key, a free-text sentence is sent to the free MyMemory translation site. | **Open, now stated** in the privacy answer of the demo kit. |
+| 6.13 | The Talk panel showed a crossed-out mic next to "Listening"; Escape did not close it; no-name greeting said "Good evening, there." | **Fixed** |
+| 6.14 | The demo line's Odia card keeps "school uniform" in English letters, and names stay in English letters. | **Open.** The words are kept exactly as you said them; the AI path translates them. |
+| 6.15 | A browser with no voice for a language reads the note with a Hindi voice. | **Open.** Paste the ElevenLabs key on the demo laptop, then every language has its own voice. |
+
+## 7. What only you can check
+
+1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".
+2. **Live words on the phone.** Tap Talk and say the demo line with normal pauses. Do the words appear, and does it wait for you to finish? If not: Settings - "Show words while I speak" off.
+3. **Claude with the real key.** Read the "Understood by Claude in ..." line. More than 5 seconds: pick Sonnet 5.5 in Settings.
+4. **Kannada wording.** Add a helper who hears Kannada, send "no need to come tomorrow" and "two days paid leave", and ask a Kannada speaker to read them.
+5. **Reload the stage after pasting keys**, then run the demo once with sound.
+
+## 8. Stage rules that came out of the roast
+
+- Tap **Send** yourself. Do not rely on saying "yes" in a noisy hall.
+- Do not invite a judge to scan the UPI QR.
+- If Claude is slow, keep talking: after 15 seconds the phone answers by itself, and the line under the cards says so.
