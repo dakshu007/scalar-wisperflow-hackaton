@@ -16,7 +16,7 @@ export type KeyKind = BrainProvider | 'elevenlabs'
 
 export interface BrainConfig { provider: BrainProvider; key: string; model: string; builtIn?: boolean }
 export interface VoiceConfig { key: string; voiceId: string; voiceName: string; builtIn?: boolean }
-export interface AIConfig { brain?: BrainConfig; voice?: VoiceConfig }
+export interface AIConfig { brain?: BrainConfig; voice?: VoiceConfig; v?: number }
 
 export const PROVIDER_LABEL: Record<KeyKind, string> = {
   claude: 'Claude',
@@ -26,10 +26,20 @@ export const PROVIDER_LABEL: Record<KeyKind, string> = {
 }
 
 export const DEFAULT_MODEL: Record<BrainProvider, string> = {
-  claude: 'claude-sonnet-5-5',
+  claude: 'claude-opus-5-5',
   gemini: 'gemini-flash-latest',
   openai: 'gpt-5-mini',
 }
+
+/** Claude models offered in Settings. Opus is the default; the others are there if the network is slow. */
+export const CLAUDE_MODELS = [
+  { id: 'claude-opus-5-5', label: 'Opus 5.5', note: 'Smartest' },
+  { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5', note: 'Balanced' },
+  { id: 'claude-haiku-5-5', label: 'Haiku 5.5', note: 'Fastest' },
+] as const
+
+// Bump when the default model changes, so saved connections move to it once.
+const CONFIG_VERSION = 2
 
 // Jessica: a premade ElevenLabs voice every account has - bright, warm and clear.
 const FALLBACK_VOICE = { id: 'cgSgspJ2msm6clMCkdW9', name: 'Jessica' }
@@ -43,14 +53,27 @@ const listeners = new Set<() => void>()
 function read(): AIConfig {
   try {
     const saved = localStorage.getItem(STORE)
-    if (saved !== null) return JSON.parse(saved) ?? {}
+    if (saved !== null) return upgrade(JSON.parse(saved) ?? {})
     // First launch of a build that ships keys (Android build only, from GitHub secrets).
-    const built = builtInConfig()
+    const built = { ...builtInConfig(), v: CONFIG_VERSION }
     if (built.brain || built.voice) localStorage.setItem(STORE, JSON.stringify(built))
     return built
   } catch {
     return {}
   }
+}
+
+/** A connection saved by an older build moves to this build's model once; later choices in Settings stick. */
+function upgrade(cfg: AIConfig): AIConfig {
+  if (cfg.v === CONFIG_VERSION) return cfg
+  const next: AIConfig = { ...cfg, v: CONFIG_VERSION }
+  if (cfg.brain) {
+    const built = builtInConfig().brain
+    const model = cfg.brain.builtIn && built?.provider === cfg.brain.provider ? built.model : DEFAULT_MODEL[cfg.brain.provider]
+    next.brain = { ...cfg.brain, model }
+  }
+  try { localStorage.setItem(STORE, JSON.stringify(next)) } catch { /* private mode */ }
+  return next
 }
 
 /**
@@ -72,6 +95,7 @@ function builtInConfig(): AIConfig {
 }
 
 function write(next: AIConfig) {
+  next = { ...next, v: CONFIG_VERSION }
   config = next
   try { localStorage.setItem(STORE, JSON.stringify(next)) } catch { /* private mode */ }
   listeners.forEach((l) => l())
@@ -111,11 +135,27 @@ function explain(status: number, provider: string) {
   return `${provider} returned an error (${status}). Try again.`
 }
 
-// Short timeouts keep the app snappy on weak networks: the offline parser takes over fast.
-async function callBrain(b: BrainConfig, system: string, user: string, json: boolean, maxTokens = 2048, timeoutMs = 15_000): Promise<string> {
-  const signal = AbortSignal.timeout(timeoutMs)
-  if (b.provider === 'claude') {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+/**
+ * Speed settings for Claude, best first. Short household sentences need a quick answer,
+ * not deep thought, so every current model runs at low effort; Opus 5.5 also runs in
+ * fast mode. If the API refuses a setting (fast mode has its own rate limit, older
+ * models don't know "effort"), the next plainer one is used and remembered.
+ */
+function claudeTunings(model: string): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = []
+  const current = /^claude-(fable|opus|sonnet|haiku)-5|^claude-(opus|sonnet)-4-[6-8]/.test(model)
+  if (/^claude-opus-5-5/.test(model)) out.push({ output_config: { effort: 'low' }, speed: 'fast' })
+  if (current) out.push({ output_config: { effort: 'low' } })
+  out.push({})
+  return out
+}
+const tuningStart = new Map<string, number>()
+
+async function callClaude(b: BrainConfig, system: string, user: string, maxTokens: number, signal: AbortSignal): Promise<string> {
+  const tunings = claudeTunings(b.model)
+  let res: Response | null = null
+  for (let i = Math.min(tuningStart.get(b.model) ?? 0, tunings.length - 1); i < tunings.length; i++) {
+    res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       signal,
       headers: {
@@ -124,12 +164,25 @@ async function callBrain(b: BrainConfig, system: string, user: string, json: boo
         'anthropic-version': '2023-06-01',
         'anthropic-dangerous-direct-browser-access': 'true',
       },
-      body: JSON.stringify({ model: b.model, max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }] }),
+      body: JSON.stringify({ model: b.model, max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }], ...tunings[i] }),
     })
-    if (!res.ok) throw new Error(explain(res.status, 'Claude'))
-    const data = await res.json()
-    return (data.content ?? []).filter((p: { type: string }) => p.type === 'text').map((p: { text: string }) => p.text).join('\n')
+    if (res.ok) {
+      tuningStart.set(b.model, i)
+      break
+    }
+    // Only a refused setting is worth a plainer retry; a bad key or missing model is not.
+    if (![400, 429, 529].includes(res.status) || i === tunings.length - 1) break
   }
+  if (!res || !res.ok) throw new Error(explain(res?.status ?? 0, 'Claude'))
+  const data = await res.json()
+  if (data.stop_reason === 'refusal') throw new Error('Claude declined this one.')
+  return (data.content ?? []).filter((p: { type: string }) => p.type === 'text').map((p: { text: string }) => p.text).join('\n')
+}
+
+// Short timeouts keep the app snappy on weak networks: the offline parser takes over fast.
+async function callBrain(b: BrainConfig, system: string, user: string, json: boolean, maxTokens = 8000, timeoutMs = 15_000): Promise<string> {
+  const signal = AbortSignal.timeout(timeoutMs)
+  if (b.provider === 'claude') return callClaude(b, system, user, maxTokens, signal)
   if (b.provider === 'gemini') {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(b.model)}:generateContent?key=${encodeURIComponent(b.key)}`, {
       method: 'POST',
@@ -164,9 +217,16 @@ async function callBrain(b: BrainConfig, system: string, user: string, json: boo
 export async function askJSON<T>(system: string, user: string, timeoutMs = 15_000): Promise<T> {
   const b = config.brain
   if (!b) throw new Error('No AI connected.')
-  const text = await callBrain(b, system, `${user}\n\nReturn only JSON.`, true, 2048, timeoutMs)
-  return JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')) as T
+  const text = await callBrain(b, system, `${user}\n\nReturn only JSON.`, true, 8000, timeoutMs)
+  // Tolerate a code fence or a stray sentence around the object.
+  const body = text.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')
+  const a = body.indexOf('{')
+  const z = body.lastIndexOf('}')
+  return JSON.parse(a >= 0 && z > a ? body.slice(a, z + 1) : body) as T
 }
+
+/** Which brain is answering, for the "Understood by ..." line. */
+export const brainLabel = () => (config.brain ? PROVIDER_LABEL[config.brain.provider] : '')
 
 /* ---------------- Voice (ElevenLabs) ---------------- */
 
@@ -228,7 +288,7 @@ export async function connectKey(raw: string): Promise<{ kind: KeyKind; detail: 
   }
 
   const brain: BrainConfig = { provider: kind, key, model: DEFAULT_MODEL[kind] }
-  const reply = await callBrain(brain, 'Reply with the single word OK.', 'Say OK.', false, 16, 30_000)
+  const reply = await callBrain(brain, 'Reply with the single word OK.', 'Say OK.', false, 512, 30_000)
   if (!reply.trim()) throw new Error(`${PROVIDER_LABEL[kind]} replied with nothing. Try again.`)
   write({ ...config, brain })
   return { kind, detail: brain.model }

@@ -2,10 +2,10 @@
 import { useSyncExternalStore } from 'react'
 
 export type ThemeChoice = 'system' | 'light' | 'dark'
-export interface Prefs { theme: ThemeChoice; haptics: boolean; notifications: boolean; easy: boolean; onboarded: boolean; tipsSeen: boolean }
+export interface Prefs { theme: ThemeChoice; haptics: boolean; notifications: boolean; easy: boolean; onboarded: boolean; tipsSeen: boolean; waAudio: boolean }
 
 const STORE = 'unisay:prefs'
-const DEFAULTS: Prefs = { theme: 'system', haptics: true, notifications: true, easy: false, onboarded: false, tipsSeen: false }
+const DEFAULTS: Prefs = { theme: 'system', haptics: true, notifications: true, easy: false, onboarded: false, tipsSeen: false, waAudio: true }
 let prefs: Prefs = read()
 const listeners = new Set<() => void>()
 

@@ -1,16 +1,16 @@
 /**
- * Offline parser: understands everyday English, Hinglish and Tanglish household
- * instructions without any API key. The Gemini path (ai.ts) handles everything
- * else; this keeps the demo working with zero setup and no network.
+ * Offline parser: understands everyday English, Hinglish, Tanglish and Kanglish
+ * household instructions without any API key. The AI path (ai.ts) handles
+ * everything else; this keeps the demo working with zero setup and no network.
  */
 import type { Action, Clarification, Draft, Helper, Role } from './types'
-import { addDays, expandDuration, findDates, findDuration, iso, today } from './dates'
+import { DURATION_RE, addDays, expandDuration, findDates, findDuration, iso, today } from './dates'
 import { findNumber } from './numbers'
 import { canTemplate, composeMessage } from './i18n'
 import { uid } from './store'
 
 const ROLE_WORDS: Record<Role, RegExp> = {
-  milkman: /\b(milk|milkman|doodh|dudh|doodhwala|paal|paalkaran|pal)\b|பால்|दूध/gi,
+  milkman: /\b(milk|milkman|doodh|dudh|doodhwala|paal|paalkaran|pal|haalu|halu)\b|பால்|दूध|ಹಾಲು/gi,
   paper: /\b(paper|papers|newspaper|news paper|akhbar|pepar|paperboy)\b|பேப்பர்|अखबार/gi,
   press: /\b(press|presswala|press-wala|iron|ironing|istri|isthiri|dhobi|clothes|kapde|kapda|thuni|uniforms?)\b|இஸ்திரி|प्रेस/gi,
   cook: /\b(cook|cooking|khana|samayal|roti|rotis|chapati|chapathi|dinner|lunch|breakfast|tiffin|sabzi)\b|சமையல்|खाना/gi,
@@ -19,13 +19,13 @@ const ROLE_WORDS: Record<Role, RegExp> = {
   other: /$^/g,
 }
 
-const NEG = /\b(no|not|don'?t|dont|stop|cancel|band|bandh|mat|nahi|nahin|vendam|venda|vendaam|venam|vaenam|venaam|skip|off|illa|vaa?ndaam)\b|வேண்டாம்|मत|नहीं/i
-const LEAVE = /\b(leave|chutti|chhutti|holiday|liv|leev|off day|day off|lev)\b|லீவு|छुट्टी/i
+const NEG = /\b(no|not|don'?t|dont|stop|cancel|band|bandh|mat|nahi|nahin|vendam|venda|vendaam|venam|vaenam|venaam|skip|off|illa|vaa?ndaam|bedaa?|bedi|vaddu|oddu)\b|வேண்டாம்|मत|नहीं|ಬೇಡ/i
+const LEAVE = /\b(leave|chutti|chhutti|holiday|liv|leev|off day|day off|lev|raje|selavu)\b|லீவு|छुट्टी|ರಜೆ/i
 const UNPAID = /\b(unpaid|without pay|salary cut|cut pannu|katna|kaatna|pay cut)\b/i
 const PAID = /\b(paid|with pay|full pay|salary cut illa|no cut)\b/i
-const EXTRA = /\b(extra|more|zyada|jyada|adhigama|innoru|kooda|additional|aur)\b|அதிகமா|ज़्यादा/i
+const EXTRA = /\b(extra|more|zyada|jyada|adhigama|innoru|kooda|additional|aur|jaa?sti|hechchu|ekkuva)\b|அதிகமா|ज़्यादा|ಜಾಸ್ತಿ/i
 const ADVANCE = /\b(advance|adv|udhaar|udhar|kadan)\b|அட்வான்ஸ்|एडवांस/i
-const ONLY = /\b(only|mattum|sirf|bas|matram|maatram)\b|மட்டும்|सिर्फ़/i
+const ONLY = /\b(only|mattum|sirf|bas|matram|maatram|mathra|matra)\b|மட்டும்|सिर्फ़|ಮಾತ್ರ/i
 const GIVEN = /\b(gave|given|kuduthen|kuduthom|diye|diya|handed)\b/i
 
 interface Mention { helperId: string; start: number; end: number; how: 'name' | 'fuzzy' | 'role' }
@@ -39,13 +39,16 @@ function lev(a: string, b: string) {
   return dp[a.length][b.length]
 }
 
-const STOP = new Set(['the', 'and', 'so', 'to', 'for', 'akka', 'didi', 'anna', 'bhaiya', 'ku', 'ko', 'ki', 'la', 'ji', 'amma', 'please', 'only', 'pannunga', 'iron', 'mattum', 'sirf', 'bas', 'karo', 'karna', 'press', 'do', 'tell', 'that', 'him', 'her'])
+const STOP = new Set(['the', 'and', 'so', 'to', 'for', 'akka', 'didi', 'anna', 'bhaiya', 'ku', 'ko', 'ki', 'la', 'ji', 'amma', 'please', 'only', 'pannunga', 'iron', 'mattum', 'sirf', 'bas', 'karo', 'karna', 'press', 'do', 'tell', 'that', 'him', 'her',
+  'ge', 'raje', 'beda', 'haalu', 'naale', 'dina', 'eradu', 'maadi', 'madi', 'mathra', 'matra', 'kodi', 'jaasti', 'avare', 'avarige'])
+// Spoken case endings stuck to a name: "Sunitage" (Kannada), "Sunitakku" (Tamil).
+const NAME_TAIL = '(?:i?ge|k?ku|ukku)?'
 
 function findMentions(text: string, helpers: Helper[]): Mention[] {
   const out: Mention[] = []
   const lower = text.toLowerCase()
   for (const h of helpers) {
-    const re = new RegExp(`\\b${h.name.toLowerCase()}\\b`, 'g')
+    const re = new RegExp(`\\b${h.name.toLowerCase()}${NAME_TAIL}\\b`, 'g')
     let m: RegExpExecArray | null
     while ((m = re.exec(lower))) out.push({ helperId: h.id, start: m.index, end: m.index + m[0].length, how: 'name' })
   }
@@ -88,7 +91,7 @@ function findMentions(text: string, helpers: Helper[]): Mention[] {
 function onlyIronItem(seg: string, helper: Helper) {
   const cleaned = seg
     .toLowerCase()
-    .replace(new RegExp(`\\b${helper.name.toLowerCase()}\\b`, 'g'), ' ')
+    .replace(new RegExp(`\\b${helper.name.toLowerCase()}${NAME_TAIL}\\b`, 'g'), ' ')
     .replace(/[^a-z\s]/g, ' ')
     .split(/\s+/)
     .filter((w) => w && !STOP.has(w))
@@ -148,7 +151,7 @@ export function parseOffline(transcript: string, helpers: Helper[]): ParseResult
     }
     const dateList = dates ?? [iso(addDays(today(), 1))]
     const datesGuessed = !dates
-    const num = findNumber(seg.replace(/\b(\d+|one|two|three|rendu|do)\s*(days?|din|naal)\b/gi, ''))
+    const num = findNumber(seg.replace(DURATION_RE, ''))
 
     const actions: Action[] = []
     let conf = m.how === 'name' ? 0.95 : m.how === 'role' ? 0.88 : 0.6

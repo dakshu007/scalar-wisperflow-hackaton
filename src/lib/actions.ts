@@ -92,6 +92,10 @@ export function markHeard(id: string) {
   setState((st) => ({ ...st, messages: st.messages.map((m) => (m.id === id ? { ...m, heard: true } : m)) }))
 }
 
+export function markWhatsApp(id: string) {
+  setState((st) => ({ ...st, messages: st.messages.map((m) => (m.id === id ? { ...m, wa: Date.now() } : m)) }))
+}
+
 export function sendBill(h: Helper) {
   const t = today()
   const st = getState()

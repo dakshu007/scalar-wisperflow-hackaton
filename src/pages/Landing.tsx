@@ -49,7 +49,7 @@ const FEATURES = [
 ]
 
 const FAQ = [
-  ['Does my helper need the app?', 'No. Unisay shows you exactly what each helper hears on their screen - big play buttons and one mic. You can also share any note on WhatsApp.'],
+  ['Does my helper need the app?', 'No. One tap sends each note to their own WhatsApp: the words in their language, a tap-to-listen link, and from the Android app the voice itself. Nothing to install on their side.'],
   ['What if it mishears me?', 'You always see one card per person and hear it read back before anything goes. Unsure names are confirmed (“Did you mean Ramesh?”), numbers and days are highlighted, money is never guessed, and every send has a 10-second undo.'],
   ['Which languages work?', 'You can speak English, Tamil or Hindi - or mix them. Helpers hear Bengali, Odia, Hindi, Tamil, Telugu or English, in their own script and read aloud.'],
   ['Do I need an AI key?', 'No. The Android app already has Claude for understanding and ElevenLabs for natural voices built in, so it never asks for a key. Without internet, everyday sentences are still understood on the phone.'],

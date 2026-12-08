@@ -5,9 +5,9 @@
 import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { ISend as ArrowUp, ICheck as Check, IKey as KeyRound, ISpark as Sparkles } from '../ui/Icons'
-import { PROVIDER_LABEL, connectKey, detectKey, forget, useAI } from '../../lib/brain'
+import { CLAUDE_MODELS, PROVIDER_LABEL, connectKey, detectKey, forget, setModel, useAI } from '../../lib/brain'
 import { haptic } from '../../lib/native'
-import { useToast } from '../ui/kit'
+import { Segmented, useToast } from '../ui/kit'
 
 function useConnect() {
   const [value, setValue] = useState('')
@@ -67,7 +67,7 @@ export function ConnectRows() {
           <Sparkles size={22} style={{ color: 'var(--accent)' }} />
           <div style={{ flex: 1 }}>
             AI brain
-            <small>{ai.brain ? `${PROVIDER_LABEL[ai.brain.provider]} · ${ai.brain.model}${ai.brain.builtIn ? ' · built into this app' : ''}` : 'Not connected - works offline for everyday sentences'}</small>
+            <small>{ai.brain ? `${PROVIDER_LABEL[ai.brain.provider]} · ${CLAUDE_MODELS.find((m) => m.id === ai.brain!.model)?.label ?? ai.brain.model}${ai.brain.builtIn ? ' · built into this app' : ''}` : 'Not connected - works offline for everyday sentences'}</small>
           </div>
           {ai.brain ? (
             <button className="u-chip" onClick={() => { haptic('light'); forget('brain') }}>Remove</button>
@@ -84,6 +84,22 @@ export function ConnectRows() {
           ) : <span className="u-pill off">Off</span>}
         </div>
       </div>
+      {ai.brain?.provider === 'claude' && (
+        <div style={{ marginTop: 10 }}>
+          <Segmented
+            label="Claude model"
+            value={ai.brain.model}
+            onChange={(id) => setModel(id)}
+            options={[
+              ...CLAUDE_MODELS.map((m) => ({ value: m.id as string, label: m.label })),
+              ...(CLAUDE_MODELS.some((m) => m.id === ai.brain!.model) ? [] : [{ value: ai.brain.model, label: 'Custom' }]),
+            ]}
+          />
+          <p className="u-muted" style={{ margin: '8px 6px 0', fontSize: 13 }}>
+            {CLAUDE_MODELS.find((m) => m.id === ai.brain!.model)?.note ?? 'Custom model'} · Opus understands the most. Pick Sonnet or Haiku if the internet is slow.
+          </p>
+        </div>
+      )}
       {(!ai.brain || !ai.voice) && (
         <div style={{ marginTop: 10 }}>
           <PasteField c={c} placeholder={ai.brain ? 'ElevenLabs key  sk_…' : 'Paste any supported key'} />

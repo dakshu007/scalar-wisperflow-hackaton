@@ -14,6 +14,8 @@ export interface Helper {
   pay: PayRule
   color: string
   upi?: string
+  /** WhatsApp number as typed; a 10-digit Indian number gets +91 when a note is sent. */
+  phone?: string
 }
 
 export type LedgerType = 'leave' | 'pause' | 'extra' | 'count' | 'advance'
@@ -75,6 +77,8 @@ export interface Message {
   batchId?: string
   /** What the employer actually said, kept on the first message of a batch. */
   said?: string
+  /** When this note was handed to WhatsApp for the helper's own phone. */
+  wa?: number
 }
 
 export interface ShoppingItem {

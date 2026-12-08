@@ -3,7 +3,8 @@ import { Bell, Moon, RotateCcw, Vibrate } from 'lucide-react'
 import { loadDemo, resetState, setState, useStore } from '../../lib/store'
 import type { Settings } from '../../lib/types'
 import { setPrefs, usePrefs, type ThemeChoice } from '../../lib/prefs'
-import { ensureNotificationPermission, haptic, isNative } from '../../lib/native'
+import { ensureNotificationPermission, haptic, isAndroid, isNative } from '../../lib/native'
+import { IWhatsApp } from '../ui/Icons'
 import { Segmented, Sheet, Switch, useToast } from '../ui/kit'
 import { ConnectRows } from './ConnectAI'
 
@@ -76,6 +77,19 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
           }} />
         </div>
       </div>
+
+      {isAndroid && (
+        <>
+          <p className="u-group-label">WhatsApp</p>
+          <div className="u-list">
+            <div className="u-item" style={{ cursor: 'default' }}>
+              <IWhatsApp size={22} />
+              <span style={{ flex: 1 }}>Send the voice itself<small>Attach each note as a voice file in WhatsApp. Off sends the text with a tap-to-listen link.</small></span>
+              <Switch label="Send the voice itself" checked={prefs.waAudio} onChange={(v) => setPrefs({ waAudio: v })} />
+            </div>
+          </div>
+        </>
+      )}
 
       <p className="u-group-label">Household</p>
       <div className="u-list">

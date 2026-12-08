@@ -78,10 +78,11 @@ Leave, paused deliveries, extras and advances become one fair bill that both sid
 |---|---|
 | **First launch** | A five-step welcome tour with a handwritten "Super!" finish, your name, optional Easy mode, then three in-app tips. The household starts empty with "Add your first person" (or "Try a sample household"). |
 | **Home** | Month at a glance (total, already paid, still to give) with **Summarise insights**, then a conversation with your household. Clear **You**, **Unisay** and helper bubbles. Helper replies arrive translated, with one-tap actions: add to shopping list, approve an advance, approve leave, log clothes, update a rate. 10-second undo. |
-| **People** | Everyone who helps at home: job, language, pay rule, UPI, today's status, this month so far. |
-| **Ledger** | Calendar of leave, pauses, extras and advances, the bill, the bill as a voice note in the helper's language, UPI QR and a WhatsApp share. Every entry shows who said it. |
+| **People** | Everyone who helps at home: job, language, WhatsApp number, pay rule, UPI, today's status, this month so far. |
+| **Ledger** | Calendar of leave, pauses, extras and advances, the bill, the bill as a voice note in the helper's language, UPI QR and the bill on the helper's WhatsApp. Every entry shows who said it. |
 | **Helper phone** | The helper's side: big play buttons, nothing to read, one big mic to reply, and their own bill read aloud. |
-| **Settings** | AI status, speaking language, light / dark / system theme, Easy mode, haptics, notifications, sample household, fresh start. |
+| **Listen page** | What a helper opens from WhatsApp: one big play button that reads the note aloud in their language. No app, no account. |
+| **Settings** | AI status and Claude model, WhatsApp voice files, speaking language, light / dark / system theme, Easy mode, haptics, notifications, sample household, fresh start. |
 
 ## Highlights
 
@@ -90,13 +91,16 @@ Leave, paused deliveries, extras and advances become one fair bill that both sid
 <td width="50%" valign="top">
 
 **🗣️ Mixed-language understanding**<br>
-Tanglish and Hinglish weekday ranges, *kal / naalaiku / parso*, *vendam / mat / nahi*, *dhai sau / ainooru*, all understood on the phone.
+Tanglish, Hinglish and Kanglish: weekday ranges, *kal / naalaiku / naale / parso*, *next week*, *vendam / mat / beda*, *dhai sau / ainooru / paanch hazaar*, all understood on the phone.
 
 **🌐 Six languages, native scripts**<br>
 हिन्दी · தமிழ் · తెలుగు · বাংলা · ଓଡ଼ିଆ · English, with bundled Noto fonts so every script renders correctly.
 
 **🧠 AI built in**<br>
-The Android app ships with **Claude** for understanding and translation and **ElevenLabs** for natural voices. It never asks for a key.
+The Android app ships with **Claude** for understanding and translation and **ElevenLabs** for natural voices. It never asks for a key. The review sheet shows which brain understood each sentence, and how fast.
+
+**📲 Reaches their real phone**<br>
+One tap sends each note to the helper's own **WhatsApp**: the words in their language, a tap-to-listen link, and from the Android app the voice itself as an audio file. Nothing to install on their side.
 
 </td>
 <td width="50%" valign="top">
@@ -126,6 +130,7 @@ flowchart LR
     E --> F
     F -->|"yes / seri / haan"| G["🔊 Voice note<br/>ElevenLabs or device voice"]
     G --> H["Helper phone<br/>play · reply by voice"]
+    G -->|one tap| W["📲 Their own WhatsApp<br/>voice file + tap-to-listen link"]
     H -->|translated reply| I["Home chat<br/>one-tap actions"]
     F --> J["📒 Ledger<br/>bill · UPI · WhatsApp"]
 ```
@@ -192,6 +197,15 @@ android/            # Capacitor Android project
 deck/ · video/      # pitch deck and demo video sources
 ```
 
+## WhatsApp delivery
+
+After **Send**, every note has a green WhatsApp button, and one **Send on WhatsApp** button walks through the whole batch, one person per tap.
+
+- **Phone numbers** are saved per person in People (a 10-digit number gets +91). Without a number, WhatsApp opens and you pick the contact.
+- **Tap-to-listen link:** the message ends with a link to `/n`. The whole note travels inside the link (after the `#`), so no server sees or stores it. The page shows one big play button and reads the note aloud in the helper's language.
+- **Voice file (Android app):** with natural voices connected, the note's audio is attached as an MP3 the helper plays inside WhatsApp. It can be turned off in Settings.
+- No WhatsApp Business account, no backend and no keys are needed. Fully automatic sending through the Business API is the next step.
+
 ## Built-in AI keys (Android build only)
 
 The Android workflow bakes AI keys into the APK from repository secrets, so testers never paste anything:
@@ -200,7 +214,7 @@ The Android workflow bakes AI keys into the APK from repository secrets, so test
 |---|---|
 | `UNISAY_BRAIN_KEY` | A Claude (`sk-ant-…`), Gemini (`AIza…`) or OpenAI (`sk-…`) key |
 | `UNISAY_VOICE_KEY` | An ElevenLabs key (`sk_…`), read aloud with the Jessica voice |
-| `UNISAY_BRAIN_MODEL` | Optional model override |
+| `UNISAY_BRAIN_MODEL` | Optional model override (default `claude-opus-5-5`; Settings can switch to Sonnet 5.5 or Haiku 5.5) |
 
 The keys are loaded on first launch and the app never shows a key prompt. The website and Docker builds never receive them. Anyone who unpacks the APK can read them, so use keys with spending limits and rotate them after testing.
 

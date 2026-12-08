@@ -7,13 +7,14 @@ import type { Clarification, Draft } from '../../lib/types'
 import { useStore } from '../../lib/store'
 import { parseOffline } from '../../lib/parser'
 import { hasAI, parseWithAI, translateText } from '../../lib/ai'
+import { brainLabel } from '../../lib/brain'
 import { chime, useVoice } from '../../lib/speech'
 import { sendDrafts, undoSend } from '../../lib/actions'
 import { haptic } from '../../lib/native'
 import { play } from '../../lib/voice'
 import { useToast } from '../ui/kit'
 import { VoiceOverlay } from './VoiceOverlay'
-import { ReviewSheet } from './ReviewSheet'
+import { ReviewSheet, type Understood } from './ReviewSheet'
 
 export type Phase = 'idle' | 'listening' | 'thinking' | 'error'
 
@@ -41,6 +42,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const [drafts, setDrafts] = useState<Draft[]>([])
   const [clar, setClar] = useState<Clarification[]>([])
   const [review, setReview] = useState(false)
+  const [via, setVia] = useState<Understood | null>(null)
   const busy = useRef(false)
 
   const understand = useCallback(async (text: string) => {
@@ -50,18 +52,24 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     setSaid(clean)
     setPhase('thinking')
     const started = Date.now()
+    const t0 = performance.now()
     let result
+    let how: Understood
     if (hasAI()) {
       try {
         result = await parseWithAI(clean, helpers)
+        how = { by: 'ai', name: brainLabel(), ms: performance.now() - t0 }
       } catch (e) {
         console.warn(e)
-        toast('AI didn’t answer - understood it on the phone instead.')
+        const t1 = performance.now()
         result = parseOffline(clean, helpers)
+        how = { by: 'fallback', name: brainLabel(), ms: performance.now() - t1 }
       }
     } else {
       result = parseOffline(clean, helpers)
+      how = { by: 'phone', ms: performance.now() - t0 }
     }
+    setVia(how)
     // Free-text notes without a verified template get a translation pass.
     const filled = await Promise.all(result.drafts.map(async (d) => {
       if (d.native) return d
@@ -151,6 +159,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       <ReviewSheet
         open={review}
         said={said}
+        via={via}
         drafts={drafts}
         setDrafts={setDrafts}
         clarifications={clar}

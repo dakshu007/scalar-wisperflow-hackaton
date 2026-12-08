@@ -27,15 +27,15 @@ export const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursda
 export const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
-/** Spoken weekday words in English, Hinglish and Tanglish → weekday index. */
+/** Spoken weekday words in English, Hinglish, Tanglish and Kanglish → weekday index. */
 const WEEKDAY_WORDS: [RegExp, number][] = [
-  [/\b(sunday|sun|ravivar|itwar|nyayiru|gnayiru)\b|ஞாயிறு|रविवार/i, 0],
-  [/\b(monday|mon|somvar|thingal)\b|திங்கள்|सोमवार/i, 1],
-  [/\b(tuesday|tue|tues|mangalvar|sevvai)\b|செவ்வாய்|मंगलवार/i, 2],
-  [/\b(wednesday|wed|budhvar|budhan|pudhan)\b|புதன்|बुधवार/i, 3],
-  [/\b(thursday|thu|thurs|guruvar|viyazhan|vyazhan)\b|வியாழன்|गुरुवार/i, 4],
-  [/\b(friday|fri|shukravar|velli)\b|வெள்ளி|शुक्रवार/i, 5],
-  [/\b(saturday|sat|shanivar|sani)\b|சனி|शनिवार/i, 6],
+  [/\b(sunday|sun|ravivar|itwar|nyayiru|gnayiru|bhanuvaa?ra|ravivaa?ra)\b|ஞாயிறு|रविवार/i, 0],
+  [/\b(monday|mon|somvar|thingal|somavaa?ra)\b|திங்கள்|सोमवार/i, 1],
+  [/\b(tuesday|tue|tues|mangalvar|sevvai|mangalavaa?ra)\b|செவ்வாய்|मंगलवार/i, 2],
+  [/\b(wednesday|wed|budhvar|budhan|pudhan|budhavaa?ra)\b|புதன்|बुधवार/i, 3],
+  [/\b(thursday|thu|thurs|guruvar|viyazhan|vyazhan|guruvaa?ra)\b|வியாழன்|गुरुवार/i, 4],
+  [/\b(friday|fri|shukravar|velli|shukravaa?ra)\b|வெள்ளி|शुक्रवार/i, 5],
+  [/\b(saturday|sat|shanivar|sani|shanivaa?ra)\b|சனி|शनिवार/i, 6],
 ]
 
 const nextWeekday = (from: Date, wd: number) => {
@@ -82,6 +82,21 @@ export function findDates(text: string, base = today()): Found[] {
     covered.push([m.index, m.index + m[0].length])
   }
 
+  // "next week" → the coming Monday to Sunday; "this weekend" → the coming Saturday and Sunday.
+  const nextWeekRe = /\b(next week|agle haft[ae]|agle saptah|adutha vaaram|mundina vaara|vachche vaaram)\b/gi
+  while ((m = nextWeekRe.exec(lower))) {
+    const monday = addDays(base, (1 - base.getDay() + 7) % 7 || 7)
+    found.push({ index: m.index, dates: range(monday, addDays(monday, 6)), text: m[0] })
+    covered.push([m.index, m.index + m[0].length])
+  }
+  const weekendRe = /\b((this |is |indha |ee )?week ?end)\b/gi
+  while ((m = weekendRe.exec(lower))) {
+    const sat = base.getDay() === 0 ? addDays(base, -1) : nextWeekday(base, 6)
+    const days = [sat, addDays(sat, 1)].filter((d) => d >= base)
+    found.push({ index: m.index, dates: days.map(iso), text: m[0] })
+    covered.push([m.index, m.index + m[0].length])
+  }
+
   const isCovered = (i: number) => covered.some(([s, e]) => i >= s && i < e)
 
   // Single weekdays
@@ -94,9 +109,9 @@ export function findDates(text: string, base = today()): Found[] {
   }
 
   const rel: [RegExp, number][] = [
-    [/\b(today|tonight|aaj|aj|inniki|inniku|innaikku|indru|ippo)\b|இன்று|आज|আজ|ଆଜି|ఈరోజు/gi, 0],
-    [/\b(day after tomorrow|parso|parson|nalaniku|naalanniku|naala marunaal)\b|परसों/gi, 2],
-    [/\b(tomorrow|kal|naalaiku|nalaiku|naalai|nalai|naaliki|repu)\b|நாளை|कल|কাল|କାଲି|రేపు/gi, 1],
+    [/\b(today|tonight|aaj|aj|inniki|inniku|innaikku|indru|ippo|ivattu|ivathu|ivaththu)\b|இன்று|आज|আজ|ଆଜି|ఈరోజు|ಇಂದು|ಇವತ್ತು/gi, 0],
+    [/\b(day after tomorrow|parso|parson|nalaniku|naalanniku|naala marunaal|naadiddu|nadiddu|naadidu|ellundi)\b|परसों|ನಾಡಿದ್ದು/gi, 2],
+    [/\b(tomorrow|kal|naalaiku|nalaiku|naalai|nalai|naaliki|repu|naale|nale)\b|நாளை|कल|কাল|କାଲି|రేపు|ನಾಳೆ/gi, 1],
   ]
   for (const [re, n] of rel) {
     while ((m = re.exec(lower))) {
@@ -113,16 +128,26 @@ export function findDates(text: string, base = today()): Found[] {
 }
 
 const DUR_WORDS: Record<string, number> = {
-  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7,
+  a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7,
   ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5,
   oru: 1, onnu: 1, rendu: 2, moonu: 3, naalu: 4, anju: 5,
+  ondu: 1, eradu: 2, mooru: 3, naalku: 4, aidu: 5,
 }
+const DUR_NUM = '\\d+|one|two|three|four|five|six|seven|ek|do|teen|chaar|char|paanch|oru|onnu|rendu|moonu|naalu|anju|ondu|eradu|mooru|naalku|aidu'
+const DUR_DAYS = 'days?|din|naal|naatkal|dina|dinagalu|roju|rojulu'
+const DUR_WEEKS = 'weeks?|haft[ae]|vaaram|vaara'
+/** Every "N days" / "N weeks" phrase, so callers can strip them before looking for other numbers. */
+export const DURATION_RE = new RegExp(`\\b(${DUR_NUM}|a)\\s*(${DUR_DAYS}|${DUR_WEEKS})\\b`, 'gi')
 
-/** "two days", "2 din", "rendu naal" → 2 */
+/** "two days", "2 din", "rendu naal", "eradu dina" → 2; "one week" → 7 */
 export function findDuration(text: string): number | undefined {
-  const m = text.toLowerCase().match(/\b(\d+|one|two|three|four|five|six|seven|ek|do|teen|chaar|char|paanch|oru|onnu|rendu|moonu|naalu|anju)\s*(days?|din|naal|naatkal|naal)\b/)
-  if (!m) return undefined
-  return /^\d+$/.test(m[1]) ? Number(m[1]) : DUR_WORDS[m[1]]
+  const t = text.toLowerCase()
+  const d = t.match(new RegExp(`\\b(${DUR_NUM})\\s*(${DUR_DAYS})\\b`))
+  if (d) return /^\d+$/.test(d[1]) ? Number(d[1]) : DUR_WORDS[d[1]]
+  const w = t.match(new RegExp(`\\b(${DUR_NUM}|a)\\s*(${DUR_WEEKS})\\b`))
+  // "next week" is a date, not a length.
+  if (w && !/\bnext\s*$/.test(t.slice(0, w.index))) return 7 * (/^\d+$/.test(w[1]) ? Number(w[1]) : DUR_WORDS[w[1]])
+  return undefined
 }
 
 export function expandDuration(start: string, n: number) {

@@ -17,6 +17,7 @@ import { useShell } from '../shell/Shell'
 import { ArtHome, ArtPeople } from '../ui/Art'
 import { Orb } from '../ui/Orb'
 import { Avatar, PlayButton, useToast } from '../ui/kit'
+import { WhatsAppButton, WhatsAppNext, useWhatsApp } from '../ui/WhatsApp'
 import { HelperSheet } from './HelperSheet'
 
 export const EXAMPLES = [
@@ -77,6 +78,7 @@ function BatchBlock({ b, helpers, onOpen }: { b: Extract<Block, { kind: 'batch' 
   const langs = [...new Set(b.items.map((m) => LANGS[m.nativeLang].native))]
   const bill = b.items.every((m) => m.kind === 'bill')
   const heard = b.items.filter((m) => m.heard).length
+  const wa = useWhatsApp()
   return (
     <motion.div className="u-thread" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       {b.said && (
@@ -104,11 +106,17 @@ function BatchBlock({ b, helpers, onOpen }: { b: Extract<Block, { kind: 'batch' 
                   <span style={langStyle(m.nativeLang)}>{m.native}</span>
                 </div>
                 <PlayButton text={m.native} lang={m.nativeLang} size={36} soft />
+                <WhatsAppButton m={m} helper={h} wa={wa} />
               </div>
             )
           })}
         </div>
-        <p className="u-heard"><ICheck size={15} /> {heard === b.items.length ? 'Heard by everyone' : `Heard by ${heard} of ${b.items.length}`}</p>
+        <div className="u-delivery">
+          <p className={`u-heard${heard ? ' some' : ''}`}>
+            <ICheck size={15} /> {heard === b.items.length ? 'Heard by everyone' : heard ? `Heard by ${heard} of ${b.items.length}` : b.items.length === 1 ? 'Delivered to their phone' : `Delivered to ${b.items.length} phones`}
+          </p>
+          <WhatsAppNext items={b.items} helpers={helpers} wa={wa} />
+        </div>
       </div>
     </motion.div>
   )

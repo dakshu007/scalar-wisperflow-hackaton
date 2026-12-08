@@ -162,12 +162,12 @@ export default function HelperPhone() {
           </button>
         )}
         <Avatar helper={helper} size={46} />
-        <div style={{ flex: 1, minWidth: 0, lineHeight: 1.2 }}>
+        <div className="u-hp-who" style={{ flex: 1, minWidth: 0, lineHeight: 1.2 }}>
           <div style={{ fontSize: 18, fontWeight: 500, ...langStyle(helper.lang) }}>{ui.from}</div>
           <div className="u-muted" style={{ fontSize: 13 }}>{helper.name} · {ROLES[helper.role].label} · {LANGS[helper.lang].native}</div>
         </div>
         <button className="u-chip on" style={langStyle(helper.lang)} onClick={() => void play(billSentence(helper, helper.lang, bill.work, bill.advance, bill.total), helper.lang, { rate: 0.9 })}>
-          <IndianRupee size={15} /> {ui.hisaab}
+          <IndianRupee size={15} /> <span className="lbl">{ui.hisaab}</span>
         </button>
       </header>
 

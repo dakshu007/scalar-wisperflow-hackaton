@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CircleAlert } from 'lucide-react'
-import { IMic as Mic, IPencil as Pencil, ISend as Send, ITrash as Trash2 } from '../ui/Icons'
+import { IMic as Mic, IPencil as Pencil, IPhone, ISend as Send, ISpark, ITrash as Trash2 } from '../ui/Icons'
 import type { Action, Clarification, Draft, Helper } from '../../lib/types'
 import { LANGS, ROLES, composeMessage, langStyle } from '../../lib/i18n'
 import { describeDates } from '../../lib/dates'
@@ -18,6 +18,22 @@ import { play, stopPlayback } from '../../lib/voice'
 import { Avatar, PlayButton, Sheet } from '../ui/kit'
 
 type SetList<T> = (v: T[] | ((v: T[]) => T[])) => void
+
+/** Which brain understood the sentence, and how long it took. */
+export interface Understood { by: 'ai' | 'phone' | 'fallback'; name?: string; ms: number }
+
+const took = (ms: number) => (ms < 950 ? `${Math.max(1, Math.round(ms))} ms` : `${(ms / 1000).toFixed(1)} s`)
+
+function UnderstoodBy({ via }: { via: Understood }) {
+  return (
+    <p className={`u-via ${via.by}`}>
+      {via.by === 'ai' ? <ISpark size={14} /> : <IPhone size={14} />}
+      {via.by === 'ai' && <span>Understood by <b>{via.name || 'AI'}</b> in {took(via.ms)}</span>}
+      {via.by === 'phone' && <span>Understood <b>on this phone</b> in {took(via.ms)} · works offline</span>}
+      {via.by === 'fallback' && <span>{via.name || 'AI'} didn’t answer, so <b>this phone</b> understood it in {took(via.ms)}</span>}
+    </p>
+  )
+}
 
 function shortSummary(d: Draft, h: Helper) {
   const parts = d.actions.map((a: Action) => {
@@ -45,9 +61,10 @@ function Highlight({ text }: { text: string }) {
   return <>{parts.map((p, i) => (i % 2 ? <mark key={i} className="u-hl">{p}</mark> : <span key={i}>{p}</span>))}</>
 }
 
-export function ReviewSheet({ open, said, drafts, setDrafts, clarifications, setClarifications, onSend, onAgain, onClose }: {
+export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications, setClarifications, onSend, onAgain, onClose }: {
   open: boolean
   said: string
+  via?: Understood | null
   drafts: Draft[]
   setDrafts: SetList<Draft>
   clarifications: Clarification[]
@@ -143,9 +160,10 @@ export function ReviewSheet({ open, said, drafts, setDrafts, clarifications, set
   return (
     <Sheet open={open} onClose={onClose} label="Review messages" title="Review">
       {said && <p className="u-bubble me" style={{ marginBottom: 14 }}>{said}</p>}
-      <p className="u-eyebrow" style={{ margin: '0 4px 12px' }}>
+      <p className="u-eyebrow" style={{ margin: '0 4px 6px' }}>
         {drafts.length ? `${drafts.length} ${drafts.length === 1 ? 'message' : 'messages'} · ${languages} ${languages === 1 ? 'language' : 'languages'}` : 'Nothing to send yet'}
       </p>
+      {via && <UnderstoodBy via={via} />}
 
       <AnimatePresence initial={false}>
         {clarifications.map((c) => (

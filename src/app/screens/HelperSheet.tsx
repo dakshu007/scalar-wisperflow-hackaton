@@ -1,7 +1,7 @@
 /** One person: today, this month, recent notes, their phone, and edit. */
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { IMessage as MessageCircle, IPencil as Pencil, IPhone as Smartphone, ITrash as Trash2 } from '../ui/Icons'
+import { IPencil as Pencil, IPhone as Smartphone, ITrash as Trash2, IWhatsApp } from '../ui/Icons'
 import { setState, uid, useStore } from '../../lib/store'
 import type { Helper, Lang, PayRule, Role } from '../../lib/types'
 import { LANGS, ROLES, langStyle } from '../../lib/i18n'
@@ -10,6 +10,8 @@ import { today } from '../../lib/dates'
 import { haptic } from '../../lib/native'
 import { HELPER_COLORS } from '../../lib/seed'
 import { Avatar, PlayButton, Segmented, Sheet, useToast } from '../ui/kit'
+import { useWhatsApp } from '../ui/WhatsApp'
+import { prettyPhone, waNumber, waUrl } from '../../lib/whatsapp'
 
 function defaultPay(role: Role): PayRule {
   if (role === 'milkman') return { kind: 'perUnit', unitPrice: 30, defaultQty: 2, unit: 'packets' }
@@ -25,7 +27,8 @@ export function payLabel(p: PayRule) {
 }
 
 function HelperForm({ initial, onSave, onCancel }: { initial?: Helper; onSave: (h: Helper) => void; onCancel: () => void }) {
-  const [h, setH] = useState<Helper>(initial ?? { id: '', name: '', role: 'maid', lang: 'hi', pay: defaultPay('maid'), color: HELPER_COLORS[Math.floor(Math.random() * HELPER_COLORS.length)], upi: '' })
+  const [h, setH] = useState<Helper>(initial ?? { id: '', name: '', role: 'maid', lang: 'hi', pay: defaultPay('maid'), color: HELPER_COLORS[Math.floor(Math.random() * HELPER_COLORS.length)], upi: '', phone: '' })
+  const phoneOk = !h.phone?.trim() || Boolean(waNumber(h.phone))
   const num = (v: string) => Math.max(0, Number(v) || 0)
   const p = h.pay
   return (
@@ -34,7 +37,7 @@ function HelperForm({ initial, onSave, onCancel }: { initial?: Helper; onSave: (
         e.preventDefault()
         if (!h.name.trim()) return
         const id = initial?.id ?? (h.name.trim().toLowerCase().replace(/[^a-z]/g, '') || uid()) + (initial ? '' : `-${uid().slice(0, 3)}`)
-        onSave({ ...h, name: h.name.trim(), id })
+        onSave({ ...h, name: h.name.trim(), phone: h.phone?.trim() || undefined, id })
       }}
       style={{ display: 'grid', gap: 14 }}
     >
@@ -48,6 +51,12 @@ function HelperForm({ initial, onSave, onCancel }: { initial?: Helper; onSave: (
         <select value={h.lang} onChange={(e) => setH({ ...h, lang: e.target.value as Lang })}>
           {Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>{v.native} - {v.name}</option>)}
         </select>
+      </label>
+      <label className="u-field">WhatsApp number
+        <input type="tel" inputMode="tel" autoComplete="off" value={h.phone ?? ''} onChange={(e) => setH({ ...h, phone: e.target.value })} placeholder="98765 43210" aria-describedby="u-phone-hint" />
+        <small id="u-phone-hint" className={`u-hint${phoneOk ? '' : ' bad'}`}>
+          {phoneOk ? 'Optional. Notes reach their own phone on WhatsApp, with a tap-to-listen link.' : 'Type the 10-digit mobile number, or include the country code.'}
+        </small>
       </label>
       <div className="u-field">Pay
         <div style={{ marginTop: 6 }}>
@@ -89,6 +98,7 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
   const [editing, setEditing] = useState(false)
   const nav = useNavigate()
   const toast = useToast()
+  const wa = useWhatsApp()
   useEffect(() => setEditing(false), [helper?.id])
 
   const t = today()
@@ -132,6 +142,9 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
             <Avatar helper={live} size={88} ring={st?.tone === 'off' ? 'off' : 'ok'} />
             <h2 style={{ fontSize: 28, fontWeight: 500, margin: '12px 0 2px' }}>{live.name}</h2>
             <p className="u-muted" style={{ margin: 0 }}>{ROLES[live.role].label} · hears <span style={langStyle(live.lang)}>{LANGS[live.lang].native}</span></p>
+            <button className="u-phone-line" onClick={() => { haptic('tick'); setEditing(true) }}>
+              <IWhatsApp size={15} /> {waNumber(live.phone) ? prettyPhone(live.phone) : 'Add WhatsApp number'}
+            </button>
             {st && <span className={`u-pill ${st.tone}`} style={{ marginTop: 10 }}>{st.label}</span>}
           </div>
 
@@ -139,10 +152,16 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
             <button className="u-card" style={{ padding: '14px 6px', display: 'grid', placeItems: 'center', gap: 6, fontSize: 14 }} onClick={() => { haptic('light'); onClose(); nav(`/h/${live.id}`) }}>
               <Smartphone size={22} /> Their phone
             </button>
-            <a className="u-card" style={{ padding: '14px 6px', display: 'grid', placeItems: 'center', gap: 6, fontSize: 14, color: 'inherit', textDecoration: 'none' }}
-              href={`https://wa.me/?text=${encodeURIComponent(last ? `${last.native}\n\n${last.en}` : `Hello ${live.name}`)}`} target="_blank" rel="noreferrer" onClick={() => haptic('light')}>
-              <MessageCircle size={22} /> WhatsApp
-            </a>
+            {last ? (
+              <button className="u-card u-wa-card" style={{ padding: '14px 6px', display: 'grid', placeItems: 'center', gap: 6, fontSize: 14 }} onClick={() => void wa.send(last, live)}>
+                <IWhatsApp size={22} /> {last.wa ? 'Send again' : 'WhatsApp'}
+              </button>
+            ) : (
+              <a className="u-card u-wa-card" style={{ padding: '14px 6px', display: 'grid', placeItems: 'center', gap: 6, fontSize: 14, textDecoration: 'none' }}
+                href={waUrl(waNumber(live.phone), '')} target="_blank" rel="noreferrer" onClick={() => haptic('light')}>
+                <IWhatsApp size={22} /> WhatsApp
+              </a>
+            )}
             <button className="u-card" style={{ padding: '14px 6px', display: 'grid', placeItems: 'center', gap: 6, fontSize: 14 }} onClick={() => { haptic('tick'); setEditing(true) }}>
               <Pencil size={22} /> Edit
             </button>
@@ -165,7 +184,7 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
                     <PlayButton text={m.native} lang={m.nativeLang} audio={m.audio} size={36} soft={m.from === 'employer'} />
                     <span style={{ flex: 1, fontSize: 15 }}>
                       {m.from === 'helper' ? `${live.name}: ` : ''}{m.en}
-                      <small>{new Date(m.createdAt).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}{m.from === 'employer' && m.heard ? ' · heard' : ''}</small>
+                      <small>{new Date(m.createdAt).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}{m.from === 'employer' && m.heard ? ' · heard' : ''}{m.from === 'employer' && m.wa ? ' · on WhatsApp' : ''}</small>
                     </span>
                   </div>
                 ))}

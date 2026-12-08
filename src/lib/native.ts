@@ -14,6 +14,7 @@ export type HapticKind = 'tick' | 'light' | 'medium' | 'heavy' | 'success'
 interface UnisayNativePlugin {
   haptic(options: { kind: HapticKind }): Promise<void>
   setChrome(options: { color: string; dark: boolean }): Promise<void>
+  shareWhatsApp(options: { phone: string; text: string; audio?: string; name?: string }): Promise<{ audio: boolean }>
 }
 const Native = registerPlugin<UnisayNativePlugin>('UnisayNative')
 
@@ -32,6 +33,16 @@ export function setSystemBars(color: string, dark: boolean) {
   if (isAndroid) void Native.setChrome({ color, dark }).catch(() => {})
   const meta = document.querySelector('meta[name="theme-color"]')
   meta?.setAttribute('content', color)
+}
+
+/**
+ * Android only: open WhatsApp straight on a person's chat with the note ready,
+ * and with the voice note attached as an audio file when one is given (base64 MP3).
+ * Rejects when WhatsApp isn't installed, so the caller can fall back to a web link.
+ */
+export function whatsAppNative(options: { phone: string; text: string; audio?: string; name?: string }) {
+  if (!isAndroid) return Promise.reject(new Error('not android'))
+  return Native.shareWhatsApp(options)
 }
 
 let notifyId = 1000

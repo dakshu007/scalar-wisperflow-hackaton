@@ -22,13 +22,14 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 | Android APK (rebuilt on every push) | https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk |
 | Demo video | https://youtu.be/7w3tCbQ9ejs (also `public/demo/Unisay-Demo.mp4`) |
 | Pitch deck | `public/Unisay-Pitch-Deck.pdf` (source `deck/deck.html`, render `node scripts/deck.cjs`) |
-| Finale demo kit | `docs/finale/Unisay-Finale-Demo-Kit.pdf` (source `docs/finale/kit.html`) |
+| Finale demo kit | `docs/finale/Unisay-Finale-Demo-Kit.pdf` (source `docs/finale/kit.html`, rendered with Playwright `page.pdf`, A4) |
+| Listen page (opened from WhatsApp) | https://dakshu007.github.io/scalar-wisperflow-hackaton/n/#... |
 
 ## Rules (keep these)
 
 1. **Never use em dashes or en dashes** in anything user-facing: UI text, README, deck, kit, commit messages, chat replies. Use a plain hyphen `-`. The owner asked for this explicitly. (The only allowed one is inside the date-range regex in `src/lib/dates.ts`, which parses user input.)
 2. **Never print, log, commit or paste API keys.** Keys live only in GitHub secrets (below). The website and Docker builds must stay keyless: the hackathon rule is "app starts without any secret keys".
-3. **Don't break the demo.** After any change to parsing, run `npm run test:parser` (must stay 12/12) and rehearse the stage flow (see "Verify the demo").
+3. **Don't break the demo.** After any change to parsing, run `npm run test:parser` (must stay 29/29) and rehearse the stage flow (see "Verify the demo").
 4. Push only to `claude/trusting-franklin-odomdo`. Every push triggers the APK build and the Pages deploy. Keep everything public and working at least until the finale results.
 5. Don't commit changes to `tsconfig.tsbuildinfo` (it is rewritten by `tsc`); `git checkout -- tsconfig.tsbuildinfo` before committing.
 6. Don't create pull requests unless asked.
@@ -56,25 +57,29 @@ docker compose up --build   # keyless app on http://localhost:8080
 ## Where things are
 
 ```
-src/main.tsx                 routes: /, /app (Home, /app/people, /app/ledger), /h/:id (helper phone), /stage
+src/main.tsx                 routes: /, /app (Home, /app/people, /app/ledger), /h/:id (helper phone), /stage, /n (listen page)
 src/pages/Landing.tsx        landing page (+ landing.css)
-src/pages/Stage.tsx          live projector stage (+ stage.css): employer phone + 3 helper phones in iframes, QR to APK, two-tap reset
+src/pages/Stage.tsx          live projector stage (+ stage.css): employer phone + 3 helper phones in iframes, QR to APK, two-tap reset,
+                             live line under the title (sent / heard / on WhatsApp / replies) and a glow when a note lands
+src/pages/Listen.tsx         tap-to-listen page a helper opens from WhatsApp; the note is decoded from the link's #
 src/app/shell/               Shell (top bar, page transitions, back rules), TabBar (glass, hold-and-slide), Drawer
 src/app/flow/                Flow (understand -> review -> send), VoiceOverlay (talk panel), ReviewSheet
 src/app/screens/             Home (chat, insights, composer, examples), People, Ledger, HelperPhone, HelperSheet
 src/app/sheets/              SettingsSheet, ConnectAI (key status + paste field), ShoppingSheet, PhonesSheet
 src/app/onboarding/          Welcome tour (handwritten "Super!"), Tips
-src/app/ui/                  Art (line illustrations), Orb, Icons, kit (toasts, play)
+src/app/ui/                  Art (line illustrations), Orb, Icons, kit (toasts, play), WhatsApp (per-note button + batch stepper)
 src/app/app.css              design tokens (light + dark), all app styles
-src/lib/parser.ts            OFFLINE parser: who gets what (mentions, segments, actions)
-src/lib/dates.ts             dates in English/Tanglish/Hinglish (kal, naalaiku, parso, weekday ranges)
+src/lib/parser.ts            OFFLINE parser: who gets what (mentions, segments, actions); English, Tanglish, Hinglish, Kanglish
+src/lib/dates.ts             dates (kal, naalaiku, naale, parso, weekday ranges, next week, weekend, N days / weeks)
+src/lib/numbers.ts           spoken amounts (dhai sau, paanch hazaar, ainooru, fifteen hundred, 5k)
+src/lib/whatsapp.ts          WhatsApp delivery: number clean-up, listen link (note inside the #), wa.me link, native share
 src/lib/i18n.ts              verified message templates in 6 languages, LANGS, ROLES
 src/lib/ai.ts                AI parse + translate (falls back to offline parser / free translation)
 src/lib/brain.ts             AI connections: Claude/Gemini/OpenAI detected from key prefix, ElevenLabs voice, timeouts
 src/lib/voice.ts, speech.ts  playback (ElevenLabs or device TTS) and speech recognition
 src/lib/ledger.ts, insights.ts  monthly bill, "Summarise insights"
 src/lib/store.ts, seed.ts    state, sample household (demoState), loadDemo/resetState
-scripts/test-parser.mjs      parser regression test (esbuild bundle, 12 cases)
+scripts/test-parser.mjs      parser regression test (esbuild bundle, 29 cases, clock fixed to the finale day; demo line on all 7 weekdays)
 scripts/check-submission.py  end-to-end check used by the Pages workflow against the Docker build
 .github/workflows/android.yml   signed APK -> artifact + release `unisay-latest`
 .github/workflows/pages.yml     Pages build + Docker check + deploy
@@ -85,7 +90,9 @@ scripts/check-submission.py  end-to-end check used by the Pages workflow against
 - The app works fully offline for everyday sentences (parser + verified templates + device voice).
 - With keys: Claude for understanding/translation, ElevenLabs (Jessica voice, `eleven_multilingual_v2`, `eleven_v3` for bn/or/te) for natural voices.
 - **Android build only** bakes keys from GitHub secrets: `UNISAY_BRAIN_KEY`, `UNISAY_VOICE_KEY`, optional `UNISAY_BRAIN_MODEL` -> `VITE_BRAIN_KEY` / `VITE_VOICE_KEY` / `VITE_BRAIN_MODEL`. Loaded on first launch, marked "built into this app" in Settings. The app never asks for keys on entry.
-- Model in the app: `DEFAULT_MODEL.claude = 'claude-sonnet-5-5'` in `src/lib/brain.ts`. Keep the in-app model fast: parsing must finish well inside the 15 s timeout. **Don't switch the in-app brain to Claude Fable 5.2** (`claude-fable-5-2`): thinking is always on, turns are long and it costs 4x Sonnet, which is right for coding sessions, wrong for live JSON parsing on stage.
+- Model in the app: `DEFAULT_MODEL.claude = 'claude-opus-5-5'` in `src/lib/brain.ts` (the owner asked for the best model, up to Opus 5.5, on 8 Dec; cost is not a concern). Settings has a picker: Opus 5.5 / Sonnet 5.5 / Haiku 5.5, as a safety valve if the network is slow. `CONFIG_VERSION` moves saved connections to a new default once. **Don't switch the in-app brain to Claude Fable 5.2** (`claude-fable-5-2`): turns are long, wrong for live JSON parsing on stage.
+- Speed: Claude calls send `output_config: { effort: "low" }`, and Opus 5.5 also sends `speed: "fast"` (fast mode). If the API refuses a setting (400 / 429 / 529), `callClaude` retries with the next plainer one and remembers it for the session. The prompt tells Claude to leave `en` / `native` empty for clean structured actions; the app then writes them from the verified templates (`templatable` in `src/lib/ai.ts`), which halves the output and keeps the card equal to what is recorded.
+- **This AI path was tested only against a fake API in this session (no key in the cloud session).** It must be tried once with the real key on the phone or laptop. If the review sheet says "Claude didn't answer", pick Sonnet in Settings and tell the next session.
 - Timeouts (so the offline path takes over fast on bad Wi-Fi): brain 15 s, translation 10 s, ElevenLabs 10 s, free translation 7 s, key test 30 s.
 - The website has no keys. For the finale, keys are pasted once into Settings on the demo laptop's browser (stays in that browser's localStorage only).
 - After the finale: remove keys from the laptop, revoke both keys, delete the `UNISAY_*` secrets.
@@ -97,6 +104,7 @@ scripts/check-submission.py  end-to-end check used by the Pages workflow against
   `Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave. Raju, school uniform mattum iron pannunga.`
   Result: Ramesh (Hindi) no milk Fri-Sun, Manoj (Telugu) no paper Fri-Sun, Sunita (Bengali) paid leave Fri+Sat, Raju (Odia) iron only the school uniform.
 - Flow: Talk -> review 4 cards -> Send to 4 -> play Sunita's note -> Sunita "Demo replies" (gas + ₹500 advance) -> on employer side tap "Approve ₹500 advance" -> Ledger tab shows the bill.
+- Then on the Android phone: tap the green WhatsApp button on a note for a person with a real number saved (a second phone), press send in WhatsApp, and the note lands on the second phone.
 - Backup if the mic fails: `+` -> Examples -> Tanglish.
 
 ### Verify the demo
@@ -105,6 +113,8 @@ scripts/check-submission.py  end-to-end check used by the Pages workflow against
 npm run test:parser
 npx vite build && npx vite preview --port 4173
 ```
+`python3 scripts/check-submission.py http://localhost:4173/app <chrome path>` is the same check CI runs before the Pages deploy (it must pass or the site does not deploy).
+
 Then drive `http://localhost:4173/stage` with Playwright (Chromium is preinstalled in cloud sessions): set `localStorage['unisay:prefs'] = {"onboarded":true,"tipsSeen":true}`, reset, type the demo line into the employer iframe's "Tell your home" box, Send, use Sunita's "Demo replies", approve the advance, open Ledger. Screenshot at 1920x1080 and 1366x768.
 
 ## Done so far (high level)
@@ -113,18 +123,25 @@ Then drive `http://localhost:4173/stage` with Playwright (Chromium is preinstall
 - Offline parser for Tanglish/Hinglish; reads instructions forward from each name so speech without punctuation works.
 - Landing page, README with banner/GIF/screens, pitch deck PDF, demo video, Docker one-command run, submission check in CI.
 - Live stage for the finale, QR to APK, faster AI fallbacks, demo kit.
+- 8 Dec: WhatsApp delivery (number per person, per-note button, batch stepper, listen page `/n`, Android voice-file share in `UnisayNative.shareWhatsApp`), "Understood by ..." line on the review sheet, Opus 5.5 with low effort and fast mode, Kanglish and more dates / amounts in the parser, stage live line and landing glow, "Delivered to N phones" instead of "Heard by 0 of N".
 
-## Next priority (agreed on 8 Dec)
+## WhatsApp delivery (built on 8 Dec)
 
-**Build real WhatsApp delivery first** (item 3 below). The biggest question judges will ask is "How does the note actually reach the helper's phone?" Today the helper screen is a simulation on the same device. Goal: after Send, each helper's note (text in their language, plus the voice note where possible) can be shared to WhatsApp in one tap, using the helper's phone number from People. Keep the demo flow on `/stage` unchanged and working.
+- Judges ask "How does the note actually reach the helper's phone?" Answer: one tap per helper opens WhatsApp on that person's chat with the note ready; the user presses send. No backend, no keys. Fully automatic sending needs the WhatsApp Business API and is the honest "next step".
+- Web and stage: `wa.me/<number>?text=<note + listen link>` opens in a new tab. No number saved: WhatsApp asks to pick the contact. The sample household has no numbers, so the stage demo never depends on WhatsApp.
+- Android: `UnisayNative.shareWhatsApp` opens WhatsApp directly. With an ElevenLabs voice and the Settings switch "Send the voice itself" on (pref `waAudio`), it attaches the MP3 with an `ACTION_SEND` intent and the `jid` extra. **This native path could not be run in the cloud session. The owner tests it on the phone.** If WhatsApp ignores the chat or the file, turn the switch off (text + link then goes through `wa.me`).
+- The listen link always points at the public Pages site when made from the app or from localhost.
 
-The owner will separately show the app to 3 real people in Bengaluru and collect quotes for the pitch.
+## Next (after the owner tests the APK)
+
+1. Fix whatever the owner reports from the phone test: WhatsApp voice file, Opus speed with the real key.
+2. The owner will show the app to 3 real people in Bengaluru and collect quotes for the pitch.
 
 ## Ideas to make it stronger before 13 Dec (pick carefully, demo stability first)
 
-1. **Faster AI on stage**: send `output_config: { effort: "low" }` on the parse/translate calls in `src/lib/brain.ts` (Sonnet 5.5 thinks by default; low effort cuts latency). Test with a real key; keep the 15 s fallback.
-2. **Show "understood offline" vs "understood by Claude"** subtly on the review sheet, so judges see both brains.
-3. **WhatsApp delivery** for helpers: share each voice note/bill to WhatsApp (text share exists in Ledger; extend to per-note audio where possible).
-4. **More parser coverage** with tests first in `scripts/test-parser.mjs`: Kannada-English mixes (Bengaluru judges), "day after tomorrow", amounts like "dhai sau", "next week".
-5. **Stage polish**: a big "Heard by N of 4" counter or a subtle pulse on a helper phone when a note lands.
-6. Keep `README.md`, the deck and the kit consistent with any change. No em dashes.
+Items 1 to 5 of the old list are done (see "Done so far"). Still open:
+
+1. **Streaming the Claude answer** so cards appear one by one (only if the real-key test shows Opus is slow).
+2. **Kannada as a helper language** (templates in `src/lib/i18n.ts`, a font, a voice). Today Kannada-English is understood as input only.
+3. **Replies over WhatsApp**: the listen page could offer a "reply" button that opens WhatsApp back to the employer (needs the employer's number in Settings).
+4. Keep `README.md`, the deck and the kit consistent with any change. No em dashes.

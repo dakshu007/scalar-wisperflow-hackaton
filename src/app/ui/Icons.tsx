@@ -96,3 +96,11 @@ export const IPaper = (p: P) => <Base {...p}><path d="M5.2 5.6h11.2v12.2c0 1 .8 
 export const IIron = (p: P) => <Base {...p}><path d="M3.8 16.9c.2-4 3.1-6.7 7-6.7h5.6c1.6 0 2.8-.9 3.4-2.3" /><path d="M3.8 16.9h16.4v-3.6c0-1.7-1.3-3.1-3.1-3.1" /><path d="M8.2 13.6h.1M11.4 13.6h.1" /></Base>
 export const ICar = (p: P) => <Base {...p}><path d="M4.4 15.6v-3.2l1.8-4.4c.3-.7.9-1.1 1.6-1.1h8.4c.7 0 1.3.4 1.6 1.1l1.8 4.4v3.2" /><path d="M3.6 15.6h16.8v2c0 .5-.4.9-.9.9H4.5c-.5 0-.9-.4-.9-.9v-2z" /><path d="M7.6 15.6v.1M16.4 15.6v.1M5.6 12h12.8" /></Base>
 export const IUser = (p: P) => <Base {...p}><path d="M12 4.6c2.1 0 3.6 1.6 3.6 3.6s-1.5 3.7-3.6 3.7-3.6-1.7-3.6-3.7 1.5-3.6 3.6-3.6z" /><path d="M5.4 19.6c.5-3.6 3.3-5.9 6.6-5.9s6.1 2.3 6.6 5.9" /></Base>
+
+/** WhatsApp: a chat bubble with a handset, in the same hand as the rest of the set. */
+export const IWhatsApp = (p: P) => (
+  <Base {...p}>
+    <path d="M12 3.7a8.3 8.3 0 0 0-7.1 12.6L3.8 20.3l4.1-1.1A8.3 8.3 0 1 0 12 3.7z" />
+    <path d="M9.4 8.5c-.6 1.5.2 3.4 1.7 4.8s3.3 2 4.6 1.3c.3-.5.4-1 .3-1.5l-1.7-.8-.8.8c-.9-.4-1.7-1.2-2.1-2.1l.8-.8-.8-1.8c-.7-.2-1.4-.1-2 .1z" />
+  </Base>
+)

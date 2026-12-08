@@ -12,6 +12,7 @@ import Ledger from './app/screens/Ledger'
 import HelperPhone from './app/screens/HelperPhone'
 import Landing from './pages/Landing'
 import Stage from './pages/Stage'
+import Listen from './pages/Listen'
 
 const app = (node: JSX.Element, welcome = false) => <AppRoot welcome={welcome}><Toasts>{node}</Toasts></AppRoot>
 
@@ -32,6 +33,8 @@ createRoot(document.getElementById('root')!).render(
         </Route>
         <Route path="/h/:id" element={app(<HelperPhone />)} />
         <Route path="/stage" element={<Stage />} />
+        {/* Tap-to-listen page a helper opens from WhatsApp; the note is in the link's #. */}
+        <Route path="/n" element={app(<Listen />)} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

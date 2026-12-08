@@ -1,8 +1,9 @@
 // Regression test for the offline parser (src/lib/parser.ts).
 // Run: npm run test:parser
 // Each case lists, per helper, words that must appear in their English card,
-// and helpers that must NOT get a card. Dates are relative to today, so cases
-// check meaning (who gets what), not exact day names.
+// and helpers that must NOT get a card. The clock is fixed to the finale day
+// (Sunday 13 Dec 2026) so results are the same whenever the test runs; a case
+// can set its own day with `on`. The demo line is also checked on all 7 weekdays.
 import { build } from 'esbuild'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
@@ -38,7 +39,38 @@ const CASES = [
   { say: 'Sunita, make 6 extra rotis tomorrow', expect: { sunita: ['6 extra rotis'] } },
   { say: 'Ramessh tomorrow no milk.', expect: { ramesh: ['no milk'] }, clarify: ['Did you mean Ramesh?'] },
   { say: 'Lakshmi ku advance kudukanum.', expect: {}, clarify: ['How much advance for Lakshmi?'] },
+  // Kannada-English mix (Bengaluru): naale = tomorrow, haalu = milk, beda = not needed, raje = leave.
+  { say: 'Naale haalu beda, paper beda. Sunita ge eradu dina raje.', expect: { ramesh: ['no milk', 'tomorrow'], manoj: ['no newspaper', 'tomorrow'], sunita: ['paid leave'] } },
+  { say: 'Naale haalu beda paper beda Sunitage eradu dina raje', expect: { ramesh: ['no milk'], manoj: ['no newspaper'], sunita: ['paid leave'] } },
+  { say: 'Raju, school uniform mathra iron maadi', expect: { raju: ['iron only', 'school uniform'] } },
+  { say: 'Ramesh ge naale ondu packet jaasti haalu kodi', expect: { ramesh: ['1 extra milk', 'tomorrow'] } },
+  // Dates: day after tomorrow, next week, weekend.
+  { say: 'Day after tomorrow no milk and Sunita didi ko dhai sau advance de do', expect: { ramesh: ['no milk'], sunita: ['₹250 advance'] }, notLike: { ramesh: ['tomorrow'] } },
+  { on: '2026-12-09', say: 'Next week naanga ooru la irukka maatom, paal vendam', expect: { ramesh: ['no milk', 'from Monday to Sunday'] } },
+  { on: '2026-12-09', say: 'This weekend no paper', expect: { manoj: ['no newspaper', 'Saturday and Sunday'] } },
+  // Spoken amounts.
+  { say: 'Sunita ko paanch hazaar advance de do', expect: { sunita: ['₹5000 advance'] } },
+  { say: 'Give Lakshmi fifteen hundred advance', expect: { lakshmi: ['₹1500 advance'] } },
+  { say: 'Lakshmi ku ainooru advance kudunga', expect: { lakshmi: ['₹500 advance'] } },
 ]
+
+// The demo line must give the same four cards on every day of finale week.
+const DEMO = CASES[1].say
+for (let d = 7; d <= 13; d++) {
+  CASES.push({ on: `2026-12-${String(d).padStart(2, '0')}`, say: DEMO, expect: { ramesh: ['no milk', 'Sunday'], manoj: ['no newspaper', 'Sunday'], sunita: ['paid leave'], raju: ['iron only', 'school uniform'] }, notLike: { raju: ['leave'] } })
+}
+
+// A fixed clock: "today" is the finale day unless a case says otherwise.
+const RealDate = Date
+let NOW = new RealDate(2026, 11, 13, 10, 0, 0).getTime()
+globalThis.Date = class extends RealDate {
+  constructor(...a) { a.length ? super(...a) : super(NOW) }
+  static now() { return NOW }
+}
+const setDay = (isoDay) => {
+  const [y, m, d] = (isoDay ?? '2026-12-13').split('-').map(Number)
+  NOW = new RealDate(y, m - 1, d, 10, 0, 0).getTime()
+}
 
 const dir = mkdtempSync(resolve(tmpdir(), 'unisay-parser-'))
 const entry = resolve(dir, 'entry.ts')
@@ -58,6 +90,7 @@ try {
   const helpers = demoState().helpers
   let failed = 0
   for (const c of CASES) {
+    setDay(c.on)
     const r = parseOffline(c.say, helpers)
     const cards = Object.fromEntries(r.drafts.map((d) => [d.helperId, d.en]))
     const problems = []
@@ -70,8 +103,8 @@ try {
     for (const q of c.clarify ?? []) if (!r.clarifications.some((x) => x.text.includes(q))) problems.push(`missing question "${q}"`)
     if (problems.length) {
       failed++
-      console.log(`FAIL  ${c.say}\n      ${problems.join('\n      ')}`)
-    } else console.log(`ok    ${c.say}`)
+      console.log(`FAIL  ${c.on ? `[${c.on}] ` : ''}${c.say}\n      ${problems.join('\n      ')}`)
+    } else console.log(`ok    ${c.on ? `[${c.on}] ` : ''}${c.say}`)
   }
   console.log(`\n${CASES.length - failed}/${CASES.length} passed`)
   process.exitCode = failed ? 1 : 0

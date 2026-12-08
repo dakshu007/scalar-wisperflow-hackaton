@@ -10,6 +10,9 @@
 
 :root,
 [data-theme="light"] {
+  --wa: #1fa855;
+  --wa-soft: #dcf5e6;
+  --wa-text: #0e6b39;
   --bg: #f4f3ef;
   --bg-fade: rgba(244, 243, 239, 0);
   --surface: #ffffff;
@@ -44,6 +47,9 @@
 }
 
 [data-theme="dark"] {
+  --wa: #3ddc84;
+  --wa-soft: #14301f;
+  --wa-text: #7be8ab;
   --bg: #111110;
   --bg-fade: rgba(17, 17, 16, 0);
   --surface: #1d1d1b;
@@ -464,6 +470,9 @@ html, body { background: var(--bg); }
 
 .u-hp { min-height: 100dvh; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; }
 .u-hp-head { display: flex; align-items: center; gap: 12px; padding: var(--top) 16px 14px; position: sticky; top: 0; z-index: 5; background: linear-gradient(var(--bg) 75%, var(--bg-fade)); }
+.u-hp-who > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Very narrow screens (the small phones on the live stage): the bill button keeps only its rupee sign. */
+@media (max-width: 340px) { .u-hp-head .u-chip .lbl { display: none; } .u-hp-head .u-chip { padding: 0 12px; } }
 .u-hp-list { flex: 1; padding: 6px 16px 230px; display: flex; flex-direction: column; gap: 12px; }
 .u-note { position: relative; border-radius: 28px; padding: 16px; background: var(--surface); border: 1px solid var(--line); }
 .u-note.bill { background: var(--gold-soft); }
@@ -635,7 +644,50 @@ html, body { background: var(--bg); }
 .u-bubble.ai { max-width: 100%; display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 8px 24px 24px 24px; padding: 14px; }
 .u-bubble.ai > p { margin: 2px 4px 0; }
 .u-bubble.ai .u-recipient { background: var(--bg); border-color: transparent; }
-.u-heard { display: flex; align-items: center; gap: 6px; margin: 10px 4px 0; font-size: 13.5px; color: var(--accent-text); }
+.u-delivery { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 10px; margin: 10px 4px 0; }
+.u-heard { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13.5px; color: var(--muted); }
+.u-heard.some { color: var(--accent-text); }
+
+/* WhatsApp delivery */
+.u-wa { position: relative; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--wa-soft); color: var(--wa-text); transition: transform 0.15s, background-color 0.2s; }
+.u-wa:active { transform: scale(0.9); }
+.u-wa.busy { animation: u-wa-wait 0.9s ease-in-out infinite; }
+.u-wa.done { background: var(--wa); color: #fff; }
+[data-theme="dark"] .u-wa.done { color: #06210f; }
+.u-wa .tick { position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--wa-text); box-shadow: 0 0 0 1.5px var(--wa); }
+@keyframes u-wa-wait { 50% { opacity: 0.45; transform: scale(0.92); } }
+.u-wa-next { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 18px; background: var(--wa); color: #fff; font-size: 14px; font-weight: 500; transition: transform 0.15s, opacity 0.2s; }
+[data-theme="dark"] .u-wa-next { color: #06210f; }
+.u-wa-next:active { transform: scale(0.96); }
+.u-wa-next:disabled { opacity: 0.6; }
+.u-wa-next.all, [data-theme="dark"] .u-wa-next.all { background: var(--wa-soft); color: var(--wa-text); }
+.u-wa-card { color: var(--wa-text); }
+.u-phone-line { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 12px; border-radius: 14px; background: var(--wa-soft); color: var(--wa-text); font-size: 13.5px; font-weight: 500; }
+.u-hint { display: block; margin: 6px 4px 0; font-size: 12.5px; color: var(--muted); }
+.u-hint.bad { color: var(--warm-ink); }
+
+/* Which brain understood the sentence */
+.u-via { display: flex; align-items: center; gap: 6px; margin: 0 4px 12px; font-size: 13px; color: var(--muted); }
+.u-via b { font-weight: 600; color: var(--text-2); }
+.u-via.ai { color: var(--accent-text); }
+.u-via.ai b { color: var(--accent-text); }
+.u-via svg { flex-shrink: 0; }
+
+/* Tap-to-listen page (opened from WhatsApp on the helper's own phone) */
+.u-listen { min-height: 100dvh; max-width: 520px; margin: 0 auto; padding: calc(var(--top, 18px) + 6px) 22px 36px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.u-listen h1 { font-size: 26px; font-weight: 500; margin: 60px 0 8px; }
+.u-listen-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 500; color: var(--text-2); }
+.u-listen-from { margin: 26px 0 0; font-size: 22px; font-weight: 500; }
+.u-listen-play { position: relative; margin-top: 30px; width: 168px; height: 168px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); box-shadow: 0 22px 50px -14px var(--accent); transition: transform 0.15s; }
+.u-listen-play:active { transform: scale(0.94); }
+.u-listen-play .ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; }
+.u-listen-play.invite .ring, .u-listen-play.playing .ring { animation: u-ring 1.8s ease-out infinite; }
+.u-listen-cta { margin: 18px 0 0; font-size: 20px; color: var(--accent-text); font-weight: 500; }
+.u-listen-card { width: 100%; margin-top: 28px; padding: 20px 18px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); text-align: left; }
+.u-listen-card .u-wave { width: 100%; }
+.u-listen-card .amount { font-size: 44px; font-weight: 500; letter-spacing: -0.02em; }
+.u-listen-card p { margin: 14px 2px 0; font-size: 22px; line-height: 1.5; }
+.u-listen-foot { margin: auto 0 0; padding-top: 30px; font-size: 13px; color: var(--muted); }
 .u-bubble.helper { display: block; max-width: 100%; background: var(--surface); border: 1px solid var(--line); border-left: 5px solid; border-radius: 8px 24px 24px 24px; padding: 14px 16px; }
 .u-bubble.helper .en { margin: 0 0 10px; font-size: 18px; line-height: 1.4; }
 .u-bubble.helper .orig { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-2); }

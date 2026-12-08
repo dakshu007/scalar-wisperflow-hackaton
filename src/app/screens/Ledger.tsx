@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import QRCode from 'qrcode'
-import { IMessage as MessageCircle, IMic as Mic, ISend as Send, ITrash as Trash2, ISpeaker as Volume2, IWallet as Wallet } from '../ui/Icons'
+import { IMic as Mic, ISend as Send, ITrash as Trash2, ISpeaker as Volume2, IWallet as Wallet, IWhatsApp } from '../ui/Icons'
 import { setState, useStore } from '../../lib/store'
 import type { Helper, LedgerEntry } from '../../lib/types'
 import { MONTHS, WEEKDAYS_SHORT, fromIso, today } from '../../lib/dates'
@@ -10,6 +10,7 @@ import { LANGS, billSentence, langStyle } from '../../lib/i18n'
 import { computeBill, upiLink, type DayCell } from '../../lib/ledger'
 import { sendBill } from '../../lib/actions'
 import { haptic } from '../../lib/native'
+import { waHref } from '../../lib/whatsapp'
 import { ArtLedger } from '../ui/Art'
 import { Avatar, usePlayer, useToast } from '../ui/kit'
 
@@ -64,7 +65,6 @@ export default function Ledger() {
 
   const first = fromIso(bill.cells[0].date).getDay()
   const voiceBill = billSentence(h, h.lang, bill.work, bill.advance, bill.total)
-  const englishBill = billSentence(h, 'en', bill.work, bill.advance, bill.total)
 
   return (
     <main className="u-screen">
@@ -120,7 +120,7 @@ export default function Ledger() {
         <div style={{ minWidth: 0, display: 'grid', gap: 8 }}>
           <div><b style={{ fontWeight: 500 }}>UPI</b><div className="u-muted" style={{ fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis' }}>{h.upi || 'Add a UPI ID in People'}</div></div>
           <a className="u-chip on" href={upiLink(h, bill.total)} onClick={() => haptic('light')}><Wallet size={15} /> Pay ₹{bill.total.toLocaleString('en-IN')}</a>
-          <a className="u-chip" target="_blank" rel="noreferrer" onClick={() => haptic('light')} href={`https://wa.me/?text=${encodeURIComponent(`${voiceBill}\n\n${englishBill}`)}`}><MessageCircle size={15} /> WhatsApp</a>
+          <a className="u-chip" target="_blank" rel="noreferrer" onClick={() => haptic('light')} href={waHref({ native: voiceBill, nativeLang: h.lang, kind: 'bill' }, h)}><IWhatsApp size={15} /> WhatsApp</a>
         </div>
       </div>
 

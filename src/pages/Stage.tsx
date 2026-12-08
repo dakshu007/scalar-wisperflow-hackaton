@@ -15,9 +15,21 @@ const BASE = import.meta.env.BASE_URL
 const STAGE_W = 1520
 const STAGE_H = 860
 
-function Phone({ src, w, h, label, sub, main }: { src: string; w: number; h: number; label: string; sub: string; main?: boolean }) {
+function Phone({ src, w, h, label, sub, main, landed }: { src: string; w: number; h: number; label: string; sub: string; main?: boolean; landed?: string }) {
+  // A soft glow when a new note lands on this phone.
+  const [glow, setGlow] = useState(false)
+  const seen = useRef(landed)
+  useEffect(() => {
+    if (landed === seen.current) return
+    seen.current = landed
+    if (!landed) return
+    setGlow(true)
+    const t = window.setTimeout(() => setGlow(false), 2600)
+    return () => window.clearTimeout(t)
+  }, [landed])
   return (
-    <figure className={`st-phone${main ? ' main' : ''}`}>
+    <figure className={`st-phone${main ? ' main' : ''}${glow ? ' landed' : ''}`}>
+      {glow && <span className="st-new">New note</span>}
       <div className="st-frame" style={{ width: w + 20 }}>
         <div className="st-screen" style={{ width: w, height: h }}>
           <iframe title={label} src={src} allow="microphone; autoplay" />
@@ -44,6 +56,7 @@ function useFitScale() {
 
 export default function Stage() {
   const helpers = useStore((s) => s.helpers)
+  const messages = useStore((s) => s.messages)
   const scale = useFitScale()
   const [qr, setQr] = useState('')
   const [armed, setArmed] = useState(false)
@@ -66,6 +79,20 @@ export default function Stage() {
     loadDemo()
   }
 
+  // The latest thing said on stage: how many people it reached, in how many languages, and who has heard it.
+  const sent = messages.filter((m) => m.from === 'employer' && m.batchId && !m.id.startsWith('seed-'))
+  const lastBatch = sent.length ? sent.filter((m) => m.batchId === sent[sent.length - 1].batchId) : []
+  const live = lastBatch.length
+    ? {
+        people: lastBatch.length,
+        langs: new Set(lastBatch.map((m) => m.nativeLang)).size,
+        heard: lastBatch.filter((m) => m.heard).length,
+        wa: lastBatch.filter((m) => m.wa).length,
+        replies: messages.filter((m) => m.from === 'helper' && m.createdAt > lastBatch[0].createdAt).length,
+      }
+    : null
+  const newest = (id: string) => sent.filter((m) => m.helperId === id).pop()?.id
+
   const order = ['sunita', 'raju', 'ramesh']
   const shown = [...order.map((id) => helpers.find((h) => h.id === id)), ...helpers.filter((h) => !order.includes(h.id))]
     .filter((h): h is NonNullable<typeof h> => Boolean(h))
@@ -85,14 +112,23 @@ export default function Stage() {
       </header>
 
       <h1 className="st-title">One voice. <em>Every language.</em></h1>
-      <p className="st-sub">Speak on the left. Each helper hears it on their own phone, in their own language.</p>
+      {live ? (
+        <p className="st-sub st-live" role="status" key={lastBatch[0].batchId}>
+          <span><i /> Sent to <b>{live.people}</b> {live.people === 1 ? 'person' : 'people'} in <b>{live.langs}</b> {live.langs === 1 ? 'language' : 'languages'}</span>
+          <span className={live.heard ? 'on' : ''}>Heard by <b>{live.heard}</b> of {live.people}</span>
+          {live.wa > 0 && <span className="on wa"><b>{live.wa}</b> on WhatsApp</span>}
+          {live.replies > 0 && <span className="on">{live.replies} {live.replies === 1 ? 'reply' : 'replies'} back</span>}
+        </p>
+      ) : (
+        <p className="st-sub">Speak on the left. Each helper hears it on their own phone, in their own language.</p>
+      )}
 
       <main className="st-stage" style={{ height: STAGE_H * scale + 40 }}>
         <div className="st-row" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}>
           <Phone main src={`${BASE}app?embed=1`} w={400} h={780} label="You" sub="Speak English, Tamil, Hindi or a mix" />
           <div className="st-helpers">
             {shown.map((h) => (
-              <Phone key={h.id} src={`${BASE}h/${h.id}?embed=1`} w={300} h={620} label={`${h.name} · ${ROLES[h.role].label}`} sub={`Hears ${LANGS[h.lang].native} · ${LANGS[h.lang].name}`} />
+              <Phone key={h.id} src={`${BASE}h/${h.id}?embed=1`} w={300} h={620} label={`${h.name} · ${ROLES[h.role].label}`} sub={`Hears ${LANGS[h.lang].native} · ${LANGS[h.lang].name}`} landed={newest(h.id)} />
             ))}
           </div>
         </div>
