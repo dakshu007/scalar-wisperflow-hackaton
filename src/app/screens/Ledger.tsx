@@ -9,6 +9,7 @@ import { MONTHS, WEEKDAYS_SHORT, fromIso, today } from '../../lib/dates'
 import { LANGS, billSentence, langStyle } from '../../lib/i18n'
 import { computeBill, upiLink, type DayCell } from '../../lib/ledger'
 import { sendBill } from '../../lib/actions'
+import { recordVoices } from '../../lib/voice'
 import { haptic } from '../../lib/native'
 import { waHref } from '../../lib/whatsapp'
 import { ArtLedger } from '../ui/Art'
@@ -95,7 +96,7 @@ export default function Ledger() {
         </div>
         <div className="acts">
           <button onClick={() => void player.toggle(voiceBill, h.lang)}><Volume2 size={17} /> {player.playing ? 'Stop' : 'Play'}</button>
-          <button className="soft" onClick={() => { sendBill(h); haptic('success'); toast(`Bill sent to ${h.name} in ${LANGS[h.lang].name}.`) }}><Send size={16} /> Send to {h.name}</button>
+          <button className="soft" onClick={() => { void recordVoices([sendBill(h).message.id]); haptic('success'); toast(`Bill sent to ${h.name} in ${LANGS[h.lang].name}.`) }}><Send size={16} /> Send to {h.name}</button>
         </div>
       </motion.section>
 

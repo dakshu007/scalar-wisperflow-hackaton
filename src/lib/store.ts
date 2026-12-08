@@ -24,15 +24,15 @@ const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
 function persist() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(state))
-  } catch {
-    // Storage full (audio clips) - drop the oldest audio and retry once.
-    const withAudio = state.messages.filter((m) => m.audio)
-    if (withAudio.length) {
-      const oldest = withAudio[0].id
-      state = { ...state, messages: state.messages.map((m) => (m.id === oldest ? { ...m, audio: undefined } : m)) }
-      try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* give up quietly */ }
+  // Storage full (audio clips): drop the oldest clips, a few at a time, until it fits.
+  for (let attempt = 0; attempt < 12; attempt++) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state))
+      return
+    } catch {
+      const oldest = new Set(state.messages.filter((m) => m.audio).sort((a, b) => a.createdAt - b.createdAt).slice(0, 3).map((m) => m.id))
+      if (!oldest.size) return
+      state = { ...state, messages: state.messages.map((m) => (oldest.has(m.id) ? { ...m, audio: undefined } : m)) }
     }
   }
 }

@@ -1,7 +1,7 @@
 /** Normalise Indic digits to ASCII. */
 export function asciiDigits(s: string) {
-  const blocks = [0x0966, 0x09e6, 0x0b66, 0x0be6, 0x0c66] // Devanagari, Bengali, Odia, Tamil, Telugu
-  return s.replace(/[०-९০-৯୦-୯௦-௯౦-౯]/g, (ch) => {
+  const blocks = [0x0966, 0x09e6, 0x0b66, 0x0be6, 0x0c66, 0x0ce6] // Devanagari, Bengali, Odia, Tamil, Telugu, Kannada
+  return s.replace(/[०-९০-৯୦-୯௦-௯౦-౯೦-೯]/g, (ch) => {
     const c = ch.charCodeAt(0)
     for (const b of blocks) if (c >= b && c <= b + 9) return String(c - b)
     return ch

@@ -5,11 +5,11 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { IPause as Pause, IPlay as Play } from '../app/ui/Icons'
+import { ICheck, IMic, IPause as Pause, IPlay as Play } from '../app/ui/Icons'
 import { Orb } from '../app/ui/Orb'
 import { Wave, usePlayer } from '../app/ui/kit'
 import { UI, langStyle } from '../lib/i18n'
-import { decodeNote } from '../lib/whatsapp'
+import { decodeNote, waUrl } from '../lib/whatsapp'
 import { stopPlayback } from '../lib/voice'
 
 export default function Listen() {
@@ -59,6 +59,18 @@ export default function Listen() {
         {amount ? <div className="amount">{amount}</div> : <Wave seed={note.t.length % 97} n={34} playing={playing} />}
         <p style={langStyle(note.l)}>{note.t}</p>
       </motion.article>
+
+      {note.r && (
+        <div className="u-listen-reply">
+          {/* Both answers go back on WhatsApp, the app the helper already has open. */}
+          <a className="ok" href={waUrl(note.r, `👍 ${ui.ok}`)} target="_blank" rel="noreferrer" style={langStyle(note.l)}>
+            <ICheck size={24} strokeWidth={2.6} /> {ui.ok}
+          </a>
+          <a href={waUrl(note.r, '')} target="_blank" rel="noreferrer" style={langStyle(note.l)}>
+            <IMic size={24} /> {ui.reply}
+          </a>
+        </div>
+      )}
 
       <p className="u-listen-foot">Speak once. Run the home.</p>
     </main>

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { IChevron as ChevronRight, IPlus as Plus, IClose, IPhone, IReceipt, IBasket, IPeople } from '../ui/Icons'
 import { Layer } from '../../lib/layers'
 import { sendBill } from '../../lib/actions'
+import { recordVoices } from '../../lib/voice'
 import { useShell } from '../shell/Shell'
 import { useToast } from '../ui/kit'
 import { useStore } from '../../lib/store'
@@ -75,7 +76,7 @@ export default function People() {
               <div className="u-fan" role="menu">
                 {[
                   { label: 'Add a person', icon: IPeople, run: () => setAdding(true) },
-                  { label: 'Send month-end bills', icon: IReceipt, run: () => { helpers.forEach((h) => sendBill(h)); haptic('success'); toast(`Voice bills sent to ${helpers.length} people.`) } },
+                  { label: 'Send month-end bills', icon: IReceipt, run: () => { void recordVoices(helpers.map((h) => sendBill(h).message.id)); haptic('success'); toast(`Voice bills sent to ${helpers.length} people.`) } },
                   { label: 'Shopping list', icon: IBasket, run: () => shell.open('shopping') },
                   { label: helpers[0] ? `Open ${helpers[0].name}’s phone` : 'Helper phones', icon: IPhone, run: () => (helpers[0] ? nav(`/h/${helpers[0].id}`) : shell.open('phones')) },
                 ].map((a, i, all) => (

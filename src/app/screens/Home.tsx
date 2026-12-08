@@ -78,6 +78,8 @@ function BatchBlock({ b, helpers, onOpen }: { b: Extract<Block, { kind: 'batch' 
   const langs = [...new Set(b.items.map((m) => LANGS[m.nativeLang].native))]
   const bill = b.items.every((m) => m.kind === 'bill')
   const heard = b.items.filter((m) => m.heard).length
+  const onWa = b.items.filter((m) => m.wa).length
+  const n = b.items.length
   const wa = useWhatsApp()
   return (
     <motion.div className="u-thread" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
@@ -105,7 +107,7 @@ function BatchBlock({ b, helpers, onOpen }: { b: Extract<Block, { kind: 'batch' 
                   <b>{h.name}</b>
                   <span style={langStyle(m.nativeLang)}>{m.native}</span>
                 </div>
-                <PlayButton text={m.native} lang={m.nativeLang} size={36} soft />
+                <PlayButton text={m.native} lang={m.nativeLang} audio={m.audio} size={36} soft />
                 <WhatsAppButton m={m} helper={h} wa={wa} />
               </div>
             )
@@ -113,7 +115,7 @@ function BatchBlock({ b, helpers, onOpen }: { b: Extract<Block, { kind: 'batch' 
         </div>
         <div className="u-delivery">
           <p className={`u-heard${heard ? ' some' : ''}`}>
-            <ICheck size={15} /> {heard === b.items.length ? 'Heard by everyone' : heard ? `Heard by ${heard} of ${b.items.length}` : b.items.length === 1 ? 'Delivered to their phone' : `Delivered to ${b.items.length} phones`}
+            <ICheck size={15} /> {heard === n ? 'Heard by everyone' : heard ? `Heard by ${heard} of ${n}` : onWa ? `On WhatsApp: ${onWa} of ${n}` : n === 1 ? 'Voice note ready' : `${n} voice notes ready`}
           </p>
           <WhatsAppNext items={b.items} helpers={helpers} wa={wa} />
         </div>

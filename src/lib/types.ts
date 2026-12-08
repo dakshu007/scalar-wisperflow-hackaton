@@ -1,4 +1,4 @@
-export type Lang = 'en' | 'hi' | 'bn' | 'or' | 'ta' | 'te'
+export type Lang = 'en' | 'hi' | 'bn' | 'or' | 'ta' | 'te' | 'kn'
 export type Role = 'cook' | 'maid' | 'milkman' | 'paper' | 'press' | 'driver' | 'other'
 
 export type PayRule =
@@ -91,6 +91,8 @@ export interface ShoppingItem {
 
 export interface Settings {
   employerName: string
+  /** The employer's own WhatsApp number, so a helper can answer a note from the listen page. */
+  phone?: string
   upiId: string
   recogLang: 'en-IN' | 'hi-IN' | 'ta-IN'
 }

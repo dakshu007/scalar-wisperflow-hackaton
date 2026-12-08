@@ -230,19 +230,19 @@ export const brainLabel = () => (config.brain ? PROVIDER_LABEL[config.brain.prov
 
 /* ---------------- Voice (ElevenLabs) ---------------- */
 
-async function elevenFetch(path: string, key: string, init: RequestInit = {}) {
+async function elevenFetch(path: string, key: string, init: RequestInit = {}, timeoutMs = 10_000) {
   return fetch(`https://api.elevenlabs.io${path}`, {
     ...init,
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(timeoutMs),
     headers: { 'xi-api-key': key, ...(init.body ? { 'content-type': 'application/json' } : {}), ...(init.headers ?? {}) },
   })
 }
 
-async function synth(v: VoiceConfig, text: string, model: string) {
+async function synth(v: VoiceConfig, text: string, model: string, timeoutMs = 10_000) {
   const res = await elevenFetch(`/v1/text-to-speech/${v.voiceId}?output_format=mp3_44100_64`, v.key, {
     method: 'POST',
     body: JSON.stringify({ text, model_id: model, voice_settings: VOICE_SETTINGS }),
-  })
+  }, timeoutMs)
   if (!res.ok) throw new Error(explain(res.status, 'ElevenLabs'))
   return URL.createObjectURL(await res.blob())
 }
@@ -256,18 +256,37 @@ export async function elevenAudio(text: string, lang: Lang): Promise<string | nu
   const cacheKey = `${v.voiceId}|${lang}|${text}`
   const hit = audioCache.get(cacheKey)
   if (hit) return hit
-  // v3 covers Bengali, Odia and Telugu; multilingual v2 is steadier for the rest.
-  const models = ['bn', 'or', 'te'].includes(lang) ? ['eleven_v3', 'eleven_multilingual_v2'] : ['eleven_multilingual_v2', 'eleven_v3']
+  // v3 covers Bengali, Odia, Telugu and Kannada; multilingual v2 is steadier for the rest.
+  const models = ['bn', 'or', 'te', 'kn'].includes(lang) ? ['eleven_v3', 'eleven_multilingual_v2'] : ['eleven_multilingual_v2', 'eleven_v3']
   for (const model of models) {
     try {
-      const url = await synth(v, text, model)
+      const url = await synth(v, text, model, 7000)
       audioCache.set(cacheKey, url)
       return url
-    } catch {
-      /* try the next model */
+    } catch (e) {
+      // A slow network will be just as slow for the second model: go to the device voice now.
+      if (e instanceof DOMException && (e.name === 'TimeoutError' || e.name === 'AbortError')) return null
+      /* the model refused: try the next one */
     }
   }
   return null
+}
+
+/** The same speech as a data URL, so it can be kept with the note and played with no network. */
+export async function elevenDataUrl(text: string, lang: Lang): Promise<string | null> {
+  try {
+    const url = await elevenAudio(text, lang)
+    if (!url) return null
+    const blob = await (await fetch(url)).blob()
+    return await new Promise((resolve) => {
+      const r = new FileReader()
+      r.onload = () => resolve(typeof r.result === 'string' ? r.result : null)
+      r.onerror = () => resolve(null)
+      r.readAsDataURL(blob)
+    })
+  } catch {
+    return null
+  }
 }
 
 /* ---------------- Connect ---------------- */

@@ -5,6 +5,7 @@ import type { Settings } from '../../lib/types'
 import { setPrefs, usePrefs, type ThemeChoice } from '../../lib/prefs'
 import { ensureNotificationPermission, haptic, isAndroid, isNative } from '../../lib/native'
 import { IWhatsApp } from '../ui/Icons'
+import { waNumber } from '../../lib/whatsapp'
 import { Segmented, Sheet, Switch, useToast } from '../ui/kit'
 import { ConnectRows } from './ConnectAI'
 
@@ -32,6 +33,22 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
             <small>Household · {helpers} {helpers === 1 ? 'person' : 'people'}</small>
           </div>
         </div>
+        <label className="u-item" style={{ cursor: 'text' }}>
+          <IWhatsApp size={22} style={{ color: 'var(--wa-text)', flexShrink: 0 }} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <input
+              type="tel"
+              inputMode="tel"
+              autoComplete="off"
+              aria-label="Your WhatsApp number"
+              value={settings.phone ?? ''}
+              onChange={(e) => set({ phone: e.target.value })}
+              placeholder="Your WhatsApp number"
+              style={{ width: '100%', border: 0, outline: 'none', background: 'transparent', fontSize: 17 }}
+            />
+            <small>{settings.phone?.trim() && !waNumber(settings.phone) ? 'Type the 10-digit mobile number, or include the country code.' : 'Optional. Lets a helper answer your note on WhatsApp with one tap.'}</small>
+          </div>
+        </label>
       </div>
 
       <p className="u-group-label">AI</p>
@@ -61,6 +78,13 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
           <span style={{ flex: 1 }}>Easy mode<small>Bigger text and one big Talk button - for parents and grandparents</small></span>
           <Switch label="Easy mode" checked={prefs.easy} onChange={(v) => { setPrefs({ easy: v }); haptic('medium') }} />
         </div>
+        {isAndroid && (
+          <div className="u-item" style={{ cursor: 'default' }}>
+            <span style={{ width: 22, textAlign: 'center', fontWeight: 600, fontSize: 18 }}>“</span>
+            <span style={{ flex: 1 }}>Show words while I speak<small>Turn off if the mic stops too early or misses words on this phone</small></span>
+            <Switch label="Show words while I speak" checked={prefs.liveWords} onChange={(v) => setPrefs({ liveWords: v })} />
+          </div>
+        )}
         <div className="u-item" style={{ cursor: 'default' }}>
           <Vibrate size={22} />
           <span style={{ flex: 1 }}>Haptics<small>A gentle tap on every touch</small></span>

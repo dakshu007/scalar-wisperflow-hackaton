@@ -1,7 +1,7 @@
 /* Live stage: projector friendly, dark, in the Unisay look. */
 /* Same font stack as the app (fonts are loaded by app.css). */
 .st {
-  --st-font: "Google Sans Variable", "Noto Sans Devanagari Variable", "Noto Sans Bengali Variable", "Noto Sans Oriya Variable", "Noto Sans Tamil Variable", "Noto Sans Telugu Variable", system-ui, sans-serif;
+  --st-font: "Google Sans Variable", "Noto Sans Devanagari Variable", "Noto Sans Bengali Variable", "Noto Sans Oriya Variable", "Noto Sans Tamil Variable", "Noto Sans Telugu Variable", "Noto Sans Kannada Variable", system-ui, sans-serif;
   position: relative; min-height: 100vh; overflow: hidden;
   background: radial-gradient(1200px 700px at 50% 108%, #23264f 0%, rgba(35, 38, 79, 0) 70%), #111110;
   color: #f2f1ec; font-family: var(--st-font);

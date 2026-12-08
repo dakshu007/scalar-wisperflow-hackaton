@@ -10,7 +10,7 @@
  * No backend, no keys, nothing to set up on the helper's side.
  */
 import type { Helper, Lang, Message } from './types'
-import { elevenAudio, hasVoice } from './brain'
+import { elevenDataUrl, hasVoice } from './brain'
 import { isAndroid, isNative, whatsAppNative } from './native'
 import { getPrefs } from './prefs'
 import { getState } from './store'
@@ -42,9 +42,9 @@ export function prettyPhone(raw?: string): string {
 
 /* ---------------- Tap-to-listen link ---------------- */
 
-export interface ListenNote { t: string; l: Lang; n?: string; f?: string; k?: 'bill' }
+export interface ListenNote { t: string; l: Lang; n?: string; f?: string; k?: 'bill'; /** employer's WhatsApp digits, for replies */ r?: string }
 
-const LANG_CODES: Lang[] = ['en', 'hi', 'bn', 'or', 'ta', 'te']
+const LANG_CODES: Lang[] = ['en', 'hi', 'bn', 'or', 'ta', 'te', 'kn']
 
 export function encodeNote(note: ListenNote): string {
   const bytes = new TextEncoder().encode(JSON.stringify(note))
@@ -60,7 +60,14 @@ export function decodeNote(hash: string): ListenNote | null {
     const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4))
     const note = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))) as ListenNote
     if (typeof note?.t !== 'string' || !note.t.trim() || !LANG_CODES.includes(note.l)) return null
-    return { t: note.t.slice(0, 1200), l: note.l, n: typeof note.n === 'string' ? note.n.slice(0, 60) : undefined, f: typeof note.f === 'string' ? note.f.slice(0, 60) : undefined, k: note.k === 'bill' ? 'bill' : undefined }
+    return {
+      t: note.t.slice(0, 1200),
+      l: note.l,
+      n: typeof note.n === 'string' ? note.n.slice(0, 60) : undefined,
+      f: typeof note.f === 'string' ? note.f.slice(0, 60) : undefined,
+      k: note.k === 'bill' ? 'bill' : undefined,
+      r: typeof note.r === 'string' && /^\d{11,15}$/.test(note.r) ? note.r : undefined,
+    }
   } catch {
     return null
   }
@@ -69,8 +76,10 @@ export function decodeNote(hash: string): ListenNote | null {
 type NoteLike = Pick<Message, 'native' | 'nativeLang'> & { kind?: Message['kind'] }
 
 export function listenLink(m: NoteLike, helper: Helper): string {
-  const from = getState().settings.employerName.trim()
-  return `${site()}n/#${encodeNote({ t: m.native, l: m.nativeLang, n: helper.name, ...(from ? { f: from } : {}), ...(m.kind === 'bill' ? { k: 'bill' as const } : {}) })}`
+  const { employerName, phone } = getState().settings
+  const from = employerName.trim()
+  const reply = waNumber(phone)
+  return `${site()}n/#${encodeNote({ t: m.native, l: m.nativeLang, n: helper.name, ...(from ? { f: from } : {}), ...(m.kind === 'bill' ? { k: 'bill' as const } : {}), ...(reply ? { r: reply } : {}) })}`
 }
 
 /** The WhatsApp message: the note in the helper's language, then the listen link. */
@@ -89,20 +98,11 @@ export function waHref(m: NoteLike, helper: Helper): string {
 
 /* ---------------- Send ---------------- */
 
-async function audioBase64(text: string, lang: Lang): Promise<string | undefined> {
-  try {
-    const url = await elevenAudio(text, lang)
-    if (!url) return undefined
-    const blob = await (await fetch(url)).blob()
-    return await new Promise((resolve) => {
-      const r = new FileReader()
-      r.onload = () => resolve(String(r.result).split(',')[1])
-      r.onerror = () => resolve(undefined)
-      r.readAsDataURL(blob)
-    })
-  } catch {
-    return undefined
-  }
+/** The note's voice as bare base64: the clip saved with the note, or a fresh one. */
+async function audioBase64(m: Message): Promise<string | undefined> {
+  const saved = m.audio?.startsWith('data:audio/mpeg') ? m.audio : null
+  const url = saved ?? (hasVoice() ? await elevenDataUrl(m.native, m.nativeLang) : null)
+  return url?.split(',')[1] || undefined
 }
 
 function openLink(url: string) {
@@ -125,7 +125,7 @@ export async function sendOnWhatsApp(m: Message, helper: Helper): Promise<'voice
   const text = waText(m, helper)
   const plain = phone ? 'chat' : 'pick'
   if (isAndroid) {
-    const audio = getPrefs().waAudio && hasVoice() ? await audioBase64(m.native, m.nativeLang) : undefined
+    const audio = getPrefs().waAudio ? await audioBase64(m) : undefined
     try {
       const r = await whatsAppNative({ phone: phone ?? '', text, audio, name: `Unisay-${helper.name.replace(/[^A-Za-z0-9]/g, '') || 'note'}.mp3` })
       markWhatsApp(m.id)

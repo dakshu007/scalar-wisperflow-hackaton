@@ -40,7 +40,7 @@ const PRESETS: Record<string, { native: string; en: string }[]> = {
   manoj: [{ native: 'సరే సార్, ఆదివారం వరకు పేపర్ వేయను.', en: 'Okay sir, I won’t deliver the paper until Sunday.' }],
 }
 
-const RECOG: Record<Lang, string> = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN', or: 'or-IN', ta: 'ta-IN', te: 'te-IN' }
+const RECOG: Record<Lang, string> = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN', or: 'or-IN', ta: 'ta-IN', te: 'te-IN', kn: 'kn-IN' }
 
 function Note({ m }: { m: Message }) {
   const { playing, toggle } = usePlayer()
@@ -50,7 +50,7 @@ function Note({ m }: { m: Message }) {
       {!m.heard && <span className="new" aria-label="New" />}
       <div className="u-row" style={{ gap: 16 }}>
         <button className="u-note-play" aria-label={playing ? 'Stop' : 'Play'} onClick={async () => {
-          await toggle(m.native, m.nativeLang)
+          await toggle(m.native, m.nativeLang, m.audio)
           if (!m.heard) markHeard(m.id)
         }}>
           {playing ? <Pause size={32} fill="currentColor" strokeWidth={0} /> : <Play size={32} fill="currentColor" strokeWidth={0} style={{ marginLeft: 4 }} />}

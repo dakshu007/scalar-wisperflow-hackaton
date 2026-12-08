@@ -4,16 +4,100 @@ import { LANGS } from './i18n'
 import { Capacitor } from '@capacitor/core'
 import { SpeechRecognition } from '@capacitor-community/speech-recognition'
 import { TextToSpeech } from '@capacitor-community/text-to-speech'
+import { getPrefs } from './prefs'
 
 const android = Capacitor.getPlatform() === 'android'
 
-async function nativeListen(lang: string, signal: AbortSignal, onReady?: () => void): Promise<ListenResult> {
+// If live words never arrive on this phone, the rest of the session uses the classic one-shot recogniser.
+let liveWordsBroken = false
+
+/**
+ * Android, live: words appear while you speak, and short pauses between sentences don't end it.
+ * The recogniser runs in dictation mode and reports through events, so the ending is decided here:
+ *   - 2.5 s with no new words after you have said something, or the recogniser's own "stopped"
+ *   - 8 s with nothing heard at all
+ *   - 30 s in total
+ * Throws only if listening could not start, so the caller can fall back to the classic way.
+ */
+export async function nativeListenLive(lang: string, signal: AbortSignal, onReady: (() => void) | undefined, onPartial: (text: string) => void, control?: { finish?: () => void }): Promise<ListenResult> {
+  const started = Date.now()
+  let latest = ''
+  let longest = ''
+  let gotEvent = false
+  let stopping = false
+  let timer = 0
+  let settle: () => void = () => {}
+  const done = new Promise<void>((resolve) => (settle = resolve))
+  const after = (ms: number, fn: () => void) => { clearTimeout(timer); timer = window.setTimeout(fn, ms) }
+  const stop = () => {
+    if (stopping) return
+    stopping = true
+    void SpeechRecognition.stop().catch(() => {})
+    after(1500, settle) // the final words normally arrive well inside this
+  }
+  const words = await SpeechRecognition.addListener('partialResults', (d: { matches?: string[] }) => {
+    gotEvent = true
+    const t = (d.matches?.[0] ?? '').trim()
+    if (t) {
+      latest = t
+      if (t.length > longest.length) longest = t
+      onPartial(t)
+    }
+    if (stopping) after(500, settle)
+    else after(2500, stop)
+  })
+  const state = await SpeechRecognition.addListener('listeningState', (d: { status?: string }) => {
+    gotEvent = true
+    if (d.status === 'stopped' && !stopping) {
+      stopping = true
+      after(1500, settle)
+    }
+  })
+  const cap = window.setTimeout(stop, 30_000)
+  const abort = () => {
+    stopping = true
+    void SpeechRecognition.stop().catch(() => {})
+    settle()
+  }
+  signal.addEventListener('abort', abort, { once: true })
+  try {
+    await SpeechRecognition.start({ language: lang, maxResults: 1, popup: false, partialResults: true })
+    if (control) control.finish = stop // "Finish speaking": stop now and keep what was heard
+    onReady?.()
+    after(8000, () => {
+      if (!gotEvent) liveWordsBroken = true
+      stop()
+    })
+    await done
+    // Some phones send only the last phrase at the very end: keep the fullest version we saw.
+    const transcript = latest.length >= longest.length * 0.6 ? latest : longest
+    return { transcript, durationMs: Date.now() - started }
+  } finally {
+    clearTimeout(timer)
+    clearTimeout(cap)
+    signal.removeEventListener('abort', abort)
+    if (control) control.finish = undefined
+    void words.remove()
+    void state.remove()
+    if (!stopping) void SpeechRecognition.stop().catch(() => {})
+  }
+}
+
+async function nativeListen(lang: string, signal: AbortSignal, onReady?: () => void, onPartial?: (text: string) => void, control?: { finish?: () => void }): Promise<ListenResult> {
   const unavailable = { transcript: '', durationMs: 0, error: 'no-recognition' }
   if (!(await SpeechRecognition.available()).available || signal.aborted) return unavailable
   const permission = await SpeechRecognition.checkPermissions()
   const { speechRecognition } = permission.speechRecognition === 'granted' ? permission : await SpeechRecognition.requestPermissions()
   if (signal.aborted) return unavailable
   if (speechRecognition !== 'granted') return { ...unavailable, error: 'mic-denied' }
+  if (onPartial && getPrefs().liveWords && !liveWordsBroken) {
+    try {
+      return await nativeListenLive(lang, signal, onReady, onPartial, control)
+    } catch {
+      liveWordsBroken = true // could not start that way: carry on with the classic recogniser below
+      if (signal.aborted) return unavailable
+    }
+  }
   const started = Date.now()
   const result = SpeechRecognition.start({ language: lang, maxResults: 1, popup: false, partialResults: false })
   onReady?.()
@@ -78,6 +162,7 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
   const interimRef = useRef('')
   const native = useRef<AbortController>()
   const nativeReady = useRef(false)
+  const nativeControl = useRef<{ finish?: () => void }>({})
 
   const cleanupAudio = () => {
     cancelAnimationFrame(raf.current)
@@ -118,13 +203,24 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
       if (native.current) return empty
       const controller = new AbortController()
       native.current = controller
+      setInterim('')
       setListening(true)
+      // The phone gives no sound level, so the orb moves each time new words arrive.
+      let calm = 0
+      const onWords = (t: string) => {
+        setInterim(t)
+        setLevels(Array.from({ length: 24 }, () => 0.3 + Math.random() * 0.6))
+        clearTimeout(calm)
+        calm = window.setTimeout(() => setLevels(Array(24).fill(0.08)), 420)
+      }
       try {
-        const result = await nativeListen(opts.lang, controller.signal, () => { nativeReady.current = true })
+        const result = await nativeListen(opts.lang, controller.signal, () => { nativeReady.current = true }, onWords, nativeControl.current)
         return controller.signal.aborted ? empty : result
       } catch {
         return empty
       } finally {
+        clearTimeout(calm)
+        setLevels(Array(24).fill(0.05))
         if (native.current === controller) {
           native.current = undefined
           nativeReady.current = false
@@ -216,7 +312,8 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
 
   const stop = useCallback(() => {
     if (android) {
-      if (nativeReady.current) void SpeechRecognition.stop().catch(() => {})
+      if (nativeControl.current.finish) nativeControl.current.finish()
+      else if (nativeReady.current) void SpeechRecognition.stop().catch(() => {})
       return
     }
     if (!resolver.current) return

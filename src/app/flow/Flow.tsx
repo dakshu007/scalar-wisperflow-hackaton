@@ -11,7 +11,7 @@ import { brainLabel } from '../../lib/brain'
 import { chime, useVoice } from '../../lib/speech'
 import { sendDrafts, undoSend } from '../../lib/actions'
 import { haptic } from '../../lib/native'
-import { play } from '../../lib/voice'
+import { play, recordVoices } from '../../lib/voice'
 import { useToast } from '../ui/kit'
 import { VoiceOverlay } from './VoiceOverlay'
 import { ReviewSheet, type Understood } from './ReviewSheet'
@@ -125,6 +125,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const send = useCallback(() => {
     if (!drafts.length) return
     const ids = sendDrafts(drafts, said)
+    void recordVoices(ids.messageIds)
     haptic('success')
     chime()
     setReview(false)
