@@ -21,10 +21,12 @@
 
 .st-title { margin: 14px 0 0; text-align: center; font-size: clamp(40px, 4.4vw, 68px); line-height: 1.05; font-weight: 500; letter-spacing: -0.035em; }
 .st-title em { font-style: normal; color: #a8adff; }
-.st-sub { margin: 10px 0 0; text-align: center; color: #94938c; font-size: 18px; }
+/* The same height with or without the live pills, so the phones never jump when a note is sent. */
+.st-sub { margin: 10px 0 0; min-height: 34px; display: flex; align-items: center; justify-content: center; text-align: center; color: #94938c; font-size: 18px; }
 
 /* Live line: what the last sentence did, updating as helpers listen and reply. */
-.st-live { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 10px; color: #cfcec8; font-size: 16px; }
+.st-live { flex-wrap: nowrap; gap: 8px 10px; color: #cfcec8; font-size: 16px; overflow: hidden; }
+.st-live span { white-space: nowrap; flex-shrink: 0; }
 .st-live span { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 17px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); animation: st-pop 0.45s cubic-bezier(.2, .9, .3, 1.3) both; }
 .st-live span:nth-child(2) { animation-delay: 0.08s; }
 .st-live b { color: #fff; font-weight: 600; }
@@ -45,7 +47,7 @@
 @keyframes st-new { 0% { opacity: 0; transform: translate(-50%, 10px) scale(0.9); } 12%, 75% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -6px) scale(0.96); } }
 @media (prefers-reduced-motion: reduce) { .st-live span, .st-phone.landed .st-frame, .st-new { animation: none; } }
 
-.st-stage { display: none; justify-content: center; padding-top: 26px; }
+.st-stage { display: none; justify-content: center; padding-top: 26px; box-sizing: border-box; }
 .st-row { display: flex; align-items: flex-end; justify-content: center; gap: 40px; transform-origin: top center; }
 .st-helpers { display: flex; align-items: flex-end; gap: 26px; }
 
@@ -80,7 +82,9 @@
   .st-qr { display: none; }
   .st-tag { display: none; }
 }
-/* Narrow projectors: the QR card would sit on the title, so it moves below the phones. */
+/* Narrow projectors: only the QR code itself, tucked under the reset button, clear of the title. */
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .st-qr { position: static; width: fit-content; margin: 14px auto 18px; }
+  .st-qr { top: 66px; padding: 6px; gap: 0; border-radius: 14px; }
+  .st-qr div { display: none; }
+  .st-qr img { width: 60px; height: 60px; }
 }

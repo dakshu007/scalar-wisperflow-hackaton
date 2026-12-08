@@ -79,8 +79,8 @@ export function Drawer({ open, onClose, onOpen }: { open: boolean; onClose: () =
 
               {tip && (
                 <div className="u-drawer-tip" style={{ position: 'relative' }}>
-                  <button aria-label="Hide tip" onClick={() => { localStorage.setItem('unisay:tip', 'off'); setTip(false) }} style={{ position: 'absolute', top: 10, right: 10, color: 'var(--muted)' }}><IClose size={18} /></button>
-                  <b>Tip: hold and slide the tab bar</b>
+                  <button aria-label="Hide tip" onClick={() => { localStorage.setItem('unisay:tip', 'off'); setTip(false) }} style={{ position: 'absolute', top: 2, right: 2, width: 40, height: 40, display: 'grid', placeItems: 'center', color: 'var(--muted)' }}><IClose size={18} /></button>
+                  <b style={{ paddingRight: 30 }}>Tip: hold and slide the tab bar</b>
                   Press anywhere on the bottom bar and slide your finger to switch screens.
                 </div>
               )}

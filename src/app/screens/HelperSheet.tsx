@@ -142,10 +142,13 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
             <Avatar helper={live} size={88} ring={st?.tone === 'off' ? 'off' : 'ok'} />
             <h2 style={{ fontSize: 28, fontWeight: 500, margin: '12px 0 2px' }}>{live.name}</h2>
             <p className="u-muted" style={{ margin: 0 }}>{ROLES[live.role].label} · hears <span style={langStyle(live.lang)}>{LANGS[live.lang].native}</span></p>
-            <button className="u-phone-line" onClick={() => { haptic('tick'); setEditing(true) }}>
-              <IWhatsApp size={15} /> {waNumber(live.phone) ? prettyPhone(live.phone) : 'Add WhatsApp number'}
-            </button>
-            {st && <span className={`u-pill ${st.tone}`} style={{ marginTop: 10 }}>{st.label}</span>}
+            {/* Today's status and the WhatsApp number sit on one centred row, the same height. */}
+            <div className="u-person-tags">
+              {st && <span className={`u-pill ${st.tone}`}>{st.label}</span>}
+              <button className="u-phone-line" onClick={() => { haptic('tick'); setEditing(true) }}>
+                <IWhatsApp size={15} /> {waNumber(live.phone) ? prettyPhone(live.phone) : 'Add WhatsApp number'}
+              </button>
+            </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 20 }}>

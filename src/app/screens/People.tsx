@@ -35,7 +35,7 @@ export default function People() {
   const languages = new Set(helpers.map((h) => h.lang)).size
 
   return (
-    <main className="u-screen">
+    <main className="u-screen with-fab">
       <p className="u-eyebrow">Your household</p>
       <h1 className="u-title">People</h1>
       <p className="u-muted" style={{ margin: '6px 0 0' }}>{helpers.length} people · {languages} languages · one voice</p>

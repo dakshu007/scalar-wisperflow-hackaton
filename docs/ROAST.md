@@ -106,6 +106,24 @@ The connected AI handles free sentences, so these only showed when Claude was of
 | 6.14 | The demo line's Odia card keeps "school uniform" in English letters, and names stay in English letters. | **Open.** The words are kept exactly as you said them; the AI path translates them. |
 | 6.15 | A browser with no voice for a language reads the note with a Hindi voice. | **Open.** Paste the ElevenLabs key on the demo laptop, then every language has its own voice. |
 
+## 6b. Padding and layout test (second pass)
+
+A script visits 23 app screens at 5 sizes (320, 360, 412 and 820 wide, light, dark and Easy mode: 161 screens), the landing page at 5 sizes and the whole stage demo at 5 projector sizes. It measures what a person would notice: anything running off the screen or out of its card, text cut off or squeezed, tap targets under 34 px, and content hidden under the bottom bars.
+
+| # | Found | Status |
+|---|---|---|
+| 6b.1 | The WhatsApp logo was a hand-drawn outline that turned into a blob at small sizes. | **Fixed** - the real WhatsApp mark, solid, crisp at every size. |
+| 6b.2 | On a 320 px phone the "Tell your home..." hint wrapped onto two lines and was cut. | **Fixed** |
+| 6b.3 | The long action under a reply ("Add gas cylinder to shopping list") stuck out of its bubble on small phones and in Easy mode. | **Fixed** - it wraps inside the bubble. |
+| 6b.4 | "Pay ₹6,000" and "You said" wrapped inside their one-line pills on small phones. | **Fixed** |
+| 6b.5 | In the person sheet, the status pill and the WhatsApp number sat at different heights. | **Fixed** - one centred row. |
+| 6b.6 | On People, the last card sat under the round + button. | **Fixed** |
+| 6b.7 | The tip's close button was 18 px, the WhatsApp number pill 30 px. | **Fixed** - 36 px or more. |
+| 6b.8 | The stage was 3 to 11 px taller than the screen after sending, and the QR card needed scrolling at 1024 wide. | **Fixed** - the stage measures its own room and always fits; the QR shrinks on narrow projectors. |
+| 6b.9 | Small avatars (in the Ledger chips) had the job badge covering the letter. | **Fixed** |
+
+Result after the fixes: 161 app screens, 5 landing sizes and 5 stage sizes, 0 findings.
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".

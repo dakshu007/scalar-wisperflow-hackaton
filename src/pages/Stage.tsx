@@ -2,7 +2,7 @@
  * Live stage for demos on a projector: the employer's phone on the left and
  * three helpers' phones on the right, all live and in sync (BroadcastChannel).
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { loadDemo, useStore } from '../lib/store'
@@ -43,12 +43,24 @@ function Phone({ src, w, h, label, sub, main, landed }: { src: string; w: number
   )
 }
 
-function useFitScale() {
-  const calc = () => Math.min(1, (window.innerWidth - 48) / STAGE_W, (window.innerHeight - 216) / STAGE_H)
+const STAGE_PAD = 26 // space between the status line and the phones
+
+/**
+ * The phones are scaled to the room left under the header, measured on the page itself,
+ * so the whole stage fits any projector without a scrollbar.
+ */
+function useFitScale(stage: React.RefObject<HTMLElement>) {
+  const calc = () => {
+    const top = stage.current ? stage.current.getBoundingClientRect().top + window.scrollY : 190
+    return Math.min(1, (window.innerWidth - 48) / STAGE_W, (window.innerHeight - top - STAGE_PAD - 6) / STAGE_H)
+  }
   const [s, setS] = useState(calc)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const on = () => setS(calc())
+    on()
     window.addEventListener('resize', on)
+    // Fonts arriving change the height of the title: measure again.
+    void document.fonts?.ready.then(on)
     return () => window.removeEventListener('resize', on)
   }, [])
   return Math.max(0.45, s)
@@ -57,7 +69,8 @@ function useFitScale() {
 export default function Stage() {
   const helpers = useStore((s) => s.helpers)
   const messages = useStore((s) => s.messages)
-  const scale = useFitScale()
+  const stageRef = useRef<HTMLElement>(null)
+  const scale = useFitScale(stageRef)
   const [qr, setQr] = useState('')
   const [armed, setArmed] = useState(false)
   const timer = useRef<number>()
@@ -123,7 +136,7 @@ export default function Stage() {
         <p className="st-sub">Speak on the left. Each helper hears it on their own phone, in their own language.</p>
       )}
 
-      <main className="st-stage" style={{ height: STAGE_H * scale + 40 }}>
+      <main className="st-stage" ref={stageRef} style={{ height: STAGE_H * scale + STAGE_PAD }}>
         <div className="st-row" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}>
           <Phone main src={`${BASE}app?embed=1`} w={400} h={780} label="You" sub="Speak English, Tamil, Hindi or a mix" />
           <div className="st-helpers">

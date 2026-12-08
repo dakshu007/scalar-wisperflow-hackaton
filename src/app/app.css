@@ -115,6 +115,8 @@ html, body { background: var(--bg); }
   padding: calc(var(--top) + 76px) 18px calc(var(--bottom) + 120px);
 }
 .u-screen.with-composer { padding-bottom: calc(var(--bottom) + 196px); }
+/* A screen with the round + button: the last card scrolls clear of it. */
+.u-screen.with-fab { padding-bottom: calc(var(--bottom) + 184px); }
 /* The end of the conversation: scrolling to it leaves the last bubble fully above the composer and the tab bar. */
 .u-end { height: 1px; scroll-margin-bottom: calc(var(--bottom) + 190px); }
 .u[data-easy] .u-end { scroll-margin-bottom: calc(var(--bottom) + 230px); }
@@ -232,7 +234,7 @@ html, body { background: var(--bg); }
   flex: 1; resize: none; border: 0; outline: none; background: transparent;
   padding: 14px 6px; max-height: 120px; font-size: 17px; line-height: 1.3;
 }
-.u-composer textarea::placeholder { color: var(--muted); }
+.u-composer textarea::placeholder { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .u-icon-btn {
   width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
   display: grid; place-items: center; color: var(--text-2);
@@ -300,12 +302,13 @@ html, body { background: var(--bg); }
   font-size: 14.5px; font-weight: 500; color: var(--text-2);
   transition: transform 0.15s, background-color 0.15s;
 }
+.u-chip { white-space: nowrap; }
 .u-chip:active { transform: scale(0.95); }
 .u-chip.on { background: var(--ink-button); color: var(--ink-button-text); border-color: transparent; }
 .u-chip.accent { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
 .u-chip.done { opacity: 0.6; }
 
-.u-pill { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 12px; font-size: 12.5px; font-weight: 500; }
+.u-pill { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 12px; font-size: 12.5px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
 .u-pill.ok { background: var(--accent-soft); color: var(--accent-text); }
 .u-pill.off { background: var(--warm-soft); color: var(--warm-ink); }
 .u-pill.note { background: var(--gold-soft); color: #8a6400; }
@@ -666,7 +669,9 @@ html, body { background: var(--bg); }
 .u-wa-next:disabled { opacity: 0.6; }
 .u-wa-next.all, [data-theme="dark"] .u-wa-next.all { background: var(--wa-soft); color: var(--wa-text); }
 .u-wa-card { color: var(--wa-text); }
-.u-phone-line { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 12px; border-radius: 14px; background: var(--wa-soft); color: var(--wa-text); font-size: 13.5px; font-weight: 500; }
+.u-person-tags { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; }
+.u-person-tags .u-pill { height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13.5px; }
+.u-phone-line { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; background: var(--wa-soft); color: var(--wa-text); font-size: 13.5px; font-weight: 500; }
 .u-hint { display: block; margin: 6px 4px 0; font-size: 12.5px; color: var(--muted); }
 .u-hint.bad { color: var(--warm-ink); }
 
@@ -783,3 +788,7 @@ html, body { background: var(--bg); }
 .u-tip { position: fixed; left: 18px; right: 18px; max-width: 440px; margin: 0 auto; padding: 18px; border-radius: 24px; background: var(--surface); box-shadow: var(--shadow-float); }
 .u-tip b { display: block; font-size: 19px; font-weight: 500; }
 .u-tip p { margin: 6px 0 14px; color: var(--text-2); font-size: 16px; }
+
+/* One-tap actions under a reply: a long one ("Add gas cylinder to shopping list") wraps inside the bubble instead of sticking out of it. */
+.u-bubble.helper .chips .u-chip { max-width: 100%; height: auto; min-height: 38px; padding: 8px 14px; white-space: normal; text-align: left; line-height: 1.25; }
+.u-bubble.helper .chips .u-chip svg { flex-shrink: 0; }

@@ -19,9 +19,12 @@ export function Avatar({ helper, size = 44, ring }: { helper: Helper; size?: num
   return (
     <span className="u-av" style={{ width: size, height: size, background: helper.color, fontSize: size * 0.42 }} aria-hidden>
       {helper.name[0]?.toUpperCase()}
-      <span className={`role${ring === 'off' ? ' off' : ''}`} style={{ width: b, height: b }}>
-        <Icon size={Math.round(b * 0.7)} strokeWidth={2.1} />
-      </span>
+      {/* On a very small avatar the job badge would cover the letter, so it is left out. */}
+      {size >= 34 && (
+        <span className={`role${ring === 'off' ? ' off' : ''}`} style={{ width: b, height: b }}>
+          <Icon size={Math.round(b * 0.7)} strokeWidth={2.1} />
+        </span>
+      )}
     </span>
   )
 }

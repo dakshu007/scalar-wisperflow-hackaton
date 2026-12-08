@@ -133,7 +133,7 @@ function ReplyBlock({ m, helper }: { m: Message; helper: Helper }) {
       <div className="u-bubble helper" style={{ borderLeftColor: helper.color }}>
         <p className="en">{m.translated === 'none' ? 'Couldn’t translate this one - tap play to listen.' : `“${m.en}”`}</p>
         <div className="orig">
-          <PlayButton text={m.native} lang={m.nativeLang} audio={m.audio} size={32} />
+          <PlayButton text={m.native} lang={m.nativeLang} audio={m.audio} size={36} />
           <span style={langStyle(m.nativeLang)}>{m.native}</span>
         </div>
         {!!m.chips?.length && (
