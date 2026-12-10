@@ -9,7 +9,8 @@ import { ChevronDown, IndianRupee } from 'lucide-react'
 import { IBack as ChevronLeft, IMic as Mic, IPause as Pause, IPlay as Play, IStop as Square } from '../ui/Icons'
 import { useStore } from '../../lib/store'
 import type { Lang, Message } from '../../lib/types'
-import { LANGS, ROLES, UI, billSentence, langStyle } from '../../lib/i18n'
+import { LANGS, UI, billSentence, langStyle } from '../../lib/i18n'
+import { jobLabel } from '../../lib/jobs'
 import { chime, useVoice } from '../../lib/speech'
 import { addReply, markHeard } from '../../lib/actions'
 import { freeTranslate, hasAI, understandReply } from '../../lib/ai'
@@ -164,7 +165,7 @@ export default function HelperPhone() {
         <Avatar helper={helper} size={46} />
         <div className="u-hp-who" style={{ flex: 1, minWidth: 0, lineHeight: 1.2 }}>
           <div style={{ fontSize: 18, fontWeight: 500, ...langStyle(helper.lang) }}>{ui.from}</div>
-          <div className="u-muted" style={{ fontSize: 13 }}>{helper.name} · {ROLES[helper.role].label} · {LANGS[helper.lang].native}</div>
+          <div className="u-muted" style={{ fontSize: 13 }}>{helper.name} · {jobLabel(helper)} · {LANGS[helper.lang].native}</div>
         </div>
         <button className="u-chip on" style={langStyle(helper.lang)} onClick={() => void play(billSentence(helper, helper.lang, bill.work, bill.advance, bill.total), helper.lang, { rate: 0.9 })}>
           <IndianRupee size={15} /> <span className="lbl">{ui.hisaab}</span>

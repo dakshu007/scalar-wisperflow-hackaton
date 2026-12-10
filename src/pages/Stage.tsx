@@ -6,7 +6,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { loadDemo, useStore } from '../lib/store'
-import { LANGS, ROLES } from '../lib/i18n'
+import { LANGS } from '../lib/i18n'
+import { jobLabel } from '../lib/jobs'
 import { impactOf, rupees } from '../lib/notice'
 import { isSwitchedForSpeed, useAI } from '../lib/brain'
 import { Orb } from '../app/ui/Orb'
@@ -172,7 +173,7 @@ export default function Stage() {
           <Phone main src={`${BASE}app?embed=1`} w={400} h={780} label="You" sub="Speak English, Tamil, Hindi or a mix" />
           <div className="st-helpers">
             {shown.map((h) => (
-              <Phone key={h.id} src={`${BASE}h/${h.id}?embed=1`} w={276} h={600} label={`${h.name} · ${ROLES[h.role].label}`} sub={`Hears ${LANGS[h.lang].native} · ${LANGS[h.lang].name}`} landed={newest(h.id)} />
+              <Phone key={h.id} src={`${BASE}h/${h.id}?embed=1`} w={276} h={600} label={`${h.name} · ${jobLabel(h)}`} sub={`Hears ${LANGS[h.lang].native} · ${LANGS[h.lang].name}`} landed={newest(h.id)} />
             ))}
           </div>
         </div>
@@ -192,7 +193,7 @@ export default function Stage() {
         <p>Open the stage on a laptop to see every phone side by side. On a phone, open each screen on its own:</p>
         <Link to="/app" className="st-link primary">You · speak</Link>
         {helpers.map((h) => (
-          <Link key={h.id} to={`/h/${h.id}`} className="st-link">{h.name} · {ROLES[h.role].label} · {LANGS[h.lang].native}</Link>
+          <Link key={h.id} to={`/h/${h.id}`} className="st-link">{h.name} · {jobLabel(h)} · {LANGS[h.lang].native}</Link>
         ))}
       </div>
     </div>

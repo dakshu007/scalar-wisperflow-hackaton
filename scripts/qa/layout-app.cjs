@@ -1,6 +1,6 @@
-// Padding / layout audit of the app: 23 screens at 320, 360, 412 (light, dark, Easy mode) and 820 wide = 161 screens.
+// Padding / layout audit of the app: 29 screens at 320, 360, 412 (light, dark, Easy mode) and 820 wide = 203 screens.
 // Flags: anything off-screen or sticking out of its card, cut or squeezed text, tap targets under 34 px,
-// and content hidden under the composer / tab bar. Expect '161 screens checked, 0 findings'.
+// and content hidden under the composer / tab bar. Expect '203 screens checked, 0 findings'.
 // Needs a preview server: npx vite build && npx vite preview --port 4173. ONLY=320x568 runs one size.
 const OUT = require('path').resolve(__dirname, '../../.qa-out') + '/'; require('fs').mkdirSync(OUT, { recursive: true });
 // Padding and layout audit: every screen, several phone sizes, light / dark / easy mode.
@@ -20,6 +20,8 @@ function auditPage() {
     return !!t && (el === t || el.contains(t) || t.contains(el));
   };
   if (document.documentElement.scrollWidth > vw + 1) out.push({ k: 'PAGE WIDER THAN SCREEN', by: document.documentElement.scrollWidth - vw });
+  // A sheet must never scroll sideways: something inside it is wider than the phone.
+  for (const sh of document.querySelectorAll('.u-sheet')) if (sh.scrollWidth > sh.clientWidth + 1) out.push({ k: 'SHEET WIDER THAN SCREEN', el: name(sh.querySelector('h2, h3') || sh), by: sh.scrollWidth - sh.clientWidth });
   const seen = new Set();
   for (const el of document.querySelectorAll('button, a, input, select, textarea, .u-pill, .u-chip, h1, h2, h3, p, small, label, .u-card, .u-list, .u-bubble, .u-note, .u-review-card, .u-toast, .st-live span, figcaption, .u-notice, .u-notice-row, .u-impact span, .u-answer')) {
     if (!vis(el)) continue;
@@ -189,6 +191,25 @@ function auditBottom() {
       });
       await page.goto(BASE + link);
       await check('23-listen', { bottom: true });
+      // Ask tab: empty, then an answer worked out on this phone
+      await page.goto(BASE + '/app/ask');
+      await check('24-ask-empty', { bottom: true });
+      await page.getByLabel('Ask Unisay').fill('How much do I owe everyone this month?'); await page.getByLabel('Send question').click();
+      await page.waitForSelector('.u-ask-answer:not(.live)');
+      await check('25-ask-answer', { bottom: true });
+      // The pay slip, as the helper sees it
+      await page.goto(BASE + '/app/ledger'); await page.waitForTimeout(500);
+      const slip = await page.getByText(/^See what .* gets$/).getAttribute('href');
+      await page.goto(BASE + '/p/' + slip.slice(slip.indexOf('#')));
+      await check('26-slip');
+      await check('27-slip-end', { bottom: true });
+      // A custom job with its own emoji
+      await page.goto(BASE + '/app'); await page.waitForTimeout(500);
+      await page.getByRole('button', { name: 'Add a person' }).click(); await page.waitForTimeout(600);
+      await page.locator('label.u-field', { hasText: /^Job/ }).locator('select').first().selectOption('__new');
+      await page.getByLabel('Job name').fill('Gardener');
+      await page.getByRole('button', { name: /Emoji for this job/ }).click();
+      await check('28-custom-job', { wait: 500 });
     } catch (e) {
       report.push({ tag, screen: 'SCRIPT STOPPED', issues: [{ k: String(e).slice(0, 300) }] });
       await page.screenshot({ path: OUT + `${tag}--ERROR.png` }).catch(() => {});

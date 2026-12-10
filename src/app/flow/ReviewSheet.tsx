@@ -7,7 +7,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { CircleAlert } from 'lucide-react'
 import { IMic as Mic, IPencil as Pencil, IPhone, ISend as Send, ISpark, ITrash as Trash2 } from '../ui/Icons'
 import type { Action, Clarification, Draft, Helper } from '../../lib/types'
-import { LANGS, ROLES, actionSentence, canTemplate, composeMessage, langStyle } from '../../lib/i18n'
+import { LANGS, actionSentence, canTemplate, composeMessage, langStyle } from '../../lib/i18n'
+import { jobLabel } from '../../lib/jobs'
 import { parseOffline } from '../../lib/parser'
 import { describeDates } from '../../lib/dates'
 import { findNumber } from '../../lib/numbers'
@@ -314,7 +315,7 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
               <Avatar helper={h} size={42} />
               <div style={{ flex: 1, lineHeight: 1.2 }}>
                 <div style={{ fontWeight: 500, fontSize: 17 }}>{h.name}</div>
-                <div className="u-muted" style={{ fontSize: 13.5 }}>{ROLES[h.role].label} · hears {LANGS[h.lang].native}</div>
+                <div className="u-muted" style={{ fontSize: 13.5 }}>{jobLabel(h)} · hears {LANGS[h.lang].native}</div>
               </div>
               {d.confidence < 0.7 && <span className="u-pill off">Unsure</span>}
               <button className="u-icon-btn" style={{ width: 40, height: 40 }} aria-label={`Edit message to ${h.name}`} onClick={() => { haptic('tick'); setEditing(editing === d.helperId ? null : d.helperId); setEditText(d.en) }}><Pencil size={17} /></button>

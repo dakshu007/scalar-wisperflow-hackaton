@@ -149,6 +149,12 @@ const PEOPLE = [
   { say: 'Sunita is my cook and Kamala is my maid, both speak Hindi, 6000 each', people: ['Sunita cook hi 6000', 'Kamala maid hi 6000'] },
   { say: 'Reena does the house keeping, she speaks Hindi, salary 5000', people: ['Reena maid hi 5000'] },
   { say: 'Reena is my housekeeper and she speaks Tamil', people: ['Reena maid ta 5000'] },
+  // Custom jobs by voice: the job keeps its own name and gets an emoji.
+  { say: 'Mani is my gardener, he speaks Tamil, salary 2000', people: ['Mani other ta 2000 Gardener 🌱'] },
+  { say: 'Add a watchman named Bahadur, Hindi, 9000 a month', people: ['Bahadur other hi 9000 Watchman 💂'] },
+  { say: 'Our nanny is Mary and she speaks English', people: ['Mary other en 5000 Nanny 👶'] },
+  { say: 'Kiran is our tutor, English, 3000 a month. Mani is the gardener, Tamil.', people: ['Kiran other en 3000 Tutor 📚', 'Mani other ta 5000 Gardener 🌱'] },
+  { say: 'Gopal is my helper, Hindi', people: ['Gopal other hi 5000'] },
 ]
 const INTENT = [
   ['Kamala is our new maid, she speaks Kannada', true],
@@ -270,11 +276,49 @@ const ASK = [
   { say: 'Ramesh bhaiya kal do packet extra doodh dena', kind: null },
 ]
 
+// Custom jobs (10 Dec): a job the family made up is a way to name that person, like the built-in ones.
+const MANI = { id: 'mani', name: 'Mani', role: 'other', job: { label: 'Gardener', emoji: '🌱' }, lang: 'ta', pay: { kind: 'monthly', amount: 2000 }, color: '#CFF5DC' }
+const BABU = { id: 'babu', name: 'Babu', role: 'other', job: { label: 'Water can', emoji: '💧' }, lang: 'kn', pay: { kind: 'perItem', rate: 40, unit: 'cans' }, color: '#C9E4FF' }
+CASES.push(
+  { withHelpers: [MANI], say: 'Gardener, no need to come tomorrow', expect: { mani: ['tomorrow'] } },
+  { withHelpers: [MANI], say: 'Tell the gardener to come on Sunday', expect: { mani: ['Sunday'] } },
+  { withHelpers: [MANI], say: 'Mani 500 advance', expect: { mani: ['₹500 advance'] } },
+  { withHelpers: [MANI, BABU], say: 'No water can tomorrow. Mani, two days leave.', expect: { babu: ['tomorrow'], mani: ['leave'] } },
+  // A custom job never steals a sentence meant for someone else.
+  { withHelpers: [MANI], say: 'No milk tomorrow', expect: { ramesh: ['no milk needed tomorrow'] } },
+  { withHelpers: [MANI], say: 'Sunita, make 6 extra rotis tomorrow', expect: { sunita: ['6 extra rotis'] } },
+)
+
 // The demo line must give the same four cards on every day of finale week.
 const DEMO = CASES[1].say
 for (let d = 7; d <= 13; d++) {
   CASES.push({ on: `2026-12-${String(d).padStart(2, '0')}`, say: DEMO, expect: { ramesh: ['no milk', 'Sunday'], manoj: ['no newspaper', 'Sunday'], sunita: ['paid leave'], raju: ['iron only', 'school uniform'] }, notLike: { raju: ['leave'] } })
 }
+
+// "Remember that ...": a fact about the home is kept, never sent. Anything else must fall through (null).
+const MEMORY = [
+  ['Remember that Appa is diabetic', 'Appa is diabetic'],
+  ['remember that sunita is vegetarian.', 'Sunita is vegetarian'],
+  ['Please note that the gate code is 4521', 'The gate code is 4521'],
+  ["Don't forget that Lakshmi's son has exams in March", "Lakshmi's son has exams in March"],
+  ['Remember: no onion or garlic on Tuesdays', 'No onion or garlic on Tuesdays'],
+  ['Unisay, keep in mind that we are vegetarian', 'We are vegetarian'],
+  // Instructions and questions are not facts.
+  ['Remember to tell Sunita to make 6 extra rotis tomorrow', null],
+  ['Sunita, remember the gas is over', null],
+  ['Did Sunita remember that I asked for rotis?', null],
+  ['Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam.', null],
+  ['Remember that', null],
+]
+
+// What the Ask chat's AI proposes is checked before it becomes a card.
+const CHAT = [
+  { name: 'unknown helper is dropped, a name works as well as an id', items: [{ helperId: 'Sunita', actions: [{ type: 'leave', dates: ['2026-12-14'] }], en: 'x', native: 'y' }, { helperId: 'ghost', actions: [], en: 'x', native: 'y' }], ids: ['sunita'], has: { sunita: ['paid leave'] } },
+  { name: 'a free note keeps the AI wording and translation', items: [{ helperId: 'lakshmi', actions: [{ type: 'note', dates: [], noteText: 'Come an hour early on Saturday.' }], en: 'Lakshmi, please come an hour early on Saturday.', native: 'லக்ஷ்மி, சனிக்கிழமை ஒரு மணி நேரம் முன்னாடி வாங்க.' }], ids: ['lakshmi'], has: { lakshmi: ['hour early'] }, native: { lakshmi: 'சனிக்கிழமை' } },
+  { name: 'two items for one helper become one card', items: [{ helperId: 'ramesh', actions: [{ type: 'pause', dates: ['2026-12-18'] }], en: 'a', native: 'b' }, { helperId: 'ramesh', actions: [{ type: 'pause', dates: ['2026-12-19'] }], en: 'c', native: 'd' }], ids: ['ramesh'], has: { ramesh: ['no milk'] } },
+  { name: 'rubbish in, nothing out', items: 'not a list', ids: [] },
+  { name: 'missing text and odd types do not crash', items: [{ helperId: 'raju', actions: [{ type: 'note', dates: 'tomorrow', noteText: 'Iron only the uniform.' }], en: 42, native: null }], ids: ['raju'] },
+]
 
 // A fixed clock: "today" is the finale day unless a case says otherwise.
 const RealDate = Date
@@ -301,16 +345,20 @@ export { parsePeopleOffline, looksLikeAddPeople } from ${JSON.stringify(resolve(
 export { demoState } from ${JSON.stringify(resolve(root, 'src/lib/seed.ts'))}
 export { noticeForgotten, noticeAll, impactOf } from ${JSON.stringify(resolve(root, 'src/lib/notice.ts'))}
 export { answerQuestion } from ${JSON.stringify(resolve(root, 'src/lib/ask.ts'))}
+export { factToRemember } from ${JSON.stringify(resolve(root, 'src/lib/memory.ts'))}
+export { draftsFromItems } from ${JSON.stringify(resolve(root, 'src/lib/ai.ts'))}
+export { makeSlip, encodeSlip, decodeSlip, slipWaText, SLIP_UI } from ${JSON.stringify(resolve(root, 'src/lib/slip.ts'))}
+export { homeSnapshot } from ${JSON.stringify(resolve(root, 'src/lib/assistant.ts'))}
 `)
 
 try {
   await build({ entryPoints: [entry], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' })
-  const { parseOffline, demoState, parsePeopleOffline, looksLikeAddPeople, noticeForgotten, noticeAll, impactOf, answerQuestion } = await import(out)
+  const { parseOffline, demoState, parsePeopleOffline, looksLikeAddPeople, noticeForgotten, noticeAll, impactOf, answerQuestion, factToRemember, draftsFromItems, makeSlip, encodeSlip, decodeSlip, slipWaText, SLIP_UI, homeSnapshot } = await import(out)
   const helpers = demoState().helpers
   let failed = 0
   for (const c of CASES) {
     setDay(c.on)
-    const r = parseOffline(c.say, helpers)
+    const r = parseOffline(c.say, c.withHelpers ? [...helpers, ...c.withHelpers] : helpers)
     const cards = Object.fromEntries(r.drafts.map((d) => [d.helperId, d.en]))
     const problems = []
     for (const [id, words] of Object.entries(c.expect)) {
@@ -331,7 +379,7 @@ try {
   // Adding people by voice: who was named, their job, language, pay and number.
   setDay()
   for (const c of PEOPLE) {
-    const got = parsePeopleOffline(c.say).map((p) => [p.name, p.role, p.lang ?? '?', p.pay.kind === 'monthly' ? p.pay.amount : p.pay.kind === 'perUnit' ? `${p.pay.defaultQty}x${p.pay.unitPrice}` : p.pay.rate, ...(p.phone ? [p.phone] : [])].join(' '))
+    const got = parsePeopleOffline(c.say).map((p) => [p.name, p.role, p.lang ?? '?', p.pay.kind === 'monthly' ? p.pay.amount : p.pay.kind === 'perUnit' ? `${p.pay.defaultQty}x${p.pay.unitPrice}` : p.pay.rate, ...(p.phone ? [p.phone] : []), ...(p.job ? [p.job.label, p.job.emoji] : [])].join(' '))
     const ok = JSON.stringify(got) === JSON.stringify(c.people)
     if (!ok) failed++
     console.log(ok ? `ok    ${c.say}` : `FAIL  ${c.say}\n      got      ${JSON.stringify(got)}\n      expected ${JSON.stringify(c.people)}`)
@@ -373,7 +421,49 @@ try {
     if (problems.length) failed++
     console.log(problems.length ? `FAIL  [ask] ${c.say}\n      ${problems.join('\n      ')}` : `ok    [ask] ${c.say}${a ? `  ->  ${a.text}` : ''}`)
   }
-  const total = CASES.length + PEOPLE.length + INTENT.length + NOTICE.length + ASK.length
+  // Remember that ...
+  for (const [say, want] of MEMORY) {
+    const got = factToRemember(say)
+    if (got !== want) failed++
+    console.log(got === want ? `ok    [remember] ${say}${got ? `  ->  ${got}` : ''}` : `FAIL  [remember] ${say}\n      got ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`)
+  }
+  // Cards from the Ask chat.
+  for (const c of CHAT) {
+    const problems = []
+    let drafts = []
+    try { drafts = draftsFromItems(c.items, helpers) } catch (e) { problems.push(`threw ${e.message}`) }
+    if (JSON.stringify(drafts.map((d) => d.helperId)) !== JSON.stringify(c.ids)) problems.push(`cards for ${JSON.stringify(drafts.map((d) => d.helperId))}, expected ${JSON.stringify(c.ids)}`)
+    for (const [id, words] of Object.entries(c.has ?? {})) for (const w of words) if (!drafts.find((d) => d.helperId === id)?.en.includes(w)) problems.push(`${id}: missing "${w}" in "${drafts.find((d) => d.helperId === id)?.en}"`)
+    for (const [id, w] of Object.entries(c.native ?? {})) if (!drafts.find((d) => d.helperId === id)?.native.includes(w)) problems.push(`${id}: native missing "${w}"`)
+    if (drafts.some((d) => typeof d.en !== 'string' || typeof d.native !== 'string' || !d.en)) problems.push('a card has no text')
+    if (problems.length) failed++
+    console.log(problems.length ? `FAIL  [chat] ${c.name}\n      ${problems.join('\n      ')}` : `ok    [chat] ${c.name}`)
+  }
+  // The pay slip: made from the ledger, carried in a link, checked when opened.
+  const SLIP = []
+  {
+    const st = demoState()
+    st.settings.phone = '98765 43210'
+    for (const h of st.helpers) {
+      const slip = makeSlip(h, st)
+      const back = decodeSlip('#' + encodeSlip(slip))
+      SLIP.push([`slip for ${h.name} survives the link (${slip.total})`, JSON.stringify(back) === JSON.stringify(slip) && slip.r === '919876543210' && slip.m === '2026-12' && slip.s.length > 5])
+    }
+    const sunita = makeSlip(st.helpers.find((h) => h.id === 'sunita'), st)
+    SLIP.push(['Sunita: monthly salary 6000, advance 500, total 5500', sunita.k === 'days' && sunita.total === 5500 && sunita.adv === 500 && sunita.lines[0][0] === 'Monthly salary'])
+    SLIP.push(['the WhatsApp text is in her language and carries the link', slipWaText(sunita).includes(SLIP_UI.bn.title) && /\/p\/#[\w-]+$/.test(slipWaText(sunita))])
+    SLIP.push(['a broken link opens as nothing', decodeSlip('#abc') === null && decodeSlip('') === null && decodeSlip('#' + encodeSlip({ ...sunita, l: 'xx' })) === null])
+    const odd = decodeSlip('#' + encodeSlip({ ...sunita, total: '9999999', lines: [['x'.repeat(500), 5], 'junk'], r: 'call me' }))
+    SLIP.push(['edited fields are cleaned', odd !== null && odd.total === 0 && odd.lines.length === 1 && odd.lines[0][0].length === 60 && odd.r === undefined])
+    SLIP.push(['every language has every label', Object.values(SLIP_UI).every((u) => Object.keys(SLIP_UI.en).every((k) => typeof u[k] === 'string' && u[k].length > 1))])
+    const snap = homeSnapshot(st)
+    SLIP.push(['the chat is told about the home: people, ids, bills, shopping', /id "sunita": Sunita, cook, hears Bengali/.test(snap) && /₹6,000/.test(snap) && /Coriander/.test(snap) && /Today is Sunday 2026-12-13/.test(snap)])
+  }
+  for (const [name, ok] of SLIP) {
+    if (!ok) failed++
+    console.log(ok ? `ok    [slip] ${name}` : `FAIL  [slip] ${name}`)
+  }
+  const total = CASES.length + PEOPLE.length + INTENT.length + NOTICE.length + ASK.length + MEMORY.length + CHAT.length + SLIP.length
   console.log(`\n${total - failed}/${total} passed`)
   process.exitCode = failed ? 1 : 0
 } finally {

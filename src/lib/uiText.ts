@@ -9,6 +9,7 @@ const T = {
   home: { en: 'Home', ta: 'முகப்பு', hi: 'होम' },
   people: { en: 'People', ta: 'ஆட்கள்', hi: 'लोग' },
   ledger: { en: 'Ledger', ta: 'கணக்கு', hi: 'हिसाब' },
+  ask: { en: 'Ask', ta: 'கேள்', hi: 'पूछें' },
   tapSpeak: { en: 'Tap and speak', ta: 'தொட்டுப் பேசுங்க', hi: 'दबाकर बोलिए' },
   sayWho: { en: 'Say who helps at home', ta: 'யார் உதவுறாங்கனு சொல்லுங்க', hi: 'बताइए कौन मदद करता है' },
   understanding: { en: 'Understanding…', ta: 'புரிஞ்சுக்கிறேன்…', hi: 'समझ रहे हैं…' },

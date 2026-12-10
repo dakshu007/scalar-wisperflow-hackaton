@@ -11,7 +11,8 @@ import { useFlow } from '../flow/Flow'
 import { useToast } from '../ui/kit'
 import { useStore } from '../../lib/store'
 import type { Helper } from '../../lib/types'
-import { LANGS, ROLES, langStyle } from '../../lib/i18n'
+import { LANGS, langStyle } from '../../lib/i18n'
+import { jobLabel } from '../../lib/jobs'
 import { todayStatus } from '../../lib/ledger'
 import { haptic } from '../../lib/native'
 import { ArtPeople } from '../ui/Art'
@@ -57,7 +58,7 @@ export default function People() {
                 <Avatar helper={h} size={50} ring={st.tone === 'off' ? 'off' : 'ok'} />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ fontWeight: 500 }}>{h.name}</span>
-                  <small>{ROLES[h.role].label} · <span style={langStyle(h.lang)}>{LANGS[h.lang].native}</span> · {payLabel(h.pay)}</small>
+                  <small>{jobLabel(h)} · <span style={langStyle(h.lang)}>{LANGS[h.lang].native}</span> · {payLabel(h.pay)}</small>
                 </span>
                 <span className={`u-pill ${st.tone}`}>{st.label.replace(' today', '')}</span>
                 <ChevronRight size={20} className="u-muted" />

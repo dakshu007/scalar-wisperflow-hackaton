@@ -62,6 +62,9 @@ function buildBlocks(messages: Message[]): Block[] {
   return out
 }
 
+/** Only a note from the last few seconds animates in; older ones are simply there (a long chat re-animating made Home stutter). */
+const fresh = (at: number) => (Date.now() - at < 5000 ? { opacity: 0, y: 10 } : false)
+
 const joinNames = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
 
 /* ---------------- Conversation ---------------- */
@@ -85,7 +88,7 @@ function BatchBlock({ b, helpers, onOpen }: { b: Extract<Block, { kind: 'batch' 
   const n = b.items.length
   const wa = useWhatsApp()
   return (
-    <motion.div className="u-thread" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+    <motion.div className="u-thread" initial={fresh(b.at)} animate={{ opacity: 1, y: 0 }}>
       {b.said && (
         <>
           <Speaker who="You" at={b.at} side="right" />
@@ -130,7 +133,7 @@ function BatchBlock({ b, helpers, onOpen }: { b: Extract<Block, { kind: 'batch' 
 function ReplyBlock({ m, helper }: { m: Message; helper: Helper }) {
   const toast = useToast()
   return (
-    <motion.div className="u-thread" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+    <motion.div className="u-thread" initial={fresh(m.createdAt)} animate={{ opacity: 1, y: 0 }}>
       <Speaker who={`${helper.name} · in ${LANGS[m.nativeLang].name}`} at={m.createdAt} avatar={<Avatar helper={helper} size={26} />} />
       <div className="u-bubble helper" style={{ borderLeftColor: helper.color }}>
         <p className="en">{m.translated === 'none' ? 'Couldn’t translate this one - tap play to listen.' : `“${m.en}”`}</p>
@@ -319,9 +322,12 @@ export default function Home() {
     }
   }, [messages])
 
+  // Coming back to Home jumps straight to the newest note; only a note that arrives while you watch scrolls smoothly.
   const count = blocks.length
+  const seen = useRef(0)
   useEffect(() => {
-    if (count) end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    if (count) end.current?.scrollIntoView({ behavior: seen.current && count > seen.current ? 'smooth' : 'auto', block: 'end' })
+    seen.current = count
   }, [count])
 
   let lastDay = ''

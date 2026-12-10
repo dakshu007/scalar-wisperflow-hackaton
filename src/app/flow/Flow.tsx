@@ -8,11 +8,13 @@ import { getState, setState, uid, useStore } from '../../lib/store'
 import { answerQuestion, type Answer } from '../../lib/ask'
 import { looksLikeAddPeople, understandPeople, type NewPerson } from '../../lib/people'
 import { HELPER_COLORS } from '../../lib/seed'
+import { cleanJob, rememberJob } from '../../lib/jobs'
 import { parseOffline } from '../../lib/parser'
 import { hasAI, parseWithAI, translateText } from '../../lib/ai'
 import { brainLabel } from '../../lib/brain'
 import { chime, useVoice } from '../../lib/speech'
 import { sendDrafts, undoSend } from '../../lib/actions'
+import { factToRemember, remember } from '../../lib/memory'
 import { haptic } from '../../lib/native'
 import { play, recordVoices, stopPlayback } from '../../lib/voice'
 import { useToast } from '../ui/kit'
@@ -29,12 +31,14 @@ type Mode = 'auto' | 'people'
 interface FlowApi {
   talk: (mode?: Mode) => void
   understand: (text: string, mode?: Mode) => Promise<void>
+  /** Open the review sheet with notes prepared elsewhere (the Ask chat). Nothing is sent until Send is tapped. */
+  review: (drafts: Draft[], said: string, onSent?: () => void) => void
   /** Called with the manual "add a person" form opener by screens that have one. */
   onManualAdd: (fn: (() => void) | null) => void
   phase: Phase
 }
 
-const FlowCtx = createContext<FlowApi>({ talk: () => {}, understand: async () => {}, onManualAdd: () => {}, phase: 'idle' })
+const FlowCtx = createContext<FlowApi>({ talk: () => {}, understand: async () => {}, review: () => {}, onManualAdd: () => {}, phase: 'idle' })
 export const useFlow = () => useContext(FlowCtx)
 
 const HEARING_TROUBLE = 'Sorry, I couldn’t hear that. Come a little closer to the phone and try again.'
@@ -60,6 +64,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const mode = useRef<Mode>('auto')
   const manualAdd = useRef<(() => void) | null>(null)
   const busy = useRef(false)
+  const afterSend = useRef<(() => void) | null>(null)
 
   const understand = useCallback(async (text: string, as?: Mode) => {
     const clean = text.trim()
@@ -70,7 +75,19 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     const started = Date.now()
     const how1 = as ?? mode.current
     mode.current = 'auto' // "add people" applies to the one thing said right after asking for it
+    afterSend.current = null
     try {
+    // "Remember that Sunita is vegetarian": a fact about the home, kept on this phone. Nobody is messaged.
+    const fact = how1 === 'people' ? null : factToRemember(clean)
+    if (fact) {
+      const isNew = remember(fact)
+      setPhase('idle')
+      setOverlay(false)
+      haptic('success')
+      toast(isNew ? `I'll remember: ${fact}` : `I already know: ${fact}`, { ms: 4200 })
+      void play(isNew ? `Okay. I will remember that ${fact}.` : `I already know that ${fact}.`, 'en')
+      return
+    }
     // "How much do I owe Sunita?" is a question for Unisay, answered from the home's records - never a note to Sunita.
     const asked = how1 === 'people' ? null : answerQuestion(clean, getState())
     if (asked) {
@@ -193,7 +210,26 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     })
     setDrafts([])
     setClar([])
+    afterSend.current?.()
+    afterSend.current = null
   }, [drafts, said, helpers, toast])
+
+  const reviewNotes = useCallback((notes: Draft[], about: string, onSent?: () => void) => {
+    const known = notes.filter((d) => getState().helpers.some((h) => h.id === d.helperId))
+    if (!known.length || busy.current) return
+    setSaid(about)
+    setVia(null)
+    setDrafts(known)
+    setClar([])
+    afterSend.current = onSent ?? null
+    setReview(true)
+    haptic('medium')
+    // A note that came without its translation gets one now, as a spoken instruction would.
+    known.filter((d) => !d.native).forEach((d) => {
+      const h = getState().helpers.find((x) => x.id === d.helperId)!
+      void translateText(d.en, h.lang).then((t) => t && setDrafts((ds) => ds.map((x) => (x.helperId === d.helperId && x.en === d.en && !x.native ? { ...x, native: t.text, translated: t.via } : x))))
+    })
+  }, [])
 
   const again = useCallback(() => {
     setReview(false)
@@ -206,10 +242,10 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       const base = p.name.trim().toLowerCase().replace(/[^a-z]/g, '') || uid()
       const id = taken.has(base) ? `${base}-${uid().slice(0, 3)}` : base
       taken.add(id)
-      return { id, name: p.name.trim(), role: p.role, lang: p.lang!, pay: p.pay, color: HELPER_COLORS[(helpers.length + i) % HELPER_COLORS.length], upi: '', ...(p.phone ? { phone: p.phone } : {}) }
+      return { id, name: p.name.trim(), role: p.role, lang: p.lang!, pay: p.pay, color: HELPER_COLORS[(helpers.length + i) % HELPER_COLORS.length], upi: '', ...(p.phone ? { phone: p.phone } : {}), ...(p.job?.label.trim() ? { job: cleanJob(p.job.label, p.job.emoji) } : {}) }
     })
     if (!fresh.length) return
-    setState((s) => ({ ...s, helpers: [...s.helpers, ...fresh] }))
+    setState((s) => fresh.reduce((acc, h) => rememberJob(acc, h.job), { ...s, helpers: [...s.helpers, ...fresh] }))
     haptic('success')
     chime()
     setAdding(false)
@@ -219,7 +255,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   }, [people, helpers, toast])
 
   return (
-    <FlowCtx.Provider value={{ talk: (as) => void talk(as), understand, onManualAdd: (fn) => { manualAdd.current = fn }, phase }}>
+    <FlowCtx.Provider value={{ talk: (as) => void talk(as), understand, review: reviewNotes, onManualAdd: (fn) => { manualAdd.current = fn }, phase }}>
       {children}
       <VoiceOverlay
         open={overlay}

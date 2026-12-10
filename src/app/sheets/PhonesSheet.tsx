@@ -2,7 +2,8 @@
 import { useNavigate } from 'react-router-dom'
 import { IChevron as ChevronRight } from '../ui/Icons'
 import { useStore } from '../../lib/store'
-import { LANGS, ROLES, UI, langStyle } from '../../lib/i18n'
+import { LANGS, UI, langStyle } from '../../lib/i18n'
+import { jobLabel } from '../../lib/jobs'
 import { haptic } from '../../lib/native'
 import { ArtPhone } from '../ui/Art'
 import { Avatar, Sheet } from '../ui/kit'
@@ -26,7 +27,7 @@ export function PhonesSheet({ open, onClose }: { open: boolean; onClose: () => v
               <Avatar helper={h} size={44} />
               <span style={{ flex: 1 }}>
                 {h.name}
-                <small style={langStyle(h.lang)}>{ROLES[h.role].label} · {UI[h.lang].from} · {LANGS[h.lang].native}</small>
+                <small style={langStyle(h.lang)}>{jobLabel(h)} · {UI[h.lang].from} · {LANGS[h.lang].native}</small>
               </span>
               {unheard > 0 && <span className="u-pill off">{unheard} new</span>}
               <ChevronRight size={20} className="u-muted" />

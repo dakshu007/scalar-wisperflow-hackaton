@@ -4,8 +4,9 @@
  */
 import { motion } from 'framer-motion'
 import { IPeople, IPhone, ISpark, ITrash as Trash2, IMic as Mic } from '../ui/Icons'
-import type { Lang, Role } from '../../lib/types'
-import { LANGS, ROLES } from '../../lib/i18n'
+import type { Lang } from '../../lib/types'
+import { LANGS } from '../../lib/i18n'
+import { JobPicker } from '../ui/JobPicker'
 import { defaultPay, type NewPerson } from '../../lib/people'
 import { haptic } from '../../lib/native'
 import { Sheet } from '../ui/kit'
@@ -30,6 +31,7 @@ export function AddPeopleSheet({ open, said, via, people, setPeople, onAdd, onAg
 }) {
   const patch = (i: number, p: Partial<NewPerson>) => setPeople((ps) => ps.map((x, k) => (k === i ? { ...x, ...p } : x)))
   const missing = people.find((p) => !p.lang || !p.name.trim())
+  const noJob = people.find((p) => p.job && !p.job.label.trim())
   return (
     <Sheet open={open} onClose={onClose} label="Add people" title="Add people">
       {said && <p className="u-bubble me" style={{ marginBottom: 14 }}>{said}</p>}
@@ -51,11 +53,7 @@ export function AddPeopleSheet({ open, said, via, people, setPeople, onAdd, onAg
             <button className="u-icon-btn" style={{ width: 40, height: 40 }} aria-label={`Remove ${p.name || 'this person'}`} onClick={() => { haptic('light'); setPeople((ps) => ps.filter((_, k) => k !== i)) }}><Trash2 size={17} /></button>
           </div>
           <div className="u-review-body u-person-grid">
-            <label className="u-field">Job
-              <select value={p.role} onChange={(e) => { const role = e.target.value as Role; patch(i, { role, ...(p.paySaid && defaultPay(role).kind === p.pay.kind ? {} : { pay: defaultPay(role), paySaid: false }) }) }}>
-                {Object.entries(ROLES).map(([k, v]) => <option key={k} value={k}>{v.emoji}  {v.label}</option>)}
-              </select>
-            </label>
+            <JobPicker role={p.role} job={p.job} onChange={(role, job) => patch(i, { role, job, ...(role === p.role || (p.paySaid && defaultPay(role).kind === p.pay.kind) ? {} : { pay: defaultPay(role), paySaid: false }) })} />
             <label className={`u-field${p.lang ? '' : ' ask'}`}>{p.lang ? 'Hears messages in' : 'Which language?'}
               <select value={p.lang ?? ''} onChange={(e) => patch(i, { lang: e.target.value as Lang })}>
                 {!p.lang && <option value="" disabled>Choose</option>}
@@ -87,10 +85,10 @@ export function AddPeopleSheet({ open, said, via, people, setPeople, onAdd, onAg
 
       <div className="u-sticky-actions">
         <div style={{ flex: 1, fontSize: 13.5, color: 'var(--muted)' }} role="status">
-          {missing ? (missing.name.trim() ? `Choose ${missing.name}’s language` : 'Give everyone a name') : people.length ? 'You can change anything later in People' : ''}
+          {missing ? (missing.name.trim() ? `Choose ${missing.name}’s language` : 'Give everyone a name') : noJob ? `Type ${noJob.name}’s job` : people.length ? 'You can change anything later in People' : ''}
         </div>
         <button className="u-btn ghost" style={{ height: 50, padding: '0 16px' }} onClick={() => { haptic('light'); onAgain() }} aria-label="Say it again"><Mic size={18} /></button>
-        <button className="u-btn primary" disabled={!people.length || Boolean(missing)} onClick={onAdd}>
+        <button className="u-btn primary" disabled={!people.length || Boolean(missing) || Boolean(noJob)} onClick={onAdd}>
           <IPeople size={18} /> Add{people.length ? ` ${people.length}` : ''}
         </button>
       </div>

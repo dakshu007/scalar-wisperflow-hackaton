@@ -19,7 +19,7 @@ import { markWhatsApp } from './actions'
 const PUBLIC_SITE = 'https://dakshu007.github.io/scalar-wisperflow-hackaton/'
 
 /** Where a helper's phone can open the listen page: this site when it is public, else the published one. */
-function site() {
+export function site() {
   if (isNative || typeof location === 'undefined' || /^(localhost|127\.|\[::1\])/.test(location.hostname)) return PUBLIC_SITE
   return new URL(import.meta.env.BASE_URL, location.origin).href
 }

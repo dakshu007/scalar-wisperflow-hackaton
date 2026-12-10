@@ -188,6 +188,46 @@ The owner asked for every weakness still visible, then "fix all 33". Each one be
 | 32 | YouTube video shows the old app | **The submitted video stays.** A new 32-second "what's new" clip (no sound) is on the landing page. |
 | 33 | Landing pictures from November | **Fixed.** New screenshots (WhatsApp, Unisay noticed, receipt), three new feature cards, two new FAQ answers. README pictures re-made. |
 
+## 6e. Evening of 10 December: new features, tested, then roasted again
+
+The owner asked for custom jobs, an AI chat, one feature that makes Unisay two-sided, smoother tab
+switching, centred pictures, and "think how the app can fail and fix all".
+
+**Added**
+
+| What | Where | Tested how |
+|---|---|---|
+| Custom jobs with an emoji (form and voice: "Mani is my gardener") | Add person - Job - Custom job | 11 new parser tests; form checked at 320 px and 390 px |
+| Ask tab: chat with Unisay (streams the answer, knows the home, plans an event into notes + shopping, remembers facts, web sources) | 4th tab | `scripts/qa/chat.cjs`, 20 checks against a **fake** Claude |
+| Pay slip the helper keeps, in their language, with "It is correct" / "Something is wrong" | Ledger - Pay slip | 11 tests (link survives, edited links are cleaned), screenshots |
+| "Remember that ..." | say it on Home or in Ask; list in Settings | 11 tests |
+| Smoother tabs: no two pages moving at once, the pill moves with CSS, Home no longer re-plays every note when you come back, the drawings no longer repaint through a filter 60 times a second, lighter glass on Android | whole app | Layout audit; **real-phone smoothness can only be felt on the phone** |
+| Pictures centred on the empty People and Ledger screens | - | Screenshots |
+
+**Bugs my own testing found in this work (all fixed before pushing)**
+
+1. The new tab animation left a transform on the page, which un-pinned the typing bar: it scrolled away with the page.
+2. The chat page reused a style name (`u-ask`) and turned pink with red text.
+3. The custom-job form was wider than a 320 px phone (the sheet scrolled sideways).
+4. After Claude refused a question, the next question carried the refused one inside it and could be refused too.
+5. With no key, "What is a fair salary for a cook?" was answered with Sunita's bill.
+6. A pay slip sent mid-month looked final. It now says "Whole month, if nothing changes".
+
+**What I still think is weak (honest list)**
+
+| # | Weakness | Status |
+|---|---|---|
+| 1 | The chat's real path (Claude streaming, web search, fast mode, the fallback model) ran only against a fake server. | **Owner:** ask three questions with the real key (section 7, point 6). If a setting is refused, the app steps down by itself to a plainer request. |
+| 2 | Chat answers about the world can be wrong, like any AI answer. | For money and dates of this home, the app works the answer out itself and hands Claude the exact numbers. Web answers show their sources. |
+| 3 | Chat costs more than a spoken instruction (longer answers, web search). | A few cents per question at most (estimate, not measured). Sonnet 5.5 in Settings is cheaper. |
+| 4 | The pay slip wording in six languages was written by AI. | **Owner:** read the Tamil; ask a speaker for the others. Numbers and the play button carry most of the meaning. |
+| 5 | "Helpers bring Unisay to their other homes" is a hope, not a result. | Say it as the plan. No pilot yet. |
+| 6 | A bank does not accept the pay slip as income proof. | Never claim it. "A record both sides agree on is the first step." |
+| 7 | Four tabs on a 320 px phone in Tamil are tight. | Fits (checked); words are 10.5 px there. |
+| 8 | The chat is kept on the phone (last 60 messages) and goes to Claude when a key is connected. | "Keep everything on this phone" in Settings turns it off. |
+| 9 | Speech recognition is still the phone's. In a loud hall the Ask tab's mic can mishear. | Type the question, or use the starter buttons. |
+| 10 | More features = more to go wrong on stage. | The stage script is unchanged. Show Ask and the pay slip only if time allows (demo kit, "If there is time"). |
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".
@@ -195,6 +235,9 @@ The owner asked for every weakness still visible, then "fix all 33". Each one be
 3. **Claude with the real key.** Read the "Understood by Claude in ..." line. More than 5 seconds: pick Sonnet 5.5 in Settings.
 4. **Kannada wording.** Add a helper who hears Kannada, send "no need to come tomorrow" and "two days paid leave", and ask a Kannada speaker to read them.
 5. **Reload the stage after pasting keys**, then run the demo once with sound.
+6. **The Ask tab with the real key.** Ask: "How much do I owe Sunita this month?", then "10 guests are coming for lunch on Saturday. Plan it.", then "What is the minimum wage for domestic workers in Karnataka?". You should see words appear as they are written, a card with notes and "Review and send", and (for the last one) "From the web". If it says it could not reach Claude, pick Sonnet 5.5 in Settings and try again.
+7. **Tab switching on the phone.** Tap Home, People, Ledger, Ask quickly. It should feel smooth now. If one tab still stutters, tell Claude which one.
+8. **The pay slip.** Ledger - Pay slip - "See what Sunita gets". Then "Send pay slip" to your second phone on WhatsApp and open the link there. Read the Tamil one (pick Lakshmi).
 
 ## 8. Stage rules that came out of the roast
 

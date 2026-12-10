@@ -12,6 +12,8 @@ import { sendBill } from '../../lib/actions'
 import { recordVoices } from '../../lib/voice'
 import { haptic } from '../../lib/native'
 import { waHref } from '../../lib/whatsapp'
+import { makeSlip, slipLink, slipWaHref } from '../../lib/slip'
+import { getState } from '../../lib/store'
 import { ArtLedger } from '../ui/Art'
 import { Avatar, usePlayer, useToast } from '../ui/kit'
 
@@ -123,6 +125,15 @@ export default function Ledger() {
           <div><b style={{ fontWeight: 500 }}>UPI</b><div className="u-muted" style={{ fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis' }}>{h.upi || `Add ${h.name}'s UPI ID in People to show a Pay QR`}</div></div>
           {h.upi && <a className="u-chip on" href={upiLink(h, bill.total)} onClick={() => haptic('light')}><Wallet size={15} /> Pay ₹{bill.total.toLocaleString('en-IN')}</a>}
           <a className="u-chip" target="_blank" rel="noreferrer" onClick={() => haptic('light')} href={waHref({ native: voiceBill, nativeLang: h.lang, kind: 'bill' }, h)}><IWhatsApp size={15} /> WhatsApp</a>
+        </div>
+      </div>
+
+      <h2 className="u-h2">Pay slip for {h.name}</h2>
+      <div className="u-card u-slip-offer">
+        <p>{h.name} gets this month as a page in {LANGS[h.lang].name}: days worked, leave, advance and the total, read aloud. A record you both agree on, and one {h.name} can keep and show. Best sent on the last day of the month: before that it says "whole month, if nothing changes".</p>
+        <div className="u-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <a className="u-chip on" target="_blank" rel="noreferrer" href={slipWaHref(h, makeSlip(h, getState()))} onClick={() => { haptic('success'); toast(`Pay slip ready for ${h.name}. Press send in WhatsApp.`) }}><IWhatsApp size={15} /> Send pay slip</a>
+          <a className="u-chip" target="_blank" rel="noreferrer" href={slipLink(makeSlip(h, getState()))} onClick={() => haptic('light')}>See what {h.name} gets</a>
         </div>
       </div>
 

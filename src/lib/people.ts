@@ -6,7 +6,8 @@
  * key; the connected AI handles anything freer. Nothing is added until the person
  * is checked on screen, and a language is never guessed.
  */
-import type { Helper, Lang, PayRule, Role } from './types'
+import type { CustomJob, Helper, Lang, PayRule, Role } from './types'
+import { JOB_NOUNS, cleanJob, guessEmoji, jobFromWord } from './jobs'
 import { findNumber } from './numbers'
 import { askJSON, hasBrain } from './brain'
 
@@ -19,6 +20,8 @@ export interface NewPerson {
   /** true when the pay was said, false when it is the usual default for the job. */
   paySaid: boolean
   phone?: string
+  /** A job outside the built-in ones ("gardener"), with its emoji. `role` is then 'other'. */
+  job?: CustomJob
 }
 
 export function defaultPay(role: Role): PayRule {
@@ -35,7 +38,7 @@ const ROLE_PHRASES: [RegExp, Role][] = [
   [/\b(news ?paper(?: boy| man| vendor| wala)?|paper ?(?:boy|man|wala|vendor)|paper|akhbar ?wala)\b/i, 'paper'],
   [/\b(press ?-?wala|press(?: guy| man)?|iron(?:ing)?(?: man| guy| wala)?|istri ?wala|dhobi|laundry(?: man| guy)?)\b/i, 'press'],
   [/\b(driver|chauffeur)\b/i, 'driver'],
-  [/\b(gardener|maali|mali|watchman|security guard|guard|nanny|babysitter|care ?taker|helper|tutor)\b/i, 'other'],
+  [new RegExp(`\\b(${JOB_NOUNS})\\b`, 'i'), 'other'],
 ]
 const ROLE_ANY = new RegExp(ROLE_PHRASES.map(([r]) => r.source).join('|'), 'i')
 
@@ -80,7 +83,7 @@ export function looksLikeAddPeople(text: string, helpers: Helper[]): boolean {
   return parsePeopleOffline(text, true).length > 0
 }
 
-interface Anchor { index: number; name: string; role: Role }
+interface Anchor { index: number; name: string; role: Role; job?: CustomJob }
 
 function roleOf(text: string): Role | null {
   let best: { i: number; role: Role } | null = null
@@ -125,7 +128,7 @@ function findAnchors(text: string, strictOnly = false): Anchor[] {
       if (!name || !role || !nameOk(name) || HONORIFIC.test(name)) continue
       if (!strict && !noCaps && !/^[A-Z]/.test(name)) continue
       if (out.some((a) => a.name.toLowerCase() === name.toLowerCase())) continue
-      out.push({ index: start, name: cap(name), role })
+      out.push({ index: start, name: cap(name), role, ...(role === 'other' ? { job: jobFromWord(rolePhrase.match(ROLE_PHRASES[ROLE_PHRASES.length - 1][0])?.[0] ?? '') } : {}) })
       claimed.push([start, end])
     }
   }
@@ -163,7 +166,7 @@ export function parsePeopleOffline(transcript: string, strictOnly = false): NewP
     if (phone) clause = clause.replace(phone, ' ')
     const lang = LANG_WORDS.find(([re]) => re.test(clause))?.[1] ?? null
     const { pay, said } = payFrom(clause, a.role)
-    return { name: a.name, role: a.role, lang, pay, paySaid: said, ...(phone ? { phone: phone.replace(/\D/g, '').slice(-10) } : {}) }
+    return { name: a.name, role: a.role, lang, pay, paySaid: said, ...(phone ? { phone: phone.replace(/\D/g, '').slice(-10) } : {}), ...(a.job ? { job: a.job } : {}) }
   })
   // "Sunita is my cook and Kamala is my maid, both speak Hindi, 6000 each": what is said for all goes to all.
   if (people.length > 1 && /\b(both|all|each|everyone|every one|ellarum|dono|sab)\b/i.test(text)) {
@@ -181,12 +184,13 @@ const SYSTEM = `You set up a household in Unisay, a voice app Indian families us
 The employer names the people who help at home, casually, often mixing English with Tamil, Hindi or Kannada. Speech recognition may mishear words.
 Return one entry per helper mentioned.
 - role: one of cook, maid, milkman, paper (newspaper), press (ironing), driver, other.
+- job: only when role is other, the job in one or two English words ("Gardener", "Watchman", "Nanny", "Tutor"); otherwise null.
 - lang: the language that helper understands, as a code: en, hi (Hindi), bn (Bengali), or (Odia), ta (Tamil), te (Telugu), kn (Kannada). Use null if it was not said. Never guess a language from a name.
 - pay: {"kind":"monthly","amount":number} for a salary; {"kind":"perUnit","unitPrice":number,"defaultQty":number,"unit":"packets"|"papers"|"litres"} for milk or newspaper; {"kind":"perItem","rate":number,"unit":"clothes"} for ironing. Use null if no money or quantity was said. Never invent an amount.
 - phone: the helper's mobile number as digits, or null.
 - name: the helper's first name in Latin letters, capitalised, without honorifics like akka, didi, anna, bhaiya.`
 
-interface AIPerson { name?: string; role?: string; lang?: string | null; pay?: PayRule | null; phone?: string | null }
+interface AIPerson { name?: string; role?: string; job?: string | null; lang?: string | null; pay?: PayRule | null; phone?: string | null }
 const ROLES: Role[] = ['cook', 'maid', 'milkman', 'paper', 'press', 'driver', 'other']
 const LANGS: Lang[] = ['en', 'hi', 'bn', 'or', 'ta', 'te', 'kn']
 
@@ -202,7 +206,7 @@ function cleanPay(p: PayRule | null | undefined, role: Role): { pay: PayRule; sa
 export async function parsePeopleWithAI(transcript: string): Promise<NewPerson[]> {
   const out = await askJSON<{ people?: AIPerson[] }>(
     SYSTEM,
-    `Employer said (raw speech transcript): """${transcript}"""\n\nJSON shape: {"people":[{"name":string,"role":string,"lang":string|null,"pay":object|null,"phone":string|null}]}`,
+    `Employer said (raw speech transcript): """${transcript}"""\n\nJSON shape: {"people":[{"name":string,"role":string,"job":string|null,"lang":string|null,"pay":object|null,"phone":string|null}]}`,
   )
   return (out.people ?? [])
     .filter((p) => typeof p.name === 'string' && p.name.trim())
@@ -217,6 +221,7 @@ export async function parsePeopleWithAI(transcript: string): Promise<NewPerson[]
         pay,
         paySaid: said,
         ...(digits.length >= 10 ? { phone: digits.slice(-10) } : {}),
+        ...(role === 'other' && typeof p.job === 'string' && p.job.trim() && !/^(helper|other)$/i.test(p.job.trim()) ? { job: jobFromWord(p.job) ?? cleanJob(p.job, guessEmoji(p.job)) } : {}),
       }
     })
 }

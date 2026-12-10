@@ -4,9 +4,8 @@
  * the tab you release over.
  */
 import { useRef, useState } from 'react'
-import { motion } from 'framer-motion'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { IHome, ILedger, IPeople, IPhone } from '../ui/Icons'
+import { IAsk, IHome, ILedger, IPeople, IPhone } from '../ui/Icons'
 import { haptic } from '../../lib/native'
 import { scrollPageTop } from '../../lib/layers'
 import { useTr } from '../../lib/uiText'
@@ -15,6 +14,7 @@ export const TABS = [
   { to: '/app', label: 'Home', icon: IHome },
   { to: '/app/people', label: 'People', icon: IPeople },
   { to: '/app/ledger', label: 'Ledger', icon: ILedger },
+  { to: '/app/ask', label: 'Ask', icon: IAsk },
 ] as const
 
 export function activeTab(pathname: string) {
@@ -74,6 +74,8 @@ export function TabBar({ badge, onSide }: { badge?: number; onSide: () => void }
         }}
         onPointerCancel={() => setHover(null)}
       >
+        {/* One pill, moved with a transform: smooth even while the next screen is loading. */}
+        <span className="u-tab-pill" aria-hidden style={{ width: `calc((100% - 10px) / ${TABS.length})`, transform: `translateX(${shown * 100}%)` }} />
         {TABS.map((t, i) => {
           const Icon = t.icon
           return (
@@ -86,11 +88,10 @@ export function TabBar({ badge, onSide }: { badge?: number; onSide: () => void }
               // Pointer users are handled by the bar; this keeps keyboard and screen readers working.
               onClick={(e) => { if (e.detail === 0) go(i) }}
             >
-              {i === shown && <motion.span layoutId="u-tab-pill" className="u-tab-pill" transition={{ type: 'spring', stiffness: 520, damping: 38 }} />}
-              <motion.span style={{ position: 'relative', zIndex: 1, display: 'grid', placeItems: 'center' }} animate={{ scale: pressing && i === shown ? 1.12 : 1 }}>
+              <span className="u-tab-ic" style={{ transform: pressing && i === shown ? 'scale(1.12)' : undefined }}>
                 <Icon size={25} strokeWidth={i === current ? 2.1 : 1.8} filled={i === current} />
-              </motion.span>
-              <span style={{ position: 'relative', zIndex: 1, fontWeight: i === current ? 600 : 500 }}>{tl(t.label.toLowerCase() as 'home' | 'people' | 'ledger')}</span>
+              </span>
+              <span style={{ position: 'relative', zIndex: 1, fontWeight: i === current ? 600 : 500 }}>{tl(t.label.toLowerCase() as 'home' | 'people' | 'ledger' | 'ask')}</span>
               {t.to === '/app' && !!badge && <span className="u-badge">{badge}</span>}
             </button>
           )

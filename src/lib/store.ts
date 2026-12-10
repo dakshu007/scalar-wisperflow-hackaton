@@ -49,8 +49,13 @@ export function getState() {
 }
 
 /** Start over with an empty household (keeps your name and speaking language). */
+/** Things kept outside the household state (the Ask chat) that must start over with a new household. */
+const resetHooks = new Set<() => void>()
+export const onHouseholdReset = (fn: () => void) => { resetHooks.add(fn) }
+
 export function resetState() {
   state = { ...seedState(), settings: state.settings }
+  resetHooks.forEach((fn) => fn())
   persist()
   emit()
   channel?.postMessage('sync')
@@ -60,6 +65,7 @@ export function resetState() {
 export function loadDemo() {
   const demo = demoState()
   state = { ...demo, settings: { ...demo.settings, employerName: state.settings.employerName || demo.settings.employerName } }
+  resetHooks.forEach((fn) => fn())
   persist()
   emit()
   channel?.postMessage('sync')

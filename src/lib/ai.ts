@@ -2,9 +2,10 @@
 import type { Action, Chip, Clarification, Draft, Helper, Lang } from './types'
 import { addDays, iso, today, WEEKDAYS_EN } from './dates'
 import { LANGS, composeMessage } from './i18n'
-import { uid } from './store'
+import { getState, uid } from './store'
 import { askJSON, hasBrain } from './brain'
 import { getPrefs } from './prefs'
+import { jobLabel } from './jobs'
 
 const SYSTEM = `You are the brain of Unisay, a voice app a household uses to instruct its daily helpers (cook, maid, milkman, newspaper vendor, press-wala, driver).
 The employer speaks casually and often mixes Indian languages with English (Tanglish, Hinglish, Kanglish). Speech recognition may mishear words. Understand the meaning, not the exact words. Keep Indian words like paal, doodh, haalu, roti, akka, didi when natural.
@@ -20,7 +21,7 @@ Rules:
 - To answer fast: set "en" and "native" to "" for an entry ONLY when every one of its actions is one of these with complete dates and numbers: leave; pause; advance; count for the press-wala; extra milk for the milkman, extra newspaper, or extra rotis for the cook. The app writes those from its own checked wording. In every other case (any "note", extra of anything else, anything unusual) write both "en" and "native" yourself.
 - One entry per helper: put everything for the same helper in one entry.`
 
-interface AIItem {
+export interface AIItem {
   helperId: string
   confidence: number
   actions: Action[]
@@ -32,20 +33,43 @@ interface AIClar { kind: 'who' | 'amount'; text: string; helperId?: string; gues
 export async function parseWithAI(transcript: string, helpers: Helper[]): Promise<{ drafts: Draft[]; clarifications: Clarification[] }> {
   if (!helpers.length) return { drafts: [], clarifications: [] }
   const t = today()
-  const helperList = helpers.map((h) => `- id "${h.id}": ${h.name}, ${h.role}, speaks ${LANGS[h.lang].name} (${h.lang})`).join('\n')
+  const helperList = helpers.map((h) => `- id "${h.id}": ${h.name}, ${h.job ? jobLabel(h).toLowerCase() : h.role}, speaks ${LANGS[h.lang].name} (${h.lang})`).join('\n')
   const prompt = `Today is ${WEEKDAYS_EN[t.getDay()]} ${iso(t)}.
 Helpers:
 ${helperList}
 
+${memoryLines()}
 Employer said (raw speech transcript): """${transcript}"""`
   const schema = `{"items":[{"helperId":string,"confidence":number,"actions":[{"type":"leave|pause|extra|count|advance|note","dates":[ "YYYY-MM-DD" ],"qty"?:number,"amount"?:number,"paid"?:boolean,"item"?:string,"noteText"?:string}],"en":string,"native":string}],"clarifications":[{"kind":"who|amount","text":string,"helperId"?:string,"guessId"?:string}]}`
   const out = await askJSON<{ items: AIItem[]; clarifications?: AIClar[] }>(SYSTEM, `${prompt}\n\nJSON shape: ${schema}`)
-  // The helper the AI means, whether it answered with our id or with the name.
-  const who = (ref?: string) => helpers.find((h) => h.id === ref) ?? helpers.find((h) => h.name.toLowerCase() === (ref ?? '').trim().toLowerCase())
+  const who = whoIn(helpers)
+  const drafts = draftsFromItems(out.items, helpers)
+  const clarifications: Clarification[] = (out.clarifications || []).flatMap((c): Clarification[] => {
+    if (c.kind !== 'amount') return [{ id: uid(), kind: 'who', text: c.text, guessId: who(c.guessId)?.id, segment: '', actions: [] }]
+    const h = who(c.helperId) ?? helpers.find((x) => x.id === drafts[0]?.helperId) ?? (helpers.length === 1 ? helpers[0] : undefined)
+    // An amount question that belongs to nobody cannot be answered: drop it.
+    return h ? [{ id: uid(), kind: 'amount', helperId: h.id, text: c.text, dates: [iso(today())] }] : []
+  })
+  return { drafts, clarifications }
+}
+
+/** What the family asked Unisay to remember, for the AI to take into account. */
+export function memoryLines(): string {
+  const m = (getState().settings.memory ?? []).filter((x) => x.trim())
+  return m.length ? `Things this family asked you to remember about their home:\n${m.map((x) => `- ${x}`).join('\n')}\n` : ''
+}
+
+// The helper the AI means, whether it answered with our id or with the name.
+const whoIn = (helpers: Helper[]) => (ref?: string) => helpers.find((h) => h.id === ref) ?? helpers.find((h) => h.name.toLowerCase() === (ref ?? '').trim().toLowerCase())
+
+/** Turn whatever the AI proposed into checked cards: one per helper, real dates, real numbers, verified wording where it exists. */
+export function draftsFromItems(items: AIItem[] | undefined, helpers: Helper[]): Draft[] {
+  const t = today()
+  const who = whoIn(helpers)
   // One card per helper, even if the AI split them.
   const byHelper = new Map<string, AIItem>()
-  for (const i of out.items || []) {
-    const h = who(i.helperId)
+  for (const i of Array.isArray(items) ? items : []) {
+    const h = who(i?.helperId)
     if (!h) continue
     const cur = byHelper.get(h.id)
     if (cur) {
@@ -56,6 +80,8 @@ Employer said (raw speech transcript): """${transcript}"""`
     } else byHelper.set(h.id, { ...i, helperId: h.id })
   }
   const drafts: Draft[] = [...byHelper.values()].map((i) => {
+    if (typeof i.en !== 'string') i.en = ''
+    if (typeof i.native !== 'string') i.native = ''
     const h = helpers.find((x) => x.id === i.helperId)!
     let confidence = typeof i.confidence === 'number' ? i.confidence : 0.9
     const actions = (i.actions || []).map((raw) => {
@@ -79,13 +105,7 @@ Employer said (raw speech transcript): """${transcript}"""`
       translated: templ ? ('template' as const) : ('ai' as const),
     }
   }).filter((d) => d.actions.length > 0 && d.en.replace(/^[^,]*,\s*/, '').trim().length > 0)
-  const clarifications: Clarification[] = (out.clarifications || []).flatMap((c): Clarification[] => {
-    if (c.kind !== 'amount') return [{ id: uid(), kind: 'who', text: c.text, guessId: who(c.guessId)?.id, segment: '', actions: [] }]
-    const h = who(c.helperId) ?? helpers.find((x) => x.id === drafts[0]?.helperId) ?? (helpers.length === 1 ? helpers[0] : undefined)
-    // An amount question that belongs to nobody cannot be answered: drop it.
-    return h ? [{ id: uid(), kind: 'amount', helperId: h.id, text: c.text, dates: [iso(t)] }] : []
-  })
-  return { drafts, clarifications }
+  return drafts
 }
 
 const ACTION_TYPES = ['leave', 'pause', 'extra', 'count', 'advance', 'note']
@@ -134,7 +154,7 @@ function templatable(actions: Action[], h: Helper) {
 }
 
 export async function understandReply(text: string, helper: Helper): Promise<{ en: string; chips: Chip[] }> {
-  const prompt = `A ${helper.role} named ${helper.name} replied by voice in ${LANGS[helper.lang].name}. Transcript: """${text}"""
+  const prompt = `A ${helper.job ? jobLabel(helper).toLowerCase() : helper.role} named ${helper.name} replied by voice in ${LANGS[helper.lang].name}. Transcript: """${text}"""
 Translate it to natural English for the employer and extract any requests:
 - shopping: something in the house is finished/needed (item = short English name)
 - advance: they ask for money in advance (amount if stated, else 0)

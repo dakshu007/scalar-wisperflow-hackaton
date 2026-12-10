@@ -369,3 +369,162 @@ export async function connectKey(raw: string): Promise<{ kind: KeyKind; detail: 
 export function setModel(model: string) {
   if (config.brain && model.trim()) write({ ...config, brain: { ...config.brain, model: model.trim() } })
 }
+
+/* ---------------- Chat (streaming, tools, web search) ---------------- */
+
+/** A content block exactly as the Messages API sent it; assistant turns are sent back unchanged. */
+export type ChatBlock = { type: string } & Record<string, unknown>
+export interface ChatMsg { role: 'user' | 'assistant'; content: string | ChatBlock[] }
+export interface ChatTool { name: string; description: string; input_schema: Record<string, unknown> }
+export interface ChatTurn { blocks: ChatBlock[]; stop: string; model: string; searched: boolean }
+export type ChatStatus = 'thinking' | 'searching' | 'writing'
+
+/**
+ * What a chat request asks for beyond the plain call, best first. The API can refuse any of them on a given
+ * key or model (fast mode has its own rate limit; web search can be switched off for an organisation), so each
+ * refusal steps down to the next plainer request, and the step that worked is remembered for the session.
+ */
+function chatSteps(model: string, search: boolean) {
+  const opus = /^claude-opus-5-5/.test(model)
+  const effort = { output_config: { effort: 'medium' } }
+  const steps: { extra: Record<string, unknown>; beta?: string; search: boolean }[] = []
+  // If a safety check declines a question, the API retries it on a fallback model inside the same call.
+  steps.push({ extra: { ...effort, ...(opus ? { speed: 'fast' } : {}), fallbacks: 'default' }, beta: 'server-side-fallback-2026-07-01', search })
+  if (opus) steps.push({ extra: { ...effort, speed: 'fast' }, search })
+  steps.push({ extra: effort, search })
+  if (search) steps.push({ extra: effort, search: false })
+  steps.push({ extra: {}, search: false })
+  return steps
+}
+const chatStart = new Map<string, number>()
+
+/** One streamed assistant turn from Claude. `onText` gets each piece of the answer as it is written. */
+export async function chatClaude(opts: {
+  system: string
+  messages: ChatMsg[]
+  tools?: ChatTool[]
+  search?: boolean
+  onText?: (delta: string) => void
+  onStatus?: (s: ChatStatus) => void
+  signal?: AbortSignal
+}): Promise<ChatTurn> {
+  const b = config.brain
+  if (!b || b.provider !== 'claude') throw new Error('No Claude key connected.')
+  const model = /opus/.test(b.model) && switchedForSpeed ? FASTER : b.model
+  const steps = chatSteps(model, opts.search !== false)
+  const key = `${model}|${opts.search !== false}`
+  // No data for this long means the connection is dead: stop waiting.
+  const ctl = new AbortController()
+  let idle: ReturnType<typeof setTimeout> | undefined
+  const alive = () => { clearTimeout(idle); idle = setTimeout(() => ctl.abort(new DOMException('The answer stopped arriving.', 'TimeoutError')), 60_000) }
+  const onAbort = () => ctl.abort(new DOMException('Stopped.', 'AbortError'))
+  opts.signal?.addEventListener('abort', onAbort)
+  try {
+    let res: Response | null = null
+    let searched = false
+    for (let i = Math.min(chatStart.get(key) ?? 0, steps.length - 1); i < steps.length; i++) {
+      const step = steps[i]
+      alive()
+      res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        signal: ctl.signal,
+        headers: {
+          'content-type': 'application/json',
+          'x-api-key': b.key,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
+          ...(step.beta ? { 'anthropic-beta': step.beta } : {}),
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 32000,
+          stream: true,
+          // The instructions and the home's records are the same for every turn of a chat: cached after the first.
+          system: [{ type: 'text', text: opts.system, cache_control: { type: 'ephemeral' } }],
+          messages: opts.messages,
+          tools: [
+            // Tool inputs stream as they are written; each one is checked by the app before it is used.
+            ...(opts.tools ?? []).map((t) => ({ ...t, eager_input_streaming: true })),
+            ...(step.search ? [{ type: 'web_search_20260318', name: 'web_search', max_uses: 4 }] : []),
+          ],
+          ...step.extra,
+        }),
+      })
+      if (res.ok) {
+        chatStart.set(key, i)
+        searched = step.search
+        break
+      }
+      if (![400, 403, 429, 529].includes(res.status) || i === steps.length - 1) break
+    }
+    if (!res || !res.ok || !res.body) throw new Error(explain(res?.status ?? 0, 'Claude'))
+
+    const blocks: ChatBlock[] = []
+    const json = new Map<number, string>()
+    let stop = ''
+    let served = model
+    const handle = (ev: Record<string, unknown>) => {
+      const i = ev.index as number
+      if (ev.type === 'message_start') served = ((ev.message as { model?: string })?.model) ?? served
+      else if (ev.type === 'content_block_start') {
+        const blk = { ...(ev.content_block as ChatBlock) }
+        blocks[i] = blk
+        if (blk.type === 'tool_use' || blk.type === 'server_tool_use') json.set(i, '')
+        opts.onStatus?.(blk.type === 'text' ? 'writing' : blk.type === 'server_tool_use' || blk.type === 'web_search_tool_result' ? 'searching' : 'thinking')
+      } else if (ev.type === 'content_block_delta') {
+        const d = ev.delta as { type: string; text?: string; thinking?: string; signature?: string; partial_json?: string; citation?: unknown }
+        const blk = blocks[i]
+        if (!blk) return
+        if (d.type === 'text_delta') { blk.text = `${blk.text ?? ''}${d.text ?? ''}`; if (d.text) opts.onText?.(d.text) }
+        else if (d.type === 'thinking_delta') blk.thinking = `${blk.thinking ?? ''}${d.thinking ?? ''}`
+        else if (d.type === 'signature_delta') blk.signature = `${blk.signature ?? ''}${d.signature ?? ''}`
+        else if (d.type === 'input_json_delta') json.set(i, `${json.get(i) ?? ''}${d.partial_json ?? ''}`)
+        else if (d.type === 'citations_delta') blk.citations = [...((blk.citations as unknown[]) ?? []), d.citation]
+      } else if (ev.type === 'content_block_stop') {
+        const raw = json.get(i)
+        if (raw !== undefined && blocks[i]) {
+          // A cut-off or malformed tool input becomes an empty one; the tool then answers with an error.
+          try { blocks[i].input = raw.trim() ? JSON.parse(raw) : {} } catch { blocks[i].input = {} }
+        }
+      } else if (ev.type === 'message_delta') stop = ((ev.delta as { stop_reason?: string })?.stop_reason) ?? stop
+      else if (ev.type === 'error') throw new Error(((ev.error as { message?: string })?.message) || 'Claude stopped with an error.')
+    }
+
+    const reader = res.body.getReader()
+    const dec = new TextDecoder()
+    let buf = ''
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      alive()
+      buf += dec.decode(value, { stream: true })
+      let cut: number
+      while ((cut = buf.search(/\r?\n\r?\n/)) >= 0) {
+        const chunk = buf.slice(0, cut)
+        buf = buf.slice(cut).replace(/^\r?\n\r?\n/, '')
+        const data = chunk.split(/\r?\n/).filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim()).join('')
+        if (!data || data === '[DONE]') continue
+        let ev: Record<string, unknown>
+        try { ev = JSON.parse(data) } catch { continue }
+        handle(ev)
+      }
+    }
+    return { blocks: blocks.filter(Boolean), stop: stop || 'end_turn', model: served, searched }
+  } finally {
+    clearTimeout(idle)
+    opts.signal?.removeEventListener('abort', onAbort)
+  }
+}
+
+/** A plain (not streamed) answer from whichever brain is connected: used for chat on Gemini or OpenAI keys. */
+export async function askText(system: string, user: string, timeoutMs = 45_000): Promise<string> {
+  const b = config.brain
+  if (!b) throw new Error('No AI connected.')
+  return callBrain(b, system, user, false, 8000, timeoutMs)
+}
+
+export const brainProvider = () => (hasBrain() ? config.brain!.provider : null)
+/** "Opus 5.5" for the line under an answer. */
+export const modelName = (id: string) => CLAUDE_MODELS.find((m) => id.startsWith(m.id))?.label ?? id.replace(/^claude-/, '')
+
+/* ---------------- Listening with ElevenLabs (speech to text in any language) ---------------- */

@@ -72,6 +72,15 @@ Leave, paused deliveries, extras and advances become one fair bill that both sid
 ### ❓ Ask your home
 *"How much do I owe Sunita this month?"* is answered out loud from your own records, and never sent to anyone.
 
+### 💬 Ask Unisay (the chat tab)
+A chat with the AI that knows your home. *"10 guests are coming for lunch on Saturday. Plan it."* becomes a note for each helper who has something to do, plus the shopping list. It answers anything else too (fair pay, recipes, the law), with web sources when it looks something up. Notes it prepares open in the same review sheet: nothing is sent until you tap Send. With no key, questions about your home are still answered on the phone.
+
+### 🧾 A pay slip the helper keeps
+At month end each helper gets their month on WhatsApp as a page in their own language: days worked, leave, advance, the total, read aloud. Two buttons answer you: **"It is correct"** or **"Something is wrong"**. People who work in homes are usually paid in cash with nothing written down; this is a record both sides agree on.
+
+### 🧠 It remembers
+*"Remember that Appa is diabetic."* Said once, kept on the phone, used whenever Unisay plans or writes a note. See and delete what it remembers in Settings.
+
 </td>
 </tr>
 </table>
@@ -109,6 +118,9 @@ Tanglish, Hinglish and Kanglish: weekday ranges, *kal / naalaiku / naale / parso
 
 **🙋 Add people by speaking**<br>
 "Sunita is my cook, she speaks Bengali, salary 6000. Ramesh is the milkman, Hindi." One card per person, check, add. A language is never guessed.
+
+**🌱 Any job, with its own emoji**<br>
+Gardener, watchman, nanny, tutor, water can: say "Mani is my gardener" or pick **Custom job** in the form, name it and choose an emoji. The job is remembered for the next person, and "tell the gardener ..." finds Mani.
 
 **🧠 AI built in**<br>
 The Android app ships with **Claude** for understanding and translation and **ElevenLabs** for natural voices. It never asks for a key. The review sheet shows which brain understood each sentence, and how fast.
@@ -242,7 +254,7 @@ After **Send**, every note has a green WhatsApp button, and one **Send on WhatsA
 
 ## Tested, then roasted
 
-`npm run test:parser` runs 186 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people, questions, who was forgotten, what the bills change by, and the demo line on every weekday. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
+`npm run test:parser` runs 224 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people (custom jobs too), questions, who was forgotten, what the bills change by, what to remember, the cards the chat proposes, the pay slip link, and the demo line on every weekday. `node scripts/qa/chat.cjs` runs the chat tab against a fake Claude. [`docs/WHY-VOICE-APPS-FAIL.md`](docs/WHY-VOICE-APPS-FAIL.md) is the analysis of why voice apps get dropped and what Unisay does about each reason. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
 
 ## Built-in AI keys (Android build only)
 

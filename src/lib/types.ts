@@ -9,10 +9,15 @@ export type PayRule =
   | { kind: 'perUnit'; unitPrice: number; defaultQty: number; unit: string; was?: OldPrice }
   | { kind: 'perItem'; rate: number; unit: string; was?: OldPrice }
 
+/** A job the family made up themselves (gardener, watchman, nanny ...), with the emoji they picked. */
+export interface CustomJob { label: string; emoji: string }
+
 export interface Helper {
   id: string
   name: string
   role: Role
+  /** Set when the job is not one of the built-in ones; `role` is then 'other'. */
+  job?: CustomJob
   lang: Lang
   pay: PayRule
   color: string
@@ -99,6 +104,10 @@ export interface Settings {
   phone?: string
   upiId: string
   recogLang: 'en-IN' | 'hi-IN' | 'ta-IN'
+  /** Custom jobs made in this home, offered again the next time a person is added. */
+  jobs?: CustomJob[]
+  /** Things Unisay was asked to remember about this home ("Sunita is vegetarian"). Given to the AI with every request. */
+  memory?: string[]
 }
 
 export interface State {

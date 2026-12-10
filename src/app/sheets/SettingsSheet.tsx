@@ -9,6 +9,8 @@ import { IWhatsApp } from '../ui/Icons'
 import { waNumber } from '../../lib/whatsapp'
 import { Segmented, Sheet, Switch, useToast } from '../ui/kit'
 import { ConnectRows } from './ConnectAI'
+import { forgetFact } from '../../lib/memory'
+import { ITrash } from '../ui/Icons'
 
 export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const settings = useStore((s) => s.settings)
@@ -115,6 +117,21 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
           </div>
         </>
       )}
+
+      <p className="u-group-label">What Unisay remembers</p>
+      <div className="u-list">
+        {(settings.memory ?? []).map((fact) => (
+          <div key={fact} className="u-item" style={{ cursor: 'default' }}>
+            <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{fact}</span>
+            <button className="u-icon-btn" style={{ width: 38, height: 38 }} aria-label={`Forget: ${fact}`} onClick={() => { haptic('light'); forgetFact(fact); toast('Forgotten.') }}><ITrash size={16} /></button>
+          </div>
+        ))}
+        {!(settings.memory ?? []).length && (
+          <div className="u-item" style={{ cursor: 'default' }}>
+            <span style={{ flex: 1 }}>Nothing yet<small>Say “Remember that Appa is diabetic” once. Unisay keeps it on this phone and uses it when it plans and writes notes.</small></span>
+          </div>
+        )}
+      </div>
 
       <p className="u-group-label">Privacy</p>
       <div className="u-list">

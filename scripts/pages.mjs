@@ -1,7 +1,7 @@
 import { copyFile, mkdir, writeFile } from 'node:fs/promises'
 
 // Serve direct links to the demo screens with a successful HTTP status on Pages.
-const routes = ['app', 'app/people', 'app/ledger', 'stage', 'n',
+const routes = ['app', 'app/people', 'app/ledger', 'app/ask', 'stage', 'n', 'p',
   ...['sunita', 'ramesh', 'raju', 'lakshmi', 'manoj'].map(id => 'h/' + id)]
 for (const route of routes) {
   await mkdir('dist/' + route, { recursive: true })

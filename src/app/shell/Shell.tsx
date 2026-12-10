@@ -3,10 +3,9 @@
  * the left drawer, theme + system bars, and sheets that open from anywhere.
  */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
 import { useLocation, useNavigate, useOutlet } from 'react-router-dom'
 import { useStore } from '../../lib/store'
-import { haptic, setSystemBars } from '../../lib/native'
+import { haptic, isNative, setSystemBars } from '../../lib/native'
 import { subscribePrefs, getPrefs, usePrefs } from '../../lib/prefs'
 import { scrollPageTop } from '../../lib/layers'
 import { exitApp, setBackHandler } from '../../lib/back'
@@ -75,24 +74,12 @@ function Pages() {
     prev.current = idx
     scrollPageTop()
   }, [idx])
+  // A CSS animation runs on the compositor, so it stays smooth while React is still building the new screen.
+  // The old screen is not animated out: two full pages moving at once was what made tab switches stutter.
   return (
-    <AnimatePresence mode="popLayout" initial={false} custom={dir}>
-      <motion.div
-        key={idx}
-        custom={dir}
-        variants={{
-          enter: (d: number) => ({ x: d * 56, opacity: 0 }),
-          center: { x: 0, opacity: 1 },
-          exit: (d: number) => ({ x: d * -56, opacity: 0 }),
-        }}
-        initial="enter"
-        animate="center"
-        exit="exit"
-        transition={{ type: 'spring', stiffness: 420, damping: 40, opacity: { duration: 0.18 } }}
-      >
-        {outlet}
-      </motion.div>
-    </AnimatePresence>
+    <div key={idx} className={dir > 0 ? 'u-tabpage from-right' : dir < 0 ? 'u-tabpage from-left' : 'u-tabpage'}>
+      {outlet}
+    </div>
   )
 }
 
@@ -104,7 +91,7 @@ function useBackRules() {
   const lastBack = useRef(0)
   useEffect(() => {
     setBackHandler(() => {
-      if (/\/app\/(people|ledger)\/?$/.test(pathname)) {
+      if (/\/app\/(people|ledger|ask)\/?$/.test(pathname)) {
         nav('/app', { replace: true })
         return true
       }
@@ -172,7 +159,7 @@ export function AppRoot({ children, welcome }: { children: ReactNode; welcome?: 
   useKeepFocusVisible()
   const { easy } = usePrefs()
   return (
-    <div className="u" data-easy={easy ? '' : undefined}>
+    <div className="u" data-easy={easy ? '' : undefined} data-native={isNative ? '' : undefined}>
       <div className="u-page" id="u-page">{children}</div>
       <div id="u-layers" />
       {welcome && <Welcome />}

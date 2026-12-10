@@ -3,8 +3,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { IPencil as Pencil, IPhone as Smartphone, ITrash as Trash2, IWhatsApp } from '../ui/Icons'
 import { setState, uid, useStore } from '../../lib/store'
-import type { Helper, Lang, PayRule, Role } from '../../lib/types'
-import { LANGS, ROLES, composeMessage, langStyle } from '../../lib/i18n'
+import type { Helper, Lang, PayRule } from '../../lib/types'
+import { LANGS, composeMessage, langStyle } from '../../lib/i18n'
+import { cleanJob, jobLabel, rememberJob } from '../../lib/jobs'
+import { JobPicker } from '../ui/JobPicker'
 import { sendDrafts } from '../../lib/actions'
 import { recordVoices } from '../../lib/voice'
 import { receiveReply } from '../../lib/reply'
@@ -32,24 +34,22 @@ function HelperForm({ initial, onSave, onCancel }: { initial?: Helper; onSave: (
   const twin = others.some((x) => x.name.trim().toLowerCase() === h.name.trim().toLowerCase())
   const num = (v: string) => Math.max(0, Number(v) || 0)
   const p = h.pay
+  // A custom job needs a name before it can be saved.
+  const jobOk = !h.job || Boolean(h.job.label.trim())
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        if (!h.name.trim() || !phoneOk || twin) return
+        if (!h.name.trim() || !phoneOk || twin || !jobOk) return
         const id = initial?.id ?? (h.name.trim().toLowerCase().replace(/[^a-z]/g, '') || uid()) + (initial ? '' : `-${uid().slice(0, 3)}`)
-        onSave({ ...h, name: h.name.trim(), phone: h.phone?.trim() || undefined, id })
+        onSave({ ...h, name: h.name.trim(), phone: h.phone?.trim() || undefined, job: h.job ? cleanJob(h.job.label, h.job.emoji) : undefined, id })
       }}
       style={{ display: 'grid', gap: 14 }}
     >
       <label className="u-field">Name<input value={h.name} maxLength={30} onChange={(e) => setH({ ...h, name: e.target.value })} placeholder="e.g. Kamala" autoFocus={!initial} />
         {twin && <small className="u-hint bad">You already have a {h.name.trim()}. Add a second name, like “{h.name.trim()} Devi”, so Unisay can tell them apart.</small>}
       </label>
-      <label className="u-field">Job
-        <select value={h.role} onChange={(e) => { const role = e.target.value as Role; setH({ ...h, role, pay: initial ? h.pay : defaultPay(role) }) }}>
-          {Object.entries(ROLES).map(([k, v]) => <option key={k} value={k}>{v.emoji}  {v.label}</option>)}
-        </select>
-      </label>
+      <JobPicker role={h.role} job={h.job} onChange={(role, job) => setH({ ...h, role, job, pay: initial || role === h.role ? h.pay : defaultPay(role) })} />
       <label className="u-field">Hears messages in
         <select value={h.lang} onChange={(e) => setH({ ...h, lang: e.target.value as Lang })}>
           {Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>{v.native} - {v.name}</option>)}
@@ -87,7 +87,7 @@ function HelperForm({ initial, onSave, onCancel }: { initial?: Helper; onSave: (
       )}
       <label className="u-field">UPI ID<input value={h.upi ?? ''} onChange={(e) => setH({ ...h, upi: e.target.value })} placeholder="name@upi" autoCapitalize="none" /></label>
       <div className="u-row" style={{ gap: 10, marginTop: 4 }}>
-        <button className="u-btn primary" style={{ flex: 1 }} disabled={!h.name.trim() || !phoneOk || twin}>{initial ? 'Save' : 'Add to household'}</button>
+        <button className="u-btn primary" style={{ flex: 1 }} disabled={!h.name.trim() || !phoneOk || twin || !jobOk}>{initial ? 'Save' : 'Add to household'}</button>
         <button type="button" className="u-btn ghost" onClick={onCancel}>Cancel</button>
       </div>
     </form>
@@ -117,7 +117,7 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
         <HelperForm
           onCancel={onClose}
           onSave={(h) => {
-            setState((s) => ({ ...s, helpers: [...s.helpers, h] }))
+            setState((s) => rememberJob({ ...s, helpers: [...s.helpers, h] }, h.job))
             haptic('success')
             toast(`${h.name} joined your household.`)
             onClose()
@@ -136,7 +136,7 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
           initial={live}
           onCancel={() => setEditing(false)}
           onSave={(h) => {
-            setState((s) => ({ ...s, helpers: s.helpers.map((x) => (x.id === live.id ? h : x)) }))
+            setState((s) => rememberJob({ ...s, helpers: s.helpers.map((x) => (x.id === live.id ? h : x)) }, h.job))
             haptic('success')
             setEditing(false)
           }}
@@ -146,7 +146,7 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
           <div style={{ textAlign: 'center', marginTop: -6 }}>
             <Avatar helper={live} size={88} ring={st?.tone === 'off' ? 'off' : 'ok'} />
             <h2 style={{ fontSize: 28, fontWeight: 500, margin: '12px 0 2px' }}>{live.name}</h2>
-            <p className="u-muted" style={{ margin: 0 }}>{ROLES[live.role].label} · hears <span style={langStyle(live.lang)}>{LANGS[live.lang].native}</span></p>
+            <p className="u-muted" style={{ margin: 0 }}>{jobLabel(live)} · hears <span style={langStyle(live.lang)}>{LANGS[live.lang].native}</span></p>
             {/* Today's status and the WhatsApp number sit on one centred row, the same height. */}
             <div className="u-person-tags">
               {st && <span className={`u-pill ${st.tone}`}>{st.label}</span>}

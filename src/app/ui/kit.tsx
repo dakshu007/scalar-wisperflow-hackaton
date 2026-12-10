@@ -21,8 +21,8 @@ export function Avatar({ helper, size = 44, ring }: { helper: Helper; size?: num
       {helper.name[0]?.toUpperCase()}
       {/* On a very small avatar the job badge would cover the letter, so it is left out. */}
       {size >= 34 && (
-        <span className={`role${ring === 'off' ? ' off' : ''}`} style={{ width: b, height: b }}>
-          <Icon size={Math.round(b * 0.7)} strokeWidth={2.1} />
+        <span className={`role${ring === 'off' ? ' off' : ''}${helper.job?.emoji ? ' emoji' : ''}`} style={{ width: b, height: b, fontSize: Math.round(b * 0.62) }}>
+          {helper.job?.emoji ? helper.job.emoji : <Icon size={Math.round(b * 0.7)} strokeWidth={2.1} />}
         </span>
       )}
     </span>

@@ -179,19 +179,21 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
     <tr><td><b>Review</b></td><td>One card per person, in English and their language. Pencil to edit, bin to remove. If something is unclear it asks a question first. Nothing goes until you tap Send.</td><td>Opens by itself after you speak.</td></tr>
     <tr><td><b>People</b></td><td>Everyone who helps. Tap a person to see their month, their recent notes, their WhatsApp number, or to edit them. The + button adds people by voice or with a form.</td><td>Second tab.</td></tr>
     <tr><td><b>Ledger</b></td><td>Pick a person. See the bill for the month, the calendar of leave and pauses, a UPI QR to pay, and every entry with who said it. "Send to ..." sends the bill as a voice note.</td><td>Third tab.</td></tr>
+    <tr><td><b>Ask</b></td><td>A chat with Unisay that knows your home. Ask a question, or say what is happening ("10 guests on Saturday, plan it"): it prepares a note per helper and the shopping list. Nothing goes until you tap "Review and send". With the AI key it answers anything, with web sources.</td><td>Fourth tab.</td></tr>
+    <tr><td><b>Pay slip</b></td><td>The helper's month in their own language: days, leave, advance, total, read aloud. They answer "It is correct" or "Something is wrong" on WhatsApp.</td><td>Ledger, scroll to "Pay slip".</td></tr>
     <tr><td><b>Helper phone</b></td><td>What the helper sees: big play buttons, one big mic, nothing to read. "Demo replies" gives ready-made replies for the stage.</td><td>The small phone icon, bottom right.</td></tr>
     <tr><td><b>Listen page</b></td><td>What opens on the helper's real phone from WhatsApp: one play button, the note, and "Okay" / voice reply buttons.</td><td>The link inside every WhatsApp note.</td></tr>
     <tr><td><b>Settings</b></td><td>Your name and WhatsApp number. AI status and the Claude model. The language you mostly speak. Light or dark. Easy mode. Sample household. Start fresh.</td><td>Round button with your initial, top right.</td></tr>
     <tr><td><b>Menu</b></td><td>Shortcuts: shopping list, month-end bills, helper phones, settings.</td><td>Three lines, top left.</td></tr>
-    <tr><td><b>Live stage</b></td><td>For the projector: your phone on the left, three helper phones on the right, all live. A line under the title counts sent, heard and replies. "Reset demo" (tap twice) starts again.</td><td>On the laptop: the website address, then <code>/stage</code>.</td></tr>
+    <tr><td><b>Live stage</b></td><td>For the projector: your phone on the left, four helper phones on the right, all live. A line under the title counts sent, heard and replies. "Reset demo" (tap twice) starts again.</td><td>On the laptop: the website address, then <code>/stage</code>.</td></tr>
   </table>
 
   <h3>Small things worth knowing</h3>
   <div class="grid2">
+    <div class="card"><h4>Any job, and "Remember that ..."</h4>Add person, Job, "Custom job": name it and pick an emoji, or say "Mani is my gardener". Say "Remember that Appa is diabetic" once and Unisay keeps it (list in Settings).</div>
     <div class="card"><h4>Easy mode</h4>Settings, Easy mode. Bigger text and one big "Tap and speak" button. Made for parents and grandparents.</div>
     <div class="card"><h4>"Understood by ..."</h4>The small line on the review sheet says "Understood on this phone in 5 ms" or "Understood by Claude in 2 s". It proves the app has two brains.</div>
-    <div class="card"><h4>Undo</h4>After Send you have 10 seconds to tap Undo. Nothing is recorded if you do.</div>
-    <div class="card"><h4>Examples</h4>The + next to the text box opens ready sentences. "Tanglish" is your demo line. This is your backup if the mic fails.</div>
+    <div class="card"><h4>Undo and Examples</h4>After Send you have 10 seconds to tap Undo. The + next to the text box opens ready sentences: "Tanglish" is your demo line, and your backup if the mic fails.</div>
   </div>
 </section>
 
@@ -361,7 +363,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
 <section class="part">
   <div class="eyebrow">Part 8</div>
   <h2>Judge questions and answers</h2>
-  <p>Sixty-three questions, grouped. Answers are short on purpose: say the first sentence, stop, and add more only if they ask. <span class="tag hard">Hard</span> marks the ones meant to push you. <span class="tag you">You</span> marks the ones only you can answer: write your own words in the gap.</p>
+  <p>Sixty-seven questions, grouped. Answers are short on purpose: say the first sentence, stop, and add more only if they ask. <span class="tag hard">Hard</span> marks the ones meant to push you. <span class="tag you">You</span> marks the ones only you can answer: write your own words in the gap.</p>
   <div class="card gold"><h4>How to answer anything</h4>1. Answer in one sentence. 2. Give one fact or show one screen. 3. Stop talking. If you do not know: <i>"Good question. I haven't tested that yet, and here is how I would."</i> Never guess a number.</div>
 
   <h3>A. The problem and the people</h3>
@@ -437,22 +439,28 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
   <div class="qa"><div class="q">58. "It just failed in front of us."</div><div class="a">"It did. Here is what the app does about it," and show the fallback, the edit, or the Examples button. Do not apologise more than once.</div></div>
   <div class="qa"><div class="q">59. "Helpers won't tap links."</div><div class="a">From the Android app the voice goes as an audio file that plays inside WhatsApp, which they already do every day. The link is the backup. And I will know for sure after the pilot.</div></div>
   <div class="qa"><div class="q">60. "What about iPhone?"</div><div class="a">The web app runs in any browser today. Android came first because that is what most homes and almost all helpers use.</div></div>
-  <div class="qa"><div class="q">61. "Isn't this just speech-to-text plus translation?" <span class="tag hard">Hard</span></div><div class="a">No. Transcription is solved: Wispr Flow does it brilliantly. The hard part is deciding what to do with the sentence. Unisay splits it by person, turns it into actions (pause, leave, extras, advances), works out what the bills change by, and notices who I forgot. In the demo I never mentioned Lakshmi, and it asked about her.</div></div>
+  <div class="qa"><div class="q">61. "Isn't this just speech-to-text plus translation?" <span class="tag hard">Hard</span></div><div class="a">No. Dictation is getting solved: Wispr Flow does it brilliantly. The hard part is deciding what to do with the sentence. Unisay splits it by person, turns it into actions (pause, leave, extras, advances), works out what the bills change by, and notices who I forgot. In the demo I never mentioned Lakshmi, and it asked about her.</div></div>
   <div class="qa"><div class="q">62. "What if I ask it a question instead of giving an instruction?"</div><div class="a">It answers. "How much do I owe Sunita?", "Who heard my last message?", "Who is on leave this week?": all from my own records, out loud. A question is never sent to a helper.</div></div>
   <div class="qa"><div class="q">63. "What if I change my mind mid-sentence?"</div><div class="a">Say "actually no, keep it" or "ignore that", and the instruction just before is taken back. And everything is shown before sending, with a 10-second undo after.</div></div>
+  <div class="qa"><div class="q">64. "Most voice apps are tried once and dropped. Why not yours?" <span class="tag hard">Hard</span></div><div class="a">Because they hear you and then do nothing you need. One old study found only about 3 in 100 people still use a voice app in week two. Unisay is built on a job that already happens every day, it finishes the job instead of writing it down, and it serves two people, not one. Whether that holds, only a pilot can prove.</div><div class="tip">Source: VoiceLabs 2017, reported by Fortune. The full list of reasons is in docs/WHY-VOICE-APPS-FAIL.md.</div></div>
+  <div class="qa"><div class="q">65. "What does the helper get out of this?"</div><div class="a">Every note in her own language, read aloud. And at month end a pay slip she keeps: days worked, leave, advance, the total. She taps "It is correct" or "Something is wrong". Most people who work in homes are paid in cash with nothing written down. Now both sides hold the same record.</div><div class="tip">Show it: Ledger, Pay slip, "See what Sunita gets". Never say a bank accepts it. Say "a record both sides agree on is the first step".</div></div>
+  <div class="qa"><div class="q">66. "How is your chat different from asking ChatGPT?"</div><div class="a">It knows my home and it can act. It has my people, their languages, this month's leave and bills. So "10 guests on Saturday, plan it" becomes a note for the cook in Bengali, one for the house help in Tamil, and a shopping list. I approve, and it goes out. A general chatbot can only give me a paragraph to copy.</div></div>
+  <div class="qa"><div class="q">67. "Can the AI send something wrong by itself?"</div><div class="a">No. The chat only prepares cards. Every note opens in the same review sheet as a spoken one, and nothing goes until I tap Send. For money and dates of my home, the app works out the numbers itself and gives them to the AI.</div></div>
 </section>
 
 <!-- ============ 9 ============ -->
 <section class="part">
   <div class="eyebrow">Part 9</div>
   <h2>Honest limits to say out loud</h2>
-  <p>Judges trust a builder who names the gaps first. Learn these five, and say them plainly when the question comes near.</p>
+  <p>Judges trust a builder who names the gaps first. Learn these, and say them plainly when the question comes near.</p>
   <table>
     <tr><th style="width:58mm">The limit</th><th>How to say it</th></tr>
     <tr><td><b>Sending is one tap per helper</b></td><td>"I press send in WhatsApp. Automatic sending needs the Business API. That is my next step."</td></tr>
     <tr><td><b>The stage helper phones are a view, not real phones</b></td><td>"They show her side so you can see everyone at once. The real path is WhatsApp, which I showed on my phone."</td></tr>
     <tr><td><b>Replies come back on WhatsApp, not inside Unisay</b></td><td>"Today her reply lands in my WhatsApp. Bringing it into the app is the same Business API step."</td></tr>
     <tr><td><b>No real-home pilot yet</b></td><td>"I have tests and a few people I showed it to this week. The 50-home pilot is what I do next."</td></tr>
+    <tr><td><b>The pay slip is not a bank document</b></td><td>"No lender has agreed to accept it. It is a record both sides agree on. That is the first step."</td></tr>
+    <tr><td><b>The chat needs the AI key and the internet</b></td><td>"Planning and web answers use Claude. Questions about my own home still work on the phone with no internet."</td></tr>
     <tr><td><b>One phone, no backup, no family sharing</b></td><td>"Everything is on one phone today. That is what made it possible to build with no server."</td></tr>
   </table>
   <h3>Things to keep off the stage</h3>

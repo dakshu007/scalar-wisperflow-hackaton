@@ -9,6 +9,7 @@ import { findNumber } from './numbers'
 import { canTemplate, composeMessage } from './i18n'
 import { uid } from './store'
 import { NATIVE_WORD, toLatin } from './translit'
+import { customJobWords } from './jobs'
 
 const ROLE_WORDS: Record<Role, RegExp> = {
   milkman: /\b(milk|milkman|doodh|dudh|doodhwala|paal|paalkaran|pal|haalu|halu)\b|பால்|दूध|ಹಾಲು/gi,
@@ -19,6 +20,8 @@ const ROLE_WORDS: Record<Role, RegExp> = {
   driver: /\b(driver|car|gaadi|vandi|pick ?up|drop)\b/gi,
   other: /$^/g,
 }
+/** The words that mean this person's job: the built-in ones, or the name of a job the family made up ("gardener"). */
+const roleSrc = (h: Helper) => (h.job?.label.trim() ? `\\b(?:${customJobWords(h.job)})\\b` : ROLE_WORDS[h.role].source)
 
 const NEG = /\b(no|not|don'?t|dont|stop|cancel|band|bandh|mat|nahi|nahin|vendam|venda|vendaam|venam|vaenam|venaam|skip|off|illa|vaa?ndaam|bedaa?|bedi|bara?bed[ia]|vaddu|oddu)\b|வேண்டாம்|मत|नहीं|ಬೇಡ/i
 const LEAVE_WORD = /\b(leave|chutti|chhutti|holiday|liv|leev|off day|day off|lev|raje|selavu|sick|unwell|fever|bimaar|beemar|biimaar|not feeling well|udambu sari ?(?:illa|yilla))\b|லீவு|छुट्टी|ರಜೆ/i
@@ -129,7 +132,7 @@ function findMentions(text: string, helpers: Helper[]): Mention[] {
     }
   }
   for (const h of helpers) {
-    const re = new RegExp(ROLE_WORDS[h.role].source, 'gi')
+    const re = new RegExp(roleSrc(h), 'gi')
     let m: RegExpExecArray | null
     while ((m = re.exec(lower))) {
       if (out.some((o) => m!.index >= o.start && m!.index < o.end)) continue
@@ -200,12 +203,12 @@ function isPause(t: string, helper: Helper) {
   if (!NEG.test(t)) return false
   if (COME.test(t)) return true
   const delivers = helper.role === 'milkman' || helper.role === 'paper'
-  if (delivers && new RegExp(ROLE_WORDS[helper.role].source, 'i').test(t)) return true
+  if (delivers && new RegExp(roleSrc(helper), 'i').test(t)) return true
   // "Sunita tomorrow vendam": nothing else is said, so it is about coming.
   const name = nameRegex(helper.name)
   let rest = (name ? t.toLowerCase().replace(name, ' ') : t.toLowerCase())
   for (const d of findDates(rest)) rest = rest.replace(d.text.toLowerCase(), ' ')
-  const words = rest.replace(DURATION_RE, ' ').replace(new RegExp(NEG.source, 'gi'), ' ').replace(new RegExp(ROLE_WORDS[helper.role].source, 'gi'), ' ').match(/[a-z']+/g) ?? []
+  const words = rest.replace(DURATION_RE, ' ').replace(new RegExp(NEG.source, 'gi'), ' ').replace(new RegExp(roleSrc(helper), 'gi'), ' ').match(/[a-z']+/g) ?? []
   return words.filter((w) => !FILLER.has(w)).length <= 1
 }
 
@@ -228,7 +231,7 @@ function readUnit(u: string, helper: Helper, m: Mention, ctx: Context, first: bo
   const note = (c: number) => {
     // The card already starts with the helper's name: drop "Tell Lakshmi to", "the maid to", "Sunita akka ku" from the front.
     const name = nameRegex(helper.name, 'i')?.source ?? '(?!)'
-    const who = `(?:${name}|(?:the|my|our)?\\s*(?:${ROLE_WORDS[helper.role].source}))`
+    const who = `(?:${name}|(?:the|my|our)?\\s*(?:${roleSrc(helper)}))`
     const text = u
       .replace(/^[\s,.;-]+|[\s,.;-]+$/g, '')
       .replace(new RegExp(`^(?:please\\s+)?(?:(?:tell|ask)\\s+)?${who}(?:'s)?(?:\\s+(?:akka|didi|anna|bhaiya|amma|ji)\\b)?(?:\\s+(?:ko|ku|kku|ge|kitta|se)\\b)?(?:\\s+(?:to|that)\\b)?[\\s,.:;-]*`, 'i'), '')

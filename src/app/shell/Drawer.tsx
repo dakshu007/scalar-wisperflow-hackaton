@@ -8,11 +8,11 @@ import { haptic } from '../../lib/native'
 import { pushLayer } from '../../lib/back'
 import { Layer, useLayer } from '../../lib/layers'
 import { Orb } from '../ui/Orb'
-import { IBasket, IClose, IHome, ILedger, IPeople, IPhone, IReceipt, ISettings } from '../ui/Icons'
+import { IAsk, IBasket, IClose, IHome, ILedger, IPeople, IPhone, IReceipt, ISettings } from '../ui/Icons'
 import { useToast } from '../ui/kit'
 import { TABS, activeTab } from './TabBar'
 
-const TAB_ICONS = [IHome, IPeople, ILedger]
+const TAB_ICONS = [IHome, IPeople, ILedger, IAsk]
 
 export function Drawer({ open, onClose, onOpen }: { open: boolean; onClose: () => void; onOpen: (s: 'shopping' | 'settings' | 'phones') => void }) {
   useLayer('drawer', open)
@@ -52,7 +52,7 @@ export function Drawer({ open, onClose, onOpen }: { open: boolean; onClose: () =
                 return (
                   <button key={t.to} className={`u-drawer-item${i === current ? ' on' : ''}`} onClick={() => go(t.to)}>
                     <Icon size={24} filled={i === current} />
-                    <span>{t.label}<small>{['Talk to your household', `${helpers.length} people`, 'Leave, extras, advances, bills'][i]}</small></span>
+                    <span>{t.label}<small>{['Talk to your household', `${helpers.length} people`, 'Leave, extras, advances, bills', 'Chat with Unisay: your home, plans, anything'][i]}</small></span>
                   </button>
                 )
               })}
