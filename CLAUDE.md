@@ -23,7 +23,8 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 - 10 Dec (Opus 5.5 session, after a founder's LinkedIn comment: "most voice products are excellent at transcription and weak at deciding what to do with the sentence"): **Unisay noticed** (forgotten helpers when the family is away), the **money receipt** (people, languages, ₹ off the bills, on the review sheet and the stage line), **Ask your home** (questions answered from the records, never sent), and a judge pass that fixed 11 parser problems and added 6 kinds of questions (see `docs/ROAST.md` 6c). Kit and guide updated with the new opening line and demo steps. All work is pushed.
 - 10 Dec, later: the owner asked to fix all 33 remaining weaknesses (`docs/ROAST.md` 6d). Added: suggestions for guests, salary / price changes and cancelled leave (`noticeAll`), names in Tamil / Hindi / Kannada script (`src/lib/translit.ts`), "every Sunday", "20 la irundhu 27 varai", "is sick", clothes words in native script, stricter question detection, Opus -> Sonnet when slow (`isSwitchedForSpeed`), stage with 4 helpers + pre-flight status + QR to the web app, paste a WhatsApp reply (`src/lib/reply.ts`), introduction / consent note (`noteKey: 'intro'`), backup (`src/lib/backup.ts`), privacy switch (`localOnly`), app language en / ta / hi (`src/lib/uiText.ts`, `appLang`), home-screen web app (manifest), no fake UPI ids, sourced worker numbers, deck slide, landing features + screenshots + what's-new clip.
 - The latest APK (built from the branch head) and the website are live; both GitHub Actions runs passed.
-- All automated checks pass: 186/186 parser tests, the CI submission check, the stage demo at 5 projector sizes, the layout audit (161 app screens, 0 findings).
+- All automated checks pass: 186/186 parser tests, the CI submission check, the stage demo at 5 projector sizes, the layout audit (168 app screens, 0 findings), the landing page at 5 sizes.
+- **Next: the owner continues in a Claude Fable 5.2 session on another account** (cloud or local folder). Same repo, same branch. Only one session should push at a time.
 - The owner has the finale preparation guide (`docs/finale/Unisay-Finale-Preparation-Guide.pdf`) and is practising with it.
 - **Waiting on the owner:** results of the five phone checks, three real-user quotes, a Kannada speaker reading the Kannada notes. See "Open".
 
@@ -81,7 +82,8 @@ docker compose up --build   # keyless app on http://localhost:8080
 ```
 src/main.tsx                 routes: /, /app (Home, /app/people, /app/ledger), /h/:id (helper phone), /stage, /n (listen page)
 src/pages/Landing.tsx        landing page (+ landing.css)
-src/pages/Stage.tsx          live projector stage (+ stage.css): employer phone + 3 helper phones in iframes, QR to APK, two-tap reset,
+src/pages/Stage.tsx          live projector stage (+ stage.css): employer phone + 4 helper phones (Sunita, Lakshmi, Raju, Ramesh) in iframes,
+                             QR to the web app, two-tap reset, Preflight pills (AI / Voices / Online, orange = missing),
                              live line under the title (sent / ready or heard / on WhatsApp / replies), "New note" glow,
                              useFitScale measures the room under the header so the stage fits any projector without a scrollbar
 src/pages/Listen.tsx         tap-to-listen page a helper opens from WhatsApp; note decoded from the link's #; "Okay" / voice-reply
@@ -141,7 +143,7 @@ python3 scripts/check-submission.py http://localhost:4173/app /opt/pw-browsers/c
 node scripts/qa/stage-demo.cjs        # Lakshmi noticed + Add, receipt ₹204, double tap sends 5 not 10, page fits,
                                       # Approve visible without scrolling (4 sizes)
 node scripts/qa/layout-stage.cjs      # the whole stage demo at 5 projector sizes: "no layout problems", "bill ₹5,500"
-node scripts/qa/layout-app.cjs        # 161 app screens: "0 findings" (ONLY=320x568 for one size, about 1 minute each)
+node scripts/qa/layout-app.cjs        # 168 app screens: "0 findings" (ONLY=320x568 for one size, about 1 minute each)
 node scripts/qa/layout-landing.cjs    # landing page at 5 sizes
 node scripts/qa/live-words.mjs        # Android live listening logic against a fake plugin: 7 lines "ok"
 ```
@@ -193,19 +195,22 @@ None of these could be run in a cloud session. Ask the owner for the result befo
 | **WhatsApp voice file** opens the right chat with the audio | `UnisayNative.shareWhatsApp` | Owner: Settings - WhatsApp - "Send the voice itself" off. |
 | **Claude speed** with the real key (read "Understood by Claude in ...") | `callClaude` in `src/lib/brain.ts` | Over about 5 s: Sonnet 5.5 in Settings. Consider streaming (idea 1 below). |
 | **Kannada wording** | `kn` entries in `src/lib/i18n.ts` (written by AI, not yet read by a native speaker) | Replace with the words a Kannada speaker gives. |
+| **Tamil / Hindi wording written on 10 Dec** | `src/lib/uiText.ts` (app language buttons) and the `intro`, `guests`, `leave_cancelled` notes in `src/lib/i18n.ts` (AI-written) | The owner is Tamil: ask them to read the Tamil once. |
+| **The stage pre-flight pills** | `Preflight` in `src/pages/Stage.tsx` | With keys pasted on the laptop, "AI" and "Voices" must be grey, not orange. |
 | **The demo laptop** with keys pasted and the stage reloaded | - | Whatever the owner reports. |
 
-Also waiting on the owner (not code): three real-user quotes for the pitch, their own answers to the "You" questions in Part 8 of the guide, and the source of the "4.75 million domestic workers" figure.
+Also waiting on the owner (not code): three real-user quotes for the pitch, and their own answers to the "You" questions in Part 8 of the guide. (The 4.75 million figure is now sourced: NSSO 2004-05, cited by the ILO and the Ministry of Labour. Never say "up to 50 million": it has no source.)
 
 ## Known limits (say them on stage, don't hide them)
 
 - Sending is one tap per helper (no WhatsApp Business API).
 - The stage's helper phones are a view inside one browser; the real path is WhatsApp + the listen page.
-- Replies come back on WhatsApp, not inside Unisay.
-- Everything is on one phone: no backup, no family sharing.
+- Replies come back on WhatsApp; the employer pastes them into the person sheet to bring them into Unisay.
+- Everything is on one phone: backup is a copied line of text, there is no family sharing.
 - No pilot with real homes yet.
-- Offline, a name spoken in Tamil or Hindi script is not matched (the app asks "Who is this for?"); the AI handles it.
-- With no key, a free-text note is sent to the free MyMemory translation service (stated in the privacy answer).
+- A helper needs a smartphone with WhatsApp; a phone-call version is the next step.
+- Keys inside the APK can be extracted: spending limits, revoke after the finale.
+- With no key, a free-text note goes to the free MyMemory translation service unless Settings - "Keep everything on this phone" is on.
 
 ## Done so far (high level)
 
@@ -219,7 +224,8 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, thei
 ## Ideas, only if there is time before 13 Dec (demo stability first)
 
 1. **Streaming the Claude answer** so cards appear one by one (only if the real-key test shows Opus is slow).
-2. **Names in Tamil / Hindi / Kannada script** matched offline: a small transliteration table in `findMentions`.
-3. **Replies inside Unisay**: an Android share target ("share to Unisay") could bring a helper's WhatsApp reply into the chat.
-4. A first-message introduction for a new helper (what Unisay is, that she can say no) - a judge may ask about consent.
-5. Fresh landing-page phone pictures (`public/landing/shots/`): they still show November and no WhatsApp buttons.
+2. **Replies inside Unisay without pasting**: an Android share target ("share to Unisay") for a helper's WhatsApp reply.
+3. **More of the app in Tamil / Hindi** (today only the main buttons follow `appLang`).
+4. **Undo by voice** and pay changes with a start date (a monthly salary change today applies from now).
+
+Done on 10 Dec from the earlier list: names in Tamil / Hindi / Kannada script, the consent introduction, fresh landing pictures.
