@@ -37,7 +37,7 @@ Every home in India runs on its helpers: the cook, the house help, the milkman, 
 
 <table>
 <tr>
-<td align="center" width="33%"><h1>4.75M+</h1>domestic workers in India, official survey<br><sub>NSSO 2004-05, cited by the ILO; unofficial estimates run to tens of millions</sub></td>
+<td align="center" width="33%"><h1>4.75M+</h1>domestic workers in India, official survey<br><sub>NSSO 2004-05, given by the Government in Parliament; unofficial estimates run to tens of millions</sub></td>
 <td align="center" width="33%"><h1>0</h1>words a helper has to read or type</td>
 <td align="center" width="33%"><h1>1</h1>sentence to reach the whole household</td>
 </tr>

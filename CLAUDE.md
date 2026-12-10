@@ -220,7 +220,7 @@ None of these could be run in a cloud session. Ask the owner for the result befo
 | **Tab switching feels smooth on the phone** | `Pages` in `Shell.tsx`, `.u-tabpage` / `.u-tab-pill` in `app.css`, `fresh()` in `Home.tsx` | Ask which tab stutters; look for heavy work on that screen's first render. |
 | **Pay slip wording** in Bengali, Odia, Telugu, Kannada, Hindi, Tamil (AI-written) | `SLIP_UI` in `src/lib/slip.ts` | Replace with a speaker's words. The owner can read the Tamil. |
 
-Also waiting on the owner (not code): three real-user quotes for the pitch, and their own answers to the "You" questions in Part 8 of the guide. (The 4.75 million figure is now sourced: NSSO 2004-05, cited by the ILO and the Ministry of Labour. Never say "up to 50 million": it has no source.)
+Also waiting on the owner (not code): three real-user quotes for the pitch, and their own answers to the "You" questions in Part 8 of the guide. (The 4.75 million figure is now sourced: NSSO 2004-05, given by the Government in Parliament; an ILO study of the same survey counts 4.2 million. Never say "up to 50 million": it has no source.)
 
 ## Known limits (say them on stage, don't hide them)
 

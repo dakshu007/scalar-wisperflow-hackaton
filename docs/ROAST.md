@@ -179,7 +179,7 @@ The owner asked for every weakness still visible, then "fix all 33". Each one be
 | 23 | Without keys, free text went to an online translator | **Fixed.** Settings -> Privacy -> "Keep everything on this phone": no AI, no online translation, no online voices. |
 | 24 | Fake UPI ids in the sample household | **Fixed.** No made-up ids; the Pay QR shows only for a real UPI id. |
 | 25 | No real users yet | **Owner:** three quotes this week. |
-| 26 | "4.75 million" had no source; "up to 50 million" had none either | **Fixed.** NSSO 2004-05 (61st round), workers in private households, cited by the ILO and the Ministry of Labour. "Up to 50 million" was removed everywhere; we now say "unofficial estimates run to tens of millions" (sources quote 20 to 90 million). |
+| 26 | "4.75 million" had no source; "up to 50 million" had none either | **Fixed.** NSSO 2004-05 (61st round), workers in private households, given by the Government in Parliament; an ILO study of the same survey counts 4.2 million. "Up to 50 million" was removed everywhere; we now say "unofficial estimates run to tens of millions" (sources quote 20 to 90 million). |
 | 27 | Employer screens only in English | **Fixed for the main screens.** Settings -> App language: English / Tamil / Hindi for the tab bar, Easy mode's big button, the greeting, Talk, Review, Send and Done. The rest stays English. (Tamil and Hindi words written by AI: check them.) |
 | 28 | No iPhone app | **Made better.** The web app can be added to the home screen on iPhone and Android (app icon, opens full screen). No App Store app. |
 | 29 | No repeating schedules, no view for a maid in 5 homes | **Partly.** "every Sunday" works (next 4); the multi-home view is a next step. |
