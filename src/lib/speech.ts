@@ -5,6 +5,7 @@ import { Capacitor } from '@capacitor/core'
 import { SpeechRecognition } from '@capacitor-community/speech-recognition'
 import { TextToSpeech } from '@capacitor-community/text-to-speech'
 import { getPrefs } from './prefs'
+import { toDevanagari } from './translit'
 
 const android = Capacitor.getPlatform() === 'android'
 
@@ -430,11 +431,24 @@ export function voiceFor(lang: Lang): { voice?: SpeechSynthesisVoice; bcp: strin
   return { voice: hi, bcp: hi ? 'hi-IN' : bcp, fallback: true }
 }
 
+/**
+ * In a browser: can this phone read the language aloud? 'own' = it has that voice, 'hindi' = a Hindi
+ * voice will read it, 'none' = it will stay silent, 'unknown' = the voice list has not arrived yet.
+ */
+export function voiceState(lang: Lang): 'own' | 'hindi' | 'none' | 'unknown' {
+  if (typeof speechSynthesis === 'undefined') return 'none'
+  const voices = voicesCache.length ? voicesCache : loadVoices()
+  if (!voices.length) return 'unknown'
+  const v = voiceFor(lang)
+  return !v.fallback ? (v.voice ? 'own' : 'none') : v.voice ? 'hindi' : 'none'
+}
+
 export function speak(text: string, lang: Lang, opts: { rate?: number; onEnd?: () => void } = {}): { fallback: boolean } {
   if (android && text) {
     const bcp = LANGS[lang].bcp
+    // No voice for this language on the phone: the Hindi voice reads the same words, written in Devanagari.
     void TextToSpeech.isLanguageSupported({ lang: bcp })
-      .then(({ supported }) => TextToSpeech.speak({ text, lang: supported ? bcp : 'hi-IN', rate: opts.rate ?? 0.95 }))
+      .then(({ supported }) => TextToSpeech.speak(supported ? { text, lang: bcp, rate: opts.rate ?? 0.95 } : { text: toDevanagari(text), lang: 'hi-IN', rate: opts.rate ?? 0.95 }))
       .catch(() => {})
       .finally(() => opts.onEnd?.())
     return { fallback: false }
@@ -445,7 +459,8 @@ export function speak(text: string, lang: Lang, opts: { rate?: number; onEnd?: (
   }
   speechSynthesis.cancel()
   const { voice, bcp, fallback } = voiceFor(lang)
-  const u = new SpeechSynthesisUtterance(text)
+  // A Hindi voice standing in for a missing one gets the words in Devanagari, so it can read them.
+  const u = new SpeechSynthesisUtterance(fallback && voice ? toDevanagari(text) : text)
   u.lang = bcp
   if (voice) u.voice = voice
   u.rate = opts.rate ?? 0.95

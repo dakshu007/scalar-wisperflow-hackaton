@@ -18,6 +18,8 @@ import { Drawer } from './Drawer'
 import { ShoppingSheet } from '../sheets/ShoppingSheet'
 import { SettingsSheet } from '../sheets/SettingsSheet'
 import { PhonesSheet } from '../sheets/PhonesSheet'
+import { IncomingSheet } from '../sheets/IncomingSheet'
+import { watchShares } from '../../lib/inbox'
 import { Welcome } from '../onboarding/Welcome'
 import { Tips } from '../onboarding/Tips'
 
@@ -115,6 +117,7 @@ export function Shell() {
   const [sheet, setSheet] = useState<SheetName>(null)
   const { pathname } = useLocation()
   useBackRules()
+  useEffect(() => { watchShares() }, [])
   const unheard = useStore((s) => s.messages.filter((m) => m.from === 'helper' && !m.heard).length)
   const close = () => setSheet(null)
   return (
@@ -127,6 +130,7 @@ export function Shell() {
         <ShoppingSheet open={sheet === 'shopping'} onClose={close} />
         <SettingsSheet open={sheet === 'settings'} onClose={close} />
         <PhonesSheet open={sheet === 'phones'} onClose={close} />
+        <IncomingSheet />
         <Tips />
       </FlowProvider>
     </ShellCtx.Provider>

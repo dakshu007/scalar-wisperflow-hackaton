@@ -244,6 +244,26 @@ switching, centred pictures, and "think how the app can fail and fix all".
 | 12 | A fact that names a helper and a day ("Remember that Lakshmi's daughter has an exam on Friday") now opens the review sheet as a note instead of being remembered. | Chosen on purpose: a lost leave is worse than an extra review sheet. Press Cancel, then say it without the day. |
 | 10 | More features = more to go wrong on stage. | The stage script is unchanged. Show Ask and the pay slip only if time allows (demo kit, "If there is time"). |
 
+## 6f. Night of 10 December: the two weak points on the helper's side, fixed in code
+
+A fresh look from a judge's chair found two real holes (the other three were answers, not code: the pay slip is not
+new, "we manage in broken Hindi", "why not a WhatsApp bot"). Both holes were on the helper's side.
+
+| Hole | What was built | Tested how |
+|---|---|---|
+| **Her phone may have no Odia or Bengali voice**, so the link page read badly or stayed silent. | If the phone has no voice for the note's language but has a Hindi voice, the same words are written in Devanagari (the Indian scripts share one layout) and the Hindi voice reads them. Her words, a Hindi accent. In the Android app too. If the phone has no voice at all, a button on the link page asks the sender for a voice message. | 8 tests (5 languages, 150 ready-made notes carry over whole); `scripts/qa/voice-reply.cjs` with a fake phone. **Not heard by ear on a real phone.** |
+| **A helper who cannot read answers with a voice note, and Unisay could not understand it.** | (a) On the link page the mic button now listens in her language, shows her words, lets her hear them back, and sends them to the employer on WhatsApp as text. (b) The employer can give Unisay her WhatsApp voice note: People - the person - "Add voice note", or on Android hold the message in WhatsApp - Share - Unisay - tap her name. ElevenLabs speech-to-text turns it into words, then it is translated like any reply, with the one-tap actions. Her own voice stays on the reply. A typed reply can be shared in the same way. | `scripts/qa/voice-reply.cjs`, 25 checks against a **fake** ElevenLabs and a fake speech recogniser. The Android share code compiles in CI but **was never run on a phone**. |
+
+**Still weak here (honest)**
+
+| # | Weakness | Status |
+|---|---|---|
+| 1 | The Hindi voice reading Odia or Tamil words will sound like a Hindi speaker reading them. Tamil will be the roughest (one Tamil letter stands for several sounds). | A fallback only. The attached recording from the Android app is the proper path. |
+| 2 | Reading a voice note needs the voice key and the internet, and sends her voice to ElevenLabs. | "Keep everything on this phone" blocks it and says so. With no key the sheet says what is needed. |
+| 3 | The ElevenLabs speech-to-text request was written from their documentation, not run with a real key. If the newest model or her language is refused, the app tries plainer requests by itself. | **Owner:** section 7, point 9. |
+| 4 | Speech recognition on the helper's phone is her phone's own. Some phones cannot hear Odia. | Then the mic button goes back to opening WhatsApp for a voice note, as before. |
+| 5 | Unisay now shows up in every app's Share list for text and audio. | Expected for a share target; anything shared still needs a tap on a person before it is used. |
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".
@@ -254,6 +274,9 @@ switching, centred pictures, and "think how the app can fail and fix all".
 6. **The Ask tab with the real key.** Ask: "How much do I owe Sunita this month?", then "10 guests are coming for lunch on Saturday. Plan it.", then "What is the minimum wage for domestic workers in Karnataka?". You should see words appear as they are written, a card with notes and "Review and send", and (for the last one) "From the web". If it says it could not reach Claude, pick Sonnet 5.5 in Settings and try again.
 7. **Tab switching on the phone.** Tap Home, People, Ledger, Ask quickly. It should feel smooth now. If one tab still stutters, tell Claude which one.
 8. **The pay slip.** Ledger - Pay slip - "See what Sunita gets". Then "Send pay slip" to your second phone on WhatsApp and open the link there. Read the Tamil one (pick Lakshmi).
+
+9. **Her voice note into Unisay (new).** From the second phone, send a WhatsApp voice note to your phone. Hold it, tap Share (maybe under the three dots), pick Unisay, tap the person. You should see her words in English in your chat. If Unisay is missing from the list or it says it could not read it, tell Claude the exact words on screen. Backup: People - the person - "Add voice note".
+10. **Her spoken reply and the Hindi-voice fallback (new).** On the second phone open a note's link. Tap the mic, speak, tap the green button: WhatsApp should open with her words typed. Then open Raju's Odia note and tap play: tell Claude if you hear Odia, a Hindi accent, or nothing.
 
 ## 8. Stage rules that came out of the roast
 

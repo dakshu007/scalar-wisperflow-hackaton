@@ -300,6 +300,40 @@ async function synth(v: VoiceConfig, text: string, model: string, timeoutMs = 10
   return URL.createObjectURL(await res.blob())
 }
 
+/**
+ * A voice note turned into words (ElevenLabs Scribe), in the language it was spoken in.
+ * Used for a helper's WhatsApp voice reply. Throws with a sentence the user can read.
+ */
+export async function transcribe(audio: Blob, lang?: Lang): Promise<string> {
+  const v = config.voice
+  if (getPrefs().localOnly) throw new Error('"Keep everything on this phone" is on, so the voice note was not sent anywhere. Turn it off in Settings to read voice notes.')
+  if (!v?.key) throw new Error('Reading a voice note needs the voice key (Settings - Connect AI).')
+  if (audio.size > 20_000_000) throw new Error('That voice note is too long. Try one under about 10 minutes.')
+  // The newest model with the helper's language first, then plainer requests if the API refuses one.
+  const tries: { model: string; lang?: string }[] = [{ model: 'scribe_v2', lang }, { model: 'scribe_v2' }, { model: 'scribe_v1' }]
+  let last = 'ElevenLabs could not read the voice note.'
+  const ext = /ogg|opus/.test(audio.type) ? 'ogg' : /mp4|m4a|aac/.test(audio.type) ? 'm4a' : /mpeg|mp3/.test(audio.type) ? 'mp3' : /wav/.test(audio.type) ? 'wav' : /amr/.test(audio.type) ? 'amr' : /webm/.test(audio.type) ? 'webm' : 'ogg'
+  for (const t of tries) {
+    const form = new FormData()
+    form.append('model_id', t.model)
+    form.append('file', audio, `voice-note.${ext}`)
+    form.append('tag_audio_events', 'false')
+    if (t.lang) form.append('language_code', t.lang)
+    // No content-type header here: the browser writes the multipart boundary itself.
+    const res = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', body: form, headers: { 'xi-api-key': v.key }, signal: AbortSignal.timeout(45_000) })
+    if (res.ok) {
+      const j = await res.json().catch(() => null) as { text?: unknown; transcripts?: { text?: unknown }[] } | null
+      const text = typeof j?.text === 'string' ? j.text : typeof j?.transcripts?.[0]?.text === 'string' ? (j.transcripts[0].text as string) : ''
+      if (text.trim()) return text.trim()
+      throw new Error('No words were heard in that voice note.')
+    }
+    last = explain(res.status, 'ElevenLabs')
+    // Only a refused request (wrong model or language) is worth another shape; a bad key or a busy service is not.
+    if (res.status !== 400 && res.status !== 404 && res.status !== 422) break
+  }
+  throw new Error(last)
+}
+
 const audioCache = new Map<string, string>()
 
 /** Natural speech in the helper's language. Returns an object URL, or null to use the device voice. */

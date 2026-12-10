@@ -15,7 +15,11 @@ interface UnisayNativePlugin {
   haptic(options: { kind: HapticKind }): Promise<void>
   setChrome(options: { color: string; dark: boolean }): Promise<void>
   shareWhatsApp(options: { phone: string; text: string; audio?: string; name?: string }): Promise<{ audio: boolean }>
+  addListener(event: 'share', handler: (data: Shared) => void): Promise<{ remove: () => Promise<void> }>
 }
+
+/** What another app shared into Unisay: plain text, or one audio file as base64. */
+export interface Shared { text?: string; audio?: string; mime?: string; name?: string }
 const Native = registerPlugin<UnisayNativePlugin>('UnisayNative')
 
 const WEB_PATTERN: Record<HapticKind, number | number[]> = { tick: 4, light: 8, medium: 14, heavy: 22, success: [10, 50, 14] }
@@ -43,6 +47,18 @@ export function setSystemBars(color: string, dark: boolean) {
 export function whatsAppNative(options: { phone: string; text: string; audio?: string; name?: string }) {
   if (!isAndroid) return Promise.reject(new Error('not android'))
   return Native.shareWhatsApp(options)
+}
+
+/**
+ * Android only: something was shared into Unisay from another app (a WhatsApp reply).
+ * The native side keeps a share until this listener is attached, so a share that opens
+ * the app from cold is not lost.
+ */
+export function onShare(handler: (data: Shared) => void) {
+  if (!isAndroid) return
+  try {
+    void Native.addListener('share', (data) => { try { handler(data ?? {}) } catch { /* a bad share must never break the app */ } }).catch(() => {})
+  } catch { /* older build without the share bridge */ }
 }
 
 let notifyId = 1000

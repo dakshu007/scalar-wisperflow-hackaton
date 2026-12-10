@@ -76,3 +76,38 @@ export function toLatin(word: string): string {
   // Hindi and Kannada names usually drop (or soften) an unwritten last "a": रमेश is Ramesh, but सुनीता keeps its written "a".
   return (inherent ? out.slice(0, -1) : out).toLowerCase()
 }
+
+/**
+ * The same sounds written in Devanagari, for a phone that has a Hindi voice but no voice
+ * for the note's language (Odia is the common case). Bengali, Odia, Tamil, Telugu and
+ * Kannada letters sit at the same place in their Unicode blocks as the Devanagari letter
+ * for the same sound, so one shift carries most of the note over. The Hindi voice then
+ * reads the helper's own words with a Hindi accent, instead of staying silent.
+ * Only for the device voice: the text on screen stays in the helper's script.
+ */
+const BLOCKS: [start: number, end: number][] = [[0x0980, 0x09ff], [0x0b00, 0x0b7f], [0x0b80, 0x0bff], [0x0c00, 0x0c7f], [0x0c80, 0x0cff]]
+
+// Letters that do not land on the right Devanagari letter by shifting alone (keyed by the shifted code).
+const FIX: Record<number, string> = {
+  0x094e: 'त्', // Bengali khanda ta
+  0x0970: 'र', 0x0971: 'व', // Assamese ra / wa, Odia wa
+  0x090e: 'ए', 0x0912: 'ओ', 0x0946: 'े', 0x094a: 'ो', // southern short e / o: Hindi has only the long ones
+  0x0929: 'न', 0x0931: 'र', 0x0934: 'ळ', // Tamil na, ra, zha
+  0x095f: 'य', // Bengali / Odia ya
+  0x0955: '', 0x0956: '', 0x0957: '', // length marks (only seen in decomposed text)
+}
+
+export function toDevanagari(text: string): string {
+  let out = ''
+  for (const ch of text.normalize('NFC')) {
+    const c = ch.codePointAt(0) ?? 0
+    const block = BLOCKS.find(([a, b]) => c >= a && c <= b)
+    if (!block) { out += ch; continue }
+    const d = 0x0900 + (c - block[0])
+    if (FIX[d] !== undefined) { out += FIX[d]; continue }
+    // Letters, vowel signs, virama, nukta letters and digits; anything else in the block (currency signs, fractions) is dropped.
+    const known = (d >= 0x0901 && d <= 0x0939) || (d >= 0x093c && d <= 0x094d) || (d >= 0x0958 && d <= 0x0963) || (d >= 0x0966 && d <= 0x096f)
+    if (known) out += String.fromCodePoint(d)
+  }
+  return out
+}

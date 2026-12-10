@@ -6,8 +6,8 @@ Read this first. It is the full context for continuing work on this repo in a ne
 
 1. Read this whole file once. Then read `docs/ROAST.md` (what was wrong, what was fixed, what is still open).
 2. `git checkout claude/trusting-franklin-odomdo && git pull`, then `npm install`.
-3. `npm run test:parser` must print **250/250 passed**. If not, stop and find out why before changing anything.
-4. Ask the owner what they saw on their phone for the five "only the phone can prove" checks (section "Open: things only the owner can test"). That is the most likely next task.
+3. `npm run test:parser` must print **258/258 passed**. If not, stop and find out why before changing anything.
+4. Ask the owner what they saw on their phone for the "only the phone can prove" checks (section "Open: things only the owner can test"). That is the most likely next task.
 5. Before every push: run the checks in "Verify before you push". Every push rebuilds the APK and redeploys the website the judges will use.
 
 ## What this is
@@ -24,11 +24,12 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 - 10 Dec, later: the owner asked to fix all 33 remaining weaknesses (`docs/ROAST.md` 6d). Added: suggestions for guests, salary / price changes and cancelled leave (`noticeAll`), names in Tamil / Hindi / Kannada script (`src/lib/translit.ts`), "every Sunday", "20 la irundhu 27 varai", "is sick", clothes words in native script, stricter question detection, Opus -> Sonnet when slow (`isSwitchedForSpeed`), stage with 4 helpers + pre-flight status + QR to the web app, paste a WhatsApp reply (`src/lib/reply.ts`), introduction / consent note (`noteKey: 'intro'`), backup (`src/lib/backup.ts`), privacy switch (`localOnly`), app language en / ta / hi (`src/lib/uiText.ts`, `appLang`), home-screen web app (manifest), no fake UPI ids, sourced worker numbers, deck slide, landing features + screenshots + what's-new clip.
 - 10 Dec, evening (Fable 5.2 session, the owner asked for custom jobs, an AI chat, one two-sided feature, smoother tabs, centred pictures and a full test): **custom jobs with an emoji** (`src/lib/jobs.ts`, `JobPicker`), the **Ask tab** (chat with Unisay: `src/lib/assistant.ts`, `src/app/screens/Ask.tsx`, streaming `chatClaude` in `brain.ts`), the **pay slip a helper keeps** (`src/lib/slip.ts`, `/p/#...`), **"Remember that ..."** (`src/lib/memory.ts`), smoother tab switching (CSS instead of framer-motion for the pill and the page change), `docs/WHY-VOICE-APPS-FAIL.md` + `docs/research/voice-apps-brief.md`, and `docs/ROAST.md` 6e (what was added, the bugs testing found, the bugs a second code review found and their fixes, what is still weak). Tests went 186 -> 250.
 - **That evening's work is live.** The owner said yes on 10 Dec, so `claude/friendly-fermi-71fjug` was fast-forwarded into `claude/trusting-franklin-odomdo` (APK + website rebuilt). Both branches hold the same commits. Last added that night: **"Today at home"** (`homeBrief` in `src/lib/ask.ts`: "What is happening at home today?" gives who is off today and tomorrow, replies, notes not yet on WhatsApp, shopping, month-end bills; first starter in the Ask tab).
+- **10 Dec, night** (same session; the owner asked "fix all the point" after a judge's-eye re-analysis, `docs/ROAST.md` 6f): the helper's side. **Hindi-voice fallback** (`toDevanagari` in `src/lib/translit.ts`, used by `speak`): a phone with no Odia / Bengali / Telugu / Kannada / Tamil voice reads the same words in Devanagari with its Hindi voice. **Spoken reply on the listen page** (mic -> her words -> hear back -> WhatsApp as text). **Her voice note into Unisay**: `transcribe` in `brain.ts` (ElevenLabs speech-to-text), `receiveVoiceReply` in `reply.ts`, "Add voice note" in the person sheet, and an **Android share target** (hold the message in WhatsApp -> Share -> Unisay -> tap the person: `handleOnNewIntent` in `UnisayNative.java`, `src/lib/inbox.ts`, `IncomingSheet`). Tests 250 -> 258, new check `scripts/qa/voice-reply.cjs` (25). None of it was run on a real phone or with a real key.
 - The latest APK (built from the live branch head) and the website are live; both GitHub Actions runs passed.
-- All automated checks pass: 250/250 tests, the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (26 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
+- All automated checks pass: 258/258 tests, the helper's side against a fake phone and a fake ElevenLabs (25 checks), the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (26 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
 - **Next: the owner continues in a Claude Fable 5.2 session on another account** (cloud or local folder). Same repo, same branch. Only one session should push at a time.
 - The owner has the finale preparation guide (`docs/finale/Unisay-Finale-Preparation-Guide.pdf`) and is practising with it.
-- **Waiting on the owner:** results of the five phone checks, three real-user quotes, a Kannada speaker reading the Kannada notes. See "Open".
+- **Waiting on the owner:** results of the phone checks (now ten rows in "Open"), three real-user quotes, a Kannada speaker reading the Kannada notes. See "Open".
 
 ## Links
 
@@ -45,7 +46,7 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 | Demo video | https://youtu.be/7w3tCbQ9ejs (also `public/demo/Unisay-Demo.mp4`) |
 | Pitch deck | `public/Unisay-Pitch-Deck.pdf` (source `deck/deck.html`, render `node scripts/deck.cjs`) |
 | Finale demo kit (6 pages, for stage) | `docs/finale/Unisay-Finale-Demo-Kit.pdf` (source `docs/finale/kit.html`, render `node scripts/qa/render-kit.cjs`) |
-| **Finale preparation guide (25 pages, for the owner)** | `docs/finale/Unisay-Finale-Preparation-Guide.pdf` (source `docs/finale/guide.html`, pictures `docs/finale/guide/`, render `python3 scripts/qa/render-guide.py`): how it works, practice plan, demo script, 72 judge questions with answers, honest limits, day-by-day plan, cheat sheet |
+| **Finale preparation guide (26 pages, for the owner)** | `docs/finale/Unisay-Finale-Preparation-Guide.pdf` (source `docs/finale/guide.html`, pictures `docs/finale/guide/`, render `python3 scripts/qa/render-guide.py`): how it works, practice plan, demo script, 72 judge questions with answers, honest limits, day-by-day plan, cheat sheet |
 | The roast (every weakness found, and its status) | `docs/ROAST.md` |
 | Why voice apps fail, and Unisay's answer to each reason | `docs/WHY-VOICE-APPS-FAIL.md` (sources: `docs/research/voice-apps-brief.md`, the 12 numbers quoted on that page were opened and confirmed on 10 Dec, the GSMA 39% only through a news report; other numbers in the brief were seen in search results only) |
 
@@ -77,7 +78,7 @@ npm run dev            # http://localhost:5173 (Chrome or Edge for speech)
 npm run build          # tsc + vite build
 npm run build:pages    # Pages build under /scalar-wisperflow-hackaton/
 npm run build:android  # build + cap sync android (then Android Studio)
-npm run test:parser    # offline regression test, must pass (250/250)
+npm run test:parser    # offline regression test, must pass (258/258)
 docker compose up --build   # keyless app on http://localhost:8080
 ```
 
@@ -90,8 +91,10 @@ src/pages/Stage.tsx          live projector stage (+ stage.css): employer phone 
                              QR to the web app, two-tap reset, Preflight pills (AI / Voices / Online, orange = missing),
                              live line under the title (sent / ready or heard / on WhatsApp / replies), "New note" glow,
                              useFitScale measures the room under the header so the stage fits any projector without a scrollbar
-src/pages/Listen.tsx         tap-to-listen page a helper opens from WhatsApp; note decoded from the link's #; "Okay" / voice-reply
-                             buttons open WhatsApp back to the employer when their number is in Settings
+src/pages/Listen.tsx         tap-to-listen page a helper opens from WhatsApp; note decoded from the link's #; "Okay" opens WhatsApp back to the
+                             employer (number from Settings); the mic listens in her language (browser speech recognition), shows her words,
+                             plays them back and sends them as WhatsApp text (falls back to a WhatsApp voice note); a phone with no voice
+                             that can read the note gets an "ask for a voice message" button
 src/pages/Slip.tsx           the pay slip a helper opens from WhatsApp (slip decoded from the link's #): numbers in their language, one play
                              button, "It is correct" / "Something is wrong" back to the employer on WhatsApp, Save or print
 src/app/shell/               Shell (top bar, page change, back rules), TabBar (4 tabs, glass, hold-and-slide; the pill and the page change
@@ -100,7 +103,8 @@ src/app/flow/                Flow (understand -> answer a question, or review ->
                              ReviewSheet (+ ImpactLine receipt, "Unisay noticed" card), AddPeopleSheet, AnswerSheet
 src/app/screens/             Home (chat, insights, composer, examples), People, Ledger (+ pay slip card), Ask (chat with Unisay),
                              HelperPhone, HelperSheet (person + edit form)
-src/app/sheets/              SettingsSheet, ConnectAI (key status, Claude model picker), ShoppingSheet, PhonesSheet
+src/app/sheets/              SettingsSheet, ConnectAI (key status, Claude model picker), ShoppingSheet, PhonesSheet, IncomingSheet (a reply shared
+                             into Unisay from WhatsApp: "Who is this reply from?")
 src/app/onboarding/          Welcome tour (handwritten "Super!"), Tips
 src/app/ui/                  Art (line illustrations), Orb, Icons (incl. the real WhatsApp mark, filled), kit (toasts, play, Avatar,
                              Sheet), WhatsApp (per-note button + "Send on WhatsApp" batch stepper), JobPicker (built-in jobs, saved
@@ -119,7 +123,8 @@ src/lib/ai.ts                AI parse + translate (falls back to offline parser 
 src/lib/brain.ts             AI connections: Claude/Gemini/OpenAI detected from key prefix, model picker, speed settings, ElevenLabs voice, timeouts;
                              chatClaude (streamed chat turn: SSE, tools, web search, steps down when the API refuses a setting), askText
 src/lib/voice.ts             playback (saved clip, ElevenLabs or device TTS); recordVoices saves each note's voice at send time
-src/lib/speech.ts            speech recognition: browser, Android classic, Android live words (nativeListenLive); strict yes/no (yesNo)
+src/lib/speech.ts            speech recognition: browser, Android classic, Android live words (nativeListenLive); strict yes/no (yesNo);
+                             speak: device voice, with the Hindi voice + toDevanagari when the language has no voice; voiceState
 src/lib/ledger.ts, insights.ts  monthly bill (latest leave wins, rate change keeps old price, pro-rata "so far"), "Summarise insights"
 src/lib/store.ts, seed.ts    state, sample household (demoState), loadDemo/resetState
 src/lib/notice.ts            thinking past the sentence: noticeForgotten (family away + a helper not mentioned -> offer leave / pause),
@@ -135,12 +140,15 @@ src/lib/jobs.ts              custom jobs: known jobs with emoji and spoken words
                              only person words in `who` call a custom job, never thing words like "water" or "plants")
 src/lib/memory.ts            "Remember that ...": factToRemember, readsAsInstruction (names a helper + changes the books or a day -> it is a note,
                              not a fact), remember, forgetFact (settings.memory, given to the AI every time)
-src/lib/translit.ts          rough Latin spelling of Devanagari / Tamil / Kannada words, to match names said in those scripts
-src/lib/reply.ts             receiveReply: a WhatsApp reply pasted in the person sheet becomes a translated reply with chips
+src/lib/translit.ts          rough Latin spelling of Devanagari / Tamil / Kannada words, to match names said in those scripts;
+                             toDevanagari: Bengali / Odia / Tamil / Telugu / Kannada text in Devanagari, so a Hindi voice can read it
+src/lib/reply.ts             receiveReply: a WhatsApp reply pasted in the person sheet becomes a translated reply with chips;
+                             receiveVoiceReply: her voice note -> words (transcribe in brain.ts) -> the same; asAudio names the file type
+src/lib/inbox.ts             a reply shared into the app (Android share target, event "share" from UnisayNative): waits for the person to be picked
 src/lib/backup.ts            makeBackup / restoreBackup: the household as one line of text (UNISAY1:...)
 src/lib/uiText.ts            app language (en / ta / hi) for the main buttons: useTr, sendTo, greetingIn
 src/lib/actions.ts           sendDrafts / undoSend / applyChip / sendBill (same bill twice is not re-sent) / markWhatsApp
-scripts/test-parser.mjs      regression test (esbuild bundle, 250 cases, clock fixed to the finale day): instructions, dates, amounts,
+scripts/test-parser.mjs      regression test (esbuild bundle, 258 cases, clock fixed to the finale day): instructions, dates, amounts,
                              add-people (custom jobs too), intent, roast and judge-pass cases, NOTICE (forgotten helpers + receipt),
                              ASK (questions), MEMORY, CHAT (cards the chat proposes), SLIP, and the demo line on all 7 weekdays
 scripts/check-submission.py  end-to-end check used by the Pages workflow against the Docker build (must pass or the site does not deploy)
@@ -154,7 +162,7 @@ docs/finale/                 demo kit (kit.html -> PDF), preparation guide (guid
 ## Verify before you push
 
 ```bash
-npm run test:parser                                   # 250/250 passed
+npm run test:parser                                   # 258/258 passed
 npm run build && git checkout -- tsconfig.tsbuildinfo # type-check + build
 npx vite preview --port 4173 &                        # serve the build for the browser checks
 python3 scripts/check-submission.py http://localhost:4173/app /opt/pw-browsers/chromium-1243/chrome-linux64/chrome
@@ -163,6 +171,7 @@ node scripts/qa/stage-demo.cjs        # Lakshmi noticed + Add, receipt ₹204, d
                                       # Approve visible without scrolling (4 sizes)
 node scripts/qa/layout-stage.cjs      # the whole stage demo at 5 projector sizes: "no layout problems", "bill ₹5,500"
 node scripts/qa/chat.cjs              # the Ask tab against a fake Claude: "chat: all 26 ok"
+node scripts/qa/voice-reply.cjs       # the helper's side (no voice on her phone, spoken reply, voice note, shared reply): "voice-reply: all 25 ok"
 node scripts/qa/layout-app.cjs        # 203 app screens: "0 findings" (ONLY=320x568 for one size, about 1 minute each)
 node scripts/qa/layout-landing.cjs    # landing page at 5 sizes
 node scripts/qa/live-words.mjs        # Android live listening logic against a fake plugin: 7 lines "ok"
@@ -221,6 +230,8 @@ None of these could be run in a cloud session. Ask the owner for the result befo
 | **The demo laptop** with keys pasted and the stage reloaded | - | Whatever the owner reports. |
 | **The Ask tab with the real key**: words stream in, a plan becomes a notes card, a web question shows "From the web" | `chatClaude` in `src/lib/brain.ts`, `ask` in `src/lib/assistant.ts` (tested only with `scripts/qa/chat.cjs` against a fake Claude) | "Could not reach Claude": Sonnet 5.5 in Settings. Wrong request shape: fix from the error the owner reads out (the console shows it). |
 | **Tab switching feels smooth on the phone** | `Pages` in `Shell.tsx`, `.u-tabpage` / `.u-tab-pill` in `app.css`, `fresh()` in `Home.tsx` | Ask which tab stutters; look for heavy work on that screen's first render. |
+| **Her voice note into Unisay**: hold the voice note in WhatsApp -> Share -> Unisay -> tap the person | Manifest SEND filter, `handleOnNewIntent` / `readShare` in `UnisayNative.java` (compiled in CI only), `onShare` in `native.ts`, `inbox.ts`, `transcribe` in `brain.ts` (request written from the ElevenLabs docs: `POST /v1/speech-to-text`, `model_id` `scribe_v2` then `scribe_v1`, tested only with `scripts/qa/voice-reply.cjs`) | Unisay not in the Share list: check the manifest filter and the type WhatsApp sends. "Could not read": the error text says which. Backup that needs no native code: People - person - "Add voice note". |
+| **Her spoken reply on the link page** and **the Hindi-voice fallback** on a second phone | `hear` in `src/pages/Listen.tsx`; `speak` / `voiceState` in `speech.ts`, `toDevanagari` in `translit.ts` | The mic button only opens WhatsApp: that phone cannot hear the language (old path, fine). Wrong sounds from the Hindi voice: add the letter to `FIX` in `translit.ts`. |
 | **Pay slip wording** in Bengali, Odia, Telugu, Kannada, Hindi, Tamil (AI-written) | `SLIP_UI` in `src/lib/slip.ts` | Replace with a speaker's words. The owner can read the Tamil. |
 
 Also waiting on the owner (not code): three real-user quotes for the pitch, and their own answers to the "You" questions in Part 8 of the guide. (The 4.75 million figure is now sourced: NSSO 2004-05, given by the Government in Parliament; an ILO study of the same survey counts 4.2 million. Never say "up to 50 million": it has no source.)
@@ -229,7 +240,7 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 
 - Sending is one tap per helper (no WhatsApp Business API).
 - The stage's helper phones are a view inside one browser; the real path is WhatsApp + the listen page.
-- Replies come back on WhatsApp; the employer pastes them into the person sheet to bring them into Unisay.
+- Replies come back on WhatsApp; the employer brings them into Unisay by sharing the message (Android), pasting it, or adding the voice note. Not automatic.
 - Everything is on one phone: backup is a copied line of text, there is no family sharing.
 - No pilot with real homes yet.
 - A helper needs a smartphone with WhatsApp; a phone-call version is the next step.
@@ -239,8 +250,8 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 - The Ask chat needs the AI key and the internet for planning and web answers; with no key it only answers questions about the home.
 - "Helpers carry Unisay to their other homes" is the plan, not a result.
 - **Competitors exist (checked on their own sites, 10 Dec):** MyGate Daily Help (attendance at the gate, salary), StaffAround and MaidCircle (attendance, salary, a payslip on WhatsApp), Pratyek (a family's WhatsApp notes become staff records). All keep the employer's books; none was found to tell the helper anything in her language. Never say the payslip is new or that "no other app" does the ledger. Say: Unisay is the conversation with the helper, the books are a by-product (guide questions 45 and 68).
-- On the helper's own phone the link page reads with that phone's built-in voice; a phone with no Odia or Bengali voice may read badly or stay silent. The voice file attached from the Android app is the main path (guide question 69). Not tested on a real second phone.
-- A helper's spoken reply stays a WhatsApp voice note: Unisay cannot turn her voice into the employer's language yet (guide question 70).
+- On the helper's own phone the link page reads with that phone's built-in voice. With no voice for her language, a Hindi voice reads the same words in Devanagari (a Hindi accent; roughest for Tamil). The voice file attached from the Android app is the main path (guide question 69). Not heard on a real second phone.
+- A helper's voice note is understood only when the employer hands it to Unisay, and that needs the voice key and the internet (ElevenLabs speech-to-text; guide question 70). Never run with a real key.
 
 ## Done so far (high level)
 
@@ -251,12 +262,14 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 - 10 Dec, thinking past the sentence: Unisay noticed, the money receipt, Ask your home, judge pass (118 -> 186 tests), new opening line "Wispr Flow removed typing. Unisay removes the work after you speak."
 - 8 Dec, final pass: the real WhatsApp mark as the icon; layout audit over 161 app screens, the landing page and the stage at five projector sizes, all clean; the stage scales to the room it measures; the finale preparation guide PDF; QA scripts saved in `scripts/qa/`.
 
+- 10 Dec, night: the helper's side (Hindi-voice fallback, spoken reply on the listen page, her voice note into Unisay, Android share target; 250 -> 258 tests).
+
 - 10 Dec, evening: custom jobs with an emoji, the Ask tab, the pay slip, "Remember that ...", smoother tabs, centred pictures, the voice-app failure analysis (186 -> 250 tests).
 
 ## Ideas, only if there is time before 13 Dec (demo stability first)
 
 1. **Streaming the Claude answer** so cards appear one by one (only if the real-key test shows Opus is slow).
-2. **Replies inside Unisay without pasting**: an Android share target ("share to Unisay") for a helper's WhatsApp reply.
+2. **Replies inside Unisay with no tap at all** (the share target exists since 10 Dec; fully automatic needs the WhatsApp Business API).
 3. **More of the app in Tamil / Hindi** (today only the main buttons follow `appLang`).
 4. **Undo by voice** and pay changes with a start date (a monthly salary change today applies from now).
 5. **A daily notification for the morning brief** (the spoken "Today at home" answer exists; a notification that opens it does not).

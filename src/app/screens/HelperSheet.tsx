@@ -1,7 +1,7 @@
 /** One person: today, this month, recent notes, their phone, and edit. */
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { IPencil as Pencil, IPhone as Smartphone, ITrash as Trash2, IWhatsApp } from '../ui/Icons'
+import { IMic, IPencil as Pencil, IPhone as Smartphone, ITrash as Trash2, IWhatsApp } from '../ui/Icons'
 import { setState, uid, useStore } from '../../lib/store'
 import type { Helper, Lang, PayRule } from '../../lib/types'
 import { LANGS, composeMessage, langStyle } from '../../lib/i18n'
@@ -9,7 +9,7 @@ import { cleanJob, jobLabel, rememberJob } from '../../lib/jobs'
 import { JobPicker } from '../ui/JobPicker'
 import { sendDrafts } from '../../lib/actions'
 import { recordVoices } from '../../lib/voice'
-import { receiveReply } from '../../lib/reply'
+import { asAudio, receiveReply, receiveVoiceReply } from '../../lib/reply'
 import { computeBill, todayStatus } from '../../lib/ledger'
 import { today } from '../../lib/dates'
 import { haptic } from '../../lib/native'
@@ -101,6 +101,8 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
   const [editing, setEditing] = useState(false)
   const [reply, setReply] = useState('')
   const [busy, setBusy] = useState(false)
+  const [voiceBusy, setVoiceBusy] = useState(false)
+  const [voiceError, setVoiceError] = useState('')
   const nav = useNavigate()
   const toast = useToast()
   const wa = useWhatsApp()
@@ -229,6 +231,24 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
             <textarea rows={2} value={reply} onChange={(e) => setReply(e.target.value)} placeholder={`Paste or type what ${live.name} said, in any language`} aria-label={`Reply from ${live.name}`} />
             <button className="u-btn primary" disabled={!reply.trim() || busy}>{busy ? 'Reading...' : 'Add reply'}</button>
           </form>
+
+          {/* She answered with a voice note: Unisay turns it into words, then into English. */}
+          <label className={`u-btn ghost block u-voicenote${voiceBusy ? ' off' : ''}`}>
+            <IMic size={18} /> {voiceBusy ? 'Listening to the voice note...' : `Add ${live.name}'s voice note`}
+            <input type="file" accept="audio/*,.opus,.ogg,.oga,.m4a,.mp3,.amr,.wav" hidden disabled={voiceBusy} aria-label={`Voice note from ${live.name}`} onChange={(e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              if (!file || voiceBusy) return
+              setVoiceBusy(true)
+              setVoiceError('')
+              receiveVoiceReply(asAudio(file, file.name), live)
+                .then(() => { haptic('success'); toast(`${live.name}'s voice note is in your chat, in English.`) })
+                .catch((err: Error) => setVoiceError(err.message || 'That voice note could not be read.'))
+                .finally(() => setVoiceBusy(false))
+            }} />
+          </label>
+          {voiceError && <p className="u-hint bad" role="alert">{voiceError}</p>}
+          <small className="u-hint">On Android you can also hold her message in WhatsApp, tap Share and pick Unisay.</small>
 
           <button className="u-btn ghost block" style={{ marginTop: 22, color: 'var(--warm-ink)' }} onClick={() => {
             if (!confirm(`Remove ${live.name} from your household?`)) return

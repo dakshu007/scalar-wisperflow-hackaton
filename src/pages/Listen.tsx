@@ -3,25 +3,40 @@
  * aloud in their language. The note is carried inside the link (after the #),
  * so it works with no account, no app and no server.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ICheck, IMic, IPause as Pause, IPlay as Play } from '../app/ui/Icons'
+import { ICheck, IMic, IPause as Pause, IPlay as Play, ISpeaker, IWhatsApp } from '../app/ui/Icons'
 import { Orb } from '../app/ui/Orb'
 import { Wave, usePlayer } from '../app/ui/kit'
-import { UI, langStyle } from '../lib/i18n'
+import { LANGS, UI, langStyle } from '../lib/i18n'
 import { decodeNote, waUrl } from '../lib/whatsapp'
 import { stopPlayback } from '../lib/voice'
+import { voiceState } from '../lib/speech'
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SR = any
+const dictation = (): (new () => SR) | undefined => {
+  const w = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR }
+  return w.SpeechRecognition || w.webkitSpeechRecognition
+}
 
 export default function Listen() {
   const [hash, setHash] = useState(() => location.hash)
   const note = useMemo(() => decodeNote(hash), [hash])
   const { playing, toggle } = usePlayer()
   const [played, setPlayed] = useState(false)
+  // Her spoken answer, as words: it reaches the employer as text they can read (and Unisay can translate).
+  const [words, setWords] = useState('')
+  const [hearing, setHearing] = useState(false)
+  const [noDictation, setNoDictation] = useState(false)
+  const [silent, setSilent] = useState(false)
+  const rec = useRef<SR | null>(null)
+  const back = usePlayer()
 
   useEffect(() => {
     const on = () => setHash(location.hash)
     window.addEventListener('hashchange', on)
-    return () => { window.removeEventListener('hashchange', on); stopPlayback() }
+    return () => { window.removeEventListener('hashchange', on); stopPlayback(); try { rec.current?.abort() } catch { /* not listening */ } }
   }, [])
   useEffect(() => { document.title = note?.n ? `Unisay - a note for ${note.n}` : 'Unisay' }, [note])
 
@@ -36,6 +51,33 @@ export default function Listen() {
   }
 
   const ui = UI[note.l]
+  const Recognition = dictation()
+  const hear = () => {
+    if (hearing) { try { rec.current?.stop() } catch { /* already stopped */ } return }
+    if (!Recognition) return
+    stopPlayback()
+    const r = new Recognition()
+    r.lang = LANGS[note.l].bcp
+    r.interimResults = true
+    r.continuous = false
+    r.onresult = (e: SR) => {
+      let t = ''
+      for (let i = 0; i < e.results.length; i++) t += `${e.results[i][0].transcript} `
+      setWords(t.trim().slice(0, 600))
+    }
+    // No microphone, or the phone cannot hear this language: the button goes back to a WhatsApp voice note.
+    r.onerror = (e: SR) => { if (e.error !== 'no-speech' && e.error !== 'aborted') setNoDictation(true) }
+    r.onend = () => setHearing(false)
+    try {
+      r.start()
+      rec.current = r
+      setWords('')
+      setHearing(true)
+    } catch {
+      setNoDictation(true)
+    }
+  }
+  const speakReply = Boolean(Recognition) && !noDictation
   const amount = note.k === 'bill' ? note.t.match(/₹([\d,]+)/g)?.pop() : undefined
   return (
     <main className="u-listen" lang={note.l}>
@@ -48,7 +90,7 @@ export default function Listen() {
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-        onClick={() => { setPlayed(true); void toggle(note.t, note.l) }}
+        onClick={() => { setPlayed(true); setSilent(voiceState(note.l) === 'none'); void toggle(note.t, note.l) }}
       >
         <span className="ring" />
         {playing ? <Pause size={64} fill="currentColor" strokeWidth={0} /> : <Play size={64} fill="currentColor" strokeWidth={0} style={{ marginLeft: 8 }} />}
@@ -66,9 +108,34 @@ export default function Listen() {
           <a className="ok" href={waUrl(note.r, `👍 ${ui.ok}`)} target="_blank" rel="noreferrer" style={langStyle(note.l)}>
             <ICheck size={24} strokeWidth={2.6} /> {ui.ok}
           </a>
-          <a href={waUrl(note.r, '')} target="_blank" rel="noreferrer" style={langStyle(note.l)}>
-            <IMic size={24} /> {ui.reply}
-          </a>
+          {speakReply ? (
+            <button type="button" className={hearing ? 'hearing' : ''} onClick={hear} style={langStyle(note.l)} aria-pressed={hearing}>
+              <IMic size={24} /> {hearing ? ui.listening : ui.reply}
+            </button>
+          ) : (
+            <a href={waUrl(note.r, '')} target="_blank" rel="noreferrer" style={langStyle(note.l)}>
+              <IMic size={24} /> {ui.reply}
+            </a>
+          )}
+          {speakReply && words && (
+            <div className="u-listen-said">
+              <p style={langStyle(note.l)}>{words}</p>
+              <div className="row">
+                <button type="button" className="again" aria-label={back.playing ? 'Stop' : ui.listen} onClick={() => void back.toggle(words, note.l)}>
+                  {back.playing ? <Pause size={22} fill="currentColor" strokeWidth={0} /> : <Play size={22} fill="currentColor" strokeWidth={0} style={{ marginLeft: 2 }} />}
+                </button>
+                <a className="go" href={waUrl(note.r, words)} target="_blank" rel="noreferrer" style={langStyle(note.l)}>
+                  <IWhatsApp size={24} /> {ui.tapStop}
+                </a>
+              </div>
+            </div>
+          )}
+          {/* This phone has no voice that can read the note: one tap asks the sender for a voice message. */}
+          {silent && (
+            <a className="wide" aria-label="Ask for a voice message" href={waUrl(note.r, '🔇 My phone could not read the note aloud. Please send it as a voice message.')} target="_blank" rel="noreferrer">
+              <ISpeaker size={24} /> <IWhatsApp size={24} />
+            </a>
+          )}
         </div>
       )}
 

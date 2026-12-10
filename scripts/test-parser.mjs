@@ -382,11 +382,14 @@ export { factToRemember, readsAsInstruction } from ${JSON.stringify(resolve(root
 export { draftsFromItems } from ${JSON.stringify(resolve(root, 'src/lib/ai.ts'))}
 export { makeSlip, encodeSlip, decodeSlip, slipWaText, SLIP_UI } from ${JSON.stringify(resolve(root, 'src/lib/slip.ts'))}
 export { homeSnapshot } from ${JSON.stringify(resolve(root, 'src/lib/assistant.ts'))}
+export { toDevanagari } from ${JSON.stringify(resolve(root, 'src/lib/translit.ts'))}
+export { asAudio } from ${JSON.stringify(resolve(root, 'src/lib/reply.ts'))}
+export { composeMessage } from ${JSON.stringify(resolve(root, 'src/lib/i18n.ts'))}
 `)
 
 try {
   await build({ entryPoints: [entry], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' })
-  const { parseOffline, demoState, parsePeopleOffline, looksLikeAddPeople, noticeForgotten, noticeAll, impactOf, answerQuestion, factToRemember, readsAsInstruction, draftsFromItems, makeSlip, encodeSlip, decodeSlip, slipWaText, SLIP_UI, homeSnapshot } = await import(out)
+  const { parseOffline, demoState, parsePeopleOffline, looksLikeAddPeople, noticeForgotten, noticeAll, impactOf, answerQuestion, factToRemember, readsAsInstruction, draftsFromItems, makeSlip, encodeSlip, decodeSlip, slipWaText, SLIP_UI, homeSnapshot, toDevanagari, asAudio, composeMessage } = await import(out)
   const helpers = demoState().helpers
   let failed = 0
   for (const c of CASES) {
@@ -505,7 +508,37 @@ try {
     if (!ok) failed++
     console.log(ok ? `ok    [slip] ${name}` : `FAIL  [slip] ${name}`)
   }
-  const total = CASES.length + PEOPLE.length + INTENT.length + NOTICE.length + ASK.length + MEMORY.length + MEMORY_SEND.length + CHAT.length + SLIP.length
+  // A phone with no Odia (or Bengali, Telugu, Kannada, Tamil) voice: the Hindi voice reads the same words in Devanagari.
+  const VOICE = []
+  {
+    VOICE.push(['Odia in Devanagari', toDevanagari('ଆସନ୍ତାକାଲି କ୍ଷୀର ଦରକାର ନାହିଁ। ଧନ୍ୟବାଦ') === 'आसन्ताकालि क्षीर दरकार नाहिँ। धन्यबाद'])
+    VOICE.push(['Bengali in Devanagari, with its digits', toDevanagari('আগামীকাল দুধ লাগবে না। ৫০০ টাকা') === 'आगामीकाल दुध लागबे ना। ५०० टाका'])
+    VOICE.push(['Bengali khanda ta and the dotted letters', toDevanagari('উৎসব বড় বাড়ি') === 'उत्सब बड़ बाड़ि'])
+    VOICE.push(['Telugu and Kannada in Devanagari', toDevanagari('రేపు పాలు వద్దు') === 'रेपु पालु वद्दु' && toDevanagari('ನಾಳೆ ಹಾಲು ಬೇಡ') === 'नाळे हालु बेड'])
+    VOICE.push(['Tamil in Devanagari', toDevanagari('நாளைக்கு பால் வேண்டாம்') === 'नाळैक्कु पाल् वेण्टाम्'])
+    VOICE.push(['English, Hindi, numbers and the rupee sign are left alone', toDevanagari('Sunita ₹500 ok, कल दूध नहीं।') === 'Sunita ₹500 ok, कल दूध नहीं।'])
+    // Every ready-made note, in every helper language, must come out with no letter left in its old script and nothing lost.
+    const st = demoState()
+    const acts = [{ type: 'skip', dates: ['2026-12-18', '2026-12-19'] }, { type: 'leave', dates: ['2026-12-18'], paid: true }, { type: 'advance', dates: ['2026-12-13'], amount: 500 }, { type: 'extra', dates: ['2026-12-14'], qty: 2 }, { type: 'note', dates: [], noteKey: 'only_iron' }, { type: 'note', dates: [], noteKey: 'guests' }, { type: 'note', dates: [], noteKey: 'intro' }]
+    let bad = ''
+    let seen = 0
+    for (const l of ['bn', 'or', 'ta', 'te', 'kn']) for (const h of st.helpers) for (const a of acts) {
+      let note = ''
+      try { note = composeMessage({ ...h, lang: l }, [a], l) } catch { continue }
+      if (typeof note !== 'string' || note.length < h.name.length + 6) continue
+      seen++
+      const d = toDevanagari(note)
+      if (/[\u0980-\u09ff\u0b00-\u0cff]/.test(d) || !/[\u0900-\u097f]/.test(d) || d.length < note.length * 0.9) bad ||= `${l}: ${note} -> ${d}`
+    }
+    VOICE.push([`${seen} ready-made notes in 5 languages carry over whole${bad ? ` (${bad})` : ''}`, !bad && seen > 60])
+    const ogg = asAudio(new Blob(['x']), 'PTT-20261210-WA0003.opus')
+    VOICE.push(['a WhatsApp voice note with no type is treated as Ogg audio', ogg.type === 'audio/ogg' && asAudio(new Blob(['x'], { type: 'audio/mp4' }), 'a.m4a').type === 'audio/mp4' && asAudio(new Blob(['x'], { type: 'application/ogg' })).type === 'audio/ogg'])
+  }
+  for (const [name, ok] of VOICE) {
+    if (!ok) failed++
+    console.log(ok ? `ok    [voice] ${name}` : `FAIL  [voice] ${name}`)
+  }
+  const total = VOICE.length + CASES.length + PEOPLE.length + INTENT.length + NOTICE.length + ASK.length + MEMORY.length + MEMORY_SEND.length + CHAT.length + SLIP.length
   console.log(`\n${total - failed}/${total} passed`)
   process.exitCode = failed ? 1 : 0
 } finally {
