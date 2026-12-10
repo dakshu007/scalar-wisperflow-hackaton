@@ -102,6 +102,23 @@ function itemFor(role: Role, item?: string): ItemKey | undefined {
   return undefined
 }
 
+/** Clothes words in the helper's own script ("school uniform" -> "ସ୍କୁଲ ୟୁନିଫର୍ମ"); other words stay as said. */
+const CLOTHES: [RegExp, Record<Exclude<Lang, 'en'>, string>][] = [
+  [/^schools?$/, { hi: 'स्कूल', bn: 'স্কুল', or: 'ସ୍କୁଲ', ta: 'ஸ்கூல்', te: 'స్కూల్', kn: 'ಸ್ಕೂಲ್' }],
+  [/^uniforms?$/, { hi: 'यूनिफॉर्म', bn: 'ইউনিফর্ম', or: 'ୟୁନିଫର୍ମ', ta: 'யூனிஃபார்ம்', te: 'యూనిఫాం', kn: 'ಯುನಿಫಾರ್ಮ್' }],
+  [/^shirts?$/, { hi: 'शर्ट', bn: 'শার্ট', or: 'ସାର୍ଟ', ta: 'சட்டை', te: 'చొక్కా', kn: 'ಶರ್ಟ್' }],
+  [/^(?:sarees?|saris?)$/, { hi: 'साड़ी', bn: 'শাড়ি', or: 'ଶାଢ଼ୀ', ta: 'புடவை', te: 'చీర', kn: 'ಸೀರೆ' }],
+  [/^(?:pants?|trousers?)$/, { hi: 'पैंट', bn: 'প্যান্ট', or: 'ପ୍ୟାଣ୍ଟ', ta: 'பேண்ட்', te: 'ప్యాంట్', kn: 'ಪ್ಯಾಂಟ್' }],
+  [/^kurtas?$/, { hi: 'कुर्ता', bn: 'কুর্তা', or: 'କୁର୍ତ୍ତା', ta: 'குர்தா', te: 'కుర్తా', kn: 'ಕುರ್ತಾ' }],
+  [/^(?:bedsheets?|sheets?)$/, { hi: 'चादर', bn: 'চাদর', or: 'ଚାଦର', ta: 'பெட்ஷீட்', te: 'బెడ్‌షీట్', kn: 'ಬೆಡ್‌ಶೀಟ್' }],
+  [/^office$/, { hi: 'ऑफिस', bn: 'অফিস', or: 'ଅଫିସ', ta: 'ஆபீஸ்', te: 'ఆఫీస్', kn: 'ಆಫೀಸ್' }],
+  [/^dress(?:es)?$/, { hi: 'ड्रेस', bn: 'ড্রেস', or: 'ଡ୍ରେସ', ta: 'டிரஸ்', te: 'డ్రెస్', kn: 'ಡ್ರೆಸ್' }],
+]
+export function localItem(item: string, lang: Lang) {
+  if (lang === 'en') return item
+  return item.split(/\s+/).map((w) => CLOTHES.find(([re]) => re.test(w.toLowerCase()))?.[1][lang] ?? w).join(' ')
+}
+
 /** Render one structured action as a sentence in the given language. */
 export function actionSentence(a: Action, h: Helper, lang: Lang): string {
   const d = datesIn(a.dates, lang)
@@ -187,8 +204,42 @@ export function actionSentence(a: Action, h: Helper, lang: Lang): string {
         kn: `₹${a.amount} ಅಡ್ವಾನ್ಸ್ ಬರೆದುಕೊಂಡಿದ್ದೇವೆ.`,
       }[lang]
     case 'note':
+      if (a.noteKey === 'guests') {
+        const n = a.qty
+        return {
+          en: `Guests are coming ${e}${n ? `, ${n} people` : ''}. Please cook a little more.`,
+          hi: `${d} मेहमान आ रहे हैं${n ? `, ${n} लोग` : ''}। थोड़ा ज़्यादा खाना बनाना।`,
+          bn: `${d} অতিথি আসছেন${n ? `, ${n} জন` : ''}। একটু বেশি রান্না করবে।`,
+          or: `${d} ଅତିଥି ଆସୁଛନ୍ତି${n ? `, ${n} ଜଣ` : ''}। ଟିକେ ଅଧିକ ରାନ୍ଧନ୍ତୁ।`,
+          ta: `${d} விருந்தாளிங்க வர்றாங்க${n ? `, ${n} பேர்` : ''}. கொஞ்சம் அதிகமா சமைங்க.`,
+          te: `${d} అతిథులు వస్తున్నారు${n ? `, ${n} మంది` : ''}. కొంచెం ఎక్కువ వండండి.`,
+          kn: `${d} ಅತಿಥಿಗಳು ಬರುತ್ತಿದ್ದಾರೆ${n ? `, ${n} ಜನ` : ''}. ಸ್ವಲ್ಪ ಜಾಸ್ತಿ ಅಡುಗೆ ಮಾಡಿ.`,
+        }[lang]
+      }
+      if (a.noteKey === 'leave_cancelled') {
+        return {
+          en: `Your leave ${e} is cancelled. Please come as usual.`,
+          hi: `${d} की छुट्टी रद्द है। रोज़ की तरह आना।`,
+          bn: `${d} ছুটি বাতিল। রোজের মতো আসবেন।`,
+          or: `${d} ଛୁଟି ବାତିଲ। ସବୁଦିନ ପରି ଆସନ୍ତୁ।`,
+          ta: `${d} லீவு கேன்சல். வழக்கம் போல வாங்க.`,
+          te: `${d} సెలవు రద్దు. ఎప్పటిలాగే రండి.`,
+          kn: `${d} ರಜೆ ರದ್ದು. ಎಂದಿನಂತೆ ಬನ್ನಿ.`,
+        }[lang]
+      }
+      if (a.noteKey === 'intro') {
+        return {
+          en: 'From today I will send you messages through Unisay, read aloud in your language. You can reply by voice any time. If you don\'t want this, just tell me.',
+          hi: 'आज से आपको Unisay पर आपकी भाषा में संदेश मिलेंगे, पढ़कर सुनाए जाएँगे। आप कभी भी बोलकर जवाब दे सकते हैं। अगर आप यह नहीं चाहते, तो बस बता दीजिए।',
+          bn: 'আজ থেকে Unisay-এ আপনার ভাষায় বার্তা পাবেন, পড়ে শোনানো হবে। যেকোনো সময় বলে উত্তর দিতে পারেন। না চাইলে শুধু জানিয়ে দিন।',
+          or: 'ଆଜିଠାରୁ Unisay ରେ ଆପଣଙ୍କ ଭାଷାରେ ବାର୍ତ୍ତା ପାଇବେ, ପଢ଼ି ଶୁଣାଯିବ। ଯେକୌଣସି ସମୟରେ କହି ଉତ୍ତର ଦେଇପାରିବେ। ନ ଚାହିଁଲେ କେବଳ କୁହନ୍ତୁ।',
+          ta: 'இன்னையில இருந்து Unisay மூலமா உங்க மொழியில மெசேஜ் வரும், படிச்சுக் காட்டும். எப்போ வேணும்னாலும் பேசி பதில் சொல்லலாம். வேண்டாம்னா சொல்லிடுங்க.',
+          te: 'ఈరోజు నుండి Unisay ద్వారా మీ భాషలో మెసేజ్‌లు వస్తాయి, చదివి వినిపిస్తాయి. ఎప్పుడైనా మాట్లాడి జవాబు ఇవ్వొచ్చు. వద్దనుకుంటే చెప్పండి.',
+          kn: 'ಇವತ್ತಿನಿಂದ Unisay ಮೂಲಕ ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮೆಸೇಜ್ ಬರುತ್ತೆ, ಓದಿ ಕೇಳಿಸುತ್ತೆ. ಯಾವಾಗ ಬೇಕಾದರೂ ಮಾತಾಡಿ ಉತ್ತರ ಕೊಡಬಹುದು. ಬೇಡ ಅಂದ್ರೆ ಹೇಳಿ.',
+        }[lang]
+      }
       if (a.noteKey === 'only_iron') {
-        const x = a.item || 'these clothes'
+        const x = a.item ? localItem(a.item, lang) : 'these clothes'
         return {
           en: a.item ? `Iron only the ${x}.` : 'Iron only these clothes.',
           hi: `सिर्फ़ ${x} प्रेस करना।`,
@@ -204,7 +255,7 @@ export function actionSentence(a: Action, h: Helper, lang: Lang): string {
 }
 
 export function canTemplate(a: Action) {
-  return a.type !== 'note' || a.noteKey === 'only_iron'
+  return a.type !== 'note' || Boolean(a.noteKey)
 }
 
 export function composeMessage(h: Helper, actions: Action[], lang: Lang) {

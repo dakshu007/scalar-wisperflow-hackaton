@@ -656,7 +656,9 @@ html, body { background: var(--bg); }
 .u-heard.some { color: var(--accent-text); }
 
 /* WhatsApp delivery */
-.u-wa { position: relative; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--wa-soft); color: var(--wa-text); transition: transform 0.15s, background-color 0.2s; }
+/* The WhatsApp look people know: a solid green circle with the white mark. A small tick shows it was sent. */
+.u-wa { position: relative; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--wa); color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); transition: transform 0.15s, background-color 0.2s; }
+[data-theme="dark"] .u-wa { color: #06210f; }
 .u-wa:active { transform: scale(0.9); }
 .u-wa.busy { animation: u-wa-wait 0.9s ease-in-out infinite; }
 .u-wa.done { background: var(--wa); color: #fff; }
@@ -706,6 +708,12 @@ html, body { background: var(--bg); }
 .u-notice-btns .u-btn.primary { flex: 1; }
 .u-notice > .u-chip { justify-self: start; }
 .u-answer .u-via { margin: 0 0 10px; }
+.u-intro-card { display: grid; gap: 4px; width: 100%; margin-top: 16px; padding: 14px 16px; text-align: left; background: var(--accent-soft); border-color: transparent; }
+.u-intro-card b { font-weight: 600; color: var(--accent-text); }
+.u-intro-card span { font-size: 14px; color: var(--text-2); line-height: 1.4; }
+.u-reply-box { display: grid; gap: 8px; }
+.u-reply-box textarea { width: 100%; min-height: 64px; padding: 12px 14px; border-radius: 18px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font: inherit; font-size: 16px; resize: vertical; }
+.u-reply-box .u-btn { justify-self: end; height: 44px; padding: 0 18px; }
 .u-answer-row { display: flex; gap: 12px; align-items: flex-start; }
 .u-answer-row > p { margin: 2px 0 0; font-size: 18px; line-height: 1.45; color: var(--text); }
 

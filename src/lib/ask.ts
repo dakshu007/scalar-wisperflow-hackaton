@@ -14,6 +14,7 @@
  */
 import type { Helper, State } from './types'
 import { computeBill } from './ledger'
+import { parseOffline } from './parser'
 import { addDays, findDates, fromIso, iso, today } from './dates'
 
 export interface Answer { kind: 'bill' | 'day' | 'shopping' | 'heard' | 'said' | 'leave' | 'advance' | 'help'; text: string }
@@ -51,6 +52,11 @@ export function isQuestion(text: string, helpers: Helper[]): boolean {
   // "Sunita, what time will you come?" is a message to Sunita.
   const addressed = helpers.some((h) => new RegExp(`^${h.name.replace(/[^\p{L}\s]/gu, '')}\\b\\s*[,:]`, 'iu').test(t))
   if (addressed) return false
+  // "Are you coming tomorrow, Sunita?" asks a helper something: it is a message for her.
+  const nameIn = helpers.some((h) => new RegExp(`\\b${h.name.replace(/[^\p{L}\s]/gu, '')}\\b`, 'iu').test(t))
+  if (nameIn && /\b(?:you|your|aap|aapka|aapki|tum|tumhara|nee|neenga|ungal|unga|neevu|ninna|nimma)\b/i.test(t)) return false
+  // "What a day, no milk tomorrow" gives an instruction: never swallow it as a question.
+  if (!/\?\s*$/.test(t) && parseOffline(t, helpers).drafts.some((d) => d.actions.some((a) => a.type !== 'note'))) return false
   if (BILL.test(t) && BILL_Q.test(t)) return true
   return QUESTION_START.test(t) || (/\?\s*$/.test(t) && !helpers.some((h) => new RegExp(`^${h.name.replace(/[^\p{L}\s]/gu, '')}\\b`, 'iu').test(t)))
 }

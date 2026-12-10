@@ -46,6 +46,9 @@ const FEATURES = [
   { icon: ILedger, title: 'Ledger both sides trust', body: 'Every entry shows who said it. Bills are read aloud in each person’s language.' },
   { icon: IPeople, title: 'Easy mode', body: 'Bigger text and one big “Tap and speak” button, for parents and grandparents.' },
   { icon: IKey, title: 'AI ready out of the box', body: 'The Android app comes with Claude and ElevenLabs voices built in. Nothing to paste, nothing to set up. Everyday sentences still work offline.' },
+  { icon: ISpark, title: 'Notices what you forgot', body: 'Away for the weekend but named only four of five helpers? Guests coming and the cook not told? Unisay asks, and one tap adds it. Every review shows what the bills change by.' },
+  { icon: ITalk, title: 'Ask your home', body: '“How much do I owe Sunita?” “Who is on leave this week?” Answered out loud from your own records, and never sent to anyone.' },
+  { icon: IKey, title: 'Private by choice', body: 'One switch keeps everything on the phone: no AI, no online voices. Back up your whole household as one line of text, no account needed.' },
 ]
 
 const FAQ = [
@@ -53,7 +56,8 @@ const FAQ = [
   ['What if it mishears me?', 'You always see one card per person and hear it read back before anything goes. Unsure names are confirmed (“Did you mean Ramesh?”), numbers and days are highlighted, money is never guessed, and every send has a 10-second undo.'],
   ['Which languages work?', 'You can speak English, Tamil, Hindi or Kannada-English - or mix them. Helpers hear Hindi, Kannada, Bengali, Odia, Tamil, Telugu or English, in their own script and read aloud.'],
   ['Do I need an AI key?', 'No. The Android app already has Claude for understanding and ElevenLabs for natural voices built in, so it never asks for a key. Without internet, everyday sentences are still understood on the phone.'],
-  ['Is it fair to the helper?', 'Each ledger entry shows who said it, both sides hear the same bill in their own language, and helpers can reply by voice to question anything.'],
+  ['Is it fair to the helper?', 'A new helper first gets a short introduction in their own language: what Unisay is, how to reply by voice, and that saying no is fine. Each ledger entry shows who said it, both sides hear the same bill, and helpers can reply by voice to question anything.'],
+  ['Does it work on iPhone?', 'Yes, in the browser: open the web app and add it to your home screen, it opens like an app. Android has the full app with WhatsApp voice notes.'],
 ]
 
 export default function Landing() {
@@ -95,6 +99,8 @@ export default function Landing() {
         <section className="lp-video" id="demo">
           <p className="u-eyebrow" style={{ textAlign: 'center' }}>Watch the 2-minute demo</p>
           <video controls preload="none" poster={`${base}demo/poster.jpg`} src={`${base}demo/Unisay-Demo.mp4`} />
+          <p className="u-eyebrow" style={{ textAlign: 'center', marginTop: 28 }}>New this week · 40 seconds, no sound</p>
+          <video controls muted playsInline preload="none" poster={`${base}demo/whats-new.jpg`} src={`${base}demo/whats-new.mp4`} />
           <p className="lp-note" style={{ textAlign: 'center' }}>Also on <a href="https://youtu.be/7w3tCbQ9ejs" style={{ color: 'var(--accent-text)' }}>YouTube</a></p>
         </section>
 
@@ -173,7 +179,7 @@ export default function Landing() {
 
         <section className="lp-stats">
           {[
-            ['4.75M+', 'domestic workers in India officially - up to 50M by other estimates'],
+            ['4.75M+', 'domestic workers in India, official survey (NSSO 2004-05) - unofficial estimates run to tens of millions'],
             ['0', 'words a helper has to read or type'],
             ['1', 'sentence to reach the whole household'],
           ].map(([n, t]) => (

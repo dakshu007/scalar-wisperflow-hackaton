@@ -13,11 +13,14 @@ import { describeDates } from '../../lib/dates'
 import { findNumber } from '../../lib/numbers'
 import { listenForYesNo } from '../../lib/speech'
 import { translateText } from '../../lib/ai'
-import { useStore } from '../../lib/store'
-import { draftFromNotice, impactOf, noticeForgotten, rupees, type Impact } from '../../lib/notice'
+import { setState, useStore } from '../../lib/store'
+import { sendTo, useTr } from '../../lib/uiText'
+import { usePrefs } from '../../lib/prefs'
+import { iso, today } from '../../lib/dates'
+import { draftFromNotice, impactOf, noticeAll, rupees, type Impact, type Notice } from '../../lib/notice'
 import { haptic } from '../../lib/native'
 import { play, stopPlayback } from '../../lib/voice'
-import { Avatar, PlayButton, Sheet } from '../ui/kit'
+import { Avatar, PlayButton, Sheet, useToast } from '../ui/kit'
 
 type SetList<T> = (v: T[] | ((v: T[]) => T[])) => void
 
@@ -46,15 +49,17 @@ function shortSummary(d: Draft, h: Helper) {
       case 'extra': return `${a.qty} extra ${dt}`
       case 'count': return `${a.qty} clothes`
       case 'advance': return `${a.amount} rupees advance`
-      case 'note': return a.noteKey === 'only_iron' ? `only ${a.item}` : 'a note'
+      case 'note': return a.noteKey === 'only_iron' ? `only ${a.item}` : a.noteKey === 'guests' ? 'guests are coming' : a.noteKey === 'leave_cancelled' ? 'leave cancelled' : a.noteKey === 'intro' ? 'an introduction' : 'a note'
     }
   })
   return `${h.name}, ${parts.join(', ')}`
 }
 
-function summarySpeech(drafts: Draft[], helpers: Helper[]) {
+function summarySpeech(drafts: Draft[], helpers: Helper[], notices: Notice[] = []) {
   const lines = drafts.map((d) => shortSummary(d, helpers.find((h) => h.id === d.helperId)!))
-  return `${drafts.length === 1 ? 'One message' : `${drafts.length} messages`}. ${lines.join('. ')}. Say yes to send.`
+  // What Unisay noticed is said before "yes", so a spoken yes never skips it by accident.
+  const noticed = notices.length ? ` I noticed: ${notices.map((n) => n.text).join(' ')} Tap the button on screen if you want that.` : ''
+  return `${drafts.length === 1 ? 'One message' : `${drafts.length} messages`}. ${lines.join('. ')}.${noticed} Say yes to send.`
 }
 
 /** What one sentence changes: people, languages, and the month's bills. */
@@ -91,6 +96,8 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
   onClose: () => void
 }) {
   const helpers = useStore((s) => s.helpers)
+  const tl = useTr()
+  const { appLang } = usePrefs()
   const [editing, setEditing] = useState<string | null>(null)
   const [editText, setEditText] = useState('')
   const [amount, setAmount] = useState('')
@@ -101,17 +108,43 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
   // Helpers the user already answered for: a card removed, or "No" to a suggestion. Starts again with every new sentence.
   const [skip, setSkip] = useState<string[]>([])
   useEffect(() => setSkip([]), [said])
-  const notices = useMemo(() => noticeForgotten(said, drafts, helpers, skip), [said, drafts, helpers, skip])
+  const ledger = useStore((s) => s.ledger)
+  const toast = useToast()
+  const notices = useMemo(() => noticeAll(said, drafts, { helpers, ledger }, skip), [said, drafts, helpers, ledger, skip])
   const impact = useMemo(() => impactOf(drafts, helpers), [drafts, helpers])
-  const acceptNotice = (ids: string[]) => {
+  const skipKey = (n: Notice) => (n.kind === 'pay' || n.kind === 'unleave' ? `${n.kind}:${n.helperId}` : n.helperId)
+  const acceptNotice = (list: Notice[]) => {
     haptic('light')
-    const add = notices.filter((n) => ids.includes(n.id)).map((n) => draftFromNotice(n, H(n.helperId))).filter((d) => d.helperId)
-    setDrafts((ds) => [...ds, ...add.filter((a) => !ds.some((d) => d.helperId === a.helperId))])
+    for (const n of list) {
+      const h = H(n.helperId)
+      if (!h) continue
+      if (n.kind === 'pay' && n.amount) {
+        // A new salary counts from now; a new price per packet or piece starts tomorrow, and what came up to today keeps the old price.
+        const until = iso(today())
+        setState((s) => ({ ...s, helpers: s.helpers.map((x) => (x.id !== h.id ? x
+          : x.pay.kind === 'monthly' ? { ...x, pay: { ...x.pay, amount: n.amount! } }
+          : x.pay.kind === 'perUnit' ? { ...x, pay: { ...x.pay, unitPrice: n.amount!, was: { price: x.pay.unitPrice, until } } }
+          : { ...x, pay: { ...x.pay, rate: n.amount!, was: { price: x.pay.rate, until } } })) }))
+        toast(h.pay.kind === 'monthly' ? `${h.name}'s salary is now ${rupees(n.amount)}.` : `${h.name}'s new price is ${rupees(n.amount)} from tomorrow.`)
+      } else if (n.kind === 'unleave' && n.dates?.length) {
+        const days = new Set(n.dates)
+        setState((s) => ({ ...s, ledger: s.ledger.filter((e) => !(e.helperId === h.id && e.type === 'leave' && days.has(e.date))) }))
+        // Her card now says it plainly, in her language: the leave is cancelled, come as usual.
+        const card = draftFromNotice({ ...n, action: { type: 'note', noteKey: 'leave_cancelled', dates: n.dates } }, h)
+        setDrafts((ds) => (ds.some((d) => d.helperId === h.id) ? ds.map((d) => (d.helperId === h.id ? card : d)) : [...ds, card]))
+        toast(`${h.name}'s leave is off the ledger.`)
+      } else if (n.action) {
+        const card = draftFromNotice(n, h)
+        setDrafts((ds) => (ds.some((d) => d.helperId === h.id) ? ds : [...ds, card]))
+      }
+      setSkip((x) => [...x, skipKey(n)])
+    }
   }
+  const offerLabel = (n: Notice) => (n.kind === 'forgot' ? `Add ${n.offer}` : n.offer.charAt(0).toUpperCase() + n.offer.slice(1))
 
   // Read back, then listen for “yes / seri / haan” or “no / venaam”.
-  const latest = useRef({ drafts, clarifications, helpers, onSend, onAgain })
-  latest.current = { drafts, clarifications, helpers, onSend, onAgain }
+  const latest = useRef({ drafts, clarifications, helpers, onSend, onAgain, notices })
+  latest.current = { drafts, clarifications, helpers, onSend, onAgain, notices }
   const spokeFor = useRef('')
   const cancelListen = useRef<() => void>(() => {})
   const key = open && drafts.length ? drafts.map((d) => d.helperId + d.en).join('|') + '#' + clarifications.length : ''
@@ -119,10 +152,10 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
     if (!key || spokeFor.current === key) return
     spokeFor.current = key
     cancelListen.current()
-    const { drafts: ds, clarifications: cs, helpers: hs } = latest.current
+    const { drafts: ds, clarifications: cs, helpers: hs, notices: ns } = latest.current
     const question = cs[0]
     setVoiceState('speaking')
-    void play(question ? `One question before I send. ${question.text.replace(/[“”]/g, '')}` : summarySpeech(ds, hs), 'en').then(() => {
+    void play(question ? `One question before I send. ${question.text.replace(/[“”]/g, '')}` : summarySpeech(ds, hs, ns), 'en').then(() => {
       if (question || spokeFor.current !== key) return setVoiceState('idle')
       setVoiceState('awaiting')
       const l = listenForYesNo(7000)
@@ -207,7 +240,7 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
   }
 
   return (
-    <Sheet open={open} onClose={onClose} label="Review messages" title="Review">
+    <Sheet open={open} onClose={onClose} label="Review messages" title={tl('review')}>
       {said && <p className="u-bubble me" style={{ marginBottom: 14 }}>{said}</p>}
       <p className="u-eyebrow" style={{ margin: '0 4px 6px' }}>
         {drafts.length ? `${drafts.length} ${drafts.length === 1 ? 'message' : 'messages'} · ${languages} ${languages === 1 ? 'language' : 'languages'}` : 'Nothing to send yet'}
@@ -261,13 +294,13 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
                   <Avatar helper={h} size={34} />
                   <p>{n.text}</p>
                   <div className="u-notice-btns">
-                    <button className="u-btn primary" onClick={() => acceptNotice([n.id])} aria-label={`Add ${n.offer} for ${h.name}`}>Add {n.offer}</button>
-                    <button className="u-btn ghost" onClick={() => { haptic('tick'); setSkip((x) => [...x, h.id]) }} aria-label={`Leave ${h.name} out`}>No</button>
+                    <button className="u-btn primary" onClick={() => acceptNotice([n])} aria-label={`${offerLabel(n)} for ${h.name}`}>{offerLabel(n)}</button>
+                    <button className="u-btn ghost" onClick={() => { haptic('tick'); setSkip((x) => [...x, skipKey(n)]) }} aria-label={`No, not for ${h.name}`}>No</button>
                   </div>
                 </div>
               )
             })}
-            {notices.length > 1 && <button className="u-chip" onClick={() => acceptNotice(notices.map((n) => n.id))}>Add all {notices.length}</button>}
+            {notices.length > 1 && notices.every((n) => n.kind === 'forgot') && <button className="u-chip" onClick={() => acceptNotice(notices)}>Add all {notices.length}</button>}
           </motion.section>
         )}
       </AnimatePresence>
@@ -329,7 +362,7 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
         </div>
         <button className="u-btn ghost" style={{ height: 50, padding: '0 16px' }} onClick={() => { haptic('light'); onAgain() }} aria-label="Say it again"><Mic size={18} /></button>
         <button className="u-btn primary" disabled={blocking || !drafts.length} onClick={onSend}>
-          <Send size={17} /> Send{drafts.length ? ` to ${drafts.length}` : ''}
+          <Send size={17} /> {drafts.length ? sendTo(drafts.length, appLang) : tl('send')}
         </button>
       </div>
     </Sheet>

@@ -4,11 +4,11 @@ import { addDays, iso, today } from './dates'
 export const HELPER_COLORS = ['#F0D7FF', '#CFF5DC', '#FFE58A', '#FFD1C2', '#C9E4FF', '#E4E4D0']
 
 export const SEED_HELPERS: Helper[] = [
-  { id: 'sunita', name: 'Sunita', role: 'cook', lang: 'bn', pay: { kind: 'monthly', amount: 6000 }, color: '#F0D7FF', upi: 'sunita@upi' },
-  { id: 'ramesh', name: 'Ramesh', role: 'milkman', lang: 'hi', pay: { kind: 'perUnit', unitPrice: 30, defaultQty: 2, unit: 'packets' }, color: '#CFF5DC', upi: 'ramesh@upi' },
-  { id: 'raju', name: 'Raju', role: 'press', lang: 'or', pay: { kind: 'perItem', rate: 10, unit: 'clothes' }, color: '#FFE58A', upi: 'raju@upi' },
-  { id: 'lakshmi', name: 'Lakshmi', role: 'maid', lang: 'ta', pay: { kind: 'monthly', amount: 4500 }, color: '#FFD1C2', upi: 'lakshmi@upi' },
-  { id: 'manoj', name: 'Manoj', role: 'paper', lang: 'te', pay: { kind: 'perUnit', unitPrice: 8, defaultQty: 1, unit: 'papers' }, color: '#C9E4FF', upi: 'manoj@upi' },
+  { id: 'sunita', name: 'Sunita', role: 'cook', lang: 'bn', pay: { kind: 'monthly', amount: 6000 }, color: '#F0D7FF', upi: '' },
+  { id: 'ramesh', name: 'Ramesh', role: 'milkman', lang: 'hi', pay: { kind: 'perUnit', unitPrice: 30, defaultQty: 2, unit: 'packets' }, color: '#CFF5DC', upi: '' },
+  { id: 'raju', name: 'Raju', role: 'press', lang: 'or', pay: { kind: 'perItem', rate: 10, unit: 'clothes' }, color: '#FFE58A', upi: '' },
+  { id: 'lakshmi', name: 'Lakshmi', role: 'maid', lang: 'ta', pay: { kind: 'monthly', amount: 4500 }, color: '#FFD1C2', upi: '' },
+  { id: 'manoj', name: 'Manoj', role: 'paper', lang: 'te', pay: { kind: 'perUnit', unitPrice: 8, defaultQty: 1, unit: 'papers' }, color: '#C9E4FF', upi: '' },
 ]
 
 /** A believable month so far, so the hisaab screen looks alive on first open. */

@@ -4,6 +4,7 @@ import { addDays, iso, today, WEEKDAYS_EN } from './dates'
 import { LANGS, composeMessage } from './i18n'
 import { uid } from './store'
 import { askJSON, hasBrain } from './brain'
+import { getPrefs } from './prefs'
 
 const SYSTEM = `You are the brain of Unisay, a voice app a household uses to instruct its daily helpers (cook, maid, milkman, newspaper vendor, press-wala, driver).
 The employer speaks casually and often mixes Indian languages with English (Tanglish, Hinglish, Kanglish). Speech recognition may mishear words. Understand the meaning, not the exact words. Keep Indian words like paal, doodh, haalu, roti, akka, didi when natural.
@@ -147,6 +148,7 @@ Translate it to natural English for the employer and extract any requests:
 
 /** Free, keyless translation fallback for short phrases. */
 export async function freeTranslate(text: string, from: Lang, to: Lang): Promise<string | null> {
+  if (getPrefs().localOnly) return null
   try {
     const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`, { signal: AbortSignal.timeout(7000) })
     if (!res.ok) return null

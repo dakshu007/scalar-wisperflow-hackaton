@@ -36,7 +36,7 @@ export function WhatsAppButton({ m, helper, size = 36, wa }: { m: Message; helpe
       aria-label={done ? `Sent to ${helper.name} on WhatsApp. Send again` : `Send to ${helper.name} on WhatsApp`}
       onClick={(e) => { e.stopPropagation(); void wa.send(m, helper) }}
     >
-      <IWhatsApp size={size * 0.58} />
+      <IWhatsApp size={Math.round(size * 0.62)} />
       {done && <span className="tick"><ICheck size={10} strokeWidth={3} /></span>}
     </button>
   )

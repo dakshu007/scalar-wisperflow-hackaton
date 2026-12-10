@@ -1,8 +1,9 @@
 /** Settings: profile, AI, speaking language, appearance, feel and data. */
-import { Bell, Moon, RotateCcw, Vibrate } from 'lucide-react'
+import { Bell, Copy, Moon, RotateCcw, ShieldCheck, Upload, Vibrate } from 'lucide-react'
+import { makeBackup, restoreBackup } from '../../lib/backup'
 import { loadDemo, resetState, setState, useStore } from '../../lib/store'
 import type { Settings } from '../../lib/types'
-import { setPrefs, usePrefs, type ThemeChoice } from '../../lib/prefs'
+import { setPrefs, usePrefs, type AppLang, type ThemeChoice } from '../../lib/prefs'
 import { ensureNotificationPermission, haptic, isAndroid, isNative } from '../../lib/native'
 import { IWhatsApp } from '../ui/Icons'
 import { waNumber } from '../../lib/whatsapp'
@@ -115,6 +116,24 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         </>
       )}
 
+      <p className="u-group-label">Privacy</p>
+      <div className="u-list">
+        <div className="u-item" style={{ cursor: 'default' }}>
+          <ShieldCheck size={22} />
+          <span style={{ flex: 1 }}>Keep everything on this phone<small>No AI, no online translation, no online voices. Everyday sentences still work, in every language.</small></span>
+          <Switch label="Keep everything on this phone" checked={prefs.localOnly} onChange={(v) => { setPrefs({ localOnly: v }); haptic('medium'); toast(v ? 'Nothing leaves this phone now.' : 'AI and natural voices are back on.') }} />
+        </div>
+      </div>
+
+      <p className="u-group-label">App language</p>
+      <Segmented<AppLang>
+        label="App language"
+        value={prefs.appLang}
+        options={[{ value: 'en', label: 'English' }, { value: 'ta', label: 'தமிழ்' }, { value: 'hi', label: 'हिन्दी' }]}
+        onChange={(v) => { setPrefs({ appLang: v }); haptic('tick') }}
+      />
+      <p className="u-muted" style={{ fontSize: 13, margin: '6px 6px 0' }}>The main buttons and Easy mode in your language. Helpers always hear their own.</p>
+
       <p className="u-group-label">Household</p>
       <div className="u-list">
         <button className="u-item" onClick={() => {
@@ -134,6 +153,30 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         }}>
           <RotateCcw size={22} style={{ transform: 'scaleX(-1)' }} />
           <span style={{ flex: 1 }}>Start fresh<small>Remove all people, notes and ledger entries</small></span>
+        </button>
+        <button className="u-item" onClick={async () => {
+          const text = makeBackup()
+          try {
+            await navigator.clipboard.writeText(text)
+            toast('Backup copied. Paste it in WhatsApp to yourself, or in a note.')
+          } catch {
+            window.prompt('Copy this backup and keep it somewhere safe:', text)
+          }
+          haptic('success')
+        }}>
+          <Copy size={22} />
+          <span style={{ flex: 1 }}>Copy a backup<small>Everyone, every note and the ledger, as one line of text. No account needed.</small></span>
+        </button>
+        <button className="u-item" onClick={() => {
+          const text = window.prompt('Paste your Unisay backup (it starts with UNISAY1:)')
+          if (!text) return
+          const r = restoreBackup(text)
+          if ('error' in r) { toast(r.error); return }
+          haptic('success')
+          toast(`Backup restored: ${r.people} ${r.people === 1 ? 'person' : 'people'}.`)
+        }}>
+          <Upload size={22} />
+          <span style={{ flex: 1 }}>Restore from a backup<small>Paste the line you copied. It replaces what is on this phone.</small></span>
         </button>
         <button className="u-item" onClick={() => { setPrefs({ onboarded: false, tipsSeen: false }); onClose() }}>
           <Moon size={22} />

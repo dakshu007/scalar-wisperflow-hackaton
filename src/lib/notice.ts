@@ -10,7 +10,8 @@
  * Both are pure functions over the cards, so they work the same for the offline
  * parser and for Claude, and they are tested in scripts/test-parser.mjs.
  */
-import type { Action, Draft, Helper } from './types'
+import type { Action, Draft, Helper, LedgerEntry } from './types'
+import { findNumber } from './numbers'
 import { addDays, daysInMonth, findDates, fromIso, iso } from './dates'
 import { composeMessage, enDates } from './i18n'
 
@@ -22,7 +23,7 @@ const WE_AWAY = new RegExp(
     String.raw`\booru\s*(?:la|ku|kku)\s*(?:irukka\s*maatom|illa|poroam|porom|pogirom|porohm)\b`,
     String.raw`\bveet(?:t)?(?:la|il)\s*(?:irukka\s*maatom|illa)\b`,
     String.raw`\bghar\s*(?:pe|par|mein)\s*(?:nahi|nahin)\b`,
-    String.raw`\b(?:bahar|gaon|village)\s*(?:ja\s*rahe|jaa\s*rahe|jayenge|jaenge)\b`,
+    String.raw`\b(?:bahar|gaon|village)\s*(?:ja\s*rahe|jaa\s*rahe|jayenge|jaenge|hain|honge|rahenge)\b`,
     String.raw`\b(?:oorige|ooralli)\s*(?:hogtha|hogta|hogthivi|hogtivi|illa|iralla|irolla)\w*\b`,
     String.raw`\bmane(?:yalli|alli|le)?\s*(?:irolla|iralla|illa)\b`,
   ].join('|'),
@@ -31,8 +32,15 @@ const WE_AWAY = new RegExp(
 
 export interface Notice {
   id: string
+  /** forgot: not mentioned while away. guests: the cook was not told. pay: a new salary or price. unleave: leave to take off the ledger. */
+  kind: 'forgot' | 'guests' | 'pay' | 'unleave'
   helperId: string
-  action: Action
+  /** forgot / guests: the card a "yes" adds. */
+  action?: Action
+  /** pay: the new salary (monthly) or price per unit / piece. */
+  amount?: number
+  /** unleave: the leave days to remove. */
+  dates?: string[]
   /** "You're away from Friday to Sunday. Lakshmi wasn't mentioned." */
   text: string
   /** What tapping Yes adds, short: "paid leave", "no milk". */
@@ -82,6 +90,7 @@ export function noticeForgotten(said: string, drafts: Draft[], helpers: Helper[]
       const o = offerFor(h)
       return {
         id: `notice-${h.id}-${dates[0]}`,
+        kind: 'forgot' as const,
         helperId: h.id,
         action: { ...o.action, dates },
         text: `You're away ${when}. ${h.name} wasn't mentioned.`,
@@ -92,7 +101,79 @@ export function noticeForgotten(said: string, drafts: Draft[], helpers: Helper[]
 
 /** The card a suggestion becomes when the user says yes: verified wording in both languages. */
 export function draftFromNotice(n: Notice, h: Helper): Draft {
-  return { helperId: h.id, actions: [n.action], en: composeMessage(h, [n.action], 'en'), native: composeMessage(h, [n.action], h.lang), confidence: 0.9, translated: 'template' }
+  const actions = n.action ? [n.action] : []
+  return { helperId: h.id, actions, en: composeMessage(h, actions, 'en'), native: composeMessage(h, actions, h.lang), confidence: 0.9, translated: 'template' }
+}
+
+const GUESTS = /\b(?:guests?|mehmaa?n|virundh?aa?l\w*|virunthaa?l\w*|athithi\w*|nentaru|nentru)\b|\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)\s*(?:people|persons|log|peru|per|jana|janaru|mandi)\b/i
+const HEADCOUNT = /\b(\d+|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)\s*(?:people|persons|log|peru|per|jana|janaru|mandi|guests?)\b/i
+const SALARY = /\b(?:salary|sambalam|sambala|tankhwah|tankha|pagaar|pagar)\b/i
+const PRICE = /\b(?:rate|price|daam|dam|vilai|bele|kimat|keemat)\b/i
+const CANCEL_LEAVE = /\b(?:cancel(?:led)?|withdraw|no more|radd|vendam|venam|beda|nahi)\b[^.?!]{0,30}\b(?:leave|chutti|chhutti|raje|liv)\b|\b(?:leave|chutti|chhutti|raje|liv)\b[^.?!]{0,20}\b(?:cancel(?:led)?|radd|vendam|venam|beda|nahi)\b/i
+const WORDS: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20 }
+const rup = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
+
+/** A number said in the sentence, with day words taken out ("from the 20th"). */
+function amountIn(said: string) {
+  let t = said
+  for (const d of findDates(said)) t = t.replace(d.text, ' ')
+  return findNumber(t)
+}
+
+/**
+ * Everything Unisay noticed beyond the cards:
+ * forgotten helpers while the family is away, a cook not told about guests,
+ * a new salary or price said out loud, and leave that was called off.
+ */
+export function noticeAll(said: string, drafts: Draft[], home: { helpers: Helper[]; ledger: LedgerEntry[] }, skip: Iterable<string> = []): Notice[] {
+  const helpers = home.helpers
+  const skipped = new Set(skip)
+  const out: Notice[] = noticeForgotten(said, drafts, helpers, skipped)
+  const covered = new Set([...drafts.map((d) => d.helperId), ...skipped])
+  const onCard = helpers.filter((h) => drafts.some((d) => d.helperId === h.id) && !skipped.has(`pay:${h.id}`) && !skipped.has(`unleave:${h.id}`))
+
+  // "Guests are coming tomorrow, 10 people": the cook should hear it.
+  if (GUESTS.test(said)) {
+    const found = findDates(said)
+    const dates = found.length ? found[0].dates.slice(0, 1) : [iso(new Date())]
+    const hc = HEADCOUNT.exec(said)
+    const n = hc ? Number(hc[1]) || WORDS[hc[1].toLowerCase()] : undefined
+    for (const h of helpers.filter((x) => x.role === 'cook' && !covered.has(x.id))) {
+      const action: Action = { type: 'note', noteKey: 'guests', dates, ...(n ? { qty: n } : {}) }
+      out.push({ id: `guests-${h.id}-${dates[0]}`, kind: 'guests', helperId: h.id, action, text: `Guests are coming ${enDates(dates)}${n ? `, ${n} people` : ''}. ${h.name} wasn't told.`, offer: `tell ${h.name}` })
+    }
+  }
+
+  // "Increase Sunita's salary to 7000" / "Milk rate is 32 from tomorrow": change the pay with one tap.
+  const amount = amountIn(said)
+  if (amount && SALARY.test(said)) {
+    for (const h of onCard.filter((x) => x.pay.kind === 'monthly')) {
+      if (h.pay.kind !== 'monthly' || amount < 1000 || amount === h.pay.amount) continue
+      out.push({ id: `pay-${h.id}-${amount}`, kind: 'pay', helperId: h.id, amount, text: `${h.name}'s salary is ${rup(h.pay.amount)} now.`, offer: `change salary to ${rup(amount)}` })
+    }
+  }
+  if (amount && PRICE.test(said)) {
+    for (const h of onCard.filter((x) => x.pay.kind !== 'monthly')) {
+      const now = h.pay.kind === 'perUnit' ? h.pay.unitPrice : h.pay.kind === 'perItem' ? h.pay.rate : 0
+      if (amount >= 1000 || amount === now) continue
+      const unit = h.pay.kind === 'monthly' ? '' : h.pay.unit.replace(/s$/, '')
+      out.push({ id: `pay-${h.id}-${amount}`, kind: 'pay', helperId: h.id, amount, text: `${h.name}'s price is ${rup(now)} a ${unit} now.`, offer: `change price to ${rup(amount)} from tomorrow` })
+    }
+  }
+
+  // "Cancel Sunita's leave tomorrow": the leave already in the ledger can come off.
+  if (CANCEL_LEAVE.test(said)) {
+    const found = findDates(said)
+    const want = found.length ? new Set(found.flatMap((d) => d.dates)) : null
+    const today = iso(new Date())
+    for (const h of onCard) {
+      const leave = home.ledger.filter((e) => e.helperId === h.id && e.type === 'leave' && (want ? want.has(e.date) : e.date >= today))
+      const dates = [...new Set(leave.map((e) => e.date))].sort()
+      if (!dates.length) continue
+      out.push({ id: `unleave-${h.id}-${dates[0]}`, kind: 'unleave', helperId: h.id, dates, text: `${h.name} has leave ${enDates(dates)} in the ledger.`, offer: 'remove it' })
+    }
+  }
+  return out
 }
 
 export interface Impact {

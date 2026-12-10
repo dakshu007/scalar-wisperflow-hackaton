@@ -8,6 +8,7 @@ import { DURATION_RE, addDays, expandDuration, findDates, findDuration, iso, tod
 import { findNumber } from './numbers'
 import { canTemplate, composeMessage } from './i18n'
 import { uid } from './store'
+import { NATIVE_WORD, toLatin } from './translit'
 
 const ROLE_WORDS: Record<Role, RegExp> = {
   milkman: /\b(milk|milkman|doodh|dudh|doodhwala|paal|paalkaran|pal|haalu|halu)\b|பால்|दूध|ಹಾಲು/gi,
@@ -20,7 +21,7 @@ const ROLE_WORDS: Record<Role, RegExp> = {
 }
 
 const NEG = /\b(no|not|don'?t|dont|stop|cancel|band|bandh|mat|nahi|nahin|vendam|venda|vendaam|venam|vaenam|venaam|skip|off|illa|vaa?ndaam|bedaa?|bedi|bara?bed[ia]|vaddu|oddu)\b|வேண்டாம்|मत|नहीं|ಬೇಡ/i
-const LEAVE_WORD = /\b(leave|chutti|chhutti|holiday|liv|leev|off day|day off|lev|raje|selavu)\b|லீவு|छुट्टी|ರಜೆ/i
+const LEAVE_WORD = /\b(leave|chutti|chhutti|holiday|liv|leev|off day|day off|lev|raje|selavu|sick|unwell|fever|bimaar|beemar|biimaar|not feeling well|udambu sari ?(?:illa|yilla))\b|லீவு|छुट्टी|ರಜೆ/i
 // "leave the keys with the watchman", "leave it outside": the English verb, not a day off.
 const LEAVE_VERB = /\bleave\s+(?:it|them|everything|(?:the|a|an|my|our|your|his|her|some)\s+(?!day\b|days\b|whole\b|next\b|coming\b|week\b|\d))/gi
 // "don't give leave", "cancel her leave", "chutti mat dena": saying no to leave must never grant it.
@@ -42,8 +43,8 @@ const HEADS = /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:p
 // Words that join two clauses, or two people who share one instruction.
 const SEP = /[,;&]|\b(?:and|aur|so|but|also|then|tell|ask|plus)\b/gi
 const EVERYONE = /\b(everyone|everybody|all of you|ellarum|ellaarum|ellaru|ellarigu|sab log|sab ko|sabko|sabhi)\b[\s,]*/i
-// "Lakshmi leave tomorrow, but Sunita should come": what comes after "but" is a new instruction.
-const CONTRAST = /\b(?:but|aana|aanaa|aanal|lekin|magar|aadre|kaani)\b/gi
+// "Lakshmi leave tomorrow, but Sunita should come", "Sunita is sick so Lakshmi will cook": what comes after "but" or "so" is a new instruction.
+const CONTRAST = /\b(?:but|aana|aanaa|aanal|lekin|magar|aadre|kaani|so|isliye|adhanaala|adhunaala|aadudarinda)\b/gi
 // "..., actually no, keep it" / "Sorry, ignore that": the clause just before is taken back.
 const TAKE_BACK = /(?:^|[,.!?;]\s*)(?:(?:actually|wait|sorry|oh|no|ok|okay)\b[,\s]*)*(?:keep it(?: as (?:it is|usual))?|never ?mind|forget (?:it|that|this)|ignore (?:it|that|this)|scratch that|cancel that|don'?t cancel(?: it| that)?)(?=\s*(?:[,.!?;]|$))[.!]?/i
 const DUR_AFTER_DAY = new RegExp(`^\\s*(?:for\\s+)?(?:${DURATION_RE.source})`, 'i')
@@ -107,6 +108,23 @@ function findMentions(text: string, helpers: Helper[]): Mention[] {
       const d = lev(w[0], n)
       if (d > 0 && d <= (n.length > 5 ? 2 : 1) && Math.abs(w[0].length - n.length) <= 2) {
         out.push({ helperId: h.id, start: w.index!, end: w.index! + w[0].length, how: 'fuzzy' })
+      }
+    }
+  }
+  // Names written in Tamil, Hindi or Kannada script ("சுனிதா", "सुनीता", "ರಮೇಶ") match by how they sound.
+  for (const w of text.matchAll(NATIVE_WORD)) {
+    if (out.some((o) => w.index! >= o.start && w.index! < o.end)) continue
+    const latin = toLatin(w[0])
+    if (latin.length < 3) continue
+    for (const h of helpers) {
+      const n = h.name.trim().toLowerCase().split(/\s+/)[0]
+      if (!/^[a-z]+$/.test(n) || n.length < 3) continue
+      // A case ending can be glued on: "சுனிதாவுக்கு" (to Sunita) starts with "sunita".
+      const sure = latin === n || sound(latin) === sound(n) || (latin.startsWith(n) && latin.length - n.length <= 6)
+      const near = !sure && lev(latin.slice(0, n.length + 1), n) <= (n.length > 5 ? 2 : 1)
+      if (sure || near) {
+        out.push({ helperId: h.id, start: w.index!, end: w.index! + w[0].length, how: sure ? 'name' : 'fuzzy' })
+        break
       }
     }
   }

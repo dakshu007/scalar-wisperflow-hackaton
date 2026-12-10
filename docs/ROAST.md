@@ -148,6 +148,46 @@ A LinkedIn comment from a founder put it well: most voice products are excellent
 | 6c.16 | "Increase Sunita's salary to 7000" is sent as a note, the pay rule does not change. | **Open.** Change pay in People. A judge may ask: "pay changes by voice" is a good next step. |
 | 6c.17 | Tamil dates like "20 la irundhu 27 varai" (from the 20th to the 27th) are not read offline. | **Open.** Claude handles it. |
 
+## 6d. All 33 negatives (10 December, round 3)
+
+The owner asked for every weakness still visible, then "fix all 33". Each one below is either fixed, made safer, or cannot be fixed in code (and is said honestly).
+
+| # | Weakness | Status |
+|---|---|---|
+| 1 | Real Claude and ElevenLabs never tested with the owner's keys | **Made safer.** If Claude Opus takes over 6 s (or times out), the rest of the session uses Sonnet 5.5 by itself, and the review line says so. The stage shows "AI: Claude Opus / Sonnet" at the top. **Still: test once with the real keys.** |
+| 2 | Hall noise confuses the laptop mic | **Cannot fix in code.** Tap Send; + -> Examples -> Tanglish is the backup. |
+| 3 | No ElevenLabs key on the laptop = Bengali / Odia in a Hindi voice | **Made safer.** The stage header warns "Voices: this laptop" in orange until the key is pasted. |
+| 4 | Venue Wi-Fi | **Made safer.** The stage header shows Online / Offline; offline still understands everyday sentences. |
+| 5 | Lakshmi (the one Unisay notices) had no phone on the stage | **Fixed.** The stage shows 4 helpers: Sunita, Lakshmi, Raju, Ramesh. Checked at 5 projector sizes. |
+| 6 | The QR downloaded an APK (iPhone: nothing; Android: warnings) | **Fixed.** The QR opens the web app, which works on any phone; the APK is linked from the site. |
+| 7 | Saying "yes" after the read-back skipped the suggestion | **Fixed.** The read-back says what Unisay noticed before "Say yes to send". |
+| 8 | Instructions swallowed as questions ("What a day, no milk tomorrow"; "Are you coming tomorrow, Sunita?") | **Fixed.** A sentence with an instruction, or one that talks to a helper ("you"), is never treated as a question. |
+| 9 | "Guests are coming tomorrow, 10 people" gave nothing | **Fixed.** Unisay noticed: "Sunita wasn't told", one tap sends "Guests are coming tomorrow, 10 people. Please cook a little more" in her language. |
+| 10 | "Unisay noticed" only knew "we're away" | **Fixed.** It also notices guests, a new salary or price, and leave being cancelled. |
+| 11 | "Every Sunday no paper" stopped only one Sunday | **Fixed.** The next four Sundays. (Unisay keeps days, not rules.) |
+| 12 | Salary changes and "cancel leave" did nothing to the ledger | **Fixed.** "Increase Sunita's salary to 7000" offers **Change salary to ₹7,000**; "Milk rate is 32" offers the new price from tomorrow; "Cancel Sunita's leave tomorrow" offers **Remove it** and her card says, in Bengali, that the leave is cancelled. |
+| 13 | Names in Tamil / Hindi / Kannada script and Tamil / Hindi date ranges not understood offline | **Fixed.** "சுனிதா", "सुनीता", "ರಮೇಶ" match by sound; "20 la irundhu 27 varai" and "20 se 27 tak" are read. |
+| 14 | "Sunita is sick so Lakshmi will cook" gave clumsy notes | **Fixed.** Sunita gets paid leave; Lakshmi's card says she will cook. Nothing crosses "so". |
+| 15 | The Odia card kept "school uniform" in English letters | **Fixed** for common clothes words (school, uniform, shirt, saree, pant, kurta, bedsheet, dress, office) in all 6 scripts. Names stay in English letters. |
+| 16 | A helper needs a smartphone and WhatsApp | **Cannot fix in code** before the finale. Say it: a phone-call version is the next step. |
+| 17 | One tap per helper, not automatic | **Cannot fix without** the WhatsApp Business API. Said as the next step. |
+| 18 | Replies only arrived in WhatsApp | **Fixed.** Person sheet -> "Got a reply on WhatsApp?": paste or type it, and it arrives in the chat, translated, with one-tap actions. |
+| 19 | Consent: the helper was never asked | **Fixed.** Person sheet -> "Introduce Unisay": one note in their language saying what Unisay is, how to reply by voice, and that saying no is fine. (Wording written by AI: read it with a native speaker.) |
+| 20 | Kannada wording unchecked | **Owner:** ask one Kannada speaker. |
+| 21 | Keys can be pulled out of the APK | **Cannot fix without a server.** Keys with spending limits, revoked after the finale. |
+| 22 | One phone, no backup | **Fixed (backup).** Settings -> "Copy a backup" (one line of text, no account) and "Restore from a backup". Family sharing is still a next step. |
+| 23 | Without keys, free text went to an online translator | **Fixed.** Settings -> Privacy -> "Keep everything on this phone": no AI, no online translation, no online voices. |
+| 24 | Fake UPI ids in the sample household | **Fixed.** No made-up ids; the Pay QR shows only for a real UPI id. |
+| 25 | No real users yet | **Owner:** three quotes this week. |
+| 26 | "4.75 million" had no source; "up to 50 million" had none either | **Fixed.** NSSO 2004-05 (61st round), workers in private households, cited by the ILO and the Ministry of Labour. "Up to 50 million" was removed everywhere; we now say "unofficial estimates run to tens of millions" (sources quote 20 to 90 million). |
+| 27 | Employer screens only in English | **Fixed for the main screens.** Settings -> App language: English / Tamil / Hindi for the tab bar, Easy mode's big button, the greeting, Talk, Review, Send and Done. The rest stays English. (Tamil and Hindi words written by AI: check them.) |
+| 28 | No iPhone app | **Made better.** The web app can be added to the home screen on iPhone and Android (app icon, opens full screen). No App Store app. |
+| 29 | No repeating schedules, no view for a maid in 5 homes | **Partly.** "every Sunday" works (next 4); the multi-home view is a next step. |
+| 30 | No proof people will pay | **Owner / pitch:** next step after the pilot. |
+| 31 | Deck out of date | **Fixed.** Opening line on slide 1, a new slide "It thinks past the sentence", sourced numbers, consent on the risk slide. |
+| 32 | YouTube video shows the old app | **The submitted video stays.** A new 32-second "what's new" clip (no sound) is on the landing page. |
+| 33 | Landing pictures from November | **Fixed.** New screenshots (WhatsApp, Unisay noticed, receipt), three new feature cards, two new FAQ answers. README pictures re-made. |
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".

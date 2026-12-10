@@ -9,6 +9,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { IHome, ILedger, IPeople, IPhone } from '../ui/Icons'
 import { haptic } from '../../lib/native'
 import { scrollPageTop } from '../../lib/layers'
+import { useTr } from '../../lib/uiText'
 
 export const TABS = [
   { to: '/app', label: 'Home', icon: IHome },
@@ -25,6 +26,7 @@ export function TabBar({ badge, onSide }: { badge?: number; onSide: () => void }
   const nav = useNavigate()
   const { pathname } = useLocation()
   const current = activeTab(pathname)
+  const tl = useTr()
   const bar = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<number | null>(null)
   const pressing = hover !== null
@@ -88,7 +90,7 @@ export function TabBar({ badge, onSide }: { badge?: number; onSide: () => void }
               <motion.span style={{ position: 'relative', zIndex: 1, display: 'grid', placeItems: 'center' }} animate={{ scale: pressing && i === shown ? 1.12 : 1 }}>
                 <Icon size={25} strokeWidth={i === current ? 2.1 : 1.8} filled={i === current} />
               </motion.span>
-              <span style={{ position: 'relative', zIndex: 1, fontWeight: i === current ? 600 : 500 }}>{t.label}</span>
+              <span style={{ position: 'relative', zIndex: 1, fontWeight: i === current ? 600 : 500 }}>{tl(t.label.toLowerCase() as 'home' | 'people' | 'ledger')}</span>
               {t.to === '/app' && !!badge && <span className="u-badge">{badge}</span>}
             </button>
           )

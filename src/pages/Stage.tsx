@@ -8,12 +8,14 @@ import QRCode from 'qrcode'
 import { loadDemo, useStore } from '../lib/store'
 import { LANGS, ROLES } from '../lib/i18n'
 import { impactOf, rupees } from '../lib/notice'
+import { isSwitchedForSpeed, useAI } from '../lib/brain'
 import { Orb } from '../app/ui/Orb'
 import './stage.css'
 
-const APK = 'https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk'
+// The QR opens the web app: it works on any phone (iPhone too) with no install warning. The Android app is linked from there.
+const TRY = 'https://dakshu007.github.io/scalar-wisperflow-hackaton/app'
 const BASE = import.meta.env.BASE_URL
-const STAGE_W = 1520
+const STAGE_W = 1720
 const STAGE_H = 860
 
 function Phone({ src, w, h, label, sub, main, landed }: { src: string; w: number; h: number; label: string; sub: string; main?: boolean; landed?: string }) {
@@ -41,6 +43,30 @@ function Phone({ src, w, h, label, sub, main, landed }: { src: string; w: number
         <span>{sub}</span>
       </figcaption>
     </figure>
+  )
+}
+
+/** Before the demo, at a glance: is the AI on, which voices will play, is the internet there. */
+function Preflight() {
+  const ai = useAI()
+  const [online, setOnline] = useState(() => navigator.onLine)
+  useEffect(() => {
+    const on = () => setOnline(true)
+    const off = () => setOnline(false)
+    window.addEventListener('online', on)
+    window.addEventListener('offline', off)
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off) }
+  }, [])
+  const model = ai.brain?.model ?? ''
+  const name = ai.brain?.provider !== 'claude' ? (ai.brain ? 'on' : '')
+    : isSwitchedForSpeed() && /opus/.test(model) ? 'Claude Sonnet (faster)'
+    : /opus/.test(model) ? 'Claude Opus' : /sonnet/.test(model) ? 'Claude Sonnet' : /haiku/.test(model) ? 'Claude Haiku' : 'Claude'
+  return (
+    <div className="st-pre" aria-label="Demo check">
+      <span className={ai.brain ? 'ok' : 'warn'} title={ai.brain ? 'Sentences are understood by AI, with the offline reader as backup' : 'No AI key in this browser: the offline reader understands everyday sentences'}><i />{ai.brain ? `AI: ${name}` : 'AI: offline reader'}</span>
+      <span className={ai.voice ? 'ok' : 'warn'} title={ai.voice ? 'Natural voice in every language' : 'This browser may read Bengali and Odia in a Hindi voice: paste the ElevenLabs key in Settings'}><i />{ai.voice ? 'Voices: ElevenLabs' : 'Voices: this laptop'}</span>
+      <span className={online ? 'ok' : 'warn'}><i />{online ? 'Online' : 'Offline: everyday sentences still work'}</span>
+    </div>
   )
 }
 
@@ -77,7 +103,7 @@ export default function Stage() {
   const timer = useRef<number>()
 
   useEffect(() => {
-    void QRCode.toDataURL(APK, { margin: 1, width: 220, color: { dark: '#16183d', light: '#ffffff' } }).then(setQr)
+    void QRCode.toDataURL(TRY, { margin: 1, width: 220, color: { dark: '#16183d', light: '#ffffff' } }).then(setQr)
     // An empty household on the stage means nothing to show: start from the sample one.
     if (!helpers.length) loadDemo()
   }, [])
@@ -108,10 +134,11 @@ export default function Stage() {
     : null
   const newest = (id: string) => sent.filter((m) => m.helperId === id).pop()?.id
 
-  const order = ['sunita', 'raju', 'ramesh']
+  // Four helpers, Lakshmi among them: she is the one Unisay notices in the demo line.
+  const order = ['sunita', 'lakshmi', 'raju', 'ramesh']
   const shown = [...order.map((id) => helpers.find((h) => h.id === id)), ...helpers.filter((h) => !order.includes(h.id))]
     .filter((h): h is NonNullable<typeof h> => Boolean(h))
-    .slice(0, 3)
+    .slice(0, 4)
 
   return (
     <div className="st">
@@ -121,6 +148,7 @@ export default function Stage() {
           <span>Unisay</span>
         </Link>
         <span className="st-tag">Speak once. Run the home.</span>
+        <Preflight />
         <button className={`st-reset${armed ? ' armed' : ''}`} onClick={reset}>
           {armed ? 'Tap again to reset' : 'Reset demo'}
         </button>
@@ -144,7 +172,7 @@ export default function Stage() {
           <Phone main src={`${BASE}app?embed=1`} w={400} h={780} label="You" sub="Speak English, Tamil, Hindi or a mix" />
           <div className="st-helpers">
             {shown.map((h) => (
-              <Phone key={h.id} src={`${BASE}h/${h.id}?embed=1`} w={300} h={620} label={`${h.name} · ${ROLES[h.role].label}`} sub={`Hears ${LANGS[h.lang].native} · ${LANGS[h.lang].name}`} landed={newest(h.id)} />
+              <Phone key={h.id} src={`${BASE}h/${h.id}?embed=1`} w={276} h={600} label={`${h.name} · ${ROLES[h.role].label}`} sub={`Hears ${LANGS[h.lang].native} · ${LANGS[h.lang].name}`} landed={newest(h.id)} />
             ))}
           </div>
         </div>
@@ -155,7 +183,7 @@ export default function Stage() {
           <img src={qr} alt="QR code to download the Unisay Android app" />
           <div>
             <b>Try it now</b>
-            <span>Scan to install the Android app</span>
+            <span>Scan to open it on your phone</span>
           </div>
         </aside>
       )}

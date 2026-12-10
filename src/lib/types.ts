@@ -45,7 +45,8 @@ export interface Action {
   amount?: number
   paid?: boolean
   item?: string
-  noteKey?: 'only_iron'
+  /** A note with verified wording in every language. */
+  noteKey?: 'only_iron' | 'guests' | 'leave_cancelled' | 'intro'
   noteText?: string
 }
 

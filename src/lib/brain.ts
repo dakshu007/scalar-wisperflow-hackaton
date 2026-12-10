@@ -10,6 +10,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import type { Lang } from './types'
+import { getPrefs } from './prefs'
 
 export type BrainProvider = 'claude' | 'gemini' | 'openai'
 export type KeyKind = BrainProvider | 'elevenlabs'
@@ -123,8 +124,9 @@ function write(next: AIConfig) {
 }
 
 export const getAI = () => config
-export const hasBrain = () => Boolean(config.brain?.key)
-export const hasVoice = () => Boolean(config.voice?.key)
+// "Keep everything on this phone" (Settings) switches the AI and the online voices off, keys or not.
+export const hasBrain = () => Boolean(config.brain?.key) && !getPrefs().localOnly
+export const hasVoice = () => Boolean(config.voice?.key) && !getPrefs().localOnly
 
 export function useAI() {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => config)
@@ -200,10 +202,29 @@ async function callClaude(b: BrainConfig, system: string, user: string, maxToken
   return (data.content ?? []).filter((p: { type: string }) => p.type === 'text').map((p: { text: string }) => p.text).join('\n')
 }
 
+// If Opus is slow on this network (over 6 s, or it timed out), the rest of the session uses Sonnet 5.5.
+// Nothing is saved: the next launch tries the chosen model again.
+const SLOW_MS = 6000
+const FASTER = 'claude-sonnet-5-5'
+let switchedForSpeed = false
+export const isSwitchedForSpeed = () => switchedForSpeed
+
 // Short timeouts keep the app snappy on weak networks: the offline parser takes over fast.
 async function callBrain(b: BrainConfig, system: string, user: string, json: boolean, maxTokens = 8000, timeoutMs = 15_000): Promise<string> {
   const signal = AbortSignal.timeout(timeoutMs)
-  if (b.provider === 'claude') return callClaude(b, system, user, maxTokens, signal)
+  if (b.provider === 'claude') {
+    const slowModel = /opus/.test(b.model)
+    const model = slowModel && switchedForSpeed ? FASTER : b.model
+    const t0 = Date.now()
+    try {
+      const out = await callClaude({ ...b, model }, system, user, maxTokens, signal)
+      if (slowModel && model === b.model && Date.now() - t0 > SLOW_MS) switchedForSpeed = true
+      return out
+    } catch (e) {
+      if (slowModel && model === b.model && Date.now() - t0 > SLOW_MS) switchedForSpeed = true
+      throw e
+    }
+  }
   if (b.provider === 'gemini') {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(b.model)}:generateContent?key=${encodeURIComponent(b.key)}`, {
       method: 'POST',
@@ -258,7 +279,7 @@ export async function askJSON<T>(system: string, user: string, timeoutMs = 15_00
 }
 
 /** Which brain is answering, for the "Understood by ..." line. */
-export const brainLabel = () => (config.brain ? PROVIDER_LABEL[config.brain.provider] : '')
+export const brainLabel = () => (config.brain ? (config.brain.provider === 'claude' && switchedForSpeed && /opus/.test(config.brain.model) ? 'Claude Sonnet (switched for speed)' : PROVIDER_LABEL[config.brain.provider]) : '')
 
 /* ---------------- Voice (ElevenLabs) ---------------- */
 
@@ -284,7 +305,7 @@ const audioCache = new Map<string, string>()
 /** Natural speech in the helper's language. Returns an object URL, or null to use the device voice. */
 export async function elevenAudio(text: string, lang: Lang): Promise<string | null> {
   const v = config.voice
-  if (!v || !text.trim()) return null
+  if (!v || !text.trim() || getPrefs().localOnly) return null
   const cacheKey = `${v.voiceId}|${lang}|${text}`
   const hit = audioCache.get(cacheKey)
   if (hit) return hit

@@ -117,10 +117,11 @@ export default function Ledger() {
 
       <h2 className="u-h2">Pay</h2>
       <div className="u-card u-row" style={{ padding: 14, gap: 16 }}>
-        {qr && <img src={qr} alt={`UPI QR code for ₹${bill.total}`} width={112} height={112} style={{ borderRadius: 14, background: '#fff', padding: 4 }} />}
+        {/* A Pay QR only for a real UPI id: a made-up one would fail in the payer's app. */}
+        {qr && h.upi && <img src={qr} alt={`UPI QR code for ₹${bill.total}`} width={112} height={112} style={{ borderRadius: 14, background: '#fff', padding: 4 }} />}
         <div style={{ minWidth: 0, display: 'grid', gap: 8 }}>
-          <div><b style={{ fontWeight: 500 }}>UPI</b><div className="u-muted" style={{ fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis' }}>{h.upi || 'Add a UPI ID in People'}</div></div>
-          <a className="u-chip on" href={upiLink(h, bill.total)} onClick={() => haptic('light')}><Wallet size={15} /> Pay ₹{bill.total.toLocaleString('en-IN')}</a>
+          <div><b style={{ fontWeight: 500 }}>UPI</b><div className="u-muted" style={{ fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis' }}>{h.upi || `Add ${h.name}'s UPI ID in People to show a Pay QR`}</div></div>
+          {h.upi && <a className="u-chip on" href={upiLink(h, bill.total)} onClick={() => haptic('light')}><Wallet size={15} /> Pay ₹{bill.total.toLocaleString('en-IN')}</a>}
           <a className="u-chip" target="_blank" rel="noreferrer" onClick={() => haptic('light')} href={waHref({ native: voiceBill, nativeLang: h.lang, kind: 'bill' }, h)}><IWhatsApp size={15} /> WhatsApp</a>
         </div>
       </div>

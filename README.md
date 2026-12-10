@@ -34,7 +34,7 @@ Every home in India runs on its helpers: the cook, the house help, the milkman, 
 
 <table>
 <tr>
-<td align="center" width="33%"><h1>4.75M+</h1>domestic workers in India officially<br><sub>up to 50M by other estimates</sub></td>
+<td align="center" width="33%"><h1>4.75M+</h1>domestic workers in India, official survey<br><sub>NSSO 2004-05, cited by the ILO; unofficial estimates run to tens of millions</sub></td>
 <td align="center" width="33%"><h1>0</h1>words a helper has to read or type</td>
 <td align="center" width="33%"><h1>1</h1>sentence to reach the whole household</td>
 </tr>
@@ -109,19 +109,22 @@ One tap sends each note to the helper's own **WhatsApp**: the words in their lan
 <td width="50%" valign="top">
 
 **💡 Thinks past the sentence**<br>
-Transcription is solved; the work is deciding what to do. Say "we're away Friday to Sunday" and name four people: Unisay notices the fifth one you forgot and offers her paid leave with one tap. Every review shows what the sentence changes: people, languages, and how much the month's bills go down.
+Transcription is solved; the work is deciding what to do. Say "we're away Friday to Sunday" and name four people: Unisay notices the fifth one you forgot and offers paid leave with one tap. Guests coming? It tells the cook. "Increase Sunita's salary to 7000" changes the pay; "cancel her leave" takes it off the ledger. Every review shows what the sentence changes: people, languages, and how much the month's bills go down.
 
 **❓ Ask your home**<br>
 "How much do I owe Sunita this month?" "Who is on leave tomorrow?" A question is answered out loud from your own records, on the phone. It is never sent to a helper.
 
-**👵 Easy mode**<br>
-Bigger text and one big **Tap and speak** button, made for parents and grandparents.
+**👵 Easy mode, in Tamil or Hindi too**<br>
+Bigger text and one big **Tap and speak** button, made for parents and grandparents. The main buttons can be in English, தமிழ் or हिन्दी.
+
+**🤝 Fair to the helper**<br>
+A new helper first gets an introduction in their own language: what Unisay is, how to reply by voice, and that saying no is fine. Replies that come back on WhatsApp can be pasted in and become one-tap actions.
 
 **🛡️ Safe by design**<br>
 Reads everything back before sending. Asks "Did you mean Ramesh?" for misheard names. Never guesses money.
 
-**📴 Works offline**<br>
-No internet? The on-phone parser and verified templates handle everyday sentences, and the phone's own voice reads them aloud.
+**📴 Works offline, private by choice**<br>
+No internet? The on-phone parser and verified templates handle everyday sentences, and the phone's own voice reads them aloud. One switch keeps everything on the phone, and the whole household backs up as one line of text, no account needed. On iPhone, add the web app to your home screen.
 
 </td>
 </tr>
@@ -161,7 +164,7 @@ flowchart LR
 | 📱 **Android** | [Download Unisay.apk](https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk) (Android 7+, AI built in) |
 | 🌐 **Website** | https://dakshu007.github.io/scalar-wisperflow-hackaton/ |
 | 💻 **Web app** | https://dakshu007.github.io/scalar-wisperflow-hackaton/app |
-| 🎬 **Demo video** | https://youtu.be/7w3tCbQ9ejs |
+| 🎬 **Demo video** | https://youtu.be/7w3tCbQ9ejs, plus a 32-second [what's new clip](https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/whats-new.mp4) |
 | 📊 **Pitch deck** | [Unisay-Pitch-Deck.pdf](https://dakshu007.github.io/scalar-wisperflow-hackaton/Unisay-Pitch-Deck.pdf) |
 
 ### Docker (one command, no keys, no `.env`)
@@ -218,7 +221,7 @@ After **Send**, every note has a green WhatsApp button, and one **Send on WhatsA
 
 ## Tested, then roasted
 
-`npm run test:parser` runs 168 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people, questions, who was forgotten, what the bills change by, and the demo line on every weekday. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
+`npm run test:parser` runs 186 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people, questions, who was forgotten, what the bills change by, and the demo line on every weekday. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
 
 ## Built-in AI keys (Android build only)
 

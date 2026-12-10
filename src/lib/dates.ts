@@ -104,6 +104,27 @@ export function findDates(text: string, base = today()): Found[] {
     const monday = addDays(base, (1 - base.getDay() + 7) % 7 || 7)
     add(m.index, m.index + m[0].length, range(monday, addDays(monday, 6)))
   }
+  // "every Sunday" → the next four Sundays (Unisay keeps days, not rules, so it writes them out).
+  for (const [re, wd] of WEEKDAY_WORDS) {
+    const every = new RegExp(`\\b(?:every|each|har|ovvoru|prathi|prati|pratiyondu)\\s+(?:${re.source.replace(/\\b/g, '')})`, 'gi')
+    while ((m = every.exec(lower))) {
+      const first = nextWeekday(base, wd)
+      add(m.index, m.index + m[0].length, [0, 7, 14, 21].map((k) => iso(addDays(first, k))))
+    }
+  }
+
+  // "20 la irundhu 27 varai" (Tamil), "20 se 27 tak" (Hindi), "20 inda 27 varege" (Kannada): days of this month (or the next).
+  const nativeRangeRe = /\b(\d{1,2})\s*(?:la|il|ல)?\s*(?:irundhu|irunthu|muthal|mudhal|se|inda|ninda|dinda)\s+(\d{1,2})\s*(?:varai|varaikkum|varaikum|tak|takk|varege|varegu)\b/gi
+  while ((m = nativeRangeRe.exec(lower))) {
+    const a = Number(m[1])
+    const b = Number(m[2])
+    if (a < 1 || a > 31 || b < 1 || b > 31) continue
+    let start = new Date(base.getFullYear(), base.getMonth(), a)
+    if (start < base) start = new Date(base.getFullYear(), base.getMonth() + 1, a)
+    const end = b >= a ? new Date(start.getFullYear(), start.getMonth(), b) : new Date(start.getFullYear(), start.getMonth() + 1, b)
+    add(m.index, m.index + m[0].length, range(start, end))
+  }
+
   // "from next month" → every day of next month (a stop that starts on the 1st).
   const nextMonthRe = /\b(?:from\s+)?(next month|agle mahine|adutha maasam|mundina tingalu)\b/gi
   while ((m = nextMonthRe.exec(lower))) {

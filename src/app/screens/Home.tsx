@@ -5,7 +5,8 @@ import { ISend, ITalk, ICheck, IChevron, IMic, IPlus, IBasket, ISpark, IClose } 
 import { getState, loadDemo, setState, useStore } from '../../lib/store'
 import type { Helper, Message } from '../../lib/types'
 import { LANGS, langStyle } from '../../lib/i18n'
-import { addDays, greeting, today } from '../../lib/dates'
+import { addDays, today } from '../../lib/dates'
+import { greetingIn, useTr } from '../../lib/uiText'
 import { todayStatus } from '../../lib/ledger'
 import { applyChip } from '../../lib/actions'
 import { findNumber } from '../../lib/numbers'
@@ -219,6 +220,7 @@ function Composer({ easy }: { easy: boolean }) {
   const { talk, understand, phase } = useFlow()
   const lang = useStore((s) => s.settings.recogLang)
   const hasPeople = useStore((s) => s.helpers.length > 0)
+  const tl = useTr()
   // With nobody at home yet, the same box and mic are used to say who helps.
   const dictation = useVoice({ lang })
   const [text, setText] = useState('')
@@ -235,7 +237,7 @@ function Composer({ easy }: { easy: boolean }) {
     return (
       <div className="u-composer-wrap">
         <button className="u-talk-big" onClick={() => talk()} disabled={busy} data-tip="talk">
-          <IMic size={30} /> {busy ? 'Understanding…' : hasPeople ? 'Tap and speak' : 'Say who helps at home'}
+          <IMic size={30} /> {busy ? tl('understanding') : hasPeople ? tl('tapSpeak') : tl('sayWho')}
         </button>
       </div>
     )
@@ -264,7 +266,7 @@ function Composer({ easy }: { easy: boolean }) {
           disabled={busy}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void submit() } }}
-          placeholder={busy ? 'Understanding…' : dictation.listening ? 'Listening…' : hasPeople ? 'Tell your home…' : 'Who helps at home?'}
+          placeholder={busy ? tl('understanding') : dictation.listening ? tl('listening') : hasPeople ? tl('tellHome') : tl('whoHelps')}
           aria-label="Message your household"
         />
         {recognitionSupported() && !text.trim() && (
@@ -281,7 +283,7 @@ function Composer({ easy }: { easy: boolean }) {
           <button className="u-send" aria-label="Review and send" disabled={busy}><ISend size={23} /></button>
         ) : (
           <button type="button" className="u-talk" onClick={() => talk()} disabled={busy} data-tip="talk">
-            <ITalk size={20} /> Talk
+            <ITalk size={20} /> {tl('talk')}
           </button>
         )}
       </form>
@@ -297,7 +299,7 @@ export default function Home() {
   const ledger = useStore((s) => s.ledger)
   const shopping = useStore((s) => s.shopping)
   const name = useStore((s) => s.settings.employerName)
-  const { easy } = usePrefs()
+  const { easy, appLang } = usePrefs()
   const { understand, talk, onManualAdd } = useFlow()
   const shell = useShell()
   const [open, setOpen] = useState<Helper | null>(null)
@@ -326,7 +328,7 @@ export default function Home() {
   return (
     <main className="u-screen with-composer">
       <p className="u-eyebrow">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-      <h1 className="u-title">{name.trim() ? <>{greeting()},<br />{name.trim()}.</> : <>{greeting()}.</>}</h1>
+      <h1 className="u-title">{name.trim() ? <>{greetingIn(appLang)},<br />{name.trim()}.</> : <>{greetingIn(appLang)}.</>}</h1>
 
       {!helpers.length ? (
         <section className="u-hero-card" style={{ marginTop: 20, textAlign: 'center' }}>

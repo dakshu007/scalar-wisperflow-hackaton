@@ -130,7 +130,8 @@ const CASES = [
   { say: 'Everyone take leave tomorrow', expect: { sunita: ['paid leave tomorrow'], lakshmi: ['paid leave tomorrow'], raju: ['no clothes needed tomorrow'], ramesh: ['no milk needed tomorrow'], manoj: ['no newspaper needed tomorrow'] }, noQuestions: true },
   { say: 'Lakshmi unpaid leave tomorrow', expect: { lakshmi: ['eave noted tomorrow - unpaid'] } },
   // Spoken in Hindi or Tamil script: at least ask who it is for, never silence.
-  { say: 'सुनीता दीदी को कल छुट्टी है', expect: {}, clarify: ['Who is this for?'] },
+  // Since 10 Dec, a name in Hindi script is matched by its sound: सुनीता is Sunita.
+  { say: 'सुनीता दीदी को कल छुट्टी है', expect: { sunita: ['paid leave tomorrow'] }, noQuestions: true },
 ]
 
 // "name role language pay [phone]" per person. "?" means the language was not said and must be asked.
@@ -188,6 +189,20 @@ JUDGE.push(
   { on: '2026-12-09', say: 'Paper stop from next month', expect: { manoj: ['no newspaper needed from Friday 1 to Sunday 31'] } },
   { say: 'We are back on Monday, resume milk and paper', expect: { ramesh: ['resume'], manoj: ['resume'] } },
 )
+JUDGE.push(
+  // Round 3 (all 33 negatives).
+  { on: '2026-12-09', say: 'Every Sunday no paper', expect: { manoj: ['no newspaper needed', 'Sunday 27'] } },
+  { say: 'Sunita is sick so Lakshmi will cook tomorrow', expect: { sunita: ['paid leave tomorrow'], lakshmi: ['will cook tomorrow'] }, notLike: { lakshmi: ['leave', 'sick'] } },
+  // Names spoken in Tamil, Hindi or Kannada script.
+  { say: 'சுனிதா நாளைக்கு லீவு', expect: { sunita: ['paid leave tomorrow'] }, noQuestions: true },
+  { say: 'सुनीता को कल छुट्टी', expect: { sunita: ['paid leave tomorrow'] }, noQuestions: true },
+  { say: 'ರಮೇಶ ನಾಳೆ ಹಾಲು ಬೇಡ', expect: { ramesh: ['no milk needed tomorrow'] } },
+  // Day ranges said the Tamil and Hindi way.
+  { on: '2026-12-09', say: 'Naanga 20 la irundhu 27 varai ooru la irukka maatom, paal vendam', expect: { ramesh: ['no milk needed from Sunday 20 to Sunday 27'] } },
+  { on: '2026-12-09', say: 'Hum 20 se 27 tak bahar hain, doodh mat dena', expect: { ramesh: ['no milk needed from Sunday 20 to Sunday 27'] } },
+  // Clothes words in the helper's own script.
+  { say: 'Raju, school uniform mattum iron pannunga', expect: { raju: ['iron only the school uniform'] }, nativeHas: { raju: ['ସ୍କୁଲ ୟୁନିଫର୍ମ'] } },
+)
 CASES.push(...JUDGE)
 
 // Thinking past the sentence: who was forgotten while the family is away, and what the bills change by.
@@ -201,6 +216,15 @@ const NOTICE = [
   { say: 'Naale naavu oorige hogthivi, haalu beda', notice: { sunita: ['paid leave'], raju: [], lakshmi: [], manoj: ['no paper'] } },
   { say: 'Hum kal se teen din ghar pe nahi hain, doodh mat dena', notice: { sunita: [], raju: [], lakshmi: [], manoj: [] } },
   { say: 'From the 20th we are on vacation till the 27th', notice: { sunita: ['from Sunday to Sunday 27'], ramesh: ['no milk'], raju: [], lakshmi: [], manoj: [] }, impact: { people: 0 } },
+  // Guests: the cook is told.
+  { say: 'Guests are coming tomorrow, 10 people', notice: { sunita: ['Guests are coming tomorrow', '10 people'] } },
+  { say: 'Kal 6 log aa rahe hain', notice: { sunita: ['Guests are coming tomorrow', '6 people'] } },
+  { say: 'Kal guests aa rahe hain, Sunita didi 6 roti extra banana', notice: {} },
+  // Pay changes and cancelled leave become one-tap changes.
+  { say: 'Increase Sunita salary to 7000', notice: { sunita: ['salary', '₹7,000'] } },
+  { say: 'Milk rate is 32 rupees from tomorrow', notice: { ramesh: ['₹32'] } },
+  { say: 'Cancel Sunita leave tomorrow', withLeave: 'sunita', notice: { sunita: ['remove it', 'leave tomorrow'] } },
+  { say: 'Cancel Sunita leave tomorrow', notice: {} },
   // Not "the family is away": nothing is suggested.
   { say: 'Ramesh, keep the milk packets away from the sun', notice: {} },
   { say: 'Sunita 2 days leave and 500 advance', notice: {}, impact: { people: 1, saved: 0, advance: 500 } },
@@ -224,6 +248,10 @@ const ASK = [
   { say: "What's on the shopping list?", kind: 'shopping', has: ['Coriander'] },
   { say: 'Did Sunita hear my message?', kind: 'heard', has: ['Sunita'] },
   { say: 'Who will cook tomorrow?', kind: 'help', has: ['I can answer'] },
+  // Round 3: instructions and messages are never swallowed as questions.
+  { say: 'What a day, no milk tomorrow', kind: null },
+  { say: 'Are you coming tomorrow Sunita?', kind: null },
+  { say: 'Who is coming tomorrow?', kind: 'day', has: ['Tomorrow'] },
   // Round 2.
   { say: 'Who heard my last message?', kind: 'heard', has: ['Your last note'] },
   { say: 'Did everyone hear my message?', kind: 'heard', has: ['Your last note'] },
@@ -271,13 +299,13 @@ globalThis.addEventListener ??= () => {}
 export { parseOffline } from ${JSON.stringify(resolve(root, 'src/lib/parser.ts'))}
 export { parsePeopleOffline, looksLikeAddPeople } from ${JSON.stringify(resolve(root, 'src/lib/people.ts'))}
 export { demoState } from ${JSON.stringify(resolve(root, 'src/lib/seed.ts'))}
-export { noticeForgotten, impactOf } from ${JSON.stringify(resolve(root, 'src/lib/notice.ts'))}
+export { noticeForgotten, noticeAll, impactOf } from ${JSON.stringify(resolve(root, 'src/lib/notice.ts'))}
 export { answerQuestion } from ${JSON.stringify(resolve(root, 'src/lib/ask.ts'))}
 `)
 
 try {
   await build({ entryPoints: [entry], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' })
-  const { parseOffline, demoState, parsePeopleOffline, looksLikeAddPeople, noticeForgotten, impactOf, answerQuestion } = await import(out)
+  const { parseOffline, demoState, parsePeopleOffline, looksLikeAddPeople, noticeForgotten, noticeAll, impactOf, answerQuestion } = await import(out)
   const helpers = demoState().helpers
   let failed = 0
   for (const c of CASES) {
@@ -293,6 +321,8 @@ try {
     for (const [id, words] of Object.entries(c.notLike ?? {})) for (const w of words) if (cards[id]?.includes(w)) problems.push(`${id}: should not say "${w}"`)
     for (const q of c.clarify ?? []) if (!r.clarifications.some((x) => x.text.includes(q))) problems.push(`missing question "${q}"`)
     if (c.noQuestions && r.clarifications.length) problems.push(`unexpected question "${r.clarifications[0].text}"`)
+    const natives = Object.fromEntries(r.drafts.map((d) => [d.helperId, d.native]))
+    for (const [id, words] of Object.entries(c.nativeHas ?? {})) for (const w of words) if (!natives[id]?.includes(w)) problems.push(`${id}: native card missing "${w}" in "${natives[id]}"`)
     if (problems.length) {
       failed++
       console.log(`FAIL  ${c.on ? `[${c.on}] ` : ''}${c.say}\n      ${problems.join('\n      ')}`)
@@ -316,7 +346,9 @@ try {
   for (const c of NOTICE) {
     setDay(c.on)
     const r = parseOffline(c.say, helpers)
-    const got = noticeForgotten(c.say, r.drafts, helpers)
+    const st = demoState()
+    if (c.withLeave) st.ledger.push({ id: 'l1', helperId: c.withLeave, date: new Date(NOW + 86400000).toISOString().slice(0, 10), type: 'leave', paid: true, source: 'voice', createdAt: NOW })
+    const got = noticeAll(c.say, r.drafts, st)
     const problems = []
     const ids = got.map((n) => n.helperId)
     const want = Object.keys(c.notice)

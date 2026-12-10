@@ -4,7 +4,10 @@ import { useNavigate } from 'react-router-dom'
 import { IPencil as Pencil, IPhone as Smartphone, ITrash as Trash2, IWhatsApp } from '../ui/Icons'
 import { setState, uid, useStore } from '../../lib/store'
 import type { Helper, Lang, PayRule, Role } from '../../lib/types'
-import { LANGS, ROLES, langStyle } from '../../lib/i18n'
+import { LANGS, ROLES, composeMessage, langStyle } from '../../lib/i18n'
+import { sendDrafts } from '../../lib/actions'
+import { recordVoices } from '../../lib/voice'
+import { receiveReply } from '../../lib/reply'
 import { computeBill, todayStatus } from '../../lib/ledger'
 import { today } from '../../lib/dates'
 import { haptic } from '../../lib/native'
@@ -96,10 +99,12 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
   const ledger = useStore((s) => s.ledger)
   const live = useStore((s) => s.helpers.find((h) => h.id === helper?.id)) ?? helper
   const [editing, setEditing] = useState(false)
+  const [reply, setReply] = useState('')
+  const [busy, setBusy] = useState(false)
   const nav = useNavigate()
   const toast = useToast()
   const wa = useWhatsApp()
-  useEffect(() => setEditing(false), [helper?.id])
+  useEffect(() => { setEditing(false); setReply('') }, [helper?.id])
 
   const t = today()
   const bill = useMemo(() => (live ? computeBill(live, ledger, t.getFullYear(), t.getMonth(), false) : null), [live, ledger, t])
@@ -170,6 +175,20 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
             </button>
           </div>
 
+          {/* Consent first: a new helper hears what Unisay is, in their language, and that they can say no. */}
+          {!recent.some((m) => m.from === 'employer' && m.actions?.some((a) => a.noteKey === 'intro')) && (
+            <button className="u-card u-intro-card" onClick={() => {
+              haptic('light')
+              const action = { type: 'note' as const, noteKey: 'intro' as const, dates: [] }
+              const ids = sendDrafts([{ helperId: live.id, actions: [action], en: composeMessage(live, [action], 'en'), native: composeMessage(live, [action], live.lang), confidence: 1, translated: 'template' }], 'Introduce Unisay')
+              void recordVoices(ids.messageIds)
+              toast(`Introduction ready for ${live.name}. Tap WhatsApp to send it to ${live.name}'s phone.`)
+            }}>
+              <b>Introduce Unisay to {live.name}</b>
+              <span>One short note in {LANGS[live.lang].name}: what Unisay is, how to reply by voice, and that saying no is fine.</span>
+            </button>
+          )}
+
           <p className="u-group-label">This month so far</p>
           <div className="u-list">
             <div className="u-item" style={{ cursor: 'default' }}>
@@ -194,6 +213,22 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
               </div>
             </>
           )}
+
+          <p className="u-group-label">Got a reply on WhatsApp?</p>
+          <form className="u-reply-box" onSubmit={(e) => {
+            e.preventDefault()
+            if (!reply.trim() || busy) return
+            setBusy(true)
+            void receiveReply(reply, live).then(() => {
+              setBusy(false)
+              setReply('')
+              haptic('success')
+              toast(`${live.name}'s reply is in your chat, in English.`)
+            })
+          }}>
+            <textarea rows={2} value={reply} onChange={(e) => setReply(e.target.value)} placeholder={`Paste or type what ${live.name} said, in any language`} aria-label={`Reply from ${live.name}`} />
+            <button className="u-btn primary" disabled={!reply.trim() || busy}>{busy ? 'Reading...' : 'Add reply'}</button>
+          </form>
 
           <button className="u-btn ghost block" style={{ marginTop: 22, color: 'var(--warm-ink)' }} onClick={() => {
             if (!confirm(`Remove ${live.name} from your household?`)) return
