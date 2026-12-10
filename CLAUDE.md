@@ -6,7 +6,7 @@ Read this first. It is the full context for continuing work on this repo in a ne
 
 1. Read this whole file once. Then read `docs/ROAST.md` (what was wrong, what was fixed, what is still open).
 2. `git checkout claude/trusting-franklin-odomdo && git pull`, then `npm install`.
-3. `npm run test:parser` must print **258/258 passed**. If not, stop and find out why before changing anything.
+3. `npm run test:parser` must print **259/259 passed**. If not, stop and find out why before changing anything.
 4. Ask the owner what they saw on their phone for the "only the phone can prove" checks (section "Open: things only the owner can test"). That is the most likely next task.
 5. Before every push: run the checks in "Verify before you push". Every push rebuilds the APK and redeploys the website the judges will use.
 
@@ -24,9 +24,9 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 - 10 Dec, later: the owner asked to fix all 33 remaining weaknesses (`docs/ROAST.md` 6d). Added: suggestions for guests, salary / price changes and cancelled leave (`noticeAll`), names in Tamil / Hindi / Kannada script (`src/lib/translit.ts`), "every Sunday", "20 la irundhu 27 varai", "is sick", clothes words in native script, stricter question detection, Opus -> Sonnet when slow (`isSwitchedForSpeed`), stage with 4 helpers + pre-flight status + QR to the web app, paste a WhatsApp reply (`src/lib/reply.ts`), introduction / consent note (`noteKey: 'intro'`), backup (`src/lib/backup.ts`), privacy switch (`localOnly`), app language en / ta / hi (`src/lib/uiText.ts`, `appLang`), home-screen web app (manifest), no fake UPI ids, sourced worker numbers, deck slide, landing features + screenshots + what's-new clip.
 - 10 Dec, evening (Fable 5.2 session, the owner asked for custom jobs, an AI chat, one two-sided feature, smoother tabs, centred pictures and a full test): **custom jobs with an emoji** (`src/lib/jobs.ts`, `JobPicker`), the **Ask tab** (chat with Unisay: `src/lib/assistant.ts`, `src/app/screens/Ask.tsx`, streaming `chatClaude` in `brain.ts`), the **pay slip a helper keeps** (`src/lib/slip.ts`, `/p/#...`), **"Remember that ..."** (`src/lib/memory.ts`), smoother tab switching (CSS instead of framer-motion for the pill and the page change), `docs/WHY-VOICE-APPS-FAIL.md` + `docs/research/voice-apps-brief.md`, and `docs/ROAST.md` 6e (what was added, the bugs testing found, the bugs a second code review found and their fixes, what is still weak). Tests went 186 -> 250.
 - **That evening's work is live.** The owner said yes on 10 Dec, so `claude/friendly-fermi-71fjug` was fast-forwarded into `claude/trusting-franklin-odomdo` (APK + website rebuilt). Both branches hold the same commits. Last added that night: **"Today at home"** (`homeBrief` in `src/lib/ask.ts`: "What is happening at home today?" gives who is off today and tomorrow, replies, notes not yet on WhatsApp, shopping, month-end bills; first starter in the Ask tab).
-- **10 Dec, night** (same session; the owner asked "fix all the point" after a judge's-eye re-analysis, `docs/ROAST.md` 6f): the helper's side. **Hindi-voice fallback** (`toDevanagari` in `src/lib/translit.ts`, used by `speak`): a phone with no Odia / Bengali / Telugu / Kannada / Tamil voice reads the same words in Devanagari with its Hindi voice. **Spoken reply on the listen page** (mic -> her words -> hear back -> WhatsApp as text). **Her voice note into Unisay**: `transcribe` in `brain.ts` (ElevenLabs speech-to-text), `receiveVoiceReply` in `reply.ts`, "Add voice note" in the person sheet, and an **Android share target** (hold the message in WhatsApp -> Share -> Unisay -> tap the person: `handleOnNewIntent` in `UnisayNative.java`, `src/lib/inbox.ts`, `IncomingSheet`). Tests 250 -> 258, new check `scripts/qa/voice-reply.cjs` (25). None of it was run on a real phone or with a real key.
+- **10 Dec, night** (same session; the owner asked "fix all the point" after a judge's-eye re-analysis, `docs/ROAST.md` 6f): the helper's side. **Hindi-voice fallback** (`toDevanagari` in `src/lib/translit.ts`, used by `speak`): a phone with no Odia / Bengali / Telugu / Kannada / Tamil voice reads the same words in Devanagari with its Hindi voice. **Spoken reply on the listen page** (mic -> her words -> hear back -> WhatsApp as text). **Her voice note into Unisay**: `transcribe` in `brain.ts` (ElevenLabs speech-to-text), `receiveVoiceReply` in `reply.ts`, "Add voice note" in the person sheet, and an **Android share target** (hold the message in WhatsApp -> Share -> Unisay -> tap the person: `handleOnNewIntent` in `UnisayNative.java`, `src/lib/inbox.ts`, `IncomingSheet`). Tests 250 -> 259, new check `scripts/qa/voice-reply.cjs` (27). None of it was run on a real phone or with a real key.
 - The latest APK (built from the live branch head) and the website are live; both GitHub Actions runs passed.
-- All automated checks pass: 258/258 tests, the helper's side against a fake phone and a fake ElevenLabs (25 checks), the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (26 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
+- All automated checks pass: 259/259 tests, the helper's side against a fake phone and a fake ElevenLabs (27 checks), the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (26 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
 - **Next: the owner continues in a Claude Fable 5.2 session on another account** (cloud or local folder). Same repo, same branch. Only one session should push at a time.
 - The owner has the finale preparation guide (`docs/finale/Unisay-Finale-Preparation-Guide.pdf`) and is practising with it.
 - **Waiting on the owner:** results of the phone checks (now ten rows in "Open"), three real-user quotes, a Kannada speaker reading the Kannada notes. See "Open".
@@ -78,7 +78,7 @@ npm run dev            # http://localhost:5173 (Chrome or Edge for speech)
 npm run build          # tsc + vite build
 npm run build:pages    # Pages build under /scalar-wisperflow-hackaton/
 npm run build:android  # build + cap sync android (then Android Studio)
-npm run test:parser    # offline regression test, must pass (258/258)
+npm run test:parser    # offline regression test, must pass (259/259)
 docker compose up --build   # keyless app on http://localhost:8080
 ```
 
@@ -148,7 +148,7 @@ src/lib/inbox.ts             a reply shared into the app (Android share target, 
 src/lib/backup.ts            makeBackup / restoreBackup: the household as one line of text (UNISAY1:...)
 src/lib/uiText.ts            app language (en / ta / hi) for the main buttons: useTr, sendTo, greetingIn
 src/lib/actions.ts           sendDrafts / undoSend / applyChip / sendBill (same bill twice is not re-sent) / markWhatsApp
-scripts/test-parser.mjs      regression test (esbuild bundle, 258 cases, clock fixed to the finale day): instructions, dates, amounts,
+scripts/test-parser.mjs      regression test (esbuild bundle, 259 cases, clock fixed to the finale day): instructions, dates, amounts,
                              add-people (custom jobs too), intent, roast and judge-pass cases, NOTICE (forgotten helpers + receipt),
                              ASK (questions), MEMORY, CHAT (cards the chat proposes), SLIP, and the demo line on all 7 weekdays
 scripts/check-submission.py  end-to-end check used by the Pages workflow against the Docker build (must pass or the site does not deploy)
@@ -162,7 +162,7 @@ docs/finale/                 demo kit (kit.html -> PDF), preparation guide (guid
 ## Verify before you push
 
 ```bash
-npm run test:parser                                   # 258/258 passed
+npm run test:parser                                   # 259/259 passed
 npm run build && git checkout -- tsconfig.tsbuildinfo # type-check + build
 npx vite preview --port 4173 &                        # serve the build for the browser checks
 python3 scripts/check-submission.py http://localhost:4173/app /opt/pw-browsers/chromium-1243/chrome-linux64/chrome
@@ -171,7 +171,7 @@ node scripts/qa/stage-demo.cjs        # Lakshmi noticed + Add, receipt ₹204, d
                                       # Approve visible without scrolling (4 sizes)
 node scripts/qa/layout-stage.cjs      # the whole stage demo at 5 projector sizes: "no layout problems", "bill ₹5,500"
 node scripts/qa/chat.cjs              # the Ask tab against a fake Claude: "chat: all 26 ok"
-node scripts/qa/voice-reply.cjs       # the helper's side (no voice on her phone, spoken reply, voice note, shared reply): "voice-reply: all 25 ok"
+node scripts/qa/voice-reply.cjs       # the helper's side (no voice on her phone, spoken reply, voice note, shared reply): "voice-reply: all 27 ok"
 node scripts/qa/layout-app.cjs        # 203 app screens: "0 findings" (ONLY=320x568 for one size, about 1 minute each)
 node scripts/qa/layout-landing.cjs    # landing page at 5 sizes
 node scripts/qa/live-words.mjs        # Android live listening logic against a fake plugin: 7 lines "ok"
@@ -262,7 +262,7 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 - 10 Dec, thinking past the sentence: Unisay noticed, the money receipt, Ask your home, judge pass (118 -> 186 tests), new opening line "Wispr Flow removed typing. Unisay removes the work after you speak."
 - 8 Dec, final pass: the real WhatsApp mark as the icon; layout audit over 161 app screens, the landing page and the stage at five projector sizes, all clean; the stage scales to the room it measures; the finale preparation guide PDF; QA scripts saved in `scripts/qa/`.
 
-- 10 Dec, night: the helper's side (Hindi-voice fallback, spoken reply on the listen page, her voice note into Unisay, Android share target; 250 -> 258 tests).
+- 10 Dec, night: the helper's side (Hindi-voice fallback, spoken reply on the listen page, her voice note into Unisay, Android share target; 250 -> 259 tests).
 
 - 10 Dec, evening: custom jobs with an emoji, the Ask tab, the pay slip, "Remember that ...", smoother tabs, centred pictures, the voice-app failure analysis (186 -> 250 tests).
 

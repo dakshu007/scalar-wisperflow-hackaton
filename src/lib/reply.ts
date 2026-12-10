@@ -8,6 +8,9 @@ import { addReply } from './actions'
 import { freeTranslate, hasAI, understandReply } from './ai'
 import { replyChips } from './parser'
 import { transcribe } from './brain'
+import { getState, setState } from './store'
+
+const KEEP_REPLY_CLIPS = 6
 
 export async function receiveReply(text: string, helper: Helper, audio?: string) {
   const native = text.trim()
@@ -65,7 +68,13 @@ export async function receiveVoiceReply(audio: Blob, helper: Helper): Promise<st
     if (err instanceof TypeError) throw new Error('Could not reach ElevenLabs. Check the internet and try again.')
     throw err
   }
-  const clip = audio.size <= 350_000 ? await dataUrl(audio) : undefined
+  // Her own voice stays on the reply when it is short and in a kind every phone can play (Ogg, MP4, MP3, WAV);
+  // otherwise the play button reads her words with the device voice.
+  const clip = audio.size <= 200_000 && /^audio\/(ogg|mp4|mpeg|wav|webm)/.test(audio.type) ? await dataUrl(audio) : undefined
   await receiveReply(heard, helper, clip)
+  // Clips are big: keep them for the newest replies only.
+  const voiced = getState().messages.filter((m) => m.from === 'helper' && m.audio).sort((a, b) => b.createdAt - a.createdAt)
+  const old = new Set(voiced.slice(KEEP_REPLY_CLIPS).map((m) => m.id))
+  if (old.size) setState((s) => ({ ...s, messages: s.messages.map((m) => (old.has(m.id) ? { ...m, audio: undefined } : m)) }))
   return heard
 }

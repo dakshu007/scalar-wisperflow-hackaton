@@ -23,14 +23,15 @@ export function IncomingSheet() {
 
   const pick = async (h: Helper) => {
     if (!incoming || busy) return
+    const item = incoming
     setBusy(h.id)
     setError('')
     try {
-      if (incoming.audio) await receiveVoiceReply(incoming.audio, h)
-      else await receiveReply(incoming.text ?? '', h)
+      if (item.audio) await receiveVoiceReply(item.audio, h)
+      else await receiveReply(item.text ?? '', h)
       haptic('success')
       toast(`${h.name}'s reply is in your chat, in English.`)
-      clearIncoming()
+      clearIncoming(item)
     } catch (e) {
       setError((e as Error).message || 'That could not be read. Try again.')
       setBusy('')
@@ -38,7 +39,7 @@ export function IncomingSheet() {
   }
 
   return (
-    <Sheet open={Boolean(incoming)} onClose={() => { if (!busy) clearIncoming() }} title="Who is this reply from?" label="A reply shared from WhatsApp">
+    <Sheet open={Boolean(incoming)} onClose={() => { if (!busy) clearIncoming(incoming) }} title="Who is this reply from?" label="A reply shared from WhatsApp">
       {incoming && (
         <>
           <div className="u-incoming">

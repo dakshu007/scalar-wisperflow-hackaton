@@ -251,8 +251,20 @@ new, "we manage in broken Hindi", "why not a WhatsApp bot"). Both holes were on 
 
 | Hole | What was built | Tested how |
 |---|---|---|
-| **Her phone may have no Odia or Bengali voice**, so the link page read badly or stayed silent. | If the phone has no voice for the note's language but has a Hindi voice, the same words are written in Devanagari (the Indian scripts share one layout) and the Hindi voice reads them. Her words, a Hindi accent. In the Android app too. If the phone has no voice at all, a button on the link page asks the sender for a voice message. | 8 tests (5 languages, 150 ready-made notes carry over whole); `scripts/qa/voice-reply.cjs` with a fake phone. **Not heard by ear on a real phone.** |
-| **A helper who cannot read answers with a voice note, and Unisay could not understand it.** | (a) On the link page the mic button now listens in her language, shows her words, lets her hear them back, and sends them to the employer on WhatsApp as text. (b) The employer can give Unisay her WhatsApp voice note: People - the person - "Add voice note", or on Android hold the message in WhatsApp - Share - Unisay - tap her name. ElevenLabs speech-to-text turns it into words, then it is translated like any reply, with the one-tap actions. Her own voice stays on the reply. A typed reply can be shared in the same way. | `scripts/qa/voice-reply.cjs`, 25 checks against a **fake** ElevenLabs and a fake speech recogniser. The Android share code compiles in CI but **was never run on a phone**. |
+| **Her phone may have no Odia or Bengali voice**, so the link page read badly or stayed silent. | If the phone has no voice for the note's language but has a Hindi voice, the same words are written in Devanagari (the Indian scripts share one layout) and the Hindi voice reads them. Her words, a Hindi accent. In the Android app too. If the phone has no voice at all, a button on the link page asks the sender for a voice message. | 9 tests (5 languages, 150 ready-made notes carry over whole); `scripts/qa/voice-reply.cjs` with a fake phone. **Not heard by ear on a real phone.** |
+| **A helper who cannot read answers with a voice note, and Unisay could not understand it.** | (a) On the link page the mic button now listens in her language, shows her words, lets her hear them back, and sends them to the employer on WhatsApp as text. (b) The employer can give Unisay her WhatsApp voice note: People - the person - "Add voice note", or on Android hold the message in WhatsApp - Share - Unisay - tap her name. ElevenLabs speech-to-text turns it into words, then it is translated like any reply, with the one-tap actions. Her own voice stays on the reply. A typed reply can be shared in the same way. | `scripts/qa/voice-reply.cjs`, 27 checks against a **fake** ElevenLabs and a fake speech recogniser. The Android share code compiles in CI but **was never run on a phone**. |
+
+**Bugs an independent review of this work found (all fixed before going live)**
+
+1. A reply shared while Unisay was closed could come back a second time after Android closed the app in the background.
+2. The Bengali letter য় (in very common words) reached the Hindi voice as a letter Hindi does not have. It is now plain "ya".
+3. On a browser whose speech recogniser never starts, the link page stayed on "Listening" with no way to send a voice note. After 10 seconds the button is the WhatsApp voice note link again. Two fast taps no longer start two recognisers.
+4. A second reply shared while the first was still being read was thrown away. Shares now wait in a line.
+5. Voice clips on replies were never trimmed. Now: short clips only, the newest 6, and only kinds every phone can play (otherwise the play button reads her words).
+6. A file ElevenLabs cannot read said "check billing". It now says to send a normal voice note.
+7. Another app could ask Unisay to read one of Unisay's own files as a "voice note". Only files another app hands over are read now.
+
+The review also compiled the Android code against hand-written stand-ins for the Android classes: no errors. The real build is the GitHub Action.
 
 **Still weak here (honest)**
 
@@ -262,6 +274,8 @@ new, "we manage in broken Hindi", "why not a WhatsApp bot"). Both holes were on 
 | 2 | Reading a voice note needs the voice key and the internet, and sends her voice to ElevenLabs. | "Keep everything on this phone" blocks it and says so. With no key the sheet says what is needed. |
 | 3 | The ElevenLabs speech-to-text request was written from their documentation, not run with a real key. If the newest model or her language is refused, the app tries plainer requests by itself. | **Owner:** section 7, point 9. |
 | 4 | Speech recognition on the helper's phone is her phone's own. Some phones cannot hear Odia. | Then the mic button goes back to opening WhatsApp for a voice note, as before. |
+| 6 | Selecting two WhatsApp messages and sharing them together does not offer Unisay. | Share one message at a time. |
+| 7 | The Hindi voice says ja-sounds of Bengali and Odia as "ya", and numbers as Hindi number words. | Part of the same fallback: understandable, not native. |
 | 5 | Unisay now shows up in every app's Share list for text and audio. | Expected for a share target; anything shared still needs a tap on a person before it is used. |
 
 ## 7. What only you can check

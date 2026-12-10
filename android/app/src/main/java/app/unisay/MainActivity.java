@@ -11,6 +11,11 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(UnisayNative.class);
+        // Rebuilt by Android after it closed the app in the background: the share that first opened
+        // the app was already handled, and must not be offered a second time.
+        try {
+            if (savedInstanceState != null && getIntent() != null) getIntent().putExtra("app.unisay.taken", true);
+        } catch (Throwable ignored) { }
         super.onCreate(savedInstanceState);
 
         // Edge-to-edge apps don't get adjustResize for free: lift the app above the

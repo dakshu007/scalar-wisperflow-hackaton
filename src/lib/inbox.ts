@@ -9,18 +9,22 @@ import { asAudio } from './reply'
 
 export interface Incoming { text?: string; audio?: Blob }
 
+// Shares wait in a line: one that arrives while another is being read is shown after it.
+let queue: Incoming[] = []
 let current: Incoming | null = null
 const subs = new Set<() => void>()
-const tell = () => subs.forEach((f) => f())
+const tell = () => { current = queue[0] ?? null; subs.forEach((f) => f()) }
 
 export function offerIncoming(x: Incoming) {
   const text = x.text?.trim().slice(0, 2000)
   if (!text && !x.audio) return
-  current = { text: text || undefined, audio: x.audio }
+  queue = [...queue, { text: text || undefined, audio: x.audio }].slice(-5)
   tell()
 }
-export function clearIncoming() {
-  current = null
+/** Done with (or dismissed) the share on screen; `item` makes sure it is still the one meant. */
+export function clearIncoming(item?: Incoming | null) {
+  if (item && queue[0] !== item) return
+  queue = queue.slice(1)
   tell()
 }
 export const useIncoming = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => current)

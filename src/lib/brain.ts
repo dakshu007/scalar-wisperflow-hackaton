@@ -327,7 +327,7 @@ export async function transcribe(audio: Blob, lang?: Lang): Promise<string> {
       if (text.trim()) return text.trim()
       throw new Error('No words were heard in that voice note.')
     }
-    last = explain(res.status, 'ElevenLabs')
+    last = res.status === 400 || res.status === 422 ? 'ElevenLabs could not read that file. Send a normal voice note, not a video or a document.' : explain(res.status, 'ElevenLabs')
     // Only a refused request (wrong model or language) is worth another shape; a bad key or a busy service is not.
     if (res.status !== 400 && res.status !== 404 && res.status !== 422) break
   }

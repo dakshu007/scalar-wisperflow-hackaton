@@ -109,5 +109,6 @@ export function toDevanagari(text: string): string {
     const known = (d >= 0x0901 && d <= 0x0939) || (d >= 0x093c && d <= 0x094d) || (d >= 0x0958 && d <= 0x0963) || (d >= 0x0966 && d <= 0x096f)
     if (known) out += String.fromCodePoint(d)
   }
-  return out
+  // Bengali য় arrives as ya + a dot (normalising splits it): Hindi has no such letter, plain ya is the sound.
+  return out.replace(/\u092f\u093c/g, '\u092f')
 }

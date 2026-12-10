@@ -514,6 +514,7 @@ try {
     VOICE.push(['Odia in Devanagari', toDevanagari('ଆସନ୍ତାକାଲି କ୍ଷୀର ଦରକାର ନାହିଁ। ଧନ୍ୟବାଦ') === 'आसन्ताकालि क्षीर दरकार नाहिँ। धन्यबाद'])
     VOICE.push(['Bengali in Devanagari, with its digits', toDevanagari('আগামীকাল দুধ লাগবে না। ৫০০ টাকা') === 'आगामीकाल दुध लागबे ना। ५०० टाका'])
     VOICE.push(['Bengali khanda ta and the dotted letters', toDevanagari('উৎসব বড় বাড়ি') === 'उत्सब बड़ बाड़ि'])
+    VOICE.push(['Bengali ya with a dot becomes plain ya, typed either way', toDevanagari('সময় দিয়ে হয়') === 'समय दिये हय' && toDevanagari('সম\u09df') === 'समय'])
     VOICE.push(['Telugu and Kannada in Devanagari', toDevanagari('రేపు పాలు వద్దు') === 'रेपु पालु वद्दु' && toDevanagari('ನಾಳೆ ಹಾಲು ಬೇಡ') === 'नाळे हालु बेड'])
     VOICE.push(['Tamil in Devanagari', toDevanagari('நாளைக்கு பால் வேண்டாம்') === 'नाळैक्कु पाल् वेण्टाम्'])
     VOICE.push(['English, Hindi, numbers and the rupee sign are left alone', toDevanagari('Sunita ₹500 ok, कल दूध नहीं।') === 'Sunita ₹500 ok, कल दूध नहीं।'])

@@ -25,11 +25,12 @@ const fakePhone = ({ voices, recognition }) => {
     window.webkitSpeechRecognition = class {
       start() {
         window.__rec.push(this.lang);
+        if (recognition.dead) return;
         if (recognition.error) { setTimeout(() => { this.onerror && this.onerror({ error: recognition.error }); this.onend && this.onend(); }, 40); return; }
         setTimeout(() => this.onresult && this.onresult({ results: [Object.assign([{ transcript: recognition.says }], { isFinal: true })] }), 60);
         setTimeout(() => this.onend && this.onend(), 120);
       }
-      stop() { this.onend && this.onend(); }
+      stop() { if (!recognition.dead) this.onend && this.onend(); }
       abort() {}
     };
   }
@@ -99,6 +100,14 @@ const fakePhone = ({ voices, recognition }) => {
     await page.locator('.u-listen-reply button').first().click();
     await page.waitForSelector('.u-listen-reply a:not(.ok):not(.wide)');
     check('recognition fails: the mic button opens WhatsApp for a voice note', (await page.locator('.u-listen-reply a:not(.ok):not(.wide)').getAttribute('href')) === 'https://wa.me/919876543210?text=' && await page.locator('.u-listen-reply button').count() === 0);
+    await ctx.close();
+  }
+  // A browser that has the recogniser but never starts it.
+  {
+    const { ctx, page } = await listen({ voices: ['hi-IN'], recognition: { dead: true } }, ODIA);
+    await page.locator('.u-listen-reply button').first().dblclick();
+    await page.waitForSelector('.u-listen-reply a:not(.ok):not(.wide)', { timeout: 15000 });
+    check('recogniser never starts: after 10 seconds the button is the WhatsApp voice note link again', await page.locator('.u-listen-reply button').count() === 0 && (await page.evaluate(() => window.__rec.length)) === 1);
     await ctx.close();
   }
   {
@@ -196,6 +205,21 @@ const fakePhone = ({ voices, recognition }) => {
     m = st.messages[st.messages.length - 1];
     check('shared voice note: turned into words and English for the person picked', stt.length === 1 && stt[0].lang === 'bn' && m.helperId === 'sunita' && /gas is finished/.test(m.en));
     check('shared reply: no script errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // Two replies shared one after the other: the second waits for the first.
+  {
+    const { ctx, page } = await app({ voiceKey: true });
+    await page.evaluate(() => { for (const text of ['first reply', 'second reply']) window.dispatchEvent(new CustomEvent('unisay:share', { detail: { text } })); });
+    await page.waitForSelector('[aria-label="A reply shared from WhatsApp"]');
+    const first = await page.locator('.u-incoming').innerText();
+    await page.locator('[aria-label="A reply shared from WhatsApp"] .u-item', { hasText: 'Raju' }).click();
+    await page.waitForFunction(() => /second reply/.test(document.querySelector('.u-incoming')?.textContent || ''));
+    await page.locator('[aria-label="A reply shared from WhatsApp"] .u-item', { hasText: 'Manoj' }).click();
+    await page.waitForFunction(() => !document.querySelector('[aria-label="A reply shared from WhatsApp"]'));
+    const st = await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2')));
+    const [a, b] = st.messages.slice(-2);
+    check('two shared replies: each is asked about in turn and filed once', /first reply/.test(first) && a.helperId === 'raju' && a.native === 'first reply' && b.helperId === 'manoj' && b.native === 'second reply');
     await ctx.close();
   }
   {

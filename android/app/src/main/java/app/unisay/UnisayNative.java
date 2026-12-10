@@ -106,7 +106,9 @@ public class UnisayNative extends Plugin {
         try {
             final JSObject out = new JSObject();
             if (text != null && text.length() > 0) out.put("text", text.toString());
-            if (uri != null) {
+            // Only a file another app hands over through its own provider: never a raw path, never Unisay's own files.
+            boolean ours = uri != null && (getContext().getPackageName() + ".fileprovider").equals(uri.getAuthority());
+            if (uri != null && "content".equals(uri.getScheme()) && !ours) {
                 String mime = type;
                 try {
                     String resolved = getContext().getContentResolver().getType(uri);

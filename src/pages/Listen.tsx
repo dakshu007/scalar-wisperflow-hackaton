@@ -53,27 +53,40 @@ export default function Listen() {
   const ui = UI[note.l]
   const Recognition = dictation()
   const hear = () => {
-    if (hearing) { try { rec.current?.stop() } catch { /* already stopped */ } return }
+    if (rec.current) { try { rec.current.stop() } catch { /* already stopped */ } return }
     if (!Recognition) return
     stopPlayback()
     const r = new Recognition()
+    let alive = false
+    // Some browsers have the recogniser but it never starts: after a while the button goes back to a WhatsApp voice note.
+    const watchdog = window.setTimeout(() => {
+      if (alive || rec.current !== r) return
+      try { r.abort() } catch { /* never started */ }
+      rec.current = null
+      setHearing(false)
+      setNoDictation(true)
+    }, 10_000)
+    const over = () => { window.clearTimeout(watchdog); if (rec.current === r) { rec.current = null; setHearing(false) } }
     r.lang = LANGS[note.l].bcp
     r.interimResults = true
     r.continuous = false
+    r.onstart = r.onaudiostart = () => { alive = true }
     r.onresult = (e: SR) => {
+      alive = true
       let t = ''
       for (let i = 0; i < e.results.length; i++) t += `${e.results[i][0].transcript} `
       setWords(t.trim().slice(0, 600))
     }
     // No microphone, or the phone cannot hear this language: the button goes back to a WhatsApp voice note.
-    r.onerror = (e: SR) => { if (e.error !== 'no-speech' && e.error !== 'aborted') setNoDictation(true) }
-    r.onend = () => setHearing(false)
+    r.onerror = (e: SR) => { alive = true; if (e.error !== 'no-speech' && e.error !== 'aborted') setNoDictation(true) }
+    r.onend = over
     try {
-      r.start()
       rec.current = r
+      r.start()
       setWords('')
       setHearing(true)
     } catch {
+      over()
       setNoDictation(true)
     }
   }
@@ -117,7 +130,7 @@ export default function Listen() {
               <IMic size={24} /> {ui.reply}
             </a>
           )}
-          {speakReply && words && (
+          {words && (
             <div className="u-listen-said">
               <p style={langStyle(note.l)}>{words}</p>
               <div className="row">
