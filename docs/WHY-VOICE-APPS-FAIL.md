@@ -46,7 +46,15 @@ Why it can spread: a helper usually works in several homes. The slip page says, 
 "Other homes you work in can send you this too. It is free." The helper is the one who carries
 Unisay to the next family.
 
-What we must **not** claim: that a bank or lender accepts this slip as income proof. Nobody has
+What we must **not** claim, part 1: that the payslip is new. StaffAround and MaidCircle already
+send a payslip on WhatsApp, MyGate tracks attendance and salary, and Pratyek turns a family's
+WhatsApp notes into staff records (checked on their own sites, 10 Dec 2026). All of them keep the
+employer's books. What none of them was found to do is tell the helper anything in her own
+language, read aloud. Unisay's slip differs in three ways: it comes from what was spoken (no daily
+attendance tapping), it is in the helper's language and read aloud, and she can answer "correct"
+or "something is wrong".
+
+What we must **not** claim, part 2: that a bank or lender accepts this slip as income proof. Nobody has
 agreed to that. Say "a record both sides agree on is the first step".
 
 ## What is still a real risk (say it before a judge does)

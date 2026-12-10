@@ -45,7 +45,7 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 | Demo video | https://youtu.be/7w3tCbQ9ejs (also `public/demo/Unisay-Demo.mp4`) |
 | Pitch deck | `public/Unisay-Pitch-Deck.pdf` (source `deck/deck.html`, render `node scripts/deck.cjs`) |
 | Finale demo kit (6 pages, for stage) | `docs/finale/Unisay-Finale-Demo-Kit.pdf` (source `docs/finale/kit.html`, render `node scripts/qa/render-kit.cjs`) |
-| **Finale preparation guide (24 pages, for the owner)** | `docs/finale/Unisay-Finale-Preparation-Guide.pdf` (source `docs/finale/guide.html`, pictures `docs/finale/guide/`, render `python3 scripts/qa/render-guide.py`): how it works, practice plan, demo script, 67 judge questions with answers, honest limits, day-by-day plan, cheat sheet |
+| **Finale preparation guide (25 pages, for the owner)** | `docs/finale/Unisay-Finale-Preparation-Guide.pdf` (source `docs/finale/guide.html`, pictures `docs/finale/guide/`, render `python3 scripts/qa/render-guide.py`): how it works, practice plan, demo script, 72 judge questions with answers, honest limits, day-by-day plan, cheat sheet |
 | The roast (every weakness found, and its status) | `docs/ROAST.md` |
 | Why voice apps fail, and Unisay's answer to each reason | `docs/WHY-VOICE-APPS-FAIL.md` (sources: `docs/research/voice-apps-brief.md`, the 12 numbers quoted on that page were opened and confirmed on 10 Dec, the GSMA 39% only through a news report; other numbers in the brief were seen in search results only) |
 
@@ -238,6 +238,9 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 - The pay slip is a record both sides agree on, not a bank document: never say a lender accepts it.
 - The Ask chat needs the AI key and the internet for planning and web answers; with no key it only answers questions about the home.
 - "Helpers carry Unisay to their other homes" is the plan, not a result.
+- **Competitors exist (checked on their own sites, 10 Dec):** MyGate Daily Help (attendance at the gate, salary), StaffAround and MaidCircle (attendance, salary, a payslip on WhatsApp), Pratyek (a family's WhatsApp notes become staff records). All keep the employer's books; none was found to tell the helper anything in her language. Never say the payslip is new or that "no other app" does the ledger. Say: Unisay is the conversation with the helper, the books are a by-product (guide questions 45 and 68).
+- On the helper's own phone the link page reads with that phone's built-in voice; a phone with no Odia or Bengali voice may read badly or stay silent. The voice file attached from the Android app is the main path (guide question 69). Not tested on a real second phone.
+- A helper's spoken reply stays a WhatsApp voice note: Unisay cannot turn her voice into the employer's language yet (guide question 70).
 
 ## Done so far (high level)
 
