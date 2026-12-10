@@ -9,6 +9,20 @@ Prepared 10 Dec 2026 for the finale pitch and judge Q&A.
   - [O] = I opened the page itself in this session and read the numbers there.
   - [S] = I saw the source in web search results (title, URL and the search engine's extract of the page). I could not open the page itself.
 - Honest limit: this cloud session could open only a few hosts. Most publisher sites (Bloomberg, Google blog, PIB, ILO, arXiv, NN/g, Wikipedia and others) were blocked by the session network, and the Firecrawl tool had no credits. So almost every finding is [S]. Only the AI4Bharat Vistaar table is [O]. Before a number goes on a slide, open its URL once on a normal browser and check the wording.
+- Checked later on 10 Dec 2026 with Firecrawl (the page was opened and the sentence read). These are now [O], whatever tag the line below still shows:
+  - VoiceLabs 3% in week two (Fortune) and "above 6%" later (Voicebot).
+  - Bloomberg, Dec 2021: "15% to 25% of new Alexa users were no longer active in their second week"; Amazon pushed back (Voicebot).
+  - Koenecke et al., PNAS 2020: word error rate 0.35 for Black speakers against 0.19 for white speakers - https://pmc.ncbi.nlm.nih.gov/articles/PMC7149386
+  - AI4Bharat Vistaar table (Hindi 13.6, Kannada 18.3, Bengali 20.1, Tamil 25.3, Odia 27.4, Telugu 28.8, average 24.6).
+  - MUCS 2021 baseline: 30.73% on the multilingual task and 32.45% on the code-switching task. The right paper is https://arxiv.org/abs/2104.00235 (the link first given, 2106.05885, is another team's paper).
+  - PwC 2018: "One out of every four consumers would not consider shopping through their voice assistant now or in the future"; 46% do not trust it with the order, 45% with payment - https://www.pwc.com/us/en/advisory-services/publications/consumer-intelligence-series/voice-assistants.pdf
+  - WhatsApp, 30 Mar 2022: "our users send 7 billion voice messages on average" every day.
+  - WIEGO Policy Brief 21: 74% live-out with several employers, "almost none had written contracts", only one worker in the sample had one.
+  - Amazon on Alexa+: "Alexa+ is designed to take action" - https://www.aboutamazon.com/news/devices/new-alexa-generative-artificial-intelligence
+  - 47.50 lakh domestic workers (NSS 2004-05): Labour Minister's answer in the Rajya Sabha, 7 Aug 2013, Question 58 - https://cms.rajyasabha.nic.in/UploadedFiles/Debates/OfficialDebatesDatewise/Floor/229/F07.08.2013.pdf
+  - e-Shram: "Domestic and Household Workers | 2,89,04,451" as on 3 March 2025, Annexure III - https://pib.gov.in/PressReleasePage.aspx?PRID=2109828
+  - OkCredit, on its own site: "An SMS on every entry is solid proof" - https://okcredit.in/en/ . For Khatabook, YourStory only says "an SMS feature for every transaction recorded": say the SMS claim about OkCredit.
+  - Second-hand only: GSMA 2025, 39% of women in India use mobile internet (read in Dawn's report of the study, not in the study).
 - Where a number is disputed by the company concerned, or comes from one anonymous source, it says so.
 - "No reliable number found" means I searched and did not find a source I would stand behind.
 
@@ -45,7 +59,7 @@ What this means for Unisay: people try voice, then fall back to two or three sim
   - Caveat: systems as tested in 2019, US English only. Use it as proof that error rates depend on who is speaking, not as a number about India.
 - Published word error rates for Indian languages (best open model in the benchmark, IndicWhisper, averaged over several test sets): Hindi 13.6%, Kannada 18.3%, Bengali 20.1%, Tamil 25.3%, Odia 27.4%, Telugu 28.8%; average over 12 languages 24.6%. On the Hindi sets, Google STT scored 23.9% and Azure STT 20.0% - AI4Bharat, "Vistaar: Diverse Benchmarks and Training Sets for Indian Language ASR", Interspeech 2023 - https://github.com/AI4Bharat/vistaar [O] and https://arxiv.org/abs/2305.15386 [S]
   - Plain meaning: in 2023, even the best open model got about 1 word in 4 wrong in Tamil across mixed test sets. Models have improved since; no newer independent table found in this session.
-- Code-switched speech (Hindi-English, Bengali-English): baseline word error rate of about 31% to 32% in the standard Indian code-switching challenge - Diwan et al., "MUCS 2021: Multilingual and Code-Switching ASR Challenges for Low Resource Indian Languages", Interspeech 2021 - https://arxiv.org/abs/2106.05885 and https://www.isca-archive.org/interspeech_2021/diwan21_interspeech.html [S]
+- Code-switched speech (Hindi-English, Bengali-English): baseline word error rate of 32.45% on the code-switching task (30.73% on the multilingual task) in the standard Indian challenge - Diwan et al., "MUCS 2021: Multilingual and Code-Switching ASR Challenges for Low Resource Indian Languages", Interspeech 2021 - https://arxiv.org/abs/2104.00235 and https://www.isca-archive.org/interspeech_2021/diwan21_interspeech.html [S]
   - Caveat: 2021 baseline systems, before Whisper-class models. No independent, standard Hinglish or Tanglish benchmark for current models was found. Fine-tuned Hinglish model cards on Hugging Face give self-reported numbers only.
   - Tamil-English specifically: older research systems (2020) reported code-switched word error rates of roughly 56% to 68% against about 48% to 50% on plain Tamil - search extract pointed to arXiv 2006.05257 / 2006.00782, I could not open them to confirm which paper [S, low confidence]. Do not quote on stage.
 - Indian-accented English: benchmark of 9.6 hours from 117 speakers across 19 states built because Indian speakers are missing from standard English test sets; the authors contrast vendors' headline error rates of about 5% on standard benchmarks with clearly worse results on Indian accents - AI4Bharat, "Svarah: Evaluating English ASR Systems on Indian Accents", Interspeech 2023 - https://arxiv.org/abs/2305.15760 [S] (per-system numbers not seen)
@@ -119,11 +133,11 @@ Safe wording for the opening line: "Dictation tools removed typing. The work aft
 
 ## 6. Domestic workers in India
 
-- Official count: about 4.75 million (47.50 lakh) domestic workers - NSS 61st round, 2004-05, as given in Government answers in Parliament - https://eparlib.nic.in/bitstream/123456789/642238/1/141765.pdf [S]
+- Official count: about 4.75 million (47.50 lakh) domestic workers - NSS 61st round, 2004-05, as given in Government answers in Parliament - https://cms.rajyasabha.nic.in/UploadedFiles/Debates/OfficialDebatesDatewise/Floor/229/F07.08.2013.pdf [O]
   - Note for Q&A: an ILO analysis of the same 2004-05 survey gives 4.2 million, and an ILO 2013 report says estimates for India "range from 2.5 million to 90 million" - WIEGO / ILO methodology paper - https://wiego.org/wp-content/uploads/2019/09/Reveendran_Methodology_Estimating_Workers_India_%2016_12_2011.pdf [S]
   - The range from 4.75 million to over 90 million is also stated by Scroll - https://scroll.in/article/1091295/why-india-needs-a-separate-law-for-domestic-workers-even-though-the-centre-is-opposed-to-it [S]
   - I could not confirm in this session an ILO page that itself states "4.75 million". If asked, say "NSS 2004-05, quoted by the Government in Parliament".
-- e-Shram (the Government's national database of unorganised workers): 2,89,04,451 (about 2.89 crore, 28.9 million) people registered under "Domestic and Household Workers" as on 3 March 2025 - Ministry of Labour and Employment, Lok Sabha answer published by PIB, 10 Mar 2025 - https://labour.gov.in/sites/default/files/pib2109828.pdf [S] (check Annexure III before putting on a slide)
+- e-Shram (the Government's national database of unorganised workers): 2,89,04,451 (about 2.89 crore, 28.9 million) people registered under "Domestic and Household Workers" as on 3 March 2025 - Ministry of Labour and Employment, Lok Sabha answer published by PIB, 10 Mar 2025 - https://pib.gov.in/PressReleasePage.aspx?PRID=2109828 [O] (check Annexure III before putting on a slide)
   - Earlier: 2.79 crore as on 13 Mar 2023 (PIB). Total e-Shram registrations: 31.89 crore - PIB backgrounder, 25 Aug 2026 - https://pib.gov.in/PressReleasePage.aspx?PRID=2303053 [S]
   - Caveat: e-Shram occupation is self-declared and the category is broad, so 2.89 crore is "registered as domestic and household workers", not a census count. It is still the best current official number and far better than an unsourced "50 million".
 - No written contracts: in a Delhi survey, 74% of domestic workers worked live-out for several employers and almost none had a written contract - WIEGO Policy Brief No. 21, 2021 - https://wiego.org/wp-content/uploads/2021/02/WIEGO_PolicyBrief_N21%20Delhi%20for%20web.pdf [S]

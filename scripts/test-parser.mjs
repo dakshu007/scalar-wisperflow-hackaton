@@ -246,6 +246,12 @@ const NOTICE = [
 // `kind` is the kind of answer (null = not a question, so it stays an instruction); `has` = words the answer must contain.
 const ASK = [
   { say: 'How much do I owe Sunita this month?', kind: 'bill', has: ["Sunita's bill for December is ₹"] },
+  // Today at home (10 Dec, evening): one spoken summary of the day, worked out on the phone.
+  { say: 'What is happening at home today?', kind: 'brief', has: ['Today:', 'To buy:', 'Month-end bills'] },
+  { say: 'Today at home', kind: 'brief', has: ['Today:'] },
+  { say: "Give me today's brief", kind: 'brief', has: ['Today:'] },
+  { say: 'What do I need to know today?', kind: 'brief', has: ['Today:'] },
+  { say: 'Indraikku veetla enna nadakkudhu?', kind: 'brief', has: ['Today:'] },
   { say: 'Sunita ka bill kitna hai?', kind: 'bill', has: ["Sunita's bill"] },
   { say: "What are this month's bills?", kind: 'bill', has: ['December bills: Sunita ₹', 'Total ₹'] },
   { say: "What's the milkman's bill?", kind: 'bill', has: ["Ramesh's bill"] },
@@ -256,6 +262,9 @@ const ASK = [
   { say: 'Who will cook tomorrow?', kind: 'help', has: ['I can answer'] },
   // Round 3: instructions and messages are never swallowed as questions.
   { say: 'What a day, no milk tomorrow', kind: null },
+  { say: 'Sunita, what is happening at home today?', kind: null },
+  { say: 'Give Sunita a brief about the guests tomorrow', kind: null },
+  { say: 'Give the cook a quick brief about dinner', kind: null },
   { say: 'Are you coming tomorrow Sunita?', kind: null },
   { say: 'Who is coming tomorrow?', kind: 'day', has: ['Tomorrow'] },
   // Round 2.

@@ -135,7 +135,7 @@ One tap sends each note to the helper's own **WhatsApp**: the words in their lan
 Transcription is solved; the work is deciding what to do. Say "we're away Friday to Sunday" and name four people: Unisay notices the fifth one you forgot and offers paid leave with one tap. Guests coming? It tells the cook. "Increase Sunita's salary to 7000" changes the pay; "cancel her leave" takes it off the ledger. Every review shows what the sentence changes: people, languages, and how much the month's bills go down.
 
 **❓ Ask your home**<br>
-"How much do I owe Sunita this month?" "Who is on leave tomorrow?" A question is answered out loud from your own records, on the phone. It is never sent to a helper.
+"How much do I owe Sunita this month?" "Who is on leave tomorrow?" "What is happening at home today?" A question is answered out loud from your own records, on the phone. It is never sent to a helper.
 
 **👵 Easy mode, in Tamil or Hindi too**<br>
 Bigger text and one big **Tap and speak** button, made for parents and grandparents. The main buttons can be in English, தமிழ் or हिन्दी.
@@ -254,7 +254,7 @@ After **Send**, every note has a green WhatsApp button, and one **Send on WhatsA
 
 ## Tested, then roasted
 
-`npm run test:parser` runs 242 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people (custom jobs too), questions, who was forgotten, what the bills change by, what to remember, the cards the chat proposes, the pay slip link, and the demo line on every weekday. `node scripts/qa/chat.cjs` runs the chat tab against a fake Claude. [`docs/WHY-VOICE-APPS-FAIL.md`](docs/WHY-VOICE-APPS-FAIL.md) is the analysis of why voice apps get dropped and what Unisay does about each reason. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
+`npm run test:parser` runs 250 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people (custom jobs too), questions, who was forgotten, what the bills change by, what to remember, the cards the chat proposes, the pay slip link, and the demo line on every weekday. `node scripts/qa/chat.cjs` runs the chat tab against a fake Claude. [`docs/WHY-VOICE-APPS-FAIL.md`](docs/WHY-VOICE-APPS-FAIL.md) is the analysis of why voice apps get dropped and what Unisay does about each reason. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
 
 ## Built-in AI keys (Android build only)
 

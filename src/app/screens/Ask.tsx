@@ -118,13 +118,14 @@ function Bubble({ item, onReview, onShopping }: { item: ChatItem; onReview: (i: 
 }
 
 const STARTERS_HOME = [
+  'What is happening at home today?',
   'How much do I owe everyone this month?',
   '10 guests are coming for lunch on Saturday. Plan it.',
   'Remember that Appa is diabetic.',
   'What is a fair salary for a cook in Bengaluru?',
-  'What paid leave should a house help get?',
 ]
 const STARTERS_OFFLINE = [
+  'What is happening at home today?',
   'How much do I owe everyone this month?',
   'Who is on leave tomorrow?',
   'What is on the shopping list?',

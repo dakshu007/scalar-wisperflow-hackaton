@@ -8,6 +8,7 @@
  *   "Is Sunita coming tomorrow?"              -> her status that day
  *   "What's on the shopping list?"            -> the list
  *   "Did Sunita hear my message?"             -> heard / on WhatsApp / waiting
+ *   "What is happening at home today?"        -> today at home: who is off, tomorrow, replies, shopping, the month's bills
  *
  * Anything else that is clearly a question gets a short "here is what I can
  * answer" reply instead of becoming a note to someone.
@@ -17,7 +18,7 @@ import { computeBill } from './ledger'
 import { parseOffline } from './parser'
 import { addDays, findDates, fromIso, iso, today } from './dates'
 
-export interface Answer { kind: 'bill' | 'day' | 'shopping' | 'heard' | 'said' | 'leave' | 'advance' | 'help'; text: string }
+export interface Answer { kind: 'bill' | 'day' | 'shopping' | 'heard' | 'said' | 'leave' | 'advance' | 'brief' | 'help'; text: string }
 
 const QUESTION_START = /^(?:how much|how many|how is|how's|what|what's|whats|who|who's|whose|which|when|did|has|have|is|are|does|do i|do we|show me|tell me|kitna|kitne|evvalavu|evlo|eshtu)\b/i
 const POLITE_REQUEST = /^(?:can|could|will|would|please|pls|kindly)\b/i
@@ -29,6 +30,8 @@ const HEARD = /\b(?:hear|heard|listen(?:ed)?|play(?:ed)?|get|got|receive[d]?|see
 const SAID = /\bwhat did i (?:tell|say|send|ask|write)\b|\b(?:last|previous) (?:message|note) (?:to|for)\b/i
 const LEAVE_COUNT = /\bhow many\b.*\b(?:days?|leaves?|holidays?|offs?)\b|\b(?:leave|leaves|holidays?)\b.*\bhow many\b/i
 const ADVANCE_Q = /\badvances?\b/i
+// "What is happening at home today?", "Today at home", "Give me today's brief", "Indraikku veetla enna nadakkudhu?"
+const BRIEF = /\b(?:(?:today'?s|morning|daily|my|quick) brief(?:ing)?|brief me|today at home|what(?:'s| is) (?:happening|going on|up|new)\b.*\b(?:today|home|house)|what (?:do|should) i (?:need to )?know|anything (?:i should|to) know|how is (?:the|my) (?:home|house)|veet+la enna (?:nadakk?u\w*|irukku)|ghar (?:me|mein) (?:aaj )?kya (?:ho raha|chal raha)|maneyalli enu (?:nadeyu\w*|aagu\w*))\b/i
 const EVERYONE_Q = /\b(?:everyone|everybody|all|anyone|anybody|my (?:last )?(?:message|note)s?)\b/i
 
 const rupees = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
@@ -58,6 +61,8 @@ export function isQuestion(text: string, helpers: Helper[]): boolean {
   // "What a day, no milk tomorrow" gives an instruction: never swallow it as a question.
   if (!/\?\s*$/.test(t) && parseOffline(t, helpers).drafts.some((d) => d.actions.some((a) => a.type !== 'note'))) return false
   if (BILL.test(t) && BILL_Q.test(t)) return true
+  // "Today at home" is for Unisay; "give the cook a brief about dinner" is for the cook.
+  if (BRIEF.test(t) && !named(t, helpers).length) return true
   return QUESTION_START.test(t) || (/\?\s*$/.test(t) && !helpers.some((h) => new RegExp(`^${h.name.replace(/[^\p{L}\s]/gu, '')}\\b`, 'iu').test(t)))
 }
 
@@ -77,11 +82,42 @@ function statusOn(h: Helper, d: string, s: State) {
   return 'coming'
 }
 
+/** One day at home in a few words: "Sunita is on leave, no milk" or "everyone is coming as usual". */
+function dayLine(d: string, s: State): string {
+  const off = s.helpers.map((h) => ({ h, st: statusOn(h, d, s) })).filter((x) => x.st !== 'coming')
+  if (!off.length) return 'everyone is coming as usual'
+  return list(off.map(({ h, st }) => (st !== 'paused' ? `${h.name} is on ${st}` : h.role === 'milkman' ? 'no milk' : h.role === 'paper' ? 'no newspaper' : `${h.name} is not coming`)))
+}
+
+/** Today at home: the day, tomorrow if it differs, replies that came in, notes still to send, shopping, the month's bills. */
+export function homeBrief(s: State): string {
+  const now = today()
+  if (!s.helpers.length) return 'Nobody is added yet. Say who helps at home, like "Sunita is my cook, she speaks Bengali, salary 6000".'
+  const t = iso(now)
+  const tomorrow = iso(addDays(now, 1))
+  const parts = [`Today: ${dayLine(t, s)}.`]
+  const next = dayLine(tomorrow, s)
+  if (next !== 'everyone is coming as usual') parts.push(`Tomorrow: ${next}.`)
+  const name = (id: string) => s.helpers.find((h) => h.id === id)?.name
+  const since = now.getTime() - 24 * 3600 * 1000
+  const replied = [...new Set(s.messages.filter((m) => m.from === 'helper' && m.createdAt >= since).map((m) => name(m.helperId)).filter((x): x is string => Boolean(x)))]
+  if (replied.length) parts.push(`${list(replied)} replied since yesterday.`)
+  const waiting = [...new Set(s.messages.filter((m) => m.from === 'employer' && m.kind !== 'bill' && m.createdAt >= since && !m.heard && !m.wa).map((m) => name(m.helperId)).filter((x): x is string => Boolean(x)))]
+  if (waiting.length) parts.push(`${waiting.length === 1 ? 'A note' : 'Notes'} for ${list(waiting)} ${waiting.length === 1 ? 'is' : 'are'} not on WhatsApp yet.`)
+  const buy = s.shopping.filter((i) => !i.done).map((i) => i.name)
+  if (buy.length) parts.push(`To buy: ${list(buy.slice(0, 5))}${buy.length > 5 ? ` and ${buy.length - 5} more` : ''}.`)
+  const total = s.helpers.reduce((a, h) => a + computeBill(h, s.ledger, now.getFullYear(), now.getMonth(), true).total, 0)
+  parts.push(`Month-end bills will be about ${rupees(total)}.`)
+  return parts.join(' ')
+}
+
 export function answerQuestion(text: string, s: State): Answer | null {
   const helpers = s.helpers
   if (!isQuestion(text, helpers)) return null
   const who = named(text, helpers)
   const now = today()
+
+  if (BRIEF.test(text) && !who.length) return { kind: 'brief', text: homeBrief(s) }
 
   if (SHOP.test(text)) {
     const items = s.shopping.filter((i) => !i.done).map((i) => i.name)

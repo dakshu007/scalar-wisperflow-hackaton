@@ -203,6 +203,8 @@ switching, centred pictures, and "think how the app can fail and fix all".
 | "Remember that ..." | say it on Home or in Ask; list in Settings | 21 tests |
 | Smoother tabs: no two pages moving at once, the pill moves with CSS, Home no longer re-plays every note when you come back, the drawings no longer repaint through a filter 60 times a second, lighter glass on Android | whole app | Layout audit; **real-phone smoothness can only be felt on the phone** |
 | Pictures centred on the empty People and Ledger screens | - | Screenshots |
+| "Today at home": ask "What is happening at home today?" and hear who is off today and tomorrow, who replied, notes not yet on WhatsApp, what to buy, month-end bills | Home (say it) or Ask tab (first starter) | 8 tests; worked out on the phone, no key needed |
+| The 12 research numbers quoted in `docs/WHY-VOICE-APPS-FAIL.md` | - | Each source page opened and read with Firecrawl. Two wordings corrected (mixed-language error rate is about 32%, not 31%; the "SMS for every entry" claim is OkCredit's). The GSMA 39% is second-hand (a news report of the study). |
 
 **Bugs my own testing found in this work (all fixed before pushing)**
 
@@ -213,7 +215,7 @@ switching, centred pictures, and "think how the app can fail and fix all".
 5. With no key, "What is a fair salary for a cook?" was answered with Sunita's bill.
 6. A pay slip sent mid-month looked final. It now says "Whole month, if nothing changes".
 
-**Bugs a second, independent code review found (all fixed, each with a test; tests went 224 -> 242)**
+**Bugs a second, independent code review found (all fixed, each with a test; tests went 224 -> 242, then 250 with "Today at home")**
 
 1. **Pay slip counted paid leave twice.** Sunita's slip said "Days worked 31" and "Paid leave 1" in a 31-day month. Now days worked + paid leave + unpaid leave add up to the month, and the spoken line says the same number.
 2. **A custom job stole other people's notes.** With a gardener or a water-can man at home, "Lakshmi, do not water the plants tomorrow" also told the water-can man not to come and took money off his bill. Now only person words ("gardener", "water can", "dog walker") call a custom job, never thing words ("water", "plants", "dog", "garden"). A one-letter job name, or a job typed as "Cook", no longer matches ordinary words.
