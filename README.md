@@ -108,6 +108,12 @@ One tap sends each note to the helper's own **WhatsApp**: the words in their lan
 </td>
 <td width="50%" valign="top">
 
+**💡 Thinks past the sentence**<br>
+Transcription is solved; the work is deciding what to do. Say "we're away Friday to Sunday" and name four people: Unisay notices the fifth one you forgot and offers her paid leave with one tap. Every review shows what the sentence changes: people, languages, and how much the month's bills go down.
+
+**❓ Ask your home**<br>
+"How much do I owe Sunita this month?" "Who is on leave tomorrow?" A question is answered out loud from your own records, on the phone. It is never sent to a helper.
+
 **👵 Easy mode**<br>
 Bigger text and one big **Tap and speak** button, made for parents and grandparents.
 
@@ -212,7 +218,7 @@ After **Send**, every note has a green WhatsApp button, and one **Send on WhatsA
 
 ## Tested, then roasted
 
-`npm run test:parser` runs 118 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people, and the demo line on every weekday. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
+`npm run test:parser` runs 156 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people, questions, who was forgotten, what the bills change by, and the demo line on every weekday. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
 
 ## Built-in AI keys (Android build only)
 

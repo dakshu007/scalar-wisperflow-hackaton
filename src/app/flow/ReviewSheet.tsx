@@ -2,7 +2,7 @@
  * Check before sending: one card per person, in their language, read back aloud.
  * Nothing goes out while a question is open, and money is never guessed.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CircleAlert } from 'lucide-react'
 import { IMic as Mic, IPencil as Pencil, IPhone, ISend as Send, ISpark, ITrash as Trash2 } from '../ui/Icons'
@@ -14,6 +14,7 @@ import { findNumber } from '../../lib/numbers'
 import { listenForYesNo } from '../../lib/speech'
 import { translateText } from '../../lib/ai'
 import { useStore } from '../../lib/store'
+import { draftFromNotice, impactOf, noticeForgotten, rupees, type Impact } from '../../lib/notice'
 import { haptic } from '../../lib/native'
 import { play, stopPlayback } from '../../lib/voice'
 import { Avatar, PlayButton, Sheet } from '../ui/kit'
@@ -56,6 +57,21 @@ function summarySpeech(drafts: Draft[], helpers: Helper[]) {
   return `${drafts.length === 1 ? 'One message' : `${drafts.length} messages`}. ${lines.join('. ')}. Say yes to send.`
 }
 
+/** What one sentence changes: people, languages, and the month's bills. */
+export function ImpactLine({ impact, className = 'u-impact' }: { impact: Impact; className?: string }) {
+  if (!impact.people) return null
+  return (
+    <p className={className} aria-label="What this sentence changes">
+      <span><b>1</b> sentence</span>
+      <span><b>{impact.people}</b> {impact.people === 1 ? 'person' : 'people'}</span>
+      <span><b>{impact.languages}</b> {impact.languages === 1 ? 'language' : 'languages'}</span>
+      {impact.saved > 0 && <span className="good"><b>{rupees(impact.saved)}</b> off the bills</span>}
+      {impact.added > 0 && <span><b>{rupees(impact.added)}</b> more for extras</span>}
+      {impact.advance > 0 && <span><b>{rupees(impact.advance)}</b> advance recorded</span>}
+    </p>
+  )
+}
+
 /** Numbers and days are highlighted so a misheard one stands out. */
 function Highlight({ text }: { text: string }) {
   const parts = text.split(/(₹?\d[\d,]*|\b(?:today|tomorrow|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b)/g)
@@ -82,6 +98,16 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
   const H = (id: string) => helpers.find((h) => h.id === id)!
   const blocking = clarifications.length > 0
   const languages = new Set(drafts.map((d) => H(d.helperId)?.lang)).size
+  // Helpers the user already answered for: a card removed, or "No" to a suggestion. Starts again with every new sentence.
+  const [skip, setSkip] = useState<string[]>([])
+  useEffect(() => setSkip([]), [said])
+  const notices = useMemo(() => noticeForgotten(said, drafts, helpers, skip), [said, drafts, helpers, skip])
+  const impact = useMemo(() => impactOf(drafts, helpers), [drafts, helpers])
+  const acceptNotice = (ids: string[]) => {
+    haptic('light')
+    const add = notices.filter((n) => ids.includes(n.id)).map((n) => draftFromNotice(n, H(n.helperId))).filter((d) => d.helperId)
+    setDrafts((ds) => [...ds, ...add.filter((a) => !ds.some((d) => d.helperId === a.helperId))])
+  }
 
   // Read back, then listen for “yes / seri / haan” or “no / venaam”.
   const latest = useRef({ drafts, clarifications, helpers, onSend, onAgain })
@@ -187,6 +213,7 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
         {drafts.length ? `${drafts.length} ${drafts.length === 1 ? 'message' : 'messages'} · ${languages} ${languages === 1 ? 'language' : 'languages'}` : 'Nothing to send yet'}
       </p>
       {via && <UnderstoodBy via={via} />}
+      <ImpactLine impact={impact} />
 
       <AnimatePresence initial={false}>
         {clarifications.map((c) => (
@@ -222,6 +249,29 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
         ))}
       </AnimatePresence>
 
+      <AnimatePresence initial={false}>
+        {notices.length > 0 && !blocking && (
+          <motion.section key="notice" className="u-notice" aria-label="Unisay noticed" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0, padding: 0 }}>
+            <p className="u-notice-head"><ISpark size={16} /> Unisay noticed</p>
+            {notices.map((n) => {
+              const h = H(n.helperId)
+              if (!h) return null
+              return (
+                <div key={n.id} className="u-notice-row">
+                  <Avatar helper={h} size={34} />
+                  <p>{n.text}</p>
+                  <div className="u-notice-btns">
+                    <button className="u-btn primary" onClick={() => acceptNotice([n.id])} aria-label={`Add ${n.offer} for ${h.name}`}>Add {n.offer}</button>
+                    <button className="u-btn ghost" onClick={() => { haptic('tick'); setSkip((x) => [...x, h.id]) }} aria-label={`Leave ${h.name} out`}>No</button>
+                  </div>
+                </div>
+              )
+            })}
+            {notices.length > 1 && <button className="u-chip" onClick={() => acceptNotice(notices.map((n) => n.id))}>Add all {notices.length}</button>}
+          </motion.section>
+        )}
+      </AnimatePresence>
+
       {drafts.map((d, i) => {
         const h = H(d.helperId)
         if (!h) return null
@@ -235,7 +285,7 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
               </div>
               {d.confidence < 0.7 && <span className="u-pill off">Unsure</span>}
               <button className="u-icon-btn" style={{ width: 40, height: 40 }} aria-label={`Edit message to ${h.name}`} onClick={() => { haptic('tick'); setEditing(editing === d.helperId ? null : d.helperId); setEditText(d.en) }}><Pencil size={17} /></button>
-              <button className="u-icon-btn" style={{ width: 40, height: 40 }} aria-label={`Remove ${h.name}`} onClick={() => { haptic('light'); setDrafts((ds) => ds.filter((x) => x.helperId !== d.helperId)) }}><Trash2 size={17} /></button>
+              <button className="u-icon-btn" style={{ width: 40, height: 40 }} aria-label={`Remove ${h.name}`} onClick={() => { haptic('light'); setSkip((x) => [...x, d.helperId]); setDrafts((ds) => ds.filter((x) => x.helperId !== d.helperId)) }}><Trash2 size={17} /></button>
             </div>
             <div className="u-review-body">
               {editing === d.helperId ? (
@@ -264,7 +314,7 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
         )
       })}
 
-      {!drafts.length && !clarifications.length && (
+      {!drafts.length && !clarifications.length && !notices.length && (
         <div style={{ textAlign: 'center', padding: '20px 10px' }}>
           <p style={{ fontSize: 20, margin: 0 }}>I couldn’t tell who that was for.</p>
           <p className="u-muted">Mention a name or a job - “Sunita”, “milk”, “press”.</p>

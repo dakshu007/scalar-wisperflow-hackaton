@@ -26,6 +26,7 @@ export const EXAMPLES = [
   { tag: 'Hinglish', text: 'Kal guests aa rahe hain, Sunita didi 6 roti extra banana. Ramesh bhaiya kal 1 packet extra doodh dena.' },
   { tag: 'Advance', text: 'Lakshmi ku advance kudukanum.' },
   { tag: 'Misheard', text: 'Ramessh tomorrow no milk.' },
+  { tag: 'Ask', text: 'How much do I owe Sunita this month?' },
 ]
 
 const dayLabel = (t: number) => {

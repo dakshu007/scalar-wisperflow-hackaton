@@ -1,4 +1,5 @@
-// Stage demo at 4 projector sizes: a DOUBLE tap on Send must send 4 notes (not 8), the page must fit the window,
+// Stage demo at 4 projector sizes: Unisay notices Lakshmi was not mentioned and offers her paid leave (tap Add),
+// the receipt shows ₹204 off the bills, a DOUBLE tap on Send must send 5 notes (not 10), the page must fit the window,
 // and 'Approve ₹500 advance' must be clickable without scrolling after Sunita's reply.
 const OUT = require('path').resolve(__dirname, '../../.qa-out') + '/'; require('fs').mkdirSync(OUT, { recursive: true });
 // The reviewer's A2: after Sunita's reply the Approve chip must be visible and clickable WITHOUT scrolling.
@@ -21,6 +22,12 @@ const LINE = 'Friday to Sunday naanga ooru la irukka maatom so paal vendam paper
     const sendBtn = emp.getByRole('button', { name: /Send to \d/ });
     await sendBtn.waitFor({ timeout: 20000 });
     await page.waitForTimeout(600);
+    const noticed = (await emp.locator('.u-notice').innerText()).replace(/\s+/g, ' ');
+    const receipt = (await emp.locator('.u-impact').innerText()).replace(/\s+/g, ' ');
+    await page.screenshot({ path: OUT + `notice-${w}.png` });
+    await emp.getByRole('button', { name: 'Add paid leave for Lakshmi' }).click();
+    await page.waitForTimeout(500);
+    const label = await sendBtn.innerText();
     await sendBtn.dblclick();           // A3: a double tap
     await page.waitForTimeout(1500);
     const sent = await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2')).messages.filter((m) => m.batchId && !m.id.startsWith('seed')).length);
@@ -40,7 +47,7 @@ const LINE = 'Friday to Sunday naanga ooru la irukka maatom so paal vendam paper
       return { chipBottom: Math.round(r.bottom), composerTop: Math.round(comp.top), hit: top === chip || chip.contains(top) };
     });
     await page.screenshot({ path: OUT + `a2-${w}.png` });
-    console.log(`${w}x${h}: page ${fits.doc} vs window ${fits.win} | notes sent after double tap: ${sent} | ${live} | chip bottom ${pos.chipBottom}, composer top ${pos.composerTop}, clickable ${pos.hit}`);
+    console.log(`${w}x${h}: noticed "${noticed}" | receipt "${receipt}" | button after Add: ${label} | page ${fits.doc} vs window ${fits.win} | notes sent after double tap: ${sent} | ${live} | chip bottom ${pos.chipBottom}, composer top ${pos.composerTop}, clickable ${pos.hit}`);
     await ctx.close();
   }
   await browser.close();

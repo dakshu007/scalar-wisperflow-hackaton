@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { loadDemo, useStore } from '../lib/store'
 import { LANGS, ROLES } from '../lib/i18n'
+import { impactOf, rupees } from '../lib/notice'
 import { Orb } from '../app/ui/Orb'
 import './stage.css'
 
@@ -102,6 +103,7 @@ export default function Stage() {
         heard: lastBatch.filter((m) => m.heard).length,
         wa: lastBatch.filter((m) => m.wa).length,
         replies: messages.filter((m) => m.from === 'helper' && m.createdAt > lastBatch[0].createdAt).length,
+        saved: impactOf(lastBatch, helpers).saved,
       }
     : null
   const newest = (id: string) => sent.filter((m) => m.helperId === id).pop()?.id
@@ -129,6 +131,7 @@ export default function Stage() {
         <p className="st-sub st-live" role="status" key={lastBatch[0].batchId}>
           <span><i /> Sent to <b>{live.people}</b> {live.people === 1 ? 'person' : 'people'} in <b>{live.langs}</b> {live.langs === 1 ? 'language' : 'languages'}</span>
           {live.heard ? <span className="on">Heard by <b>{live.heard}</b> of {live.people}</span> : <span><b>{live.people}</b> voice {live.people === 1 ? 'note' : 'notes'} ready</span>}
+          {live.saved > 0 && <span className="on"><b>{rupees(live.saved)}</b> off the bills</span>}
           {live.wa > 0 && <span className="on wa"><b>{live.wa}</b> on WhatsApp</span>}
           {live.replies > 0 && <span className="on">{live.replies} {live.replies === 1 ? 'reply' : 'replies'} back</span>}
         </p>

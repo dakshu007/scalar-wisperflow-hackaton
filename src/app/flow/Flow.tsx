@@ -4,7 +4,8 @@
  */
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
 import type { Clarification, Draft, Helper } from '../../lib/types'
-import { setState, uid, useStore } from '../../lib/store'
+import { getState, setState, uid, useStore } from '../../lib/store'
+import { answerQuestion, type Answer } from '../../lib/ask'
 import { looksLikeAddPeople, understandPeople, type NewPerson } from '../../lib/people'
 import { HELPER_COLORS } from '../../lib/seed'
 import { parseOffline } from '../../lib/parser'
@@ -13,11 +14,12 @@ import { brainLabel } from '../../lib/brain'
 import { chime, useVoice } from '../../lib/speech'
 import { sendDrafts, undoSend } from '../../lib/actions'
 import { haptic } from '../../lib/native'
-import { play, recordVoices } from '../../lib/voice'
+import { play, recordVoices, stopPlayback } from '../../lib/voice'
 import { useToast } from '../ui/kit'
 import { VoiceOverlay } from './VoiceOverlay'
 import { ReviewSheet, type Understood } from './ReviewSheet'
 import { AddPeopleSheet } from './AddPeopleSheet'
+import { AnswerSheet } from './AnswerSheet'
 
 export type Phase = 'idle' | 'listening' | 'thinking' | 'error'
 
@@ -53,6 +55,8 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const [via, setVia] = useState<Understood | null>(null)
   const [people, setPeople] = useState<NewPerson[]>([])
   const [adding, setAdding] = useState(false)
+  const [answer, setAnswer] = useState<Answer | null>(null)
+  const [asking, setAsking] = useState(false)
   const mode = useRef<Mode>('auto')
   const manualAdd = useRef<(() => void) | null>(null)
   const busy = useRef(false)
@@ -67,6 +71,18 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     const how1 = as ?? mode.current
     mode.current = 'auto' // "add people" applies to the one thing said right after asking for it
     try {
+    // "How much do I owe Sunita?" is a question for Unisay, answered from the home's records - never a note to Sunita.
+    const asked = how1 === 'people' ? null : answerQuestion(clean, getState())
+    if (asked) {
+      await new Promise((res) => setTimeout(res, Math.max(0, 500 - (Date.now() - started))))
+      setAnswer(asked)
+      setPhase('idle')
+      setOverlay(false)
+      setAsking(true)
+      haptic('medium')
+      void play(asked.text, 'en')
+      return
+    }
     // "Sunita is my cook, she speaks Bengali": that names people, it doesn't instruct them.
     if (how1 === 'people' || looksLikeAddPeople(clean, helpers)) {
       const r = await understandPeople(clean)
@@ -227,6 +243,13 @@ export function FlowProvider({ children }: { children: ReactNode }) {
         onAgain={() => { setAdding(false); setTimeout(() => void talk('people'), 260) }}
         onManual={() => { setAdding(false); setTimeout(() => manualAdd.current?.(), 260) }}
         onClose={() => setAdding(false)}
+      />
+      <AnswerSheet
+        open={asking}
+        said={said}
+        answer={answer}
+        onAgain={() => { stopPlayback(); setAsking(false); setTimeout(() => void talk(), 260) }}
+        onClose={() => { stopPlayback(); setAsking(false) }}
       />
       <ReviewSheet
         open={review}

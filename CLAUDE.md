@@ -6,7 +6,7 @@ Read this first. It is the full context for continuing work on this repo in a ne
 
 1. Read this whole file once. Then read `docs/ROAST.md` (what was wrong, what was fixed, what is still open).
 2. `git checkout claude/trusting-franklin-odomdo && git pull`, then `npm install`.
-3. `npm run test:parser` must print **118/118 passed**. If not, stop and find out why before changing anything.
+3. `npm run test:parser` must print **156/156 passed**. If not, stop and find out why before changing anything.
 4. Ask the owner what they saw on their phone for the five "only the phone can prove" checks (section "Open: things only the owner can test"). That is the most likely next task.
 5. Before every push: run the checks in "Verify before you push". Every push rebuilds the APK and redeploys the website the judges will use.
 
@@ -18,11 +18,11 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 
 **Status: shortlisted for the Finale, 13 December 2026, Scaler campus, Electronic City, Bengaluru.** Check-in 7:30 am, finale closes 8:00 pm. The demo is live, in person. Everything below serves that day. Demo stability beats new features: after 11 Dec, change only what the owner reports as broken.
 
-## Where things stand (last updated 8 Dec 2026, evening)
+## Where things stand (last updated 10 Dec 2026)
 
-- Last commit on the branch: `ebb2369` plus the handoff update that added this section. All work is pushed; nothing is uncommitted.
+- 10 Dec (Opus 5.5 session, after a founder's LinkedIn comment: "most voice products are excellent at transcription and weak at deciding what to do with the sentence"): **Unisay noticed** (forgotten helpers when the family is away), the **money receipt** (people, languages, ₹ off the bills, on the review sheet and the stage line), **Ask your home** (questions answered from the records, never sent), and a judge pass that fixed 7 parser problems (see `docs/ROAST.md` 6c). Kit and guide updated with the new opening line and demo steps. All work is pushed.
 - The latest APK (built from the branch head) and the website are live; both GitHub Actions runs passed.
-- All automated checks pass: 118/118 parser tests, the CI submission check, the stage demo at 5 projector sizes, the layout audit (161 app screens, 0 findings).
+- All automated checks pass: 156/156 parser tests, the CI submission check, the stage demo at 5 projector sizes, the layout audit (161 app screens, 0 findings).
 - The owner has the finale preparation guide (`docs/finale/Unisay-Finale-Preparation-Guide.pdf`) and is practising with it.
 - **Waiting on the owner:** results of the five phone checks, three real-user quotes, a Kannada speaker reading the Kannada notes. See "Open".
 
@@ -40,7 +40,7 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 | Demo video | https://youtu.be/7w3tCbQ9ejs (also `public/demo/Unisay-Demo.mp4`) |
 | Pitch deck | `public/Unisay-Pitch-Deck.pdf` (source `deck/deck.html`, render `node scripts/deck.cjs`) |
 | Finale demo kit (6 pages, for stage) | `docs/finale/Unisay-Finale-Demo-Kit.pdf` (source `docs/finale/kit.html`, render `node scripts/qa/render-kit.cjs`) |
-| **Finale preparation guide (23 pages, for the owner)** | `docs/finale/Unisay-Finale-Preparation-Guide.pdf` (source `docs/finale/guide.html`, pictures `docs/finale/guide/`, render `python3 scripts/qa/render-guide.py`): how it works, practice plan, demo script, 60 judge questions with answers, honest limits, day-by-day plan, cheat sheet |
+| **Finale preparation guide (24 pages, for the owner)** | `docs/finale/Unisay-Finale-Preparation-Guide.pdf` (source `docs/finale/guide.html`, pictures `docs/finale/guide/`, render `python3 scripts/qa/render-guide.py`): how it works, practice plan, demo script, 63 judge questions with answers, honest limits, day-by-day plan, cheat sheet |
 | The roast (every weakness found, and its status) | `docs/ROAST.md` |
 
 ## Rules (keep these)
@@ -71,7 +71,7 @@ npm run dev            # http://localhost:5173 (Chrome or Edge for speech)
 npm run build          # tsc + vite build
 npm run build:pages    # Pages build under /scalar-wisperflow-hackaton/
 npm run build:android  # build + cap sync android (then Android Studio)
-npm run test:parser    # offline parser regression test, must pass (118/118)
+npm run test:parser    # offline parser regression test, must pass (156/156)
 docker compose up --build   # keyless app on http://localhost:8080
 ```
 
@@ -86,7 +86,8 @@ src/pages/Stage.tsx          live projector stage (+ stage.css): employer phone 
 src/pages/Listen.tsx         tap-to-listen page a helper opens from WhatsApp; note decoded from the link's #; "Okay" / voice-reply
                              buttons open WhatsApp back to the employer when their number is in Settings
 src/app/shell/               Shell (top bar, page transitions, back rules), TabBar (glass, hold-and-slide), Drawer
-src/app/flow/                Flow (understand -> review -> send, or -> add people), VoiceOverlay (talk panel), ReviewSheet, AddPeopleSheet
+src/app/flow/                Flow (understand -> answer a question, or review -> send, or -> add people), VoiceOverlay (talk panel),
+                             ReviewSheet (+ ImpactLine receipt, "Unisay noticed" card), AddPeopleSheet, AnswerSheet
 src/app/screens/             Home (chat, insights, composer, examples), People, Ledger, HelperPhone, HelperSheet (person + edit form)
 src/app/sheets/              SettingsSheet, ConnectAI (key status, Claude model picker), ShoppingSheet, PhonesSheet
 src/app/onboarding/          Welcome tour (handwritten "Super!"), Tips
@@ -108,9 +109,14 @@ src/lib/voice.ts             playback (saved clip, ElevenLabs or device TTS); re
 src/lib/speech.ts            speech recognition: browser, Android classic, Android live words (nativeListenLive); strict yes/no (yesNo)
 src/lib/ledger.ts, insights.ts  monthly bill (latest leave wins, rate change keeps old price, pro-rata "so far"), "Summarise insights"
 src/lib/store.ts, seed.ts    state, sample household (demoState), loadDemo/resetState
+src/lib/notice.ts            thinking past the sentence: noticeForgotten (family away + a helper not mentioned -> offer leave / pause),
+                             impactOf (people, languages, ₹ off the bills, extras, advances), draftFromNotice
+src/lib/ask.ts               Ask your home: isQuestion / answerQuestion (bills, who is on leave, shopping list, who heard a note);
+                             a question is answered from the records and never sent. Runs before AI and before the parser.
 src/lib/actions.ts           sendDrafts / undoSend / applyChip / sendBill (same bill twice is not re-sent) / markWhatsApp
-scripts/test-parser.mjs      regression test (esbuild bundle, 118 cases, clock fixed to the finale day): instructions, dates, amounts,
-                             add-people, intent, roast cases, and the demo line on all 7 weekdays
+scripts/test-parser.mjs      regression test (esbuild bundle, 156 cases, clock fixed to the finale day): instructions, dates, amounts,
+                             add-people, intent, roast and judge-pass cases, NOTICE (forgotten helpers + receipt), ASK (questions),
+                             and the demo line on all 7 weekdays
 scripts/check-submission.py  end-to-end check used by the Pages workflow against the Docker build (must pass or the site does not deploy)
 scripts/qa/                  Playwright and render scripts, see "Verify before you push" (screenshots go to .qa-out/, git-ignored)
 docs/ROAST.md                every weakness found on 8 Dec, its status, and what only the owner can test
@@ -122,12 +128,13 @@ docs/finale/                 demo kit (kit.html -> PDF), preparation guide (guid
 ## Verify before you push
 
 ```bash
-npm run test:parser                                   # 118/118 passed
+npm run test:parser                                   # 156/156 passed
 npm run build && git checkout -- tsconfig.tsbuildinfo # type-check + build
 npx vite preview --port 4173 &                        # serve the build for the browser checks
 python3 scripts/check-submission.py http://localhost:4173/app /opt/pw-browsers/chromium-1243/chrome-linux64/chrome
                                                       # same check CI runs; in a cloud session Chromium lives under /opt/pw-browsers
-node scripts/qa/stage-demo.cjs        # double tap sends 4 not 8, page fits, Approve visible without scrolling (4 sizes)
+node scripts/qa/stage-demo.cjs        # Lakshmi noticed + Add, receipt ₹204, double tap sends 5 not 10, page fits,
+                                      # Approve visible without scrolling (4 sizes)
 node scripts/qa/layout-stage.cjs      # the whole stage demo at 5 projector sizes: "no layout problems", "bill ₹5,500"
 node scripts/qa/layout-app.cjs        # 161 app screens: "0 findings" (ONLY=320x568 for one size, about 1 minute each)
 node scripts/qa/layout-landing.cjs    # landing page at 5 sizes
@@ -159,7 +166,7 @@ Full script, backups and judge answers are in the preparation guide (Parts 6 to 
 - Demo line (tested online and offline, with or without punctuation, on every weekday):
   `Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave. Raju, school uniform mattum iron pannunga.`
   Result: Ramesh (Hindi) no milk Fri-Sun, Manoj (Telugu) no paper Fri-Sun, Sunita (Bengali) paid leave Fri+Sat, Raju (Odia) iron only the school uniform.
-- Flow: Reset demo (twice) -> Talk -> review 4 cards -> **tap** Send to 4 -> play Sunita's note -> Sunita "Demo replies" (gas + ₹500 advance) -> employer side "Approve ₹500 advance" -> Ledger shows ₹5,500. Then on the phone: green WhatsApp button -> send -> the second phone buzzes.
+- Flow: Reset demo (twice) -> Talk -> review 4 cards + "₹204 off the bills" -> "Unisay noticed": **Add paid leave** (Lakshmi) -> **tap** Send to 5 -> play Sunita's note -> Sunita "Demo replies" (gas + ₹500 advance) -> employer side "Approve ₹500 advance" -> Ledger shows ₹5,500 -> `+`, Examples, **Ask** ("How much do I owe Sunita this month?", answered out loud). Then on the phone: green WhatsApp button -> send -> the second phone buzzes.
 - Backup if the mic fails: `+` -> Examples -> Tanglish. If everything fails: the backup video, then questions.
 - Stage rules from the roast: tap Send (don't rely on saying "yes" in a noisy hall); don't invite a scan of the UPI QR (sample UPI ids are made up); keep Settings on "English mix".
 
@@ -201,6 +208,7 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, thei
 - Offline parser for Tanglish/Hinglish/Kanglish; landing page, README, pitch deck, demo video, Docker one-command run, submission check in CI; live stage, QR to APK, demo kit.
 - 8 Dec, WhatsApp delivery: number per person, per-note button, batch stepper, listen page `/n`, Android voice-file share; "Understood by ..." line; Opus 5.5 with low effort and fast mode.
 - 8 Dec, roast (see `docs/ROAST.md`): add people by voice; Kannada as a helper language; replies from the listen page; saved voice clips; live words on Android; honest status line; parser rewrite (29 -> 118 tests) after an independent review ran about 240 sentences through it; bill fixes; strict "say yes to send"; checked AI answers; double tap sends once; Approve button never hidden on stage.
+- 10 Dec, thinking past the sentence: Unisay noticed, the money receipt, Ask your home, judge pass (118 -> 156 tests), new opening line "Wispr Flow removed typing. Unisay removes the work after you speak."
 - 8 Dec, final pass: the real WhatsApp mark as the icon; layout audit over 161 app screens, the landing page and the stage at five projector sizes, all clean; the stage scales to the room it measures; the finale preparation guide PDF; QA scripts saved in `scripts/qa/`.
 
 ## Ideas, only if there is time before 13 Dec (demo stability first)

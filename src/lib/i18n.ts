@@ -65,7 +65,8 @@ function dayWord(s: string, lang: Lang) {
   return far ? `${WD[lang][d.getDay()]} ${d.getDate()}` : WD[lang][d.getDay()]
 }
 
-function enDates(dates: string[]) {
+/** English days as the cards say them: "on Friday", "from tomorrow to Sunday". */
+export function enDates(dates: string[]) {
   if (!dates.length) return ''
   const w = (x: string) => dayWord(x, 'en')
   const on = (x: string) => (/today|tomorrow/.test(w(x)) ? w(x) : `on ${w(x)}`)

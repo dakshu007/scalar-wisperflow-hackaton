@@ -165,6 +165,67 @@ const INTENT = [
   ['Mom is the cook today so Sunita take leave', false],
 ]
 
+// ---- Found by the 10 Dec judge pass. Today is Sunday 13 Dec unless a case says otherwise. ----
+const JUDGE = [
+  // "X and Y" share one "stop"; "on Friday for three days" is three days from Friday.
+  { say: 'We are going to Ooty on Friday for three days, stop milk and paper', expect: { ramesh: ['no milk needed from Friday to Sunday'], manoj: ['no newspaper needed from Friday to Sunday'] } },
+  { say: 'Stop milk and paper tomorrow', expect: { ramesh: ['no milk needed tomorrow'], manoj: ['no newspaper needed tomorrow'] } },
+  // "but" starts a new instruction: Sunita must come, she does not get Lakshmi's leave.
+  { say: 'Lakshmi ku naalaiku leave, but Sunita vara venum', expect: { lakshmi: ['paid leave tomorrow'], sunita: ['vara venum'] }, notLike: { sunita: ['leave'] } },
+  { say: 'Lakshmi leave tomorrow but Sunita should come', expect: { lakshmi: ['paid leave tomorrow'], sunita: ['should come'] }, notLike: { sunita: ['leave'] } },
+  // Changing your mind takes the last instruction back.
+  { say: 'Cancel the milk for tomorrow, actually no, keep it', expect: {}, noQuestions: true },
+  { say: 'Sunita leave tomorrow, no milk tomorrow, actually forget that', expect: { sunita: ['paid leave tomorrow'] }, noQuestions: true },
+  { say: 'No milk tomorrow. Sorry, ignore that. No paper tomorrow', expect: { manoj: ['no newspaper needed tomorrow'] }, noQuestions: true },
+  { say: 'Ramesh, keep the milk at the door tomorrow', expect: { ramesh: ['keep the milk at the door'] } },
+  // "Everyone" with something we have no template for: a note to everyone, not "Who is this for?".
+  { say: 'Everyone, Diwali bonus 1000 each', expect: { sunita: ['iwali bonus 1000 each'], ramesh: ['iwali bonus'], raju: ['iwali bonus'], lakshmi: ['iwali bonus'], manoj: ['iwali bonus'] }, noQuestions: true },
+]
+CASES.push(...JUDGE)
+
+// Thinking past the sentence: who was forgotten while the family is away, and what the bills change by.
+// `notice` lists the helpers offered as a suggestion (in household order), with words the offer must have.
+const DEMO_P = 'Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave. Raju, school uniform mattum iron pannunga.'
+const NOTICE = [
+  { say: DEMO_P, notice: { lakshmi: ['paid leave', "You're away from Friday to Sunday. Lakshmi wasn't mentioned."] }, impact: { people: 4, languages: 4, saved: 204 } },
+  { say: 'Friday to Sunday naanga ooru la irukka maatom so paal vendam paper vendam Sunita akka ku two days paid leave Raju school uniform mattum iron pannunga', notice: { lakshmi: ['paid leave'] }, impact: { saved: 204 } },
+  { say: 'We are away from Friday to Sunday, no milk', notice: { sunita: ['paid leave'], raju: ['no clothes'], lakshmi: ['paid leave'], manoj: ['no paper'] }, impact: { people: 1, saved: 180 } },
+  { say: "We'll be out of town next week. Sunita, come on Monday to clean the fridge", on: '2026-12-09', notice: { ramesh: ['no milk'], raju: ['no clothes'], lakshmi: ['paid leave'], manoj: ['no paper'] } },
+  { say: 'Naale naavu oorige hogthivi, haalu beda', notice: { sunita: ['paid leave'], raju: [], lakshmi: [], manoj: ['no paper'] } },
+  { say: 'Hum kal se teen din ghar pe nahi hain, doodh mat dena', notice: { sunita: [], raju: [], lakshmi: [], manoj: [] } },
+  { say: 'From the 20th we are on vacation till the 27th', notice: { sunita: ['from Sunday to Sunday 27'], ramesh: ['no milk'], raju: [], lakshmi: [], manoj: [] }, impact: { people: 0 } },
+  // Not "the family is away": nothing is suggested.
+  { say: 'Ramesh, keep the milk packets away from the sun', notice: {} },
+  { say: 'Sunita 2 days leave and 500 advance', notice: {}, impact: { people: 1, saved: 0, advance: 500 } },
+  { say: 'Everyone, we are away next week', notice: {} },
+  { say: 'We are away', notice: {} },
+  // Money: extras add, unpaid leave saves, paid leave changes nothing.
+  { say: 'Two extra packets of milk tomorrow', notice: {}, impact: { saved: 0, added: 60 } },
+  { say: 'Sunita 2 days unpaid leave', notice: {}, impact: { saved: 387 } },
+  { say: 'No milk, no paper from Friday to Sunday', notice: {}, impact: { people: 2, languages: 2, saved: 204 } },
+]
+
+// Ask your home: questions are answered from the household's own data and never sent to a helper.
+// `kind` is the kind of answer (null = not a question, so it stays an instruction); `has` = words the answer must contain.
+const ASK = [
+  { say: 'How much do I owe Sunita this month?', kind: 'bill', has: ["Sunita's bill for December is ₹"] },
+  { say: 'Sunita ka bill kitna hai?', kind: 'bill', has: ["Sunita's bill"] },
+  { say: "What are this month's bills?", kind: 'bill', has: ['December bills: Sunita ₹', 'Total ₹'] },
+  { say: "What's the milkman's bill?", kind: 'bill', has: ["Ramesh's bill"] },
+  { say: 'Who is on leave tomorrow?', kind: 'day', has: ['Tomorrow:'] },
+  { say: 'Is Sunita coming tomorrow?', kind: 'day', has: ['Tomorrow: Sunita is coming as usual.'] },
+  { say: "What's on the shopping list?", kind: 'shopping', has: ['Coriander'] },
+  { say: 'Did Sunita hear my message?', kind: 'heard', has: ['Sunita'] },
+  { say: 'Who will cook tomorrow?', kind: 'help', has: ['I can answer'] },
+  // Messages for a helper stay messages.
+  { say: 'Sunita, what time will you come tomorrow?', kind: null },
+  { say: 'Can you tell Ramesh no milk tomorrow?', kind: null },
+  { say: 'Sunita make 6 extra rotis tomorrow', kind: null },
+  { say: 'Give Sunita 500 advance', kind: null },
+  { say: DEMO_P, kind: null },
+  { say: 'Ramesh bhaiya kal do packet extra doodh dena', kind: null },
+]
+
 // The demo line must give the same four cards on every day of finale week.
 const DEMO = CASES[1].say
 for (let d = 7; d <= 13; d++) {
@@ -194,11 +255,13 @@ globalThis.addEventListener ??= () => {}
 export { parseOffline } from ${JSON.stringify(resolve(root, 'src/lib/parser.ts'))}
 export { parsePeopleOffline, looksLikeAddPeople } from ${JSON.stringify(resolve(root, 'src/lib/people.ts'))}
 export { demoState } from ${JSON.stringify(resolve(root, 'src/lib/seed.ts'))}
+export { noticeForgotten, impactOf } from ${JSON.stringify(resolve(root, 'src/lib/notice.ts'))}
+export { answerQuestion } from ${JSON.stringify(resolve(root, 'src/lib/ask.ts'))}
 `)
 
 try {
   await build({ entryPoints: [entry], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' })
-  const { parseOffline, demoState, parsePeopleOffline, looksLikeAddPeople } = await import(out)
+  const { parseOffline, demoState, parsePeopleOffline, looksLikeAddPeople, noticeForgotten, impactOf, answerQuestion } = await import(out)
   const helpers = demoState().helpers
   let failed = 0
   for (const c of CASES) {
@@ -233,7 +296,36 @@ try {
     if (got !== want) failed++
     console.log(got === want ? `ok    [${want ? 'add people' : 'instruction'}] ${say}` : `FAIL  [expected ${want ? 'add people' : 'instruction'}] ${say}`)
   }
-  const total = CASES.length + PEOPLE.length + INTENT.length
+  // Suggestions for forgotten helpers, and the money receipt.
+  for (const c of NOTICE) {
+    setDay(c.on)
+    const r = parseOffline(c.say, helpers)
+    const got = noticeForgotten(c.say, r.drafts, helpers)
+    const problems = []
+    const ids = got.map((n) => n.helperId)
+    const want = Object.keys(c.notice)
+    if (JSON.stringify([...ids].sort()) !== JSON.stringify([...want].sort())) problems.push(`suggested ${JSON.stringify(ids)}, expected ${JSON.stringify(want)}`)
+    for (const [id, words] of Object.entries(c.notice)) {
+      const n = got.find((x) => x.helperId === id)
+      for (const w of words) if (n && !`${n.offer} ${n.text}`.includes(w)) problems.push(`${id}: missing "${w}" in "${n.offer} | ${n.text}"`)
+    }
+    const im = impactOf(r.drafts, helpers)
+    for (const [k, v] of Object.entries(c.impact ?? {})) if (im[k] !== v) problems.push(`impact ${k} = ${im[k]}, expected ${v}`)
+    if (problems.length) failed++
+    console.log(problems.length ? `FAIL  [notice] ${c.say}\n      ${problems.join('\n      ')}` : `ok    [notice] ${c.say}`)
+  }
+  // Ask your home.
+  setDay()
+  const home = demoState()
+  for (const c of ASK) {
+    const a = answerQuestion(c.say, home)
+    const problems = []
+    if ((a?.kind ?? null) !== c.kind) problems.push(`kind ${a?.kind ?? null}, expected ${c.kind}`)
+    for (const w of c.has ?? []) if (!a?.text.includes(w)) problems.push(`missing "${w}" in "${a?.text}"`)
+    if (problems.length) failed++
+    console.log(problems.length ? `FAIL  [ask] ${c.say}\n      ${problems.join('\n      ')}` : `ok    [ask] ${c.say}${a ? `  ->  ${a.text}` : ''}`)
+  }
+  const total = CASES.length + PEOPLE.length + INTENT.length + NOTICE.length + ASK.length
   console.log(`\n${total - failed}/${total} passed`)
   process.exitCode = failed ? 1 : 0
 } finally {

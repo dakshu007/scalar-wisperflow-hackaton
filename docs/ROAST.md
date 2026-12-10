@@ -124,6 +124,24 @@ A script visits 23 app screens at 5 sizes (320, 360, 412 and 820 wide, light, da
 
 Result after the fixes: 161 app screens, 5 landing sizes and 5 stage sizes, 0 findings.
 
+## 6c. The judge pass (10 December)
+
+A LinkedIn comment from a founder put it well: most voice products are excellent at transcription and weak at deciding what to do with the sentence afterwards. So this pass asked two things: does Unisay visibly *decide*, and what does a judge break when they speak to it live? About 25 judge-style sentences went through the app. The test file grew from 118 to 156 cases, written before the fixes.
+
+| # | The roast | Status |
+|---|---|---|
+| 6c.1 | **"It's just speech-to-text plus translation."** The deciding was invisible. | **Fixed.** Every review now shows a receipt: 1 sentence, 4 people, 4 languages, ₹204 off the bills. The stage line shows the money too. |
+| 6c.2 | **"We're away Friday to Sunday" named four helpers; the fifth was silently forgotten.** | **Fixed.** "Unisay noticed: Lakshmi wasn't mentioned" with **Add paid leave** / **No** (milk and paper get "no milk" / "no paper"). Only when "we" are away, with a date; "keep the milk away from the sun" does not count. Works for the offline parser and for Claude. |
+| 6c.3 | **"How much do I owe Sunita this month?" was sent to Sunita as a message.** Any question became a note. | **Fixed.** Questions are answered out loud from your own records: bills, who is on leave, the shopping list, who heard a note. Nothing is sent. "Sunita, what time will you come?" is still a message to Sunita. |
+| 6c.4 | "Lakshmi leave tomorrow, but Sunita should come" gave Sunita leave too: the opposite of what was said. | **Fixed** - nothing crosses "but" (and aana, lekin, magar, aadre). |
+| 6c.5 | "Stop milk and paper" stopped only the milk; "on Friday for three days" became one day. | **Fixed** |
+| 6c.6 | "Cancel the milk for tomorrow, actually no, keep it" still cancelled the milk. | **Fixed** - "keep it", "never mind", "ignore that", "forget that", "scratch that" take back the instruction just before. |
+| 6c.7 | "Everyone, Diwali bonus 1000 each" asked "Who is this for?" | **Fixed** - a note for everyone. |
+| 6c.8 | "From the 20th we are on vacation till the 27th" read as one day. | **Fixed** for the suggestion (20 to 27). |
+| 6c.9 | "Sunita is sick so Lakshmi will cook tomorrow" gives two clumsy notes offline. | **Open.** Claude handles it; offline, edit the cards before sending. |
+| 6c.10 | "Increase Sunita's salary to 7000" is sent as a note, the pay rule does not change. | **Open.** Change pay in People. A judge may ask: "pay changes by voice" is a good next step. |
+| 6c.11 | Tamil dates like "20 la irundhu 27 varai" (from the 20th to the 27th) are not read offline. | **Open.** Claude handles it. |
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".

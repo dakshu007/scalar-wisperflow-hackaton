@@ -42,6 +42,11 @@ const HEADS = /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:p
 // Words that join two clauses, or two people who share one instruction.
 const SEP = /[,;&]|\b(?:and|aur|so|but|also|then|tell|ask|plus)\b/gi
 const EVERYONE = /\b(everyone|everybody|all of you|ellarum|ellaarum|ellaru|ellarigu|sab log|sab ko|sabko|sabhi)\b[\s,]*/i
+// "Lakshmi leave tomorrow, but Sunita should come": what comes after "but" is a new instruction.
+const CONTRAST = /\b(?:but|aana|aanaa|aanal|lekin|magar|aadre|kaani)\b/gi
+// "..., actually no, keep it" / "Sorry, ignore that": the clause just before is taken back.
+const TAKE_BACK = /(?:^|[,.!?;]\s*)(?:(?:actually|wait|sorry|oh|no|ok|okay)\b[,\s]*)*(?:keep it(?: as (?:it is|usual))?|never ?mind|forget (?:it|that|this)|ignore (?:it|that|this)|scratch that|cancel that|don'?t cancel(?: it| that)?)(?=\s*(?:[,.!?;]|$))[.!]?/i
+const DUR_AFTER_DAY = new RegExp(`^\\s*(?:for\\s+)?(?:${DURATION_RE.source})`, 'i')
 const CONNECT = /^[\s,&]*(?:(?:and|aur|um|the|didi|akka|anna|bhaiya|amma|ji|both|ko|ku|kum)\b[\s,&]*)*$/i
 const FILLER = new Set(['please', 'pls', 'ku', 'ko', 'ki', 'ge', 'ji', 'akka', 'didi', 'anna', 'bhaiya', 'amma', 'the', 'a', 'to', 'for', 'on', 'from', 'need', 'needed', 'we', 'i', 'is', 'it', 'dena', 'do', 'nu', 'sollunga', 'bolo', 'heli'])
 
@@ -269,8 +274,21 @@ function readSegment(seg: string, helper: Helper, m: Mention, ctx: Context): Out
   return out
 }
 
+/** Remove instructions the speaker took back in the same breath. */
+function dropTakenBack(text: string) {
+  let t = text
+  for (let i = 0; i < 6; i++) {
+    const m = TAKE_BACK.exec(t)
+    if (!m) break
+    const before = t.slice(0, m.index)
+    const cut = Math.max(...[',', '.', '!', '?', ';', '।'].map((c) => before.lastIndexOf(c)))
+    t = `${before.slice(0, cut < 0 ? 0 : cut + 1)} ${t.slice(m.index + m[0].length)}`.replace(/\s+/g, ' ').replace(/^[\s,.;]+/, '').trim()
+  }
+  return t
+}
+
 export function parseOffline(transcript: string, helpers: Helper[]): ParseResult {
-  const text = transcript.replace(/\s+/g, ' ').trim()
+  const text = dropTakenBack(transcript.replace(/\s+/g, ' ').trim())
   const allDates = findDates(text)
   const seps = separators(text)
   const byHelper = new Map<string, { actions: Action[]; confidence: number }>()
@@ -300,7 +318,7 @@ export function parseOffline(transcript: string, helpers: Helper[]): ParseResult
   })
 
   // "Everyone, we are away next week": said to nobody by name, so it is for the whole household.
-  const everyone = !mentions.length && EVERYONE.test(text)
+  let everyone = !mentions.length && EVERYONE.test(text)
     ? helpers.map((helper) => {
         const r = readSegment(text.replace(EVERYONE, ' ').trim(), helper, { helperId: helper.id, start: 0, end: 0, how: 'role' }, {})
         // People who deliver or are paid by the piece don't take "leave": for them it means "don't come".
@@ -308,6 +326,11 @@ export function parseOffline(transcript: string, helpers: Helper[]): ParseResult
         return { helper, actions, conf: r.conf }
       }).filter((x) => x.actions.length)
     : []
+  // "Everyone, Diwali bonus 1000 each": nothing we have wording for, so everyone gets it as a note.
+  if (!mentions.length && !everyone.length && EVERYONE.test(text)) {
+    const said = text.replace(EVERYONE, ' ').replace(/^[\s,.;:-]+/, '').trim()
+    if (said.replace(/[^\p{L}]/gu, '').length > 2) everyone = helpers.map((helper) => ({ helper, actions: [{ type: 'note', dates: [], noteText: said } as Action], conf: 0.8 }))
+  }
   for (const e of everyone) byHelper.set(e.helper.id, { actions: e.actions, confidence: Math.min(e.conf, 0.85) })
 
   // Sentences without any helper mention → ask "who is this for?"
@@ -342,17 +365,25 @@ export function parseOffline(transcript: string, helpers: Helper[]): ParseResult
       // and speech recognition often drops full stops. So read forward from the name first,
       // and only reach back to the words before it ("two days leave for Sunita") when nothing follows.
       const lead = text.slice(b.sStart, m.start)
-      if (!instructionIn(text.slice(m.start, b.limit))) start = b.prevEnd
+      if (!instructionIn(text.slice(m.start, b.limit))) {
+        start = b.prevEnd
+        // ... but never across "but": that belongs to the person before.
+        const contrast = [...text.slice(b.prevEnd, m.start).matchAll(CONTRAST)].pop()
+        if (contrast) start = b.prevEnd + contrast.index! + contrast[0].length
+      }
       // "Cancel Sunita's leave", "Don't let Sunita ...": a "no" that opens the sentence belongs to the name after it.
       else if (b.prevEnd === b.sStart && NEG.test(lead) && lead.trim().split(/\s+/).length <= 4) start = b.sStart
     }
     const seg = text.slice(start, end)
     const before = allDates.filter((d) => d.index < start)
     const after = allDates.filter((d) => d.index >= end && d.index < b.sEnd)
+    // "On Friday for three days, stop milk": the length said right after the day goes with it.
+    const last = before[before.length - 1]
+    const durAfterDay = last ? DUR_AFTER_DAY.exec(text.slice(last.index + last.text.length, last.index + last.text.length + 30)) : null
     const ctx: Context = {
-      before: before.length ? before[before.length - 1].dates : undefined,
+      before: last ? last.dates : undefined,
       after: after.length ? after[0].dates : undefined,
-      durBefore: findDuration(text.slice(b.back, start)),
+      durBefore: findDuration(text.slice(b.back, start)) ?? (durAfterDay ? findDuration(durAfterDay[0]) : undefined),
     }
     const r = readSegment(seg, helper, m, ctx)
     // "Sunita and Lakshmi both leave tomorrow": Sunita shares what is said to Lakshmi.
@@ -368,6 +399,18 @@ export function parseOffline(transcript: string, helpers: Helper[]): ParseResult
       conf: Math.min(cur.m.how === 'fuzzy' ? 0.6 : 0.9, next.r.conf),
       ask: next.r.ask.map((q) => (q.kind === 'amount' ? { ...q, id: uid(), helperId: cur.helper.id, text: `How much advance for ${cur.helper.name}?` } : q)).filter((q) => q.kind === 'amount'),
     }
+  }
+
+  // "Stop milk and paper": the paper shares the "stop" said for the milk.
+  for (let i = 1; i < results.length; i++) {
+    const cur = results[i]
+    const prev = results[i - 1]
+    if (cur.m.how !== 'role' || cur.r.ask.length || !cur.r.actions.every((a) => a.type === 'note' && !a.noteKey)) continue
+    if (!sameSentence(prev.m.start, cur.m.start) || !CONNECT.test(text.slice(prev.m.end, cur.m.start))) continue
+    const pause = prev.r.actions.filter((a) => a.type === 'pause')
+    if (!pause.length) continue
+    const own = findDates(cur.seg)
+    cur.r = { actions: pause.map((a) => ({ ...a, dates: own.length ? uniq(own.flatMap((d) => d.dates)) : [...a.dates] })), conf: Math.min(prev.r.conf, 0.88), ask: [] }
   }
 
   for (const { m, helper, seg, r } of results) {

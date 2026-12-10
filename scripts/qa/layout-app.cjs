@@ -21,7 +21,7 @@ function auditPage() {
   };
   if (document.documentElement.scrollWidth > vw + 1) out.push({ k: 'PAGE WIDER THAN SCREEN', by: document.documentElement.scrollWidth - vw });
   const seen = new Set();
-  for (const el of document.querySelectorAll('button, a, input, select, textarea, .u-pill, .u-chip, h1, h2, h3, p, small, label, .u-card, .u-list, .u-bubble, .u-note, .u-review-card, .u-toast, .st-live span, figcaption')) {
+  for (const el of document.querySelectorAll('button, a, input, select, textarea, .u-pill, .u-chip, h1, h2, h3, p, small, label, .u-card, .u-list, .u-bubble, .u-note, .u-review-card, .u-toast, .st-live span, figcaption, .u-notice, .u-notice-row, .u-impact span, .u-answer')) {
     if (!vis(el)) continue;
     const r = el.getBoundingClientRect();
     if (!onTop(el, r)) continue;
@@ -31,7 +31,7 @@ function auditPage() {
     else if (!sc && r.width < vw - 6 && (r.left < 7 || r.right > vw - 7) && !el.closest('.u-talk-scrim,.u-scrim,.st-frame,.st')) push('close to the screen edge', { left: Math.round(r.left), rightGap: Math.round(vw - r.right) });
     if (el.matches('button, a') && !el.closest('p, small, .u-via, .u-listen-foot, .lp-foot, footer, nav.lp-nav') && (r.width < 34 || r.height < 34) && !el.matches('.u-wa .tick')) push('small tap target', { w: Math.round(r.width), h: Math.round(r.height) });
     // A button, chip or line of text must stay inside the card or bubble it belongs to.
-    const box = el.parentElement && el.parentElement.closest('.u-bubble, .u-card, .u-review-card, .u-list, .u-note, .u-hero-card, .u-bill, .u-insights, .u-sheet, .u-listen-card');
+    const box = el.parentElement && el.parentElement.closest('.u-bubble, .u-card, .u-review-card, .u-list, .u-note, .u-hero-card, .u-bill, .u-insights, .u-sheet, .u-listen-card, .u-notice-row, .u-notice');
     if (box && !sc) { const b = box.getBoundingClientRect(); if (r.right > b.right + 1 || r.left < b.left - 1) push('STICKS OUT OF ITS CARD', { by: Math.round(Math.max(r.right - b.right, b.left - r.left)) }); }
     // Text that wraps inside a one-line pill or chip looks squeezed. Looked at one piece of text at a time.
     if (el.matches('.u-pill, .u-chip') && r.height < 50) {
@@ -131,6 +131,11 @@ function auditBottom() {
       await check('07-home-sent-with-toast', { wait: 900 });
       await page.waitForTimeout(7200);
       await check('08-home-sent', { bottom: true });
+      // ask your home: a question is answered, never sent
+      await understand('How much do I owe Sunita this month?');
+      await page.getByRole('dialog', { name: 'Answer' }).waitFor();
+      await check('08b-ask-answer', { wait: 900 });
+      await page.getByRole('button', { name: 'Done' }).click(); await page.waitForTimeout(500);
       await page.locator('.u-wa-next').last().click();
       await check('09-home-whatsapp-toast', { wait: 700 });
       await page.waitForTimeout(4300);
