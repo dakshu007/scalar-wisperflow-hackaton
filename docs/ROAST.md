@@ -126,7 +126,7 @@ Result after the fixes: 161 app screens, 5 landing sizes and 5 stage sizes, 0 fi
 
 ## 6c. The judge pass (10 December)
 
-A LinkedIn comment from a founder put it well: most voice products are excellent at transcription and weak at deciding what to do with the sentence afterwards. So this pass asked two things: does Unisay visibly *decide*, and what does a judge break when they speak to it live? About 25 judge-style sentences went through the app. The test file grew from 118 to 156 cases, written before the fixes.
+A LinkedIn comment from a founder put it well: most voice products are excellent at transcription and weak at deciding what to do with the sentence afterwards. So this pass asked two things: does Unisay visibly *decide*, and what does a judge break when they speak to it live? About 50 judge-style sentences and questions went through the app, in two rounds. The test file grew from 118 to 168 cases, written before the fixes.
 
 | # | The roast | Status |
 |---|---|---|
@@ -138,9 +138,15 @@ A LinkedIn comment from a founder put it well: most voice products are excellent
 | 6c.6 | "Cancel the milk for tomorrow, actually no, keep it" still cancelled the milk. | **Fixed** - "keep it", "never mind", "ignore that", "forget that", "scratch that" take back the instruction just before. |
 | 6c.7 | "Everyone, Diwali bonus 1000 each" asked "Who is this for?" | **Fixed** - a note for everyone. |
 | 6c.8 | "From the 20th we are on vacation till the 27th" read as one day. | **Fixed** for the suggestion (20 to 27). |
-| 6c.9 | "Sunita is sick so Lakshmi will cook tomorrow" gives two clumsy notes offline. | **Open.** Claude handles it; offline, edit the cards before sending. |
-| 6c.10 | "Increase Sunita's salary to 7000" is sent as a note, the pay rule does not change. | **Open.** Change pay in People. A judge may ask: "pay changes by voice" is a good next step. |
-| 6c.11 | Tamil dates like "20 la irundhu 27 varai" (from the 20th to the 27th) are not read offline. | **Open.** Claude handles it. |
+| 6c.9 | **"Sunita's leave is cancelled, she will come tomorrow" gave Sunita leave**: the opposite again. | **Fixed** - "leave is cancelled" followed by a comma is read as no leave. |
+| 6c.10 | "Sunita and Lakshmi, we are away next week so take leave" gave a jumble: "no need to come next week" plus "paid leave tomorrow". | **Fixed** - paid leave for the days away. |
+| 6c.11 | "Paper stop from next month" stopped the paper only tomorrow. | **Fixed** - "next month" is every day of next month. |
+| 6c.12 | "We are back on Monday, resume milk and paper" gave nothing at all: an empty instruction was copied between "milk" and "paper". | **Fixed** - both hear the clause as a note, and nothing empty is ever shared. |
+| 6c.13 | Questions it could not answer yet: "Who heard my last message?", "What did I tell Ramesh?", "How many days of leave did Sunita take?", "How much advance did I give Lakshmi?", "Lakshmi ku evlo kudukanum?" (Tamil mix: how much do I give Lakshmi?), "Is anyone on leave this week?" | **Fixed** - all answered from the records. |
+| 6c.14 | "Sunita is sick so Lakshmi will cook tomorrow" gives two clumsy notes offline. | **Open.** Claude handles it; offline, edit the cards before sending. |
+| 6c.15 | "Cancel Sunita's leave tomorrow" sends a note, but the leave stays in the ledger. | **Open.** Remove the day in the Ledger. "Undo by voice" is a good next step. |
+| 6c.16 | "Increase Sunita's salary to 7000" is sent as a note, the pay rule does not change. | **Open.** Change pay in People. A judge may ask: "pay changes by voice" is a good next step. |
+| 6c.17 | Tamil dates like "20 la irundhu 27 varai" (from the 20th to the 27th) are not read offline. | **Open.** Claude handles it. |
 
 ## 7. What only you can check
 

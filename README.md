@@ -218,7 +218,7 @@ After **Send**, every note has a green WhatsApp button, and one **Send on WhatsA
 
 ## Tested, then roasted
 
-`npm run test:parser` runs 156 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people, questions, who was forgotten, what the bills change by, and the demo line on every weekday. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
+`npm run test:parser` runs 168 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people, questions, who was forgotten, what the bills change by, and the demo line on every weekday. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
 
 ## Built-in AI keys (Android build only)
 

@@ -104,6 +104,12 @@ export function findDates(text: string, base = today()): Found[] {
     const monday = addDays(base, (1 - base.getDay() + 7) % 7 || 7)
     add(m.index, m.index + m[0].length, range(monday, addDays(monday, 6)))
   }
+  // "from next month" → every day of next month (a stop that starts on the 1st).
+  const nextMonthRe = /\b(?:from\s+)?(next month|agle mahine|adutha maasam|mundina tingalu)\b/gi
+  while ((m = nextMonthRe.exec(lower))) {
+    const first = new Date(base.getFullYear(), base.getMonth() + 1, 1)
+    add(m.index, m.index + m[0].length, range(first, new Date(first.getFullYear(), first.getMonth() + 1, 0)))
+  }
   const weekendRe = /\b((this |is |indha |ee )?week ?end)\b/gi
   while ((m = weekendRe.exec(lower))) {
     const sat = base.getDay() === 0 ? addDays(base, -1) : nextWeekday(base, 6)

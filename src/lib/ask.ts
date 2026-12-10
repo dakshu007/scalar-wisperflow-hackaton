@@ -16,15 +16,19 @@ import type { Helper, State } from './types'
 import { computeBill } from './ledger'
 import { addDays, findDates, fromIso, iso, today } from './dates'
 
-export interface Answer { kind: 'bill' | 'day' | 'shopping' | 'heard' | 'help'; text: string }
+export interface Answer { kind: 'bill' | 'day' | 'shopping' | 'heard' | 'said' | 'leave' | 'advance' | 'help'; text: string }
 
 const QUESTION_START = /^(?:how much|how many|how is|how's|what|what's|whats|who|who's|whose|which|when|did|has|have|is|are|does|do i|do we|show me|tell me|kitna|kitne|evvalavu|evlo|eshtu)\b/i
 const POLITE_REQUEST = /^(?:can|could|will|would|please|pls|kindly)\b/i
-const BILL = /\b(?:bill|bills|owe|owed|hisaab|hisab|kanakku|lekka|total|salary|payment|pay|due)\b/i
+const BILL = /\b(?:bill|bills|owe|owed|hisaab|hisab|kanakku|lekka|total|salary|payment|pay|due|give|kudu\w*|kodu\w*|kodabeku|kodbeku|dena|deni|dene)\b/i
 const BILL_Q = /\b(?:how much|kitna|kitne|evvalavu|evlo|eshtu)\b/i
 const DAY_Q = /\b(?:on leave|leave|off|coming|come|absent|holiday|paused|working|not coming)\b/i
 const SHOP = /\b(?:shopping|to buy|buy list|grocer(?:y|ies)|what(?:'s| is) (?:finished|over|empty))\b/i
 const HEARD = /\b(?:hear|heard|listen(?:ed)?|play(?:ed)?|get|got|receive[d]?|see|seen)\b/i
+const SAID = /\bwhat did i (?:tell|say|send|ask|write)\b|\b(?:last|previous) (?:message|note) (?:to|for)\b/i
+const LEAVE_COUNT = /\bhow many\b.*\b(?:days?|leaves?|holidays?|offs?)\b|\b(?:leave|leaves|holidays?)\b.*\bhow many\b/i
+const ADVANCE_Q = /\badvances?\b/i
+const EVERYONE_Q = /\b(?:everyone|everybody|all|anyone|anybody|my (?:last )?(?:message|note)s?)\b/i
 
 const rupees = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -78,6 +82,37 @@ export function answerQuestion(text: string, s: State): Answer | null {
     return { kind: 'shopping', text: items.length ? `On the shopping list: ${list(items)}.` : 'The shopping list is empty.' }
   }
 
+  const at = (t: number) => {
+    const d = new Date(t)
+    const day = iso(d) === iso(now) ? '' : `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]} ${d.getDate()}, `
+    return `${day}${d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`
+  }
+
+  // "What did I tell Sunita yesterday?"
+  if (SAID.test(text) && who.length) {
+    return { kind: 'said', text: who.map((h) => {
+      const m = s.messages.filter((x) => x.helperId === h.id && x.from === 'employer').pop()
+      return m ? `Your last note to ${h.name} (${at(m.createdAt)}): "${m.en}"` : `You haven't sent ${h.name} anything yet.`
+    }).join(' ') }
+  }
+
+  // "Who heard my last message?" / "Did everyone hear?": the last thing said, person by person.
+  if (/^(?:who|did|has|have)\b/i.test(text.trim()) && HEARD.test(text) && !who.length && EVERYONE_Q.test(text) || /^who\b/i.test(text.trim()) && HEARD.test(text) && !who.length) {
+    const sent = s.messages.filter((x) => x.from === 'employer' && x.batchId)
+    if (!sent.length) return { kind: 'heard', text: "You haven't sent any notes yet." }
+    const batch = sent.filter((x) => x.batchId === sent[sent.length - 1].batchId)
+    const name = (id: string) => helpers.find((h) => h.id === id)?.name ?? 'someone'
+    const heard = batch.filter((x) => x.heard).map((x) => name(x.helperId))
+    const wa = batch.filter((x) => !x.heard && x.wa).map((x) => name(x.helperId))
+    const waiting = batch.filter((x) => !x.heard && !x.wa).map((x) => name(x.helperId))
+    const parts = [
+      heard.length ? `${list(heard)} played it` : 'Nobody has played it in Unisay yet',
+      wa.length ? `${list(wa)} got it on WhatsApp` : '',
+      waiting.length ? `still waiting: ${list(waiting)}` : '',
+    ].filter(Boolean)
+    return { kind: 'heard', text: `Your last note (${at(batch[0].createdAt)}): ${parts.join('; ')}.` }
+  }
+
   if (/^(?:did|has|have)\b/i.test(text.trim()) && HEARD.test(text) && who.length) {
     const lines = who.map((h) => {
       const m = s.messages.filter((x) => x.helperId === h.id && x.from === 'employer').pop()
@@ -90,6 +125,29 @@ export function answerQuestion(text: string, s: State): Answer | null {
     return { kind: 'heard', text: lines.join(' ') }
   }
 
+  // "How much advance did I give Lakshmi?"
+  if (ADVANCE_Q.test(text) && BILL_Q.test(text)) {
+    const ps = who.length ? who : helpers
+    const month = MONTHS[now.getMonth()]
+    const parts = ps.map((h) => ({ h, b: computeBill(h, s.ledger, now.getFullYear(), now.getMonth(), true) })).filter((x) => who.length || x.b.advance)
+    if (!parts.length) return { kind: 'advance', text: `No advances in ${month}.` }
+    return { kind: 'advance', text: `Advances in ${month}: ${list(parts.map(({ h, b }) => `${h.name} ${rupees(b.advance)}`))}.` }
+  }
+
+  // "How many days did Sunita take leave this month?"
+  if (LEAVE_COUNT.test(text) && /\b(?:leave|leaves|holiday|holidays|off|absent|chutti)\b/i.test(text)) {
+    const ps = who.length ? who : helpers
+    const month = MONTHS[now.getMonth()]
+    const lines = ps.map((h) => {
+      const b = computeBill(h, s.ledger, now.getFullYear(), now.getMonth(), true)
+      const days = h.pay.kind === 'monthly' ? b.leaveDays + b.unpaidLeave : b.pausedDays
+      if (!days) return who.length ? `${h.name}: no days off in ${month}.` : ''
+      const word = h.pay.kind === 'monthly' ? 'of leave' : 'paused'
+      return `${h.name}: ${days} ${days === 1 ? 'day' : 'days'} ${word} in ${month}${b.unpaidLeave ? ` (${b.unpaidLeave} unpaid)` : ''}.`
+    }).filter(Boolean)
+    return { kind: 'leave', text: lines.length ? lines.join(' ') : `Nobody has taken leave in ${month}.` }
+  }
+
   if (BILL.test(text)) {
     const ps = who.length ? who : helpers
     if (!ps.length) return { kind: 'bill', text: 'You have no one at home yet. Add people first.' }
@@ -97,7 +155,7 @@ export function answerQuestion(text: string, s: State): Answer | null {
     const month = MONTHS[now.getMonth()]
     if (bills.length === 1) {
       const { h, b } = bills[0]
-      const why = b.lines.length > 1 ? ` That is ${b.lines.map((l) => (l.amount < 0 ? `minus ${rupees(-l.amount)} ${l.label.toLowerCase()}` : `${l.label.toLowerCase()} ${rupees(l.amount)}`)).join(', ')}.` : ''
+      const why = b.lines.length > 1 ? ` That is ${b.lines.map((l) => (l.amount < 0 ? `minus ${rupees(-l.amount)}${/^\d/.test(l.label) ? ' for' : ''} ${l.label.toLowerCase()}` : `${l.label.toLowerCase()} ${rupees(l.amount)}`)).join(', ')}.` : ''
       return { kind: 'bill', text: `${h.name}'s bill for ${month} is ${rupees(b.total)}.${why}` }
     }
     const total = bills.reduce((a, x) => a + x.b.total, 0)
@@ -106,10 +164,19 @@ export function answerQuestion(text: string, s: State): Answer | null {
 
   if (DAY_Q.test(text) && /^(?:who|is|are|does|do|which|any)\b/i.test(text.trim())) {
     const found = findDates(text)
-    const d = found.length ? found[0].dates[0] : iso(now)
-    const day = dayWord(d)
     const ps = who.length ? who : helpers
     if (!ps.length) return { kind: 'day', text: 'You have no one at home yet.' }
+    // "Is anyone on leave this week?": several days.
+    const thisWeek = /\b(?:this week|is hafte|indha vaaram|ee vaara)\b/i.test(text)
+    const days = found.length ? found[0].dates : thisWeek ? Array.from({ length: 7 }, (_, k) => iso(addDays(now, k))) : []
+    if (days.length > 1) {
+      const off = ps.map((h) => ({ h, d: days.filter((d) => statusOn(h, d, s) !== 'coming') })).filter((x) => x.d.length)
+      const span = `${dayWord(days[0])} to ${dayWord(days[days.length - 1])}`
+      if (!off.length) return { kind: 'day', text: `${span}: everyone is coming as usual.` }
+      return { kind: 'day', text: `${span}: ${list(off.map(({ h, d }) => `${h.name} is off on ${list(d.map((x) => dayWord(x)))}`))}. Everyone else comes as usual.` }
+    }
+    const d = found.length ? found[0].dates[0] : iso(now)
+    const day = dayWord(d)
     const st = ps.map((h) => ({ h, st: statusOn(h, d, s) }))
     if (who.length === 1) {
       const { h, st: x } = st[0]

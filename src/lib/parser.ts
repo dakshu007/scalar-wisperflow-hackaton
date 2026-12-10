@@ -24,7 +24,7 @@ const LEAVE_WORD = /\b(leave|chutti|chhutti|holiday|liv|leev|off day|day off|lev
 // "leave the keys with the watchman", "leave it outside": the English verb, not a day off.
 const LEAVE_VERB = /\bleave\s+(?:it|them|everything|(?:the|a|an|my|our|your|his|her|some)\s+(?!day\b|days\b|whole\b|next\b|coming\b|week\b|\d))/gi
 // "don't give leave", "cancel her leave", "chutti mat dena": saying no to leave must never grant it.
-const NEG_LEAVE = /\b(?:don'?t|dont|do not|no|not|cancel|mat|nahi|venam|vendam|venda|beda)\b\W+(?:[\w']+\W+){0,2}?(?:leave|chutti|chhutti|raje)\b|\b(?:leave|chutti|chhutti|raje)\b\W+(?:[\w']+\W+)?(?:mat|nahi|nahin|venam|vendam|venda|beda|cancel(?:led)?)\b(?:\s+(?:nu|dena|do|de|kudu\w*|kodu\w*|kodbedi|milegi|hai|denge)\b|\W*$)/i
+const NEG_LEAVE = /\b(?:don'?t|dont|do not|no|not|cancel|mat|nahi|venam|vendam|venda|beda)\b\W+(?:[\w']+\W+){0,2}?(?:leave|chutti|chhutti|raje)\b|\b(?:leave|chutti|chhutti|raje)\b\W+(?:[\w']+\W+)?(?:mat|nahi|nahin|venam|vendam|venda|beda|cancel(?:led)?)\b(?:\s+(?:nu|dena|do|de|kudu\w*|kodu\w*|kodbedi|milegi|hai|denge)\b|\W*$|\s*[,.;])/i
 // Pay words that belong to the leave said just before them.
 const NO_CUT = /\b(?:no|without|not?)\s+(?:salary\s+|pay\s+)?cut\b|\bcut\s+(?:illa|nahi|mat|venam|vendam|beda)\b|\bpaise?\s+(?:nahi|mat)\s+kat\w*|\bsambalam\s+(?:pidikka|cut)\s*(?:vendam|venam|venda|maatom)\b|\b(?:with|full)\s+pay\b|(?<!un)\bpaid\b/i
 const UNPAID = /\bunpaid\b|\bwithout pay\b|\bloss of pay\b|\blop\b|\bcut\s+(?:the\s+|her\s+|his\s+)?(?:salary|pay)\b|\b(?:salary|pay)\s+cut\b|\bcut pannu\w*|\bpaise?\s+kat\w*|\bkatenge\b|\bkaa?tna\b/i
@@ -271,6 +271,13 @@ function readSegment(seg: string, helper: Helper, m: Mention, ctx: Context): Out
     out.ask.push(...r.ask)
     out.conf = Math.min(out.conf, r.conf)
   })
+  // "We are away next week so take leave": the leave is for the days away, not a separate "tomorrow".
+  const pause = out.actions.find((a) => a.type === 'pause')
+  const leave = out.actions.find((a) => a.type === 'leave')
+  if (pause && leave && AWAY.test(seg) && findDates(seg).length === 1 && pause.dates.length > 1 && leave.dates.length === 1 && !pause.dates.includes(leave.dates[0])) {
+    leave.dates = [...pause.dates]
+    out.actions = out.actions.filter((a) => a !== pause)
+  }
   return out
 }
 
@@ -388,17 +395,33 @@ export function parseOffline(transcript: string, helpers: Helper[]): ParseResult
     const r = readSegment(seg, helper, m, ctx)
     // "Sunita and Lakshmi both leave tomorrow": Sunita shares what is said to Lakshmi.
     const shares = Boolean(b.next) && CONNECT.test(text.slice(m.end, b.next!.start)) && !r.ask.length && r.actions.every((a) => a.type === 'note' && !a.noteKey)
-    return { m, helper, seg, r, shares }
+    return { m, helper, seg, start, end, r, shares }
   })
   for (let i = results.length - 2; i >= 0; i--) {
     const cur = results[i]
     const next = results[i + 1]
     if (!cur.shares || !sameSentence(cur.m.start, next.m.start)) continue
+    // Never share nothing, and job words ("milk and paper") share only a real instruction, not a note.
+    if (!next.r.actions.length && !next.r.ask.length) continue
+    if (cur.m.how === 'role' && !next.r.actions.some((a) => a.type !== 'note')) continue
     cur.r = {
       actions: next.r.actions.map((a) => ({ ...a, dates: [...a.dates] })),
       conf: Math.min(cur.m.how === 'fuzzy' ? 0.6 : 0.9, next.r.conf),
       ask: next.r.ask.map((q) => (q.kind === 'amount' ? { ...q, id: uid(), helperId: cur.helper.id, text: `How much advance for ${cur.helper.name}?` } : q)).filter((q) => q.kind === 'amount'),
     }
+  }
+
+  // "Resume milk and paper": no instruction we have wording for, so both hear the whole clause as a note.
+  for (let i = 1; i < results.length; i++) {
+    const cur = results[i]
+    const prev = results[i - 1]
+    if (cur.m.how !== 'role' || prev.m.how !== 'role' || cur.r.ask.length || prev.r.ask.length) continue
+    if (!sameSentence(prev.m.start, cur.m.start) || !CONNECT.test(text.slice(prev.m.end, cur.m.start))) continue
+    const notesOnly = (r: Outcome) => r.actions.every((a) => a.type === 'note' && !a.noteKey)
+    if (!notesOnly(prev.r) || !notesOnly(cur.r)) continue
+    const clause = text.slice(prev.start, cur.end).replace(/^[\s,.;-]+|[\s,.;-]+$/g, '')
+    if (!clause) continue
+    for (const x of [prev, cur]) x.r = { actions: [{ type: 'note', dates: [], noteText: clause }], conf: Math.min(x.r.conf, 0.7), ask: [] }
   }
 
   // "Stop milk and paper": the paper shares the "stop" said for the milk.

@@ -181,6 +181,13 @@ const JUDGE = [
   // "Everyone" with something we have no template for: a note to everyone, not "Who is this for?".
   { say: 'Everyone, Diwali bonus 1000 each', expect: { sunita: ['iwali bonus 1000 each'], ramesh: ['iwali bonus'], raju: ['iwali bonus'], lakshmi: ['iwali bonus'], manoj: ['iwali bonus'] }, noQuestions: true },
 ]
+JUDGE.push(
+  // Round 2.
+  { say: "Sunita's leave is cancelled, she will come tomorrow", expect: { sunita: ['come tomorrow'] }, notLike: { sunita: ['paid leave'] } },
+  { on: '2026-12-09', say: 'Sunita and Lakshmi, we are away next week so take leave', expect: { sunita: ['paid leave from Monday to Sunday'], lakshmi: ['paid leave from Monday to Sunday'] }, notLike: { sunita: ['no need to come', 'tomorrow'], lakshmi: ['no need to come', 'tomorrow'] } },
+  { on: '2026-12-09', say: 'Paper stop from next month', expect: { manoj: ['no newspaper needed from Friday 1 to Sunday 31'] } },
+  { say: 'We are back on Monday, resume milk and paper', expect: { ramesh: ['resume'], manoj: ['resume'] } },
+)
 CASES.push(...JUDGE)
 
 // Thinking past the sentence: who was forgotten while the family is away, and what the bills change by.
@@ -217,6 +224,15 @@ const ASK = [
   { say: "What's on the shopping list?", kind: 'shopping', has: ['Coriander'] },
   { say: 'Did Sunita hear my message?', kind: 'heard', has: ['Sunita'] },
   { say: 'Who will cook tomorrow?', kind: 'help', has: ['I can answer'] },
+  // Round 2.
+  { say: 'Who heard my last message?', kind: 'heard', has: ['Your last note'] },
+  { say: 'Did everyone hear my message?', kind: 'heard', has: ['Your last note'] },
+  { say: 'What did I tell Sunita yesterday?', kind: 'said', has: ['Sunita'] },
+  { say: 'What did I tell Ramesh?', kind: 'said', has: ['Your last note to Ramesh'] },
+  { say: 'How many days did Sunita take leave this month?', kind: 'leave', has: ['Sunita', 'December'] },
+  { say: 'How much advance did I give Lakshmi?', kind: 'advance', has: ['Lakshmi', '₹300'] },
+  { say: 'Lakshmi ku evlo kudukanum?', kind: 'bill', has: ["Lakshmi's bill"] },
+  { say: 'Is anyone on leave this week?', kind: 'day', has: [' to '] },
   // Messages for a helper stay messages.
   { say: 'Sunita, what time will you come tomorrow?', kind: null },
   { say: 'Can you tell Ramesh no milk tomorrow?', kind: null },

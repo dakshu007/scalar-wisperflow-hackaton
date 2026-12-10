@@ -288,7 +288,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
     <tr><td>Adding people by voice</td><td><code>src/lib/people.ts</code></td></tr>
     <tr><td>WhatsApp and the listen link</td><td><code>src/lib/whatsapp.ts</code> and <code>src/pages/Listen.tsx</code></td></tr>
     <tr><td>The bill</td><td><code>src/lib/ledger.ts</code></td></tr>
-    <tr><td>The tests</td><td><code>scripts/test-parser.mjs</code>: 156 sentences, run with <code>npm run test:parser</code></td></tr>
+    <tr><td>The tests</td><td><code>scripts/test-parser.mjs</code>: 168 sentences, run with <code>npm run test:parser</code></td></tr>
   </table>
 </section>
 
@@ -436,7 +436,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
   <div class="qa"><div class="q">59. "Helpers won't tap links."</div><div class="a">From the Android app the voice goes as an audio file that plays inside WhatsApp, which they already do every day. The link is the backup. And I will know for sure after the pilot.</div></div>
   <div class="qa"><div class="q">60. "What about iPhone?"</div><div class="a">The web app runs in any browser today. Android came first because that is what most homes and almost all helpers use.</div></div>
   <div class="qa"><div class="q">61. "Isn't this just speech-to-text plus translation?" <span class="tag hard">Hard</span></div><div class="a">No. Transcription is solved: Wispr Flow does it brilliantly. The hard part is deciding what to do with the sentence. Unisay splits it by person, turns it into actions (pause, leave, extras, advances), works out what the bills change by, and notices who I forgot. In the demo I never mentioned Lakshmi, and it asked about her.</div></div>
-  <div class="qa"><div class="q">62. "What if I ask it a question instead of giving an instruction?"</div><div class="a">It answers. "How much do I owe Sunita?" gives her bill and why, from my own records, out loud. A question is never sent to a helper.</div></div>
+  <div class="qa"><div class="q">62. "What if I ask it a question instead of giving an instruction?"</div><div class="a">It answers. "How much do I owe Sunita?", "Who heard my last message?", "Who is on leave this week?": all from my own records, out loud. A question is never sent to a helper.</div></div>
   <div class="qa"><div class="q">63. "What if I change my mind mid-sentence?"</div><div class="a">Say "actually no, keep it" or "ignore that", and the instruction just before is taken back. And everything is shown before sending, with a 10-second undo after.</div></div>
 </section>
 
@@ -545,7 +545,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
       <div class="kv small" style="grid-template-columns:24mm 1fr">
         <b>1 sentence</b><span>4 people, 4 languages, ₹204 off</span>
         <b>7</b><span>languages a helper can hear</span>
-        <b>156</b><span>test sentences before every release</span>
+        <b>168</b><span>test sentences before every release</span>
         <b>15 s</b><span>then the phone answers without AI</span>
         <b>10 s</b><span>undo after Send</span>
         <b>0</b><span>servers, accounts, words to read</span>
