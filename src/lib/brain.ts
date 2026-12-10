@@ -419,10 +419,15 @@ export async function chatClaude(opts: {
   const alive = () => { clearTimeout(idle); idle = setTimeout(() => ctl.abort(new DOMException('The answer stopped arriving.', 'TimeoutError')), 60_000) }
   const onAbort = () => ctl.abort(new DOMException('Stopped.', 'AbortError'))
   opts.signal?.addEventListener('abort', onAbort)
+  if (opts.signal?.aborted) onAbort()
   try {
     let res: Response | null = null
     let searched = false
-    for (let i = Math.min(chatStart.get(key) ?? 0, steps.length - 1); i < steps.length; i++) {
+    // A setting the API refuses (400 / 403) stays off for the session. A busy moment (429 / 529) does not:
+    // the same request is tried once more after a short wait, and a plainer one is used for this answer only.
+    let settled = Math.min(chatStart.get(key) ?? 0, steps.length - 1)
+    let waited = false
+    for (let i = settled; i < steps.length; i++) {
       const step = steps[i]
       alive()
       res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -451,17 +456,28 @@ export async function chatClaude(opts: {
         }),
       })
       if (res.ok) {
-        chatStart.set(key, i)
+        chatStart.set(key, settled)
         searched = step.search
         break
       }
-      if (![400, 403, 429, 529].includes(res.status) || i === steps.length - 1) break
+      if (res.status === 429 || res.status === 529) {
+        if (!waited) {
+          waited = true
+          await new Promise((r) => setTimeout(r, 1200))
+          if (ctl.signal.aborted) throw ctl.signal.reason
+          i--
+          continue
+        }
+      } else if (res.status === 400 || res.status === 403) settled = Math.min(i + 1, steps.length - 1)
+      else break
+      if (i === steps.length - 1) break
     }
     if (!res || !res.ok || !res.body) throw new Error(explain(res?.status ?? 0, 'Claude'))
 
     const blocks: ChatBlock[] = []
     const json = new Map<number, string>()
     let stop = ''
+    let ended = false
     let served = model
     const handle = (ev: Record<string, unknown>) => {
       const i = ev.index as number
@@ -487,7 +503,11 @@ export async function chatClaude(opts: {
           try { blocks[i].input = raw.trim() ? JSON.parse(raw) : {} } catch { blocks[i].input = {} }
         }
       } else if (ev.type === 'message_delta') stop = ((ev.delta as { stop_reason?: string })?.stop_reason) ?? stop
-      else if (ev.type === 'error') throw new Error(((ev.error as { message?: string })?.message) || 'Claude stopped with an error.')
+      else if (ev.type === 'message_stop') ended = true
+      else if (ev.type === 'error') {
+        const err = ev.error as { type?: string; message?: string } | undefined
+        throw new Error(err?.type === 'overloaded_error' || err?.type === 'rate_limit_error' ? 'Claude is busy right now. Try again in a moment.' : err?.message || 'Claude stopped with an error.')
+      }
     }
 
     const reader = res.body.getReader()
@@ -509,6 +529,8 @@ export async function chatClaude(opts: {
         handle(ev)
       }
     }
+    // The connection closed before the answer finished: half an answer must not pass as a whole one.
+    if (!stop && !ended) throw new Error('The answer was cut off. Check the internet and try again.')
     return { blocks: blocks.filter(Boolean), stop: stop || 'end_turn', model: served, searched }
   } finally {
     clearTimeout(idle)

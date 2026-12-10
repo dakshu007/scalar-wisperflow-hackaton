@@ -5,30 +5,35 @@
 import type { CustomJob, Helper, State } from './types'
 import { ROLES } from './i18n'
 
-/** Jobs we already know a good emoji and the usual spoken words for. Order matters: the first match wins. */
-const KNOWN: { label: string; emoji: string; words: string }[] = [
-  { label: 'Gardener', emoji: '🌱', words: 'gardener|gardening|garden|maali|mali|thottakaran|plants?' },
-  { label: 'Watchman', emoji: '💂', words: 'watchman|security guard|security|guard|chowkidar|kaavalkaran' },
-  { label: 'Nanny', emoji: '👶', words: 'nanny|baby ?sitter|ayah|aaya|baby' },
-  { label: 'Caretaker', emoji: '🧓', words: 'care ?taker|care ?giver|attendant|elder care' },
-  { label: 'Nurse', emoji: '🩺', words: 'nurse|nursing' },
-  { label: 'Tutor', emoji: '📚', words: 'tutor|tuition(?: teacher| sir| miss)?|teacher' },
-  { label: 'Car cleaner', emoji: '🚿', words: 'car ?(?:cleaner|wash(?:er)?|cleaning)' },
-  { label: 'Dog walker', emoji: '🐕', words: 'dog ?walker|dog|pet ?sitter' },
-  { label: 'Water can', emoji: '💧', words: 'water ?(?:can|man|wala|supplier)|can ?water|water' },
-  { label: 'Gas delivery', emoji: '🔥', words: 'gas(?: cylinder| delivery| man| wala)?|cylinder' },
-  { label: 'Flower seller', emoji: '🌸', words: 'flower(?: seller| lady| man| wala)?|flowers|poo(?:kaari|kaaran)?' },
-  { label: 'Vegetable seller', emoji: '🥬', words: 'vegetable(?: seller| vendor| man| wala)?|vegetables|sabzi ?wala|kaai ?kari' },
-  { label: 'Garbage collector', emoji: '🗑️', words: 'garbage(?: collector| man| wala)?|kuppai|kachra(?: wala)?|trash' },
-  { label: 'Plumber', emoji: '🔧', words: 'plumber|plumbing' },
-  { label: 'Electrician', emoji: '💡', words: 'electrician' },
-  { label: 'Tailor', emoji: '🧵', words: 'tailor|darzi' },
-  { label: 'Yoga teacher', emoji: '🧘', words: 'yoga(?: teacher| sir| miss)?' },
-  { label: 'Physiotherapist', emoji: '💪', words: 'physio(?:therapist)?' },
-  { label: 'Priest', emoji: '🙏', words: 'priest|pandit|poojari|pujari|iyer' },
-  { label: 'Carpenter', emoji: '🪚', words: 'carpenter' },
-  { label: 'Painter', emoji: '🎨', words: 'painter' },
-  { label: 'Helper', emoji: '🙂', words: 'helper' },
+/**
+ * Jobs we already know a good emoji for. Order matters: the first match wins.
+ * `words` is everything that suggests the job (used to name it and to pick the emoji).
+ * `who` is only the words that mean the person ("gardener", never "garden" or "plants"): these alone may point a
+ * spoken sentence at them, so "Lakshmi, water the plants" stays Lakshmi's note when the home also has a gardener.
+ */
+const KNOWN: { label: string; emoji: string; words: string; who: string }[] = [
+  { label: 'Gardener', emoji: '🌱', words: 'gardener|gardening|garden|maali|mali|thottakaran|plants?', who: 'gardener|maali|mali|thottakaran' },
+  { label: 'Watchman', emoji: '💂', words: 'watchman|security guard|security|guard|chowkidar|kaavalkaran', who: 'watchman|security guard|security|guard|chowkidar|kaavalkaran' },
+  { label: 'Nanny', emoji: '👶', words: 'nanny|baby ?sitter|ayah|aaya|baby', who: 'nanny|baby ?sitter|ayah|aaya' },
+  { label: 'Caretaker', emoji: '🧓', words: 'care ?taker|care ?giver|attendant|elder care', who: 'care ?taker|care ?giver|attendant' },
+  { label: 'Nurse', emoji: '🩺', words: 'nurse|nursing', who: 'nurse' },
+  { label: 'Tutor', emoji: '📚', words: 'tutor|tuition(?: teacher| sir| miss)?|teacher', who: 'tutor|tuition (?:teacher|sir|miss)' },
+  { label: 'Car cleaner', emoji: '🚿', words: 'car ?(?:cleaner|wash(?:er)?|cleaning)', who: 'car ?(?:cleaner|washer)' },
+  { label: 'Dog walker', emoji: '🐕', words: 'dog ?walker|dog|pet ?sitter', who: 'dog ?walker|pet ?sitter' },
+  { label: 'Water can', emoji: '💧', words: 'water ?(?:can|man|wala|supplier)|can ?water|water', who: 'water ?(?:can|man|wala|supplier)|can ?water' },
+  { label: 'Gas delivery', emoji: '🔥', words: 'gas(?: cylinder| delivery| man| wala)?|cylinder', who: 'gas ?(?:cylinder|delivery|man|wala)' },
+  { label: 'Flower seller', emoji: '🌸', words: 'flower(?: seller| lady| man| wala)?|flowers|poo(?:kaari|kaaran)?', who: 'flower ?(?:seller|lady|man|wala)|poo(?:kaari|kaaran)' },
+  { label: 'Vegetable seller', emoji: '🥬', words: 'vegetable(?: seller| vendor| man| wala)?|vegetables|sabzi ?wala|kaai ?kari', who: 'vegetable ?(?:seller|vendor|man|wala)|sabzi ?wala' },
+  { label: 'Garbage collector', emoji: '🗑️', words: 'garbage(?: collector| man| wala)?|kuppai|kachra(?: wala)?|trash', who: 'garbage ?(?:collector|man|wala)|kachra ?wala' },
+  { label: 'Plumber', emoji: '🔧', words: 'plumber|plumbing', who: 'plumber' },
+  { label: 'Electrician', emoji: '💡', words: 'electrician', who: 'electrician' },
+  { label: 'Tailor', emoji: '🧵', words: 'tailor|darzi', who: 'tailor|darzi' },
+  { label: 'Yoga teacher', emoji: '🧘', words: 'yoga(?: teacher| sir| miss)?', who: 'yoga (?:teacher|sir|miss)' },
+  { label: 'Physiotherapist', emoji: '💪', words: 'physio(?:therapist)?', who: 'physio(?:therapist)?' },
+  { label: 'Priest', emoji: '🙏', words: 'priest|pandit|poojari|pujari|iyer', who: 'priest|pandit|poojari|pujari' },
+  { label: 'Carpenter', emoji: '🪚', words: 'carpenter', who: 'carpenter' },
+  { label: 'Painter', emoji: '🎨', words: 'painter', who: 'painter' },
+  { label: 'Helper', emoji: '🙂', words: 'helper', who: 'helper' },
 ]
 
 /** Emoji offered in the picker; any other emoji can be typed or pasted. */
@@ -67,12 +72,17 @@ export const cleanJob = (label: string, emoji: string): CustomJob => ({ label: l
 export const jobLabel = (h: Pick<Helper, 'role' | 'job'>) => (h.job?.label.trim() ? h.job.label : ROLES[h.role].label)
 export const jobEmoji = (h: Pick<Helper, 'role' | 'job'>) => (h.job?.emoji ? h.job.emoji : ROLES[h.role].emoji)
 
+// Words that already mean one of the six built-in jobs, or are too common to be a way of calling someone.
+const NOT_A_CALL = /^(?:cook|cooking|maid|bai|driver|car|milk|milkman|paper|newspaper|press|iron|ironing|clothes|help|home|house|work|job|the|and|for|man|boy|girl|lady|sir|day|one|all|new|old)$/
+
 /** Words that point at a person with a custom job when their name is not said: "gardener, come on Sunday". */
 export function customJobWords(job: CustomJob): string {
-  const label = job.label.trim().toLowerCase()
+  const label = job.label.trim().toLowerCase().replace(/\s+/g, ' ')
   const k = known(label)
-  const own = label.split(/\s+/).filter((w) => w.length > 2).map(esc)
-  return [...(k ? [k.words] : []), esc(label), ...(own.length === 1 ? [`${own[0]}s?`] : [])].join('|')
+  // The job's own name counts when it is a real word of its own: not one letter, and not a built-in job's word.
+  const own = label.length >= 3 && !NOT_A_CALL.test(label) ? [/^[a-z]+$/.test(label) ? `${esc(label)}s?` : esc(label)] : []
+  const all = [...(k ? [k.who] : []), ...own]
+  return all.length ? all.join('|') : '(?!)'
 }
 
 /** Custom jobs this home has used: saved ones first, then any on a person. */

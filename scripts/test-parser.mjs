@@ -279,6 +279,9 @@ const ASK = [
 // Custom jobs (10 Dec): a job the family made up is a way to name that person, like the built-in ones.
 const MANI = { id: 'mani', name: 'Mani', role: 'other', job: { label: 'Gardener', emoji: '🌱' }, lang: 'ta', pay: { kind: 'monthly', amount: 2000 }, color: '#CFF5DC' }
 const BABU = { id: 'babu', name: 'Babu', role: 'other', job: { label: 'Water can', emoji: '💧' }, lang: 'kn', pay: { kind: 'perItem', rate: 40, unit: 'cans' }, color: '#C9E4FF' }
+const DOGGY = { id: 'doggy', name: 'Vinod', role: 'other', job: { label: 'Dog walker', emoji: '🐕' }, lang: 'hi', pay: { kind: 'monthly', amount: 1500 }, color: '#FFE2B8' }
+const JOB_A = { id: 'joba', name: 'Arun', role: 'other', job: { label: 'A', emoji: '⭐' }, lang: 'en', pay: { kind: 'monthly', amount: 1000 }, color: '#EEE' }
+const COOK2 = { id: 'cook2', name: 'Meena', role: 'other', job: { label: 'Cook', emoji: '🍳' }, lang: 'ta', pay: { kind: 'monthly', amount: 3000 }, color: '#EEE' }
 CASES.push(
   { withHelpers: [MANI], say: 'Gardener, no need to come tomorrow', expect: { mani: ['tomorrow'] } },
   { withHelpers: [MANI], say: 'Tell the gardener to come on Sunday', expect: { mani: ['Sunday'] } },
@@ -287,6 +290,14 @@ CASES.push(
   // A custom job never steals a sentence meant for someone else.
   { withHelpers: [MANI], say: 'No milk tomorrow', expect: { ramesh: ['no milk needed tomorrow'] } },
   { withHelpers: [MANI], say: 'Sunita, make 6 extra rotis tomorrow', expect: { sunita: ['6 extra rotis'] } },
+  // Review, 10 Dec: only person words call a custom job. "water", "plants", "dog", "garden" are things in someone else's note.
+  { withHelpers: [MANI, BABU], say: 'Lakshmi, do not water the plants tomorrow', expect: { lakshmi: ['water the plants'] }, notLike: { lakshmi: ['no need to come'] } },
+  { withHelpers: [DOGGY], say: 'Lakshmi, do not let the dog out', expect: { lakshmi: ['dog'] }, notLike: { lakshmi: ['no need to come'] } },
+  { withHelpers: [MANI], say: 'Sunita, we are going to the garden party, make 6 extra rotis tomorrow', expect: { sunita: ['6 extra rotis'] }, notLike: { sunita: ['packets'] } },
+  { withHelpers: [DOGGY], say: 'Dog walker, no need to come tomorrow', expect: { doggy: ['tomorrow'] } },
+  // A one-letter job, or a job typed with a built-in job's word, is never a way of calling that person.
+  { withHelpers: [JOB_A], say: 'Give Lakshmi a 500 advance', expect: { lakshmi: ['₹500 advance'] } },
+  { withHelpers: [COOK2], say: 'Tell the cook to make 6 extra rotis tomorrow', expect: { sunita: ['6 extra rotis'] } },
 )
 
 // The demo line must give the same four cards on every day of finale week.
@@ -309,6 +320,19 @@ const MEMORY = [
   ['Did Sunita remember that I asked for rotis?', null],
   ['Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam.', null],
   ['Remember that', null],
+]
+// Review, 10 Dec: said like a fact, but a helper must be told (true), or really a fact to keep (false).
+const MEMORY_SEND = [
+  ["Don't forget that Lakshmi has leave on Friday", true],
+  ['Remember, tomorrow no milk', true],
+  ['Note that Sunita should come at 7 tomorrow', true],
+  ['Remember that Raju should iron only the uniform tomorrow', true],
+  ['Remember that Appa is diabetic', false],
+  ['remember that sunita is vegetarian.', false],
+  ["Don't forget that Lakshmi's son has exams in March", false],
+  ['Remember: no onion or garlic on Tuesdays', false],
+  ['Remember that the milkman comes at 6 in the morning', false],
+  ['Please note that the gate code is 4521', false],
 ]
 
 // What the Ask chat's AI proposes is checked before it becomes a card.
@@ -345,7 +369,7 @@ export { parsePeopleOffline, looksLikeAddPeople } from ${JSON.stringify(resolve(
 export { demoState } from ${JSON.stringify(resolve(root, 'src/lib/seed.ts'))}
 export { noticeForgotten, noticeAll, impactOf } from ${JSON.stringify(resolve(root, 'src/lib/notice.ts'))}
 export { answerQuestion } from ${JSON.stringify(resolve(root, 'src/lib/ask.ts'))}
-export { factToRemember } from ${JSON.stringify(resolve(root, 'src/lib/memory.ts'))}
+export { factToRemember, readsAsInstruction } from ${JSON.stringify(resolve(root, 'src/lib/memory.ts'))}
 export { draftsFromItems } from ${JSON.stringify(resolve(root, 'src/lib/ai.ts'))}
 export { makeSlip, encodeSlip, decodeSlip, slipWaText, SLIP_UI } from ${JSON.stringify(resolve(root, 'src/lib/slip.ts'))}
 export { homeSnapshot } from ${JSON.stringify(resolve(root, 'src/lib/assistant.ts'))}
@@ -353,7 +377,7 @@ export { homeSnapshot } from ${JSON.stringify(resolve(root, 'src/lib/assistant.t
 
 try {
   await build({ entryPoints: [entry], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' })
-  const { parseOffline, demoState, parsePeopleOffline, looksLikeAddPeople, noticeForgotten, noticeAll, impactOf, answerQuestion, factToRemember, draftsFromItems, makeSlip, encodeSlip, decodeSlip, slipWaText, SLIP_UI, homeSnapshot } = await import(out)
+  const { parseOffline, demoState, parsePeopleOffline, looksLikeAddPeople, noticeForgotten, noticeAll, impactOf, answerQuestion, factToRemember, readsAsInstruction, draftsFromItems, makeSlip, encodeSlip, decodeSlip, slipWaText, SLIP_UI, homeSnapshot } = await import(out)
   const helpers = demoState().helpers
   let failed = 0
   for (const c of CASES) {
@@ -427,6 +451,12 @@ try {
     if (got !== want) failed++
     console.log(got === want ? `ok    [remember] ${say}${got ? `  ->  ${got}` : ''}` : `FAIL  [remember] ${say}\n      got ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`)
   }
+  for (const [say, want] of MEMORY_SEND) {
+    const fact = factToRemember(say)
+    const got = fact ? readsAsInstruction(fact, helpers) : null
+    if (got !== want) failed++
+    console.log(got === want ? `ok    [${want ? 'send, not remember' : 'remember'}] ${say}` : `FAIL  [expected ${want ? 'an instruction' : 'a fact'}] ${say}\n      fact ${JSON.stringify(fact)}, reads as instruction: ${got}`)
+  }
   // Cards from the Ask chat.
   for (const c of CHAT) {
     const problems = []
@@ -451,6 +481,9 @@ try {
     }
     const sunita = makeSlip(st.helpers.find((h) => h.id === 'sunita'), st)
     SLIP.push(['Sunita: monthly salary 6000, advance 500, total 5500', sunita.k === 'days' && sunita.total === 5500 && sunita.adv === 500 && sunita.lines[0][0] === 'Monthly salary'])
+    // Review, 10 Dec: for monthly pay the days worked and the paid leave must add up to the month, not past it.
+    SLIP.push([`Sunita: days worked ${sunita.work} + paid leave ${sunita.paid} + unpaid ${sunita.unpaid} = 31`, sunita.work + sunita.paid + sunita.unpaid === 31 && sunita.paid >= 1])
+    SLIP.push(['the spoken line says the same days as the page', new RegExp(`\\b${sunita.work}\\b`).test(sunita.s)])
     SLIP.push(['the WhatsApp text is in her language and carries the link', slipWaText(sunita).includes(SLIP_UI.bn.title) && /\/p\/#[\w-]+$/.test(slipWaText(sunita))])
     SLIP.push(['a broken link opens as nothing', decodeSlip('#abc') === null && decodeSlip('') === null && decodeSlip('#' + encodeSlip({ ...sunita, l: 'xx' })) === null])
     const odd = decodeSlip('#' + encodeSlip({ ...sunita, total: '9999999', lines: [['x'.repeat(500), 5], 'junk'], r: 'call me' }))
@@ -463,7 +496,7 @@ try {
     if (!ok) failed++
     console.log(ok ? `ok    [slip] ${name}` : `FAIL  [slip] ${name}`)
   }
-  const total = CASES.length + PEOPLE.length + INTENT.length + NOTICE.length + ASK.length + MEMORY.length + CHAT.length + SLIP.length
+  const total = CASES.length + PEOPLE.length + INTENT.length + NOTICE.length + ASK.length + MEMORY.length + MEMORY_SEND.length + CHAT.length + SLIP.length
   console.log(`\n${total - failed}/${total} passed`)
   process.exitCode = failed ? 1 : 0
 } finally {

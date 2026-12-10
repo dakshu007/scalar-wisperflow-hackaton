@@ -197,10 +197,10 @@ switching, centred pictures, and "think how the app can fail and fix all".
 
 | What | Where | Tested how |
 |---|---|---|
-| Custom jobs with an emoji (form and voice: "Mani is my gardener") | Add person - Job - Custom job | 11 new parser tests; form checked at 320 px and 390 px |
-| Ask tab: chat with Unisay (streams the answer, knows the home, plans an event into notes + shopping, remembers facts, web sources) | 4th tab | `scripts/qa/chat.cjs`, 20 checks against a **fake** Claude |
-| Pay slip the helper keeps, in their language, with "It is correct" / "Something is wrong" | Ledger - Pay slip | 11 tests (link survives, edited links are cleaned), screenshots |
-| "Remember that ..." | say it on Home or in Ask; list in Settings | 11 tests |
+| Custom jobs with an emoji (form and voice: "Mani is my gardener") | Add person - Job - Custom job | 17 parser tests; form checked at 320 px and 390 px |
+| Ask tab: chat with Unisay (streams the answer, knows the home, plans an event into notes + shopping, remembers facts, web sources) | 4th tab | `scripts/qa/chat.cjs`, 26 checks against a **fake** Claude |
+| Pay slip the helper keeps, in their language, with "It is correct" / "Something is wrong" | Ledger - Pay slip | 13 tests (link survives, edited links are cleaned, days add up to the month), screenshots |
+| "Remember that ..." | say it on Home or in Ask; list in Settings | 21 tests |
 | Smoother tabs: no two pages moving at once, the pill moves with CSS, Home no longer re-plays every note when you come back, the drawings no longer repaint through a filter 60 times a second, lighter glass on Android | whole app | Layout audit; **real-phone smoothness can only be felt on the phone** |
 | Pictures centred on the empty People and Ledger screens | - | Screenshots |
 
@@ -212,6 +212,18 @@ switching, centred pictures, and "think how the app can fail and fix all".
 4. After Claude refused a question, the next question carried the refused one inside it and could be refused too.
 5. With no key, "What is a fair salary for a cook?" was answered with Sunita's bill.
 6. A pay slip sent mid-month looked final. It now says "Whole month, if nothing changes".
+
+**Bugs a second, independent code review found (all fixed, each with a test; tests went 224 -> 242)**
+
+1. **Pay slip counted paid leave twice.** Sunita's slip said "Days worked 31" and "Paid leave 1" in a 31-day month. Now days worked + paid leave + unpaid leave add up to the month, and the spoken line says the same number.
+2. **A custom job stole other people's notes.** With a gardener or a water-can man at home, "Lakshmi, do not water the plants tomorrow" also told the water-can man not to come and took money off his bill. Now only person words ("gardener", "water can", "dog walker") call a custom job, never thing words ("water", "plants", "dog", "garden"). A one-letter job name, or a job typed as "Cook", no longer matches ordinary words.
+3. **Chat gave this home's bill as the answer to a question about the world** when Claude was down ("What is a fair salary for a cook in Bengaluru?" -> "Sunita's bill is ..."). Fixed for every path, and that wrong line is no longer handed to Claude either.
+4. **"Don't forget that Lakshmi has leave on Friday" was stored as a fact and never sent.** Now, if a "remember that ..." sentence names a helper and changes the books or is about a particular day, it goes to the review sheet as a note.
+5. **Work the chat had already done was hidden when the answer then failed** (shopping added, fact kept, notes prepared, but the bubble said only "could not reach Claude"). The cards are now shown with "The answer stopped half way. This much was done:".
+6. **"New chat" while an answer was on its way** left one orphan bubble "Stopped." Now the chat stays empty. The same on a stage reset.
+7. **One busy moment (429 / 529) switched off fast mode, the fallback model and web search for the whole session.** Now a busy moment is tried again once after a second, and only a setting the API really refuses (400 / 403) stays off.
+8. **An answer whose connection dropped half way was shown as a finished answer.** Now it says "The answer was cut off."
+9. Smaller: a malformed tool call showed raw program text (now Claude is told and can retry); Stop did nothing with a Gemini / OpenAI key; a question left unanswered was glued to the next one; an edited pay slip link could show "Invalid Date" or a number that overflowed the card.
 
 **What I still think is weak (honest list)**
 
@@ -226,6 +238,8 @@ switching, centred pictures, and "think how the app can fail and fix all".
 | 7 | Four tabs on a 320 px phone in Tamil are tight. | Fits (checked); words are 10.5 px there. |
 | 8 | The chat is kept on the phone (last 60 messages) and goes to Claude when a key is connected. | "Keep everything on this phone" in Settings turns it off. |
 | 9 | Speech recognition is still the phone's. In a loud hall the Ask tab's mic can mishear. | Type the question, or use the starter buttons. |
+| 11 | With web search, the API notes say to send back a "container" id on later requests of the same answer. The chat does not. | Not provable without the real key. The notes say the search then simply starts fresh, so an answer should still come. If a web question fails with the real key, read out the error. |
+| 12 | A fact that names a helper and a day ("Remember that Lakshmi's daughter has an exam on Friday") now opens the review sheet as a note instead of being remembered. | Chosen on purpose: a lost leave is worse than an extra review sheet. Press Cancel, then say it without the day. |
 | 10 | More features = more to go wrong on stage. | The stage script is unchanged. Show Ask and the pay slip only if time allows (demo kit, "If there is time"). |
 
 ## 7. What only you can check

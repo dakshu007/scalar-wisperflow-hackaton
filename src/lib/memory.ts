@@ -4,6 +4,9 @@
  * They stay on this phone and are given to the AI with every request, so nothing has to be said twice.
  */
 import { getState, setState } from './store'
+import { parseOffline } from './parser'
+import { findDates } from './dates'
+import type { Helper } from './types'
 
 const MAX = 40
 
@@ -15,6 +18,23 @@ export function factToRemember(text: string): string | null {
   if (!m) return null
   const fact = m[1].trim().replace(/[.!]+$/, '')
   return fact ? fact.charAt(0).toUpperCase() + fact.slice(1) : null
+}
+
+/**
+ * "Don't forget that Lakshmi has leave on Friday", "Remember, tomorrow no milk": said like a fact, but it is something
+ * a helper must be told. It reads as an instruction when it names a helper and either changes the books
+ * (leave, no delivery, extra, advance, clothes count) or is about a particular day.
+ */
+export function readsAsInstruction(fact: string, helpers: Helper[]): boolean {
+  if (!helpers.length) return false
+  try {
+    const drafts = parseOffline(fact, helpers).drafts
+    if (!drafts.length) return false
+    if (drafts.some((d) => d.actions.some((a) => a.type !== 'note'))) return true
+    return findDates(fact).length > 0
+  } catch {
+    return false
+  }
 }
 
 export function remember(fact: string): boolean {

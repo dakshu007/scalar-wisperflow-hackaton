@@ -6,7 +6,7 @@ Read this first. It is the full context for continuing work on this repo in a ne
 
 1. Read this whole file once. Then read `docs/ROAST.md` (what was wrong, what was fixed, what is still open).
 2. `git checkout claude/trusting-franklin-odomdo && git pull`, then `npm install`.
-3. `npm run test:parser` must print **224/224 passed**. If not, stop and find out why before changing anything.
+3. `npm run test:parser` must print **242/242 passed**. If not, stop and find out why before changing anything.
 4. Ask the owner what they saw on their phone for the five "only the phone can prove" checks (section "Open: things only the owner can test"). That is the most likely next task.
 5. Before every push: run the checks in "Verify before you push". Every push rebuilds the APK and redeploys the website the judges will use.
 
@@ -22,10 +22,10 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 
 - 10 Dec (Opus 5.5 session, after a founder's LinkedIn comment: "most voice products are excellent at transcription and weak at deciding what to do with the sentence"): **Unisay noticed** (forgotten helpers when the family is away), the **money receipt** (people, languages, ₹ off the bills, on the review sheet and the stage line), **Ask your home** (questions answered from the records, never sent), and a judge pass that fixed 11 parser problems and added 6 kinds of questions (see `docs/ROAST.md` 6c). Kit and guide updated with the new opening line and demo steps. All work is pushed.
 - 10 Dec, later: the owner asked to fix all 33 remaining weaknesses (`docs/ROAST.md` 6d). Added: suggestions for guests, salary / price changes and cancelled leave (`noticeAll`), names in Tamil / Hindi / Kannada script (`src/lib/translit.ts`), "every Sunday", "20 la irundhu 27 varai", "is sick", clothes words in native script, stricter question detection, Opus -> Sonnet when slow (`isSwitchedForSpeed`), stage with 4 helpers + pre-flight status + QR to the web app, paste a WhatsApp reply (`src/lib/reply.ts`), introduction / consent note (`noteKey: 'intro'`), backup (`src/lib/backup.ts`), privacy switch (`localOnly`), app language en / ta / hi (`src/lib/uiText.ts`, `appLang`), home-screen web app (manifest), no fake UPI ids, sourced worker numbers, deck slide, landing features + screenshots + what's-new clip.
-- 10 Dec, evening (Fable 5.2 session, the owner asked for custom jobs, an AI chat, one two-sided feature, smoother tabs, centred pictures and a full test): **custom jobs with an emoji** (`src/lib/jobs.ts`, `JobPicker`), the **Ask tab** (chat with Unisay: `src/lib/assistant.ts`, `src/app/screens/Ask.tsx`, streaming `chatClaude` in `brain.ts`), the **pay slip a helper keeps** (`src/lib/slip.ts`, `/p/#...`), **"Remember that ..."** (`src/lib/memory.ts`), smoother tab switching (CSS instead of framer-motion for the pill and the page change), `docs/WHY-VOICE-APPS-FAIL.md` + `docs/research/voice-apps-brief.md`, and `docs/ROAST.md` 6e (what was added, the bugs testing found, what is still weak). Tests went 186 -> 224.
+- 10 Dec, evening (Fable 5.2 session, the owner asked for custom jobs, an AI chat, one two-sided feature, smoother tabs, centred pictures and a full test): **custom jobs with an emoji** (`src/lib/jobs.ts`, `JobPicker`), the **Ask tab** (chat with Unisay: `src/lib/assistant.ts`, `src/app/screens/Ask.tsx`, streaming `chatClaude` in `brain.ts`), the **pay slip a helper keeps** (`src/lib/slip.ts`, `/p/#...`), **"Remember that ..."** (`src/lib/memory.ts`), smoother tab switching (CSS instead of framer-motion for the pill and the page change), `docs/WHY-VOICE-APPS-FAIL.md` + `docs/research/voice-apps-brief.md`, and `docs/ROAST.md` 6e (what was added, the bugs testing found, the bugs a second code review found and their fixes, what is still weak). Tests went 186 -> 242.
 - **That evening's work is on the branch `claude/friendly-fermi-71fjug`** (the cloud session was only allowed to push there). It does not deploy from that branch. It goes live (APK + website) only when it is merged into `claude/trusting-franklin-odomdo`: check with `git log --oneline -3 origin/claude/trusting-franklin-odomdo` whether that has happened, and ask the owner before merging.
 - The latest APK (built from the live branch head) and the website are live; both GitHub Actions runs passed.
-- All automated checks pass: 224/224 tests, the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (20 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
+- All automated checks pass: 242/242 tests, the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (26 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
 - **Next: the owner continues in a Claude Fable 5.2 session on another account** (cloud or local folder). Same repo, same branch. Only one session should push at a time.
 - The owner has the finale preparation guide (`docs/finale/Unisay-Finale-Preparation-Guide.pdf`) and is practising with it.
 - **Waiting on the owner:** results of the five phone checks, three real-user quotes, a Kannada speaker reading the Kannada notes. See "Open".
@@ -77,7 +77,7 @@ npm run dev            # http://localhost:5173 (Chrome or Edge for speech)
 npm run build          # tsc + vite build
 npm run build:pages    # Pages build under /scalar-wisperflow-hackaton/
 npm run build:android  # build + cap sync android (then Android Studio)
-npm run test:parser    # offline regression test, must pass (224/224)
+npm run test:parser    # offline regression test, must pass (242/242)
 docker compose up --build   # keyless app on http://localhost:8080
 ```
 
@@ -130,14 +130,16 @@ src/lib/assistant.ts         Ask tab: the chat store (`unisay:chat`, newest 60),
                              draft_notes / add_shopping / remember, the tool loop, plain-text history across turns, answers on this phone
                              with no key. Notes are only prepared: Flow's `review(drafts, about, onSent)` opens the usual review sheet.
 src/lib/slip.ts              pay slip: makeSlip (from computeBill), encode / decodeSlip (every field checked), labels in 7 languages
-src/lib/jobs.ts              custom jobs: known jobs with emoji and spoken words, guessEmoji, jobLabel / jobEmoji, customJobWords (parser)
-src/lib/memory.ts            "Remember that ...": factToRemember, remember, forgetFact (settings.memory, given to the AI every time)
+src/lib/jobs.ts              custom jobs: known jobs with emoji and spoken words, guessEmoji, jobLabel / jobEmoji, customJobWords (parser:
+                             only person words in `who` call a custom job, never thing words like "water" or "plants")
+src/lib/memory.ts            "Remember that ...": factToRemember, readsAsInstruction (names a helper + changes the books or a day -> it is a note,
+                             not a fact), remember, forgetFact (settings.memory, given to the AI every time)
 src/lib/translit.ts          rough Latin spelling of Devanagari / Tamil / Kannada words, to match names said in those scripts
 src/lib/reply.ts             receiveReply: a WhatsApp reply pasted in the person sheet becomes a translated reply with chips
 src/lib/backup.ts            makeBackup / restoreBackup: the household as one line of text (UNISAY1:...)
 src/lib/uiText.ts            app language (en / ta / hi) for the main buttons: useTr, sendTo, greetingIn
 src/lib/actions.ts           sendDrafts / undoSend / applyChip / sendBill (same bill twice is not re-sent) / markWhatsApp
-scripts/test-parser.mjs      regression test (esbuild bundle, 224 cases, clock fixed to the finale day): instructions, dates, amounts,
+scripts/test-parser.mjs      regression test (esbuild bundle, 242 cases, clock fixed to the finale day): instructions, dates, amounts,
                              add-people (custom jobs too), intent, roast and judge-pass cases, NOTICE (forgotten helpers + receipt),
                              ASK (questions), MEMORY, CHAT (cards the chat proposes), SLIP, and the demo line on all 7 weekdays
 scripts/check-submission.py  end-to-end check used by the Pages workflow against the Docker build (must pass or the site does not deploy)
@@ -151,7 +153,7 @@ docs/finale/                 demo kit (kit.html -> PDF), preparation guide (guid
 ## Verify before you push
 
 ```bash
-npm run test:parser                                   # 224/224 passed
+npm run test:parser                                   # 242/242 passed
 npm run build && git checkout -- tsconfig.tsbuildinfo # type-check + build
 npx vite preview --port 4173 &                        # serve the build for the browser checks
 python3 scripts/check-submission.py http://localhost:4173/app /opt/pw-browsers/chromium-1243/chrome-linux64/chrome
@@ -159,7 +161,7 @@ python3 scripts/check-submission.py http://localhost:4173/app /opt/pw-browsers/c
 node scripts/qa/stage-demo.cjs        # Lakshmi noticed + Add, receipt ₹204, double tap sends 5 not 10, page fits,
                                       # Approve visible without scrolling (4 sizes)
 node scripts/qa/layout-stage.cjs      # the whole stage demo at 5 projector sizes: "no layout problems", "bill ₹5,500"
-node scripts/qa/chat.cjs              # the Ask tab against a fake Claude: "chat: all 20 ok"
+node scripts/qa/chat.cjs              # the Ask tab against a fake Claude: "chat: all 26 ok"
 node scripts/qa/layout-app.cjs        # 203 app screens: "0 findings" (ONLY=320x568 for one size, about 1 minute each)
 node scripts/qa/layout-landing.cjs    # landing page at 5 sizes
 node scripts/qa/live-words.mjs        # Android live listening logic against a fake plugin: 7 lines "ok"
@@ -176,7 +178,7 @@ If you edited `docs/finale/kit.html` or `guide.html`: `node scripts/qa/render-ki
 - **Android build only** bakes keys from GitHub secrets: `UNISAY_BRAIN_KEY`, `UNISAY_VOICE_KEY`, optional `UNISAY_BRAIN_MODEL` -> `VITE_BRAIN_KEY` / `VITE_VOICE_KEY` / `VITE_BRAIN_MODEL`. Loaded on first launch, marked "built into this app" in Settings. The app never asks for keys on entry. Built-in keys follow the build (`upgrade` in brain.ts): a new APK with rotated keys replaces the old ones on a phone that already has the app.
 - Model in the app: `DEFAULT_MODEL.claude = 'claude-opus-5-5'` in `src/lib/brain.ts` (the owner asked for the best model, up to Opus 5.5; cost is not a concern). Settings has a picker: Opus 5.5 / Sonnet 5.5 / Haiku 5.5, as a safety valve if the network is slow. `CONFIG_VERSION` moves saved connections to a new default once. **Don't switch the in-app brain to Claude Fable 5.2** (`claude-fable-5-2`): turns are long, wrong for live JSON parsing on stage.
 - Speed: Claude calls send `output_config: { effort: "low" }`, and Opus 5.5 also sends `speed: "fast"` (fast mode). If the API refuses a setting (400 / 429 / 529), `callClaude` retries with the next plainer one and remembers it for the session. The prompt tells Claude to leave `en` / `native` empty for clean structured actions; the app then writes them from the verified templates (`templatable` in `src/lib/ai.ts`), which halves the output and keeps the card equal to what is recorded.
-- The Ask tab's chat (`chatClaude`) is a separate, streamed call: effort `medium`, fast mode on Opus 5.5, the server-side refusal fallback (`fallbacks: "default"` + its beta header), the web search tool (`web_search_20260318`, at most 4 searches), our three tools. Each refusal (400 / 403 / 429 / 529) steps down to a plainer request (no fallbacks -> no fast mode -> no web search -> plain) and the step that worked is remembered for the session. Across turns only plain text is sent back (no thinking blocks); inside one turn's tool loop the assistant's blocks go back unchanged. Gemini / OpenAI keys get a plain, unstreamed answer with no tools.
+- The Ask tab's chat (`chatClaude`) is a separate, streamed call: effort `medium`, fast mode on Opus 5.5, the server-side refusal fallback (`fallbacks: "default"` + its beta header), the web search tool (`web_search_20260318`, at most 4 searches), our three tools. A refused setting (400 / 403) steps down to a plainer request (no fallbacks -> no fast mode -> no web search -> plain) and stays off for the session. A busy moment (429 / 529) is tried again once after about a second, then steps down for that answer only. A stream that closes before the answer ends is an error, not half an answer. Across turns only plain text is sent back (no thinking blocks); inside one turn's tool loop the assistant's blocks go back unchanged. Gemini / OpenAI keys get a plain, unstreamed answer with no tools.
 - **The real Claude and ElevenLabs paths were tested only against fake servers** (no key in the cloud sessions). The owner must try them once. If the review sheet says "Claude didn't answer", pick Sonnet in Settings.
 - Timeouts (so the offline path takes over fast on bad Wi-Fi): brain 15 s, translation 10 s, ElevenLabs 7 s (a timeout goes straight to the device voice), free translation 7 s, key test 30 s.
 - Voice clips: `recordVoices` (src/lib/voice.ts) fetches each note's ElevenLabs audio once at send time and stores it on the message (`audio`, data URL). Every screen, the stage iframes and the WhatsApp share reuse it. Only the newest 12 clips are kept; `persist` drops old clips when storage is full.
@@ -245,7 +247,7 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 - 10 Dec, thinking past the sentence: Unisay noticed, the money receipt, Ask your home, judge pass (118 -> 186 tests), new opening line "Wispr Flow removed typing. Unisay removes the work after you speak."
 - 8 Dec, final pass: the real WhatsApp mark as the icon; layout audit over 161 app screens, the landing page and the stage at five projector sizes, all clean; the stage scales to the room it measures; the finale preparation guide PDF; QA scripts saved in `scripts/qa/`.
 
-- 10 Dec, evening: custom jobs with an emoji, the Ask tab, the pay slip, "Remember that ...", smoother tabs, centred pictures, the voice-app failure analysis (186 -> 224 tests).
+- 10 Dec, evening: custom jobs with an emoji, the Ask tab, the pay slip, "Remember that ...", smoother tabs, centred pictures, the voice-app failure analysis (186 -> 242 tests).
 
 ## Ideas, only if there is time before 13 Dec (demo stability first)
 

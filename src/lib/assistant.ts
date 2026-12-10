@@ -69,9 +69,14 @@ const sub = (l: () => void) => { listeners.add(l); return () => listeners.delete
 export const useChat = () => useSyncExternalStore(sub, () => items)
 export const useChatLive = () => useSyncExternalStore(sub, () => live)
 
+// Goes up whenever the chat is emptied: an answer that was still on its way then has nowhere to land.
+let era = 0
+
 export function clearChat() {
+  era++
   stopAsking()
   items = []
+  live = { busy: false, status: 'idle', text: '' }
   save()
   emit()
 }
@@ -83,6 +88,8 @@ if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
     if (e.key !== STORE) return
     items = load()
+    // Another tab or the stage emptied the chat (a reset): an answer still being written here is dropped too.
+    if (!items.length) { era++; stopAsking(); live = { busy: false, status: 'idle', text: '' } }
     emit()
   })
 }
@@ -253,7 +260,8 @@ function history(): ChatMsg[] {
     const it = recent[i]
     // A question that got no answer (refused, or the network failed) is left out together with its failure:
     // sending it again inside the next question could only make that one fail too.
-    if (it.failed || (it.role === 'user' && recent[i + 1]?.failed)) continue
+    // The same goes for a question whose answer never arrived (the app was closed while it was thinking).
+    if (it.failed || (it.role === 'user' && (recent[i + 1]?.failed || recent[i + 1]?.role === 'user'))) continue
     const cards = (it.cards ?? []).map((c) => (c.kind === 'notes' ? `[Prepared ${c.drafts.length} note${c.drafts.length === 1 ? '' : 's'} (${c.about}): ${c.drafts.map((d) => d.en).join(' | ')}${c.sent ? ' - sent by the employer' : ' - waiting for the employer to review'}]` : c.kind === 'shopping' ? `[Added to shopping: ${c.items.join(', ')}]` : `[Remembered: ${c.fact}]`))
     const text = [it.text.trim(), ...cards].filter(Boolean).join('\n')
     if (!text) continue
@@ -277,12 +285,21 @@ function sourcesOf(blocks: ChatBlock[]) {
   const out: { url: string; title: string }[] = []
   const add = (url?: unknown, title?: unknown) => {
     if (typeof url !== 'string' || !/^https?:\/\//.test(url) || out.some((o) => o.url === url)) return
-    out.push({ url, title: typeof title === 'string' && title.trim() ? title.trim().slice(0, 80) : new URL(url).hostname })
+    let host = url
+    try { host = new URL(url).hostname } catch { return }
+    out.push({ url, title: typeof title === 'string' && title.trim() ? title.trim().slice(0, 80) : host })
   }
   // What the answer actually cites first; otherwise the top results it read.
   for (const b of blocks) if (b.type === 'text') for (const c of (b.citations as { url?: string; title?: string }[] | undefined) ?? []) add(c?.url, c?.title)
   if (!out.length) for (const b of blocks) if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) for (const r of (b.content as { url?: string; title?: string }[]).slice(0, 2)) add(r?.url, r?.title)
   return out.slice(0, 4)
+}
+
+/** "What is a fair salary for a cook?", "How many days of leave by law?": about the world, not about this home's books. */
+function aboutTheWorld(said: string, s: State): boolean {
+  if (/\b(?:fair|average|usual(?:ly)?|typical(?:ly)?|market|normal(?:ly)?|recipe|law|legal(?:ly)?|rules?|entitled|minimum wage|in (?:india|bengaluru|bangalore|chennai|mumbai|delhi|hyderabad|kolkata|pune))\b/i.test(said)) return true
+  // "How much should I pay a maid?" is about the world; "How much should I pay Sunita?" is about this home.
+  return /\bshould\b/i.test(said) && !s.helpers.some((h) => h.name.trim() && said.toLowerCase().includes(h.name.trim().toLowerCase()))
 }
 
 const OFFLINE_HELP = 'On this phone I can answer questions about your home: bills, who is on leave, the shopping list, what you told someone. To plan a day, remember things, or ask about anything else, connect Claude in Settings.'
@@ -293,37 +310,47 @@ export async function ask(text: string): Promise<ChatItem | null> {
   if (!said || live.busy) return null
   push({ id: uid(), role: 'user', text: said, at: Date.now() })
   setLive({ busy: true, status: 'thinking', text: '' })
+  const born = era
   const finish = (it: Omit<ChatItem, 'id' | 'role' | 'at'>) => {
     const item: ChatItem = { id: uid(), role: 'assistant', at: Date.now(), ...it }
+    // "New chat" or a reset while this was being answered: the chat is empty now and stays empty.
+    if (born !== era) return null
     live = { busy: false, status: 'idle', text: '' }
     push(item)
     return item
   }
   const state = getState()
   // Facts about the home come from the records, worked out on this phone: exact, instant, and they work with no key.
-  const local = answerQuestion(said, state)
+  // A question about the world ("What is a fair salary for a cook?") never gets this home's numbers as its answer.
+  let home: string | null = null
+  try {
+    const local = answerQuestion(said, state)
+    if (local && local.kind !== 'help' && !aboutTheWorld(said, state)) home = local.text
+  } catch (e) { console.warn(e) }
   if (!hasBrain()) {
     await new Promise((r) => setTimeout(r, 350))
-    // "What is a fair salary for a cook?" asks about the world, not about this home's cook.
-    const general = /\b(?:fair|average|usual|typical|market|normal|should|recipe|law|rule|rules)\b/i.test(said)
-    return finish({ text: local && local.kind !== 'help' && !general ? local.text : OFFLINE_HELP, by: 'this phone' })
+    return finish({ text: home ?? OFFLINE_HELP, by: 'this phone' })
   }
-  const system = `${SYSTEM}\n\n--- This home's records ---\n${homeSnapshot(state)}`
   stopper = new AbortController()
   const signal = stopper.signal
+  // What the tools already did in this answer (cards prepared, shopping added, facts kept) is shown even if the answer then fails.
+  const cards: ChatCard[] = []
   try {
+    const system = `${SYSTEM}\n\n--- This home's records ---\n${homeSnapshot(state)}`
     if (brainProvider() !== 'claude') {
       const convo = history().map((m) => `${m.role === 'user' ? 'Employer' : 'You'}: ${m.content as string}`).join('\n')
-      const out = await askText(`${SYSTEM}\nYou have no tools in this chat: to send a note, tell the employer to say it on the Home tab.\n\n--- This home's records ---\n${homeSnapshot(state)}`, convo)
+      const out = await Promise.race([
+        askText(`${SYSTEM}\nYou have no tools in this chat: to send a note, tell the employer to say it on the Home tab.\n\n--- This home's records ---\n${homeSnapshot(state)}`, convo),
+        new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(new DOMException('Stopped.', 'AbortError')))),
+      ])
       return finish({ text: out.trim() || 'I have no answer for that one.', by: 'your AI' })
     }
     const turns: ChatMsg[] = history()
     // Money and dates must be exact: when the app can work the answer out itself, Claude is handed that result to use.
     const asked = turns[turns.length - 1]
-    if (local && local.kind !== 'help' && asked?.role === 'user' && typeof asked.content === 'string') {
-      asked.content = `${asked.content}\n\n(Worked out by the app from this home's ledger, exact: "${local.text}" If this is what was asked, answer with these numbers.)`
+    if (home && asked?.role === 'user' && typeof asked.content === 'string') {
+      asked.content = `${asked.content}\n\n(Worked out by the app from this home's ledger, exact: "${home}" If this is what was asked, answer with these numbers.)`
     }
-    const cards: ChatCard[] = []
     const all: ChatBlock[] = []
     let written = ''
     let model = ''
@@ -340,14 +367,23 @@ export async function ask(text: string): Promise<ChatItem | null> {
       model = turn.model
       all.push(...turn.blocks)
       if (turn.stop === 'refusal') { refused = true; break }
-      turns.push({ role: 'assistant', content: echoable(turn.blocks) })
+      const echoed = echoable(turn.blocks)
+      turns.push({ role: 'assistant', content: echoed })
       // The server paused a long search: the same request again continues it.
       if (turn.stop === 'pause_turn') continue
       if (turn.stop !== 'tool_use') break
       const results: ChatBlock[] = []
-      for (const b of turn.blocks) {
+      // Only the tool calls that are sent back get a result: every result must have its call in the turn before it.
+      for (const b of echoed) {
         if (b.type !== 'tool_use') continue
-        const out = runTool(String(b.name), (b.input && typeof b.input === 'object' ? b.input : {}) as Record<string, unknown>)
+        let out: ToolOut
+        try {
+          out = runTool(String(b.name), (b.input && typeof b.input === 'object' && !Array.isArray(b.input) ? b.input : {}) as Record<string, unknown>)
+        } catch (e) {
+          // A tool input in a shape we did not expect: Claude is told, and can send it again properly.
+          console.warn(e)
+          out = { text: 'That input could not be read. Send it again exactly as the tool describes.', error: true }
+        }
         if (out.card) cards.push(out.card)
         results.push({ type: 'tool_result', tool_use_id: b.id, content: out.text, ...(out.error ? { is_error: true } : {}) })
       }
@@ -364,14 +400,16 @@ export async function ask(text: string): Promise<ChatItem | null> {
       by: `Claude ${modelName(model)}`,
     })
   } catch (e) {
-    if (signal.aborted) return finish({ text: live.text.trim() || 'Stopped.', by: 'Claude', failed: !live.text.trim() })
+    const done = cards.length ? cards : undefined
+    if (signal.aborted) return finish({ text: live.text.trim() || (done ? 'Stopped. This much was done:' : 'Stopped.'), by: 'Claude', cards: done, failed: !live.text.trim() && !done })
     console.warn(e)
     // The AI did not answer: a question about the home still gets its answer from the records.
-    if (local && local.kind !== 'help') return finish({ text: local.text, by: 'this phone (Claude did not answer)' })
-    const why = e instanceof Error && e.message && !/fetch|network|abort|timeout/i.test(e.message) ? e.message : 'I could not reach Claude. Check the internet and try again.'
+    if (home && !done) return finish({ text: home, by: 'this phone (Claude did not answer)' })
+    const why = e instanceof Error && e.message && !/fetch|network|abort|timeout|load failed/i.test(e.message) ? e.message : 'I could not reach Claude. Check the internet and try again.'
+    if (done) return finish({ text: `${live.text.trim() ? `${live.text.trim()}\n\n` : ''}The answer stopped half way (${why.replace(/\.$/, '')}). This much was done:`, by: 'Claude', cards: done })
     return finish({ text: why, by: 'this phone', failed: true })
   } finally {
-    stopper = null
-    if (live.busy) setLive({ busy: false, status: 'idle', text: '' })
+    if (stopper?.signal === signal) stopper = null
+    if (born === era && live.busy) setLive({ busy: false, status: 'idle', text: '' })
   }
 }

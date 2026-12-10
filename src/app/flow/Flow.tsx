@@ -14,7 +14,7 @@ import { hasAI, parseWithAI, translateText } from '../../lib/ai'
 import { brainLabel } from '../../lib/brain'
 import { chime, useVoice } from '../../lib/speech'
 import { sendDrafts, undoSend } from '../../lib/actions'
-import { factToRemember, remember } from '../../lib/memory'
+import { factToRemember, readsAsInstruction, remember } from '../../lib/memory'
 import { haptic } from '../../lib/native'
 import { play, recordVoices, stopPlayback } from '../../lib/voice'
 import { useToast } from '../ui/kit'
@@ -67,7 +67,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const afterSend = useRef<(() => void) | null>(null)
 
   const understand = useCallback(async (text: string, as?: Mode) => {
-    const clean = text.trim()
+    let clean = text.trim()
     if (!clean || busy.current) return
     busy.current = true
     setSaid(clean)
@@ -79,7 +79,10 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     try {
     // "Remember that Sunita is vegetarian": a fact about the home, kept on this phone. Nobody is messaged.
     const fact = how1 === 'people' ? null : factToRemember(clean)
-    if (fact) {
+    // "Don't forget that Lakshmi has leave on Friday" is said like a fact, but Lakshmi must be told: it goes on as a note.
+    const toSend = fact !== null && readsAsInstruction(fact, helpers)
+    if (toSend && fact) clean = fact
+    if (fact && !toSend) {
       const isNew = remember(fact)
       setPhase('idle')
       setOverlay(false)

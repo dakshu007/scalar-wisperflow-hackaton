@@ -35,22 +35,28 @@ export interface Slip {
 }
 
 const LANG_CODES: Lang[] = ['en', 'hi', 'bn', 'or', 'ta', 'te', 'kn']
-const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : 0)
+// Numbers from a link are kept inside what a household bill can be: no infinity, nothing that breaks the page.
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(-9_999_999, Math.min(9_999_999, Math.round(v))) : 0)
+const count = (v: unknown) => Math.max(0, Math.min(9999, num(v)))
+const realDay = (d: string) => /^20\d{2}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(new Date(`${d}T12:00:00`).getTime())
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
 
 export function makeSlip(h: Helper, s: State, year = today().getFullYear(), month = today().getMonth()): Slip {
   const bill = computeBill(h, s.ledger, year, month, true)
   const from = s.settings.employerName.trim()
   const reply = waNumber(s.settings.phone)
+  // The ledger counts paid leave inside the paid days of a monthly salary. The slip shows them apart,
+  // so "days worked" and "paid leave" add up to the month instead of going past it.
+  const worked = h.pay.kind === 'monthly' ? Math.max(0, bill.work - bill.leaveDays) : bill.work
   return {
     n: h.name, ...(from ? { f: from } : {}), j: jobLabel(h), l: h.lang,
     m: `${year}-${String(month + 1).padStart(2, '0')}`, d: iso(today()),
     ...(new Date(year, month + 1, 0) > today() ? { e: 1 as const } : {}),
     k: h.pay.kind === 'monthly' ? 'days' : 'units',
     ...(h.pay.kind === 'monthly' ? {} : { u: h.pay.unit }),
-    work: bill.work, paid: bill.leaveDays, unpaid: bill.unpaidLeave, extra: bill.extras, adv: bill.advance, total: bill.total,
+    work: worked, paid: bill.leaveDays, unpaid: bill.unpaidLeave, extra: bill.extras, adv: bill.advance, total: bill.total,
     lines: bill.lines.map((x) => [x.label, x.amount]),
-    s: billSentence(h, h.lang, bill.work, bill.advance, bill.total),
+    s: billSentence(h, h.lang, worked, bill.advance, bill.total),
     ...(reply ? { r: reply } : {}),
   }
 }
@@ -69,13 +75,13 @@ export function decodeSlip(hash: string): Slip | null {
     if (!b64) return null
     const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4))
     const v = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))) as Record<string, unknown>
-    if (!v || typeof v !== 'object' || !str(v.n, 60).trim() || !LANG_CODES.includes(v.l as Lang) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(str(v.m, 7))) return null
+    if (!v || typeof v !== 'object' || !str(v.n, 60).trim() || !LANG_CODES.includes(v.l as Lang) || !/^20\d{2}-(0[1-9]|1[0-2])$/.test(str(v.m, 7))) return null
     return {
       n: str(v.n, 60), ...(str(v.f, 60).trim() ? { f: str(v.f, 60) } : {}), j: str(v.j, 40), l: v.l as Lang,
-      m: str(v.m, 7), d: /^\d{4}-\d{2}-\d{2}$/.test(str(v.d, 10)) ? str(v.d, 10) : '', ...(v.e === 1 ? { e: 1 as const } : {}),
+      m: str(v.m, 7), d: realDay(str(v.d, 10)) ? str(v.d, 10) : '', ...(v.e === 1 ? { e: 1 as const } : {}),
       k: v.k === 'units' ? 'units' : 'days', ...(str(v.u, 20) ? { u: str(v.u, 20) } : {}),
-      work: num(v.work), paid: num(v.paid), unpaid: num(v.unpaid), extra: num(v.extra), adv: num(v.adv), total: num(v.total),
-      lines: (Array.isArray(v.lines) ? v.lines : []).filter((x): x is [string, number] => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'number').slice(0, 8).map((x) => [x[0].slice(0, 60), Math.round(x[1])]),
+      work: count(v.work), paid: count(v.paid), unpaid: count(v.unpaid), extra: count(v.extra), adv: Math.max(0, num(v.adv)), total: num(v.total),
+      lines: (Array.isArray(v.lines) ? v.lines : []).filter((x): x is [string, number] => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'number').slice(0, 8).map((x) => [x[0].slice(0, 60), num(x[1])]),
       s: str(v.s, 400),
       ...(/^\d{11,15}$/.test(str(v.r, 15)) ? { r: str(v.r, 15) } : {}),
     }

@@ -44,6 +44,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
     if (!localStorage.getItem('unisay:ai')) localStorage.setItem('unisay:ai', JSON.stringify({ brain: { provider: 'claude', key: 'sk-ant-fake-for-tests', model: 'claude-opus-5-5' } }));
   } catch {} });
   const calls = [];
+  let busy = 0;
   await ctx.route('https://api.anthropic.com/**', async (route) => {
     const req = route.request();
     const body = JSON.parse(req.postData() || '{}');
@@ -53,6 +54,15 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
     const asked = typeof last.content === 'string' ? last.content : '';
     const afterTool = Array.isArray(last.content) && last.content.some((b) => b.type === 'tool_result');
     if (body.fallbacks) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'fallbacks: unknown field' } }) });
+    const fail = () => route.fulfill({ status: 500, contentType: 'application/json', body: '{"type":"error","error":{"type":"api_error","message":"boom"}}' });
+    const partyTurn = body.messages.some((m) => typeof m.content === 'string' && /party/i.test(m.content));
+    // The review's cases: the second round of a plan fails; a busy moment; a slow answer; a general question while Claude is down.
+    if (afterTool && partyTurn && !body.messages.slice(-3).some((m) => typeof m.content === 'string' && /hello once more/.test(m.content))) return fail();
+    if (/party/i.test(asked)) return ok([start, ...tool(0, 'toolu_9', 'add_shopping', { items: ['Curd 1 kg'] }), ...end('tool_use')]);
+    if (/busy moment/i.test(asked) && busy++ === 0) return route.fulfill({ status: 529, contentType: 'application/json', body: '{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}' });
+    if (/slow one/i.test(asked)) { await new Promise((r) => setTimeout(r, 1500)); return ok([start, ...text(0, 'Late answer.'), ...end('end_turn')]).catch(() => {}); }
+    if (/fair salary/i.test(asked)) return fail();
+    if (/cut off/i.test(asked)) return ok([start, ...text(0, 'Half of an ans')]);
     if (afterTool) return ok([start, ...text(0, 'I prepared a note for Sunita and one for Lakshmi, and added paneer to the shopping list.'), ...end('end_turn')]);
     if (/guests/i.test(asked)) return ok([start, ...think(0),
       ...tool(1, 'toolu_1', 'draft_notes', { about: 'Guests on Saturday', items: [
@@ -121,6 +131,25 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   a = await send('hello again');
   check('a failed turn does not break the next one', /I can help/.test(a) && calls[calls.length - 1].body.messages.every((m, i, all) => i === 0 || m.role !== all[i - 1].role));
   await page.screenshot({ path: OUT + 'chat-thread.png' });
+
+  // Found by the code review on 10 Dec.
+  a = await send('What is a fair salary for a cook in Bengaluru?');
+  check('Claude fails on a question about the world: no bill from this home is shown as the answer', !/Sunita|₹/.test(a) && /Try again|could not reach/i.test(a), a.slice(0, 90));
+  a = await send('Is 6000 normal? Tell me about a busy moment.');
+  const n = calls.length;
+  check('a busy moment (529) is tried again once, and fast mode is not given up for the session', /I can help/.test(a) && calls[n - 1].body.speed === 'fast' && calls[n - 2].body.speed === 'fast', `last two: ${calls[n - 2].body.speed} ${calls[n - 1].body.speed}`);
+  a = await send('This answer is cut off half way');
+  check('an answer cut off half way is not shown as a finished one', /cut off/i.test(a) && !/Answered by Claude/.test(a), a.slice(0, 90));
+  st = await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2')));
+  a = await send('We have a party on Sunday, add what we need.');
+  const st2 = await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2')));
+  check('the answer fails after a tool ran: what was done is still shown', /Added to shopping Curd 1 kg/.test(a) && /stopped half way/i.test(a) && st2.shopping.some((x) => x.name === 'Curd 1 kg'), a.slice(0, 120));
+  await page.getByLabel('Ask Unisay').fill('Give me a slow one'); await page.getByLabel('Send question').click();
+  await page.waitForTimeout(400);
+  await page.getByRole('button', { name: 'New chat' }).click(); await page.waitForTimeout(2600);
+  check('New chat while an answer is on its way leaves an empty chat', (await page.locator('.u-ask-answer').count()) === 0 && !/slow one|Stopped|Late answer/.test(await page.locator('main').innerText()));
+  a = await send('hello once more');
+  check('and the next question works', /I can help/.test(a) && (await page.locator('.u-ask-answer').count()) === 1);
   await page.getByRole('button', { name: 'New chat' }).click(); await page.waitForTimeout(300);
   check('New chat clears the thread', (await page.locator('.u-ask-answer').count()) === 0);
   check('no page errors', errors.length === 0, errors.join(' | '));

@@ -76,7 +76,7 @@ export default function SlipPage() {
           ))}
           <div className="total">
             <dt style={own}>{ui.total}{both('total')}</dt>
-            <dd>{inr(slip.total)}</dd>
+            <dd>{slip.total < 0 ? '−' : ''}{inr(slip.total)}</dd>
           </div>
         </dl>
 
