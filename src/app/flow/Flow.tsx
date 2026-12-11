@@ -67,6 +67,8 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const busy = useRef(false)
   /** Which "understand" is the live one. Cancel moves it on, so a slow answer to a cancelled sentence opens nothing. */
   const run = useRef(0)
+  /** Which listen is the live one. Cancel and "Type instead" move it on, so the listen they ended reports nothing. */
+  const hearing = useRef(0)
   const afterSend = useRef<(() => void) | null>(null)
   /** "Remind Sunita at 5 pm ...": the time the phone should say "send it now". */
   const [remindAt, setRemindAt] = useState<Date | null>(null)
@@ -127,11 +129,13 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     }
     // "Sunita is my cook, she speaks Bengali": that names people, it doesn't instruct them.
     if (how1 === 'people' || looksLikeAddPeople(clean, helpers)) {
+      // The name is read before the call: a slow answer flips the label to the faster model for the NEXT call.
+      const label = brainLabel()
       const r = await understandPeople(clean)
       await new Promise((res) => setTimeout(res, Math.max(0, 700 - (Date.now() - started))))
       if (stale()) return
       setPeople(r.people)
-      setVia({ by: r.by, name: brainLabel(), ms: Date.now() - started })
+      setVia({ by: r.by, name: label, ms: Date.now() - started })
       setPhase('idle')
       setOverlay(false)
       setAdding(true)
@@ -200,12 +204,17 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       voice.stop()
       return
     }
+    // A sentence is being understood (typed, or the last one spoken): a second listen now would only get in its way.
+    if (busy.current) return
     mode.current = as
     haptic('medium')
     setError('')
     setOverlay(true)
     setPhase('listening')
+    const me = ++hearing.current
     const r = await voice.start()
+    // Cancel or "Type instead" ended this listen: say nothing about it (no "I couldn't hear that" after Cancel).
+    if (me !== hearing.current) return
     if (r.error === 'mic-denied' || r.error === 'not-allowed') {
       setPhase('error')
       setError('Unisay needs the microphone. Allow it in settings, or type instead.')
@@ -224,7 +233,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     if (!r.transcript.trim() && (r.error === 'network' || r.error === 'audio-capture')) {
       // The browser's listener said why it heard nothing: say that, not "come a little closer".
       setPhase('error')
-      setError(r.error === 'network' ? 'Listening needs the internet in this browser. Type it here instead, or use + and Examples.' : 'No microphone was found. Type your note instead.')
+      setError(r.error === 'network' ? 'Listening needs the internet in this browser. Type it here instead.' : 'No microphone was found. Type your note instead.')
       return
     }
     if (!r.transcript.trim()) {
@@ -238,6 +247,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
 
   const closeOverlay = useCallback(() => {
     mode.current = 'auto'
+    hearing.current++
     voice.cancel()
     // Cancel means cancel: whatever is still being understood is dropped, and the next sentence can start at once.
     run.current++
@@ -329,7 +339,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
         onDone={() => voice.stop()}
         onRetry={() => void talk(mode.current)}
         onClose={closeOverlay}
-        onType={(text) => { voice.cancel(); void understand(text) }}
+        onType={(text) => { hearing.current++; voice.cancel(); void understand(text) }}
         people={mode.current === 'people' || !helpers.length}
       />
       <AddPeopleSheet

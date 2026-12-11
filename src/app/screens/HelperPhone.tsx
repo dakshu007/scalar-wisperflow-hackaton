@@ -82,6 +82,9 @@ export default function HelperPhone() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [demo, setDemo] = useState(false)
   const end = useRef<HTMLDivElement>(null)
+  /** When a demo reply was last tapped. A double tap must not send it twice, and its second tap must not start the mic.
+   *  (Kept up here: a hook below the "No one here." return would blank the page when the person appears or goes.) */
+  const lastPreset = useRef(0)
   const embed = new URLSearchParams(location.search).has('embed')
   const thread = useMemo(() => messages.filter((m) => m.helperId === id).sort((a, b) => a.createdAt - b.createdAt), [messages, id])
 
@@ -137,8 +140,6 @@ export default function HelperPhone() {
     setTimeout(() => setStatus('idle'), 2400)
   }
 
-  /** When a demo reply was last tapped. A double tap must not send it twice, and its second tap must not start the mic. */
-  const lastPreset = useRef(0)
   const record = async () => {
     if (voice.listening) return voice.stop()
     if (Date.now() - lastPreset.current < 900) return
@@ -203,7 +204,7 @@ export default function HelperPhone() {
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} style={{ overflow: 'hidden' }}>
                   <div style={{ display: 'grid', gap: 8, paddingTop: 10 }}>
                     {presets.map((p) => (
-                      <button key={p.native} className="u-card" style={{ textAlign: 'left', padding: '10px 14px' }} onClick={() => { if (Date.now() - lastPreset.current < 2500) return; lastPreset.current = Date.now(); haptic('light'); setDemo(false); void submit(p.native, undefined, p.en) }}>
+                      <button key={p.native} className="u-card" style={{ textAlign: 'left', padding: '10px 14px' }} onClick={() => { if (Date.now() - lastPreset.current < 1000) return; lastPreset.current = Date.now(); haptic('light'); setDemo(false); void submit(p.native, undefined, p.en) }}>
                         <span style={{ fontSize: 15, ...langStyle(helper.lang) }}>{p.native}</span>
                         <span className="u-muted" style={{ display: 'block', fontSize: 12.5 }}>{p.en}</span>
                       </button>

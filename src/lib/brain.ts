@@ -398,15 +398,16 @@ function markVoice(down: boolean) {
   try { if (down) localStorage.setItem(VOICE_DOWN, String(Date.now())); else localStorage.removeItem(VOICE_DOWN) } catch { /* storage is full or off: only this tap waits */ }
 }
 
-/** Natural speech in the helper's language. Returns an object URL, or null to use the device voice. */
-export async function elevenAudio(text: string, lang: Lang): Promise<string | null> {
+/** Natural speech in the helper's language. Returns an object URL, or null to use the device voice.
+ *  `patient`: asked in the background at send time, where nobody is waiting on a tap, so the one-minute mark does not stop it. */
+export async function elevenAudio(text: string, lang: Lang, patient = false): Promise<string | null> {
   const v = config.voice
   if (!v || !text.trim() || getPrefs().localOnly) return null
   const cacheKey = `${v.voiceId}|${lang}|${text}`
   const hit = audioCache.get(cacheKey)
   if (hit) return hit
   // The voice service did not answer a moment ago: do not make every tap on Play wait for it again.
-  if (voiceDown()) return null
+  if (!patient && voiceDown()) return null
   // v3 covers Bengali, Odia, Telugu and Kannada; multilingual v2 is steadier for the rest.
   const models = ['bn', 'or', 'te', 'kn'].includes(lang) ? ['eleven_v3', 'eleven_multilingual_v2'] : ['eleven_multilingual_v2', 'eleven_v3']
   for (const model of models) {
@@ -426,9 +427,9 @@ export async function elevenAudio(text: string, lang: Lang): Promise<string | nu
 }
 
 /** The same speech as a data URL, so it can be kept with the note and played with no network. */
-export async function elevenDataUrl(text: string, lang: Lang): Promise<string | null> {
+export async function elevenDataUrl(text: string, lang: Lang, patient = false): Promise<string | null> {
   try {
-    const url = await elevenAudio(text, lang)
+    const url = await elevenAudio(text, lang, patient)
     if (!url) return null
     const blob = await (await fetch(url)).blob()
     return await new Promise((resolve) => {

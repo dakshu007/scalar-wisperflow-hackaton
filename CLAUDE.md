@@ -6,7 +6,7 @@ Read this first. It is the full context for continuing work on this repo in a ne
 
 1. Read this whole file once. Then read `docs/ROAST.md` (what was wrong, what was fixed, what is still open).
 2. `git checkout claude/trusting-franklin-odomdo && git pull`, then `npm install`.
-3. `npm run test:parser` must print **349/349 passed**. If not, stop and find out why before changing anything.
+3. `npm run test:parser` must print **358/358 passed**. If not, stop and find out why before changing anything.
 4. Ask the owner what they saw on their phone for the "only the phone can prove" checks (section "Open: things only the owner can test"). That is the most likely next task.
 5. Before every push: run the checks in "Verify before you push". Every push rebuilds the APK and redeploys the website the judges will use.
 
@@ -29,11 +29,12 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 - **11 Dec, later** (the owner asked "can we fix these issues" about the four things the voice-app analysis left unsolved; `docs/ROAST.md` 6h). Two could be helped in code: **Stronger listening** (`src/lib/ears.ts`, pref `strongEars`, off by default, needs both keys: record, then ElevenLabs reads the words instead of the phone's recogniser; one failure turns it off until the app is reopened) and **"How many notes have I sent?"** (`useSoFar` in `ask.ts`: the home's own numbers for a trial). Two cannot without a server and stay "next": a phone call for helpers with no smartphone, automatic WhatsApp sending. The Android manifest now asks for `MODIFY_AUDIO_SETTINGS` (recording inside the WebView needs it; "language from her voice" would likely have failed without it). Never run with a real key or in a noisy room. The owner then spotted two switches in the Settings "Notifications" row: the 7 am summary now has its own row ("Today at home"), and `more.cjs` fails if a Settings row holds two switches.
 - **11 Dec, evening** (the owner asked "check the whole app for other bugs like this" after the two switches; `docs/ROAST.md` 6i). A new check, `scripts/qa/eyes.cjs`, walks every screen and sheet in five set-ups, takes scrolled pictures and runs rules on each (one switch per row, named controls, no "undefined", no empty box, nothing lying on another control, no cut text, no cut grey hint, nothing sticking out of its card, no cut list box, readable words on their box, no squeezed icon); every picture was then read by eye. Sixteen things fixed (table in 6i): grey hints cut in four boxes (`useFitHint` in `src/app/ui/fitHint.ts` sets `--hint`; the small mic in the Home box hides under 350 wide), "Her link" / "her message" shown for men, a stale insights summary after the numbers changed, "31 days worked" read aloud while the slip said 28 + 3 paid leave (`daysWorked` in `ledger.ts`), an error in the Ask tab signed "Answered on this phone", and narrow-phone / dark-mode / Easy-mode layout slips (the Ledger calendar falling off its card at 320 wide, cut list boxes on the add-people card, the review sheet's bottom bar in Tamil, the helper-phone title, black words on dark gold). Grid columns that hold text use `minmax(0, 1fr)`, never a bare `1fr`. Tests stay 349 (one slip test was made stronger). Seen in a browser only, not on a real phone.
 - **11 Dec, night** (the owner uses Wispr Flow and asked for hearing as strong as that, "can we build our engine"; `docs/ROAST.md` 6j). A speech engine cannot be built in two days, but a dictation app's quality is a strong reader plus a personal dictionary plus a clean-up by a language model, and Unisay has all three places. Added to **Stronger listening**: the reader is told this home's own words (`listenTerms` in `ears.ts`: the people's names and the jobs made here, sent as ElevenLabs `keyterms`), and the newest reader `scribe_v3` is asked first, then `scribe_v2`, then `scribe_v1` (a refused model or word list is not asked for again in that session). Both were read in the ElevenLabs manual on 11 Dec and tested only against a fake server. Still off by default; never run with a real key.
+- **11 Dec, late** (the owner turned on multi-agent review; `docs/ROAST.md` 6k). Ten reviewers ran the stage on a "bad day", checked the numbers and compared the papers with the app; a second reader tried to disprove each finding (46 found, 41 confirmed). The fixes were then reviewed again the same way (16 found, 15 confirmed, all fixed). **The one that mattered: on 13 Dec the stage demo would have ended with Sunita at ₹5,000, not ₹5,500** (a sample advance dated "the 12th" only showed from the 13th; every check ran on the real clock). The seeded advance is gone and the checks can now run on any day (`DAY=2026-12-13 node scripts/qa/layout-stage.cjs`; tests for 11, 12, 13, 14 and 31 Dec). Also: Cancel really cancels (`run` and `hearing` counters in `Flow.tsx`), a double tap on a demo reply sends once, the Ask tab answers from the records after 10 s of silence from Claude, one slow voice answer no longer makes every Play wait 7 s (`unisay:voiceDown`, one minute), the spoken bill says the right unit word (litres, cans), a toast when the browser cannot save, and the papers now say what the app does (with a key Claude reads every instruction; privacy answer; no loan claim). New check `scripts/qa/bad-day.cjs` (14). Tests 349 -> 358. Left on purpose (table in 6k): an advance above the month's pay is shown but not carried into the next month, and seven smaller things off the stage script. Browser and fake services only.
 - The latest APK (built from the live branch head) and the website are live; both GitHub Actions runs passed.
-- All automated checks pass: 349/349 tests, the 11 Dec features in a browser against fake services (72 checks), the helper's side against a fake phone and a fake ElevenLabs (27 checks), the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (26 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
+- All automated checks pass: 358/358 tests, the stage on a bad day (14 checks), the 11 Dec features in a browser against fake services (73 checks), the helper's side against a fake phone and a fake ElevenLabs (27 checks), the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (26 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
 - **Next: the owner continues in a Claude Fable 5.2 session on another account** (cloud or local folder). Same repo, same branch. Only one session should push at a time.
 - The owner has the finale preparation guide (`docs/finale/Unisay-Finale-Preparation-Guide.pdf`) and is practising with it.
-- **Waiting on the owner:** results of the phone checks (now seventeen rows in "Open"), three real-user quotes, a Kannada speaker reading the Kannada notes. See "Open".
+- **Waiting on the owner:** results of the phone checks (now seventeen rows in "Open"), three real-user quotes, a Kannada speaker reading the Kannada notes, and one choice: the deck says the pilot city is Chennai, the kit says Bengaluru (pick one and tell Claude). See "Open".
 
 ## Links
 
@@ -83,7 +84,7 @@ npm run dev            # http://localhost:5173 (Chrome or Edge for speech)
 npm run build          # tsc + vite build
 npm run build:pages    # Pages build under /scalar-wisperflow-hackaton/
 npm run build:android  # build + cap sync android (then Android Studio)
-npm run test:parser    # offline regression test, must pass (349/349)
+npm run test:parser    # offline regression test, must pass (358/358)
 docker compose up --build   # keyless app on http://localhost:8080
 ```
 
@@ -186,7 +187,7 @@ src/lib/ears.ts              the stronger listener: strongEars (when it is used)
                              `record: true` (the helper-phone view). Also the only listener on a browser with no speech recognition.
 src/lib/uiText.ts            app language (en / ta / hi) for the main buttons: useTr, sendTo, greetingIn
 src/lib/actions.ts           sendDrafts / undoSend / applyChip / sendBill (same bill twice is not re-sent) / markWhatsApp
-scripts/test-parser.mjs      regression test (esbuild bundle, 349 cases, clock fixed to the finale day): instructions, dates, amounts,
+scripts/test-parser.mjs      regression test (esbuild bundle, 358 cases, clock fixed to the finale day): instructions, dates, amounts,
                              add-people (custom jobs too), intent, roast and judge-pass cases, NOTICE (forgotten helpers + receipt),
                              ASK (questions), MEMORY, CHAT (cards the chat proposes), SLIP, MORE (the 11 Dec features), and the demo line on all 7 weekdays
 scripts/check-submission.py  end-to-end check used by the Pages workflow against the Docker build (must pass or the site does not deploy)
@@ -201,7 +202,7 @@ docs/finale/                 demo kit (kit.html -> PDF), preparation guide (guid
 ## Verify before you push
 
 ```bash
-npm run test:parser                                   # 349/349 passed
+npm run test:parser                                   # 358/358 passed
 npm run build && git checkout -- tsconfig.tsbuildinfo # type-check + build
 npx vite preview --port 4173 &                        # serve the build for the browser checks
 python3 scripts/check-submission.py http://localhost:4173/app /opt/pw-browsers/chromium-1243/chrome-linux64/chrome
@@ -209,10 +210,12 @@ python3 scripts/check-submission.py http://localhost:4173/app /opt/pw-browsers/c
 node scripts/qa/stage-demo.cjs        # Lakshmi noticed + Add, receipt ₹204, double tap sends 5 not 10, page fits,
                                       # Approve visible without scrolling (4 sizes)
 node scripts/qa/layout-stage.cjs      # the whole stage demo at 5 projector sizes: "no layout problems", "bill ₹5,500"
+DAY=2026-12-13 node scripts/qa/layout-stage.cjs   # the same with the browser clock on the finale day (any date works): still ₹5,500
+node scripts/qa/bad-day.cjs           # the stage when things go wrong (Claude silent, voice service silent, double taps, Cancel): "bad-day: all 14 ok"
 node scripts/qa/chat.cjs              # the Ask tab against a fake Claude: "chat: all 26 ok"
 node scripts/qa/voice-reply.cjs       # the helper's side (no voice on her phone, spoken reply, voice note, shared reply): "voice-reply: all 27 ok"
 node scripts/qa/more.cjs              # the 11 Dec features (her door, passbook, person sheet, talk together, understood, reminders,
-                                      # shop, month end, photo, her voice, the stronger listener, the use numbers): "more: all 72 ok"
+                                      # shop, month end, photo, her voice, the stronger listener, the use numbers): "more: all 73 ok"
 node scripts/qa/layout-app.cjs        # 203 app screens: "0 findings" (ONLY=320x568 for one size, about 1 minute each)
 node scripts/qa/layout-landing.cjs    # landing page at 5 sizes
 node scripts/qa/eyes.cjs              # every screen and sheet in 5 set-ups (about 25 minutes; ONLY=en-390 for one): scrolled pictures in
@@ -294,6 +297,7 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 - Replies come back on WhatsApp; the employer brings them into Unisay by sharing the message (Android), pasting it, or adding the voice note. Not automatic.
 - Everything is on one phone: backup is a copied line of text, there is no family sharing.
 - No pilot with real homes yet.
+- An advance bigger than the month's pay is shown as "to adjust next month", but next month's bill does not take it off by itself.
 - A helper needs a smartphone with WhatsApp; a phone-call version is the next step.
 - Keys inside the APK can be extracted: spending limits, revoke after the finale.
 - With no key, a free-text note goes to the free MyMemory translation service unless Settings - "Keep everything on this phone" is on.
@@ -319,6 +323,8 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 - 8 Dec, roast (see `docs/ROAST.md`): add people by voice; Kannada as a helper language; replies from the listen page; saved voice clips; live words on Android; honest status line; parser rewrite (29 -> 118 tests) after an independent review ran about 240 sentences through it; bill fixes; strict "say yes to send"; checked AI answers; double tap sends once; Approve button never hidden on stage.
 - 10 Dec, thinking past the sentence: Unisay noticed, the money receipt, Ask your home, judge pass (118 -> 186 tests), new opening line "Wispr Flow removed typing. Unisay removes the work after you speak."
 - 8 Dec, final pass: the real WhatsApp mark as the icon; layout audit over 161 app screens, the landing page and the stage at five projector sizes, all clean; the stage scales to the room it measures; the finale preparation guide PDF; QA scripts saved in `scripts/qa/`.
+
+- 11 Dec, late: an independent review before the finale and a review of its fixes (the ₹5,500 finale-day fix, the bad-day check; 349 -> 358 tests).
 
 - 11 Dec, later: stronger listening for noisy rooms (a switch), the home's own use numbers, one missing Android audio permission (342 -> 349 tests).
 

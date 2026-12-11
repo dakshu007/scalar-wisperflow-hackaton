@@ -16,7 +16,7 @@ export async function recordVoices(messageIds: string[]) {
   await Promise.all(messageIds.map(async (id) => {
     const m = getState().messages.find((x) => x.id === id)
     if (!m || m.audio || !m.native.trim()) return
-    const audio = await elevenDataUrl(m.native, m.nativeLang)
+    const audio = await elevenDataUrl(m.native, m.nativeLang, true)
     if (!audio) return
     setState((s) => ({ ...s, messages: s.messages.map((x) => (x.id === id ? { ...x, audio } : x)) }))
   }))

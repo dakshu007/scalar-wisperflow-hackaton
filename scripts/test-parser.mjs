@@ -552,6 +552,8 @@ try {
       SLIP.push(['car washes are read as washes, not clothes', say(washes).includes('31 washes') && !say(washes).includes('துணி')])
       const blank = { ...by('ramesh'), pay: { kind: 'perUnit', unitPrice: 30, defaultQty: 2, unit: ' ' } }
       SLIP.push(['an empty unit still says packets', say(blank).includes('31 पैकेट')])
+      const cloth = { ...by('raju'), pay: { ...by('raju').pay, unit: 'cloth' } }
+      SLIP.push(['the item typed as "cloth" is still the clothes word', say(cloth).includes('31ଟି ଲୁଗା') && !say(cloth).includes('cloth')])
     }
     // Review, 11 Dec: bill, a mistaken advance, bill, the advance removed, bill: the last send said "already has this bill"
     // while the newest bill in her thread still showed the advance.

@@ -77,13 +77,13 @@ async function stage(browser, { brain = true, voice = false, claude = 'hang', el
     await S.emp.getByLabel('Examples').click();
     await S.emp.locator('.u-quick .u-chip', { hasText: 'Tanglish' }).click();
     const opened = await S.emp.getByRole('button', { name: /Send to \d/ }).waitFor({ timeout: 6000 }).then(() => true, () => false);
-    check('cancel: the backup sentence is understood at once after Cancel', opened && Date.now() - t0 < 6000, `${Date.now() - t0} ms, AI calls ${S.net.claude.length}`);
+    check('cancel: after Cancel the backup sentence is accepted (its sheet opens in under 6 s when its own AI call fails fast)', opened && Date.now() - t0 < 6000, `${Date.now() - t0} ms, AI calls ${S.net.claude.length}`);
     const before = await S.cards();
     await S.emp.getByLabel('Close').first().click().catch(() => {});
     await S.page.keyboard.press('Escape'); await S.page.waitForTimeout(600);
     const closed = (await S.cards()) === 0;
     await S.page.waitForTimeout(14500); // the cancelled call reaches its 15 s limit about now
-    check('cancel: the cancelled sentence opens nothing by itself later', before >= 4 && (!closed || (await S.cards()) === 0), `cards ${before}, closed ${closed}, after 15 s ${await S.cards()}`);
+    check('cancel: the cancelled sentence opens nothing by itself later', before >= 4 && closed && (await S.cards()) === 0, `cards ${before}, closed ${closed}, after 15 s ${await S.cards()}`);
     check('cancel: no script errors', S.errors.length === 0, S.errors.join(' | '));
     await S.ctx.close();
   }

@@ -435,26 +435,26 @@ After the two switches in one Settings row, the owner asked for the whole app to
 
 ## 6k. 11 December, late: an independent review before the finale
 
-Ten reviewers read the day's changes, ran the stage demo on a "bad day" (no internet, Claude silent, the voice service silent, taps landing twice) and compared the papers with the app. A second reader then tried to disprove every finding. 46 findings, 41 confirmed, 4 refuted, 1 unclear. The fixes were then reviewed again the same way (results at the end of this section).
+Ten reviewers read the day's changes, ran the stage demo on a "bad day" (no internet, Claude silent, the voice service silent, taps landing twice) and compared the papers with the app. A second reader then tried to disprove every finding. 46 findings, 41 confirmed, 4 refuted, 1 unclear. The fixes were then reviewed again the same way (results at the end of this section). Tests went 349 -> 358.
 
 **The one that mattered most**
 
 | What a person would have seen | Why | Fix |
 |---|---|---|
-| On the finale day the stage demo ended with Sunita at **₹5,000**, not the ₹5,500 that was practised, and "Already paid ₹800", not ₹300. | The sample household showed a ₹500 advance for Sunita "on the 12th". Entries show only after their day, so it appeared from 13 Dec on, and the demo's own ₹500 advance came on top. Every check ran on the real clock (before the 13th), so none saw it. | The seeded advance is gone (`src/lib/seed.ts`). A test now checks the demo ends at ₹5,500 on 11, 12, 13, 14 and 31 Dec. `layout-stage.cjs` takes `DAY=2026-12-13` and was run that way: ₹5,500 at all five projector sizes. |
+| On the finale day the stage demo ended with Sunita at **₹5,000**, not the ₹5,500 that was practised, and "Already paid ₹1,300", not ₹800. | The sample household showed a ₹500 advance for Sunita "on the 12th". Entries show only after their day, so it appeared from 13 Dec on, and the demo's own ₹500 advance came on top. Every check ran on the real clock (before the 13th), so none saw it. | The seeded advance is gone (`src/lib/seed.ts`). A test now checks the demo ends at ₹5,500 on 11, 12, 13, 14 and 31 Dec. `layout-stage.cjs` takes `DAY=2026-12-13` and was run that way: ₹5,500 at all five projector sizes. |
 
 **The stage on a bad day** (new check: `node scripts/qa/bad-day.cjs`, 14 checks)
 
 | # | What a person would have seen | Fix |
 |---|---|---|
 | 1 | Claude silent, Cancel tapped: the app looked ready but ignored + - Examples - Tanglish and typing, and 15 seconds later the cancelled sentence opened its sheet by itself. | Cancel really cancels (`run` counter in `Flow.tsx`). The backup sentence starts at once; the old one opens nothing. |
-| 2 | A double tap on a demo reply sent it twice (two "Approve ₹500" buttons, so ₹1,000 of advance) or started the helper's microphone. | A second tap within 2.5 s does nothing; the mic ignores a tap that lands right after (`lastPreset` in `HelperPhone.tsx`). |
+| 2 | A double tap on a demo reply sent it twice (two "Approve ₹500" buttons, so ₹1,000 of advance) or started the helper's microphone. | A second tap within a second does nothing; the mic ignores a tap that lands right after (`lastPreset` in `HelperPhone.tsx`). |
 | 3 | Ask tab with a key and Claude silent: "Thinking..." for 60 seconds for a question the records can answer; Stop gave "Stopped." with no answer. | The records answer after 10 seconds, and at once on Stop (`slow` timer in `assistant.ts`), signed "this phone (Claude did not answer)". |
 | 4 | A sentence outside the checked wording waited 25 to 33 seconds when Claude was silent (parse 15 s, then the translation asked Claude again). | After a parse that fell back, the translation goes straight to the free service (`skipAI`). About 15 seconds, plus up to 7 for the translation. |
 | 5 | The voice service silent: every tap on Play was 7 seconds of nothing, on every phone. | One timeout is remembered for a minute across the browser (`unisay:voiceDown`); the device voice answers at once. One good answer clears it. |
 | 6 | Claude answered with nothing in it: "Nothing to send yet", and the people named in the sentence listed as "not mentioned". | The phone's own reader gets a try first; the line then says "Understood on this phone". |
 | 7 | After Opus timed out the sheet said "Claude Sonnet (switched for speed) didn't answer". | The name is read before the call. |
-| 8 | No internet in Chrome, or no microphone: "Sorry, I couldn't hear that. Come a little closer", read aloud. | It says what happened: "Listening needs the internet in this browser. Type it here instead, or use + and Examples." / "No microphone was found." |
+| 8 | No internet in Chrome, or no microphone: "Sorry, I couldn't hear that. Come a little closer", read aloud. | It says what happened: "Listening needs the internet in this browser. Type it here instead." / "No microphone was found." |
 | 9 | Browser storage full: "Sent to ..." was shown but nothing was saved, with no word about it. | A toast says the change is not saved (`unisay:not-saved`), and the console says it too. |
 
 **Numbers and words**
@@ -501,6 +501,24 @@ Ten reviewers read the day's changes, ran the stage demo on a "bad day" (no inte
 | 6 | Six-digit totals (a home paying over one lakh a month) stick out of the tiles at 360 px. | Rare; the stage and a normal home are fine. |
 | 7 | While the stronger listener reads, the chip still says "Listening - microphone on". | Wording only, on a switch that is off by default. |
 | 8 | Pilot city: the deck says Chennai, the kit says Bengaluru. | The owner's plan, the owner's choice. |
+
+**The fixes, reviewed again.** Four more reviewers read the fixes above and ran them; a second reader tried to disprove each finding. 16 findings, 15 confirmed, 1 refuted. On the stage path they found nothing: on every day from 11 to 14 Dec the demo starts at "₹12,763 / ₹300 / ₹12,463" and ends at "₹12,559 / ₹800 / ₹11,759", Sunita ₹5,500.
+
+| # | What the second review found in the fixes | Now |
+|---|---|---|
+| 1 | Fix 2 put a React hook below the "No one here." return: a helper phone open in its own tab went white when the household was emptied or loaded from another tab. | The hook is above the return (`HelperPhone.tsx`). |
+| 2 | Fix 5: the one-minute "voice service is slow" mark also stopped the voices being saved at send time, so after one slow answer the notes had no saved voice. | The mark only skips a tap on Play. The fetch at send time always asks (`patient` in `elevenAudio`). |
+| 3 | Fix 3: the ten-second timer also stopped Claude in the middle of thinking or a tool call (a shopping item half added, "Stopped." that nobody tapped). | The timer only ends a connection that has given nothing at all (`heard` in `assistant.ts`). |
+| 4 | Cancel or "Type instead" while the mic was listening: "Sorry, I couldn't hear that" was read aloud after Cancel (older than these fixes). | A listen that was cancelled says nothing (`hearing` counter in `Flow.tsx`). |
+| 5 | The orb at the top opened the talk panel while a typed sentence was being understood; Cancel there dropped the typed sentence. | The orb does nothing while a sentence is being understood. |
+| 6 | Add people: after a slow Opus answer the sheet said "Claude Sonnet (switched for speed)" though Opus had answered. | The name is read before the call there too. |
+| 7 | The new "no internet" message pointed at "+ and Examples", which the talk panel covers. | It ends at "Type it here instead." |
+| 8 | A different demo reply tapped a second after the first was ignored. | The guard is 1 second, not 2.5 (still longer than the list takes to close). |
+| 9 | The item typed as "cloth" was no longer translated in the spoken bill. | "cloth", "cloths" and "clothes" are all the clothes word; test added. |
+| 10 | Papers: the guide PDF was older than its page in two sentences; answer 35 said "only" a free-text note uses the free translation service (a pasted reply does too); counts still said 349 and 72. | Corrected and rendered again. |
+| 11 | 320 px phone, helper-phone view: the first Tamil word of the title was still cut. | A slightly smaller title between 300 and 340 px wide (the stage's phones are narrower and are not touched). |
+
+Refuted and left: a busy answer from the newest reader followed by a good answer from the one before it keeps the older reader for the session. Nobody sees a difference, and staying with the reader that just worked is the safer choice for a demo.
 
 **Not proven by any of this:** nothing here ran with a real Claude or ElevenLabs key, or on a real phone. Which answer ElevenLabs really gives for a busy or unknown reader is still unknown.
 

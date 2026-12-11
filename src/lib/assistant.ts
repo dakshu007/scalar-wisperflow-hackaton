@@ -341,9 +341,11 @@ export async function ask(text: string, photo?: Photo): Promise<ChatItem | null>
   stopper = new AbortController()
   const signal = stopper.signal
   // A question about the home already has its answer from the records. Claude gets ten seconds to start a fuller one;
-  // after that the answer from the records is shown, not a minute of "Thinking...".
+  // after that the answer from the records is shown, not a minute of "Thinking...". Once Claude has started on anything
+  // (thinking, a tool call, a search) it is left to finish: stopping it there would drop work it is in the middle of.
   const mine = stopper
-  const slow = home ? setTimeout(() => { if (!live.text.trim()) mine.abort() }, 10_000) : undefined
+  let heard = false
+  const slow = home ? setTimeout(() => { if (!heard && !live.text.trim()) mine.abort() }, 10_000) : undefined
   // What the tools already did in this answer (cards prepared, shopping added, facts kept) is shown even if the answer then fails.
   const cards: ChatCard[] = []
   try {
@@ -380,7 +382,7 @@ export async function ask(text: string, photo?: Photo): Promise<ChatItem | null>
         messages: turns,
         tools: TOOLS,
         signal,
-        onStatus: (status) => setLive({ status }),
+        onStatus: (status) => { heard = true; setLive({ status }) },
         onText: (d) => { written += d; setLive({ text: written, status: 'writing' }) },
       })
       model = turn.model

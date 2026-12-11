@@ -291,7 +291,7 @@ export function billSentence(h: Helper, lang: Lang, work: number, advance: numbe
   // What is counted. A unit with a checked translation is translated (packets, papers, clothes);
   // any other unit ("litres", "cans", "washes") is said as it was typed, the same as the slip row.
   const unit = h.pay.kind === 'monthly' ? '' : (h.pay.unit ?? '').trim()
-  const known = kind === 'perUnit' ? (h.role === 'paper' || /^(news)?papers?$/i.test(unit) ? 'paper' : !unit || /^packets?$/i.test(unit) ? 'packet' : null) : !unit || /^clothes?$/i.test(unit) ? 'clothes' : null
+  const known = kind === 'perUnit' ? (h.role === 'paper' || /^(news)?papers?$/i.test(unit) ? 'paper' : !unit || /^packets?$/i.test(unit) ? 'packet' : null) : !unit || /^cloth(e?s)?$/i.test(unit) ? 'clothes' : null
   const each = (l: Lang) => (known ? ITEMS[known][l] : unit)
   const typed = `${work} ${unit}`
   const item = known === 'clothes'
