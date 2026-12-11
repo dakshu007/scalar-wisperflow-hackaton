@@ -84,7 +84,7 @@ Every frame is rendered in the film's "smooth" mode (`FILM.setSmooth(true)`): mo
 
 ### How long it takes
 
-It depends on the machine. Measured on 11 Dec on a 4-core cloud machine with software rendering, PNG frames, smooth mode, three workers: a 3 second piece at 3840 x 2160 and 120 fps (360 frames, seconds 20 to 23) took 42.7 s, which is 8.4 frames a second, and made a 2.4 MB file. At that speed the 14,136 frames of the master take about 28 minutes; busier scenes are slower, so allow 30 to 40 minutes and expect a file of roughly 100 MB. The 960 x 540 draft runs at about 53 frames a second (70 s for the whole film).
+It depends on the machine. Measured on 11 Dec on a 4-core cloud machine with software rendering, PNG frames, smooth mode, three workers: a 3 second piece at 3840 x 2160 and 120 fps (360 frames, seconds 20 to 23) took 42.7 s, which is 8.4 frames a second, and made a 2.4 MB file. At that speed the 14,136 frames of the master take about 28 minutes; busier scenes are slower, so allow 30 to 40 minutes and expect a file of about 150 MB (the master made on 11 Dec is 147 MB). The 960 x 540 draft runs at about 53 frames a second (70 s for the whole film).
 4K at 120 fps in H.264 is above what many laptops and projectors can play smoothly; test the file on the real machine,
 and keep the 1080p 60 copy as the safe one. `--codec hevc` gives a smaller 4K file where the player supports it.
 
@@ -126,6 +126,25 @@ ffmpeg -i video/out/Unisay-Film-4k120.mp4 -i video/sound.wav -map 0:v:0 -map 1:a
 
 (Use `video/music.m4a` in place of `video/sound.wav` for a film with music and no voice.)
 
+The new sound has to go on three files: the 4K 120 master, the 1080p 60 copy and the website copy.
+
+- **In a fresh clone** only the website copy is there. `video/out/` (the masters) and `video/*.wav` are not in the repo.
+  `python3 video/voice.py` makes `sound.wav` again (it uses `music.m4a` when `music.wav` is missing; `python3 video/music.py` makes that one, about 1 minute).
+  The masters: ask the owner for the files they were sent, or render again with `--audio video/sound.m4a` (30 to 40 minutes for 4K 120).
+- **The website copy** (`public/demo/Unisay-Film.mp4`: 1080p 60, a smaller picture encode than the 1080p master, sound at 160k).
+  Never write onto the file you are reading:
+
+```bash
+ffmpeg -i public/demo/Unisay-Film.mp4 -i video/sound.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -movflags +faststart /tmp/film-new.mp4
+```
+
+```bash
+mv /tmp/film-new.mp4 public/demo/Unisay-Film.mp4
+```
+
+- **A new voice clip** needs the owner's ElevenLabs account: the ElevenLabs connector in a cloud session (and the host
+  `elevenlabsusercontent.com` allowed, to download the clip), or a clip the owner makes on the ElevenLabs website. See `voice/README.md`.
+
 `music.py` expects 15 scenes and keeps the tempo between 96 and 104 beats a minute; if a scene's length changes a lot, its beat count in `KNOTS` has to change too. The end card may be longer than its seven beats: the last chord rings out under the hold.
 
 ## The real screens and the real words
@@ -152,5 +171,5 @@ If the app's wording or look changes before the finale, run the two commands aga
 - "Photo to notes" is left out: it needs a paid key and was never run with a real one.
 - The last chip says "Real app screens. Public code.": the repository is public but has no licence file.
 - "Talk together" is not in the montage (it needs the internet and was never run on a phone); the person sheet with "A word a day" takes its place. Those words are AI-written and not yet read by a native speaker.
-- The film was checked as pictures and numbers on a cloud machine. Nobody has watched it play at 4K 120 on the finale laptop or projector, and the music was measured, not listened to.
+- The film was checked as pictures and numbers on a cloud machine. Nobody has watched it play at 4K 120 on the finale laptop or projector. Neither the voice (an ElevenLabs voice, Jessica, not a person) nor the music was listened to: both were measured. Whether the voice says "Unisay" and the names right is for a person to hear (`voice/README.md`).
 - The competitor line is the allowed one: tracker apps keep the employer's books; none we found lets her hear or reply in her language.

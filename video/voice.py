@@ -17,9 +17,14 @@ What it does
   A clip that would run into the next one is first moved a little earlier, then
   played a little faster (at most 8 percent). If that is still not enough, the script stops:
   the line is too long for its scene and must be shortened by a person.
-- The music is mild on purpose: 10 dB under its own level everywhere, and a further 8 dB
-  under the voice, with slow ramps so the change is not heard as a pump.
+- The music is mild on purpose: set 10 dB down everywhere and a further 8 dB down under the
+  voice, with slow ramps so the change is not heard as a pump. (The last step then raises the
+  whole mix by about 3 dB, so in the finished file the music is about 7 dB lower between lines
+  and about 15 dB lower under the voice than the music alone; about 13 dB under the voice itself.)
 - The whole mix is set to -16 LUFS with the true peak under -1.5 dBTP (measured with ffmpeg).
+- A "cut" must sit in a pause between two sentences. The script measures each cut and stops if
+  it lands on sound, and --check lists the pauses of every cut clip, so new cut numbers can be
+  chosen without a sound editor (a new take of clip 05, 10 or 13 always needs new ones).
 
 Nobody listened to this in the cloud session that made it: it was measured, not heard.
 """
@@ -76,6 +81,37 @@ def spoken(x):
     return y, db(np.sqrt(np.mean(loud ** 2)))
 
 
+def level(x):
+    """The level of the spoken part of a clip (quiet stretches left out), in dB."""
+    e = smooth(np.abs(x), 0.020)
+    loud = x[e > e.max() * 10 ** (-30 / 20.0)]
+    return db(np.sqrt(np.mean(loud ** 2)))
+
+
+def pauses(x, under_db=30.0, least=0.12):
+    """The quiet stretches inside a clip: [(from, to)] in seconds, each at least `least` long."""
+    win = int(0.020 * SR)
+    hop = int(0.005 * SR)
+    lim = level(x) - under_db
+    quiet = [db(np.sqrt(np.mean(x[i:i + win] ** 2))) < lim for i in range(0, max(1, len(x) - win), hop)]
+    out, start = [], None
+    for k, q in enumerate(quiet + [False]):
+        if q and start is None:
+            start = k
+        if not q and start is not None:
+            a, b = start * hop / SR, ((k - 1) * hop + win) / SR
+            if b - a >= least:
+                out.append((round(a, 2), round(b, 2)))
+            start = None
+    return out
+
+
+def cut_is_quiet(x, t, under_db=30.0):
+    """True when the 60 ms around time t are at least `under_db` below the clip's spoken level."""
+    a, b = max(0, int((t - 0.03) * SR)), min(len(x), int((t + 0.03) * SR))
+    return b > a and db(np.sqrt(np.mean(x[a:b] ** 2))) < level(x) - under_db
+
+
 def highpass(x, hz=75.0):
     X = np.fft.rfft(x)
     f = np.fft.rfftfreq(len(x), 1.0 / SR)
@@ -110,6 +146,10 @@ def main():
         # a cut always sits in a pause between two sentences
         x = decode(os.path.join(HERE, 'voice', l['file']), 1)
         a, b = (l.get('cut') or [0, None])
+        for t in (a, b):                                            # a cut on a word would chop it, and nobody here can hear that
+            if t and not cut_is_quiet(x, t):
+                sys.exit('line %s: the cut at %.2f s of %s is not in a pause. Run "python3 video/voice.py --check" '
+                         'to see the pauses of that clip and set new cut numbers in voice/script.json.' % (l['id'], t, l['file']))
         x = x[int(a * SR):(len(x) if b is None else int(b * SR))]
         if abs(tempo - 1.0) > 1e-6:
             pcm = run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', 'atempo=%.5f' % tempo,
@@ -127,6 +167,8 @@ def main():
             at = max(floor, float(l.get('earliest', at - 0.35)), nxt - GAP - len(clip) / SR)
             room = nxt - GAP - at
         if len(clip) / SR > room:                                   # then: a little faster
+            if room <= 0:
+                sys.exit('line %s: the next line starts before this one can fit (are the "at" times in order?)' % l['id'])
             tempo = (len(clip) / SR) / room
             if tempo > MAX_TEMPO:
                 sys.exit('line %s is too long: %.2f s for %.2f s of room (%.0f%% too fast). Shorten it.'
@@ -138,6 +180,11 @@ def main():
     print('%-4s %8s %8s %7s %6s  %s' % ('id', 'start', 'end', 'length', 'tempo', 'text'))
     for p in placed:
         print('%-4s %8.2f %8.2f %7.2f %6.3f  %s' % (p['id'], p['at'], p['end'], p['seconds'], p['tempo'], p['text']))
+    for f in sorted({l['file'] for l in lines if l.get('cut')}):       # for whoever must set new cut numbers
+        x = decode(os.path.join(HERE, 'voice', f), 1)
+        cuts = sorted({t for l in lines if l['file'] == f for t in l['cut'] if t})
+        print('%s  %.2f s  cuts at %s  pauses: %s' % (f, len(x) / SR, ', '.join('%.2f' % t for t in cuts),
+                                                      '  '.join('%.2f-%.2f' % ab for ab in pauses(x))))
     if '--check' in sys.argv:
         return
 
@@ -167,6 +214,7 @@ def main():
     write_wav(pre, mix)
     i0, _ = loudness(pre)
     mix *= 10 ** ((TARGET_LUFS - i0) / 20.0)
+    over = int((np.abs(mix) > 1.0).any(axis=0).sum())               # samples above full scale: write_wav cuts them flat before the limiter
     out = os.path.join(HERE, 'sound.wav')
     write_wav(out, mix)
     i1, tp = loudness(out)
@@ -186,7 +234,7 @@ def main():
     m_under = db(np.sqrt(np.mean((music * gain)[:, talking > 0.99] ** 2)))
     m_free = db(np.sqrt(np.mean((music * gain)[:, talking < 0.01] ** 2))) if (talking < 0.01).any() else None
     info = dict(duration=dur, voice=script.get('voice'), model=script.get('model'),
-                music_db=MUSIC_DB, duck_db=DUCK_DB, limiter_used=limited,
+                music_db=MUSIC_DB, duck_db=DUCK_DB, limiter_used=limited, samples_cut_flat=over,
                 measured=dict(lufs=round(i1, 2), true_peak_dbtp=round(tp, 2), m4a_lufs=round(i2, 2), m4a_true_peak_dbtp=round(tp2, 2),
                               voice_rms_db=round(v_rms, 1), music_under_voice_rms_db=round(m_under, 1),
                               music_between_lines_rms_db=None if m_free is None else round(m_free, 1),
@@ -194,7 +242,8 @@ def main():
                 clips=[{k: v for k, v in p.items() if not k.startswith('_')} for p in placed])
     json.dump(info, open(os.path.join(HERE, 'voice', 'placed.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     print(json.dumps(info['measured'], indent=1))
-    ok = abs(i1 - TARGET_LUFS) <= 0.7 and tp <= PEAK_DBTP + 0.05 and tp2 <= -1.0 and m_under <= v_rms - 10
+    print('samples cut flat before the limiter: %d (%.1f ms in all; more than 10 ms fails)' % (over, over * 1000.0 / SR))
+    ok = abs(i1 - TARGET_LUFS) <= 0.7 and tp <= PEAK_DBTP + 0.05 and tp2 <= -1.0 and m_under <= v_rms - 10 and over <= 0.010 * SR
     print('sound: %s (measured, not heard)' % ('all ok' if ok else 'CHECK THE NUMBERS ABOVE'))
     sys.exit(0 if ok else 1)
 

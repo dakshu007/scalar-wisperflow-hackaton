@@ -9,6 +9,7 @@
  "music_db": -10.0,
  "duck_db": -8.0,
  "limiter_used": true,
+ "samples_cut_flat": 72,
  "measured": {
   "lufs": -16.3,
   "true_peak_dbtp": -2.9,

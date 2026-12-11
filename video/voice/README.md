@@ -23,12 +23,16 @@ checked every line against the screen and against the "Known limits" in `CLAUDE.
 ## To change a line
 
 1. Make a new clip for that line with the same voice and model (ElevenLabs website or API; copy the text from `sent`
-   in `script.json`, tone tag included) and save it over the old file. A clip with a `cut` needs new cut points:
-   the pauses between its sentences (any sound editor shows them).
+   in `script.json`, tone tag included) and save it over the old file.
+   Clips 05, 10 and 13 are cut into sentences: a new take of one of them ALWAYS needs new cut numbers.
+   `python3 video/voice.py --check` lists the pauses of each cut clip. Take the middle of the pause after each sentence
+   (in clip 05 the sentence pauses are the wide ones, about 0.4 s; the short ones, about 0.2 s, are the commas after the names).
+   The script stops if a cut lands on sound, but it cannot tell a comma from a full stop: afterwards compare the piece
+   lengths in the table with these (11 Dec): 5a 2.38, 5b 1.60, 5c 1.62, 5d 1.87, 5e 1.65, 10a 1.00, 10b 1.71, 10c 2.14, 13a 6.84, 13b 3.31 s.
 2. If its length changed, look at `python3 video/voice.py --check`: the table shows where each line starts and ends.
    A line that runs into the next one is first moved a little earlier, then played up to 8 percent faster;
    past that the script stops and the line must be shortened.
-3. `python3 video/voice.py` writes `sound.wav` and `sound.m4a`. Put it on the film as `../README.md` shows.
+3. `python3 video/voice.py` writes `sound.wav` and `sound.m4a`. Put it on all three films (4K 120, 1080p 60, the website copy) as `../README.md` shows.
 
 ## Honest note
 
