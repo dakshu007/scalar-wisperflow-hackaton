@@ -4,6 +4,8 @@
  * The phone's own speech recognition is the weak link in a loud hall: it mishears, or stops early.
  * With the voice key, Unisay can record what is said and let ElevenLabs turn it into words instead.
  * That reader is built for Indian languages and for people who mix two of them in one sentence.
+ * It is also told this home's own words (the people's names, the jobs made here), the way a dictation
+ * app keeps a personal dictionary, so an unusual name comes back spelled the way the home spells it.
  *
  * It is a switch in Settings, off by default, because it changes how talking feels: the words appear
  * after you stop, not while you speak, and the recording leaves the phone. It needs the AI key too,
@@ -16,6 +18,8 @@
  */
 import { getPrefs } from './prefs'
 import { hasBrain, hasVoice, hearWords } from './brain'
+import { getState } from './store'
+import type { State } from './types'
 
 let broken = false
 
@@ -53,6 +57,25 @@ export class Loudness {
     if (!this.spoke) return ms >= 8000 ? 'nothing' : null
     return ms - this.lastLoud >= 2200 ? 'done' : null
   }
+}
+
+/**
+ * This home's own words, for the reader to lean towards: the people's names and the jobs made here.
+ * A dictation app asks you to type such a list; here the records already hold it. Pure, so it can be tested.
+ * The reader's limits: no brackets or backslashes, at most 5 words and 50 letters each; we send at most 60.
+ */
+export function listenTerms(s: Pick<State, 'helpers' | 'settings'>): string[] {
+  const raw = [...s.helpers.map((h) => h.name), ...s.helpers.map((h) => h.job?.label ?? ''), ...(s.settings.jobs ?? []).map((j) => j.label)]
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const r of raw) {
+    const w = r.replace(/[<>{}[\]\\]/g, ' ').replace(/\s+/g, ' ').trim()
+    const key = w.toLowerCase()
+    if (w.length < 2 || w.length > 50 || w.split(' ').length > 5 || seen.has(key)) continue
+    seen.add(key)
+    out.push(w)
+  }
+  return out.slice(0, 60)
 }
 
 export interface Heard { transcript: string; durationMs: number; error?: string }
@@ -127,7 +150,7 @@ export async function listenStrong(o: { signal: AbortSignal; control: { finish?:
   if (why === 'nothing' || blob.size < 1500) return { transcript: '', durationMs }
   o.onReading()
   try {
-    return { transcript: await hearWords(blob, 12_000), durationMs }
+    return { transcript: await hearWords(blob, 12_000, listenTerms(getState())), durationMs }
   } catch (e) {
     console.warn(e)
     broken = true

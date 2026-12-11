@@ -407,6 +407,32 @@ After the two switches in one Settings row, the owner asked for the whole app to
 | 1 | All of this was seen in a desktop browser set to phone sizes, **not on a real phone**. Fonts and the keyboard can differ. | **Owner:** if something still looks cut or jammed on your phone, send a screenshot like the last one. |
 | 2 | The script's rules catch the kinds of mistake listed above. A wrong word that is spelled right, or a wrong number that looks fine, is only caught by a person reading. | Every picture was read once on 11 Dec. |
 
+## 6j. 11 December, night: "hearing as strong as Wispr Flow, can we build our engine?"
+
+**The honest answer.** A speech engine of our own needs years, thousands of hours of recorded speech and a team. Not in two days, and not needed. A dictation app like Wispr Flow is good because of three parts working together, and Unisay has a place for each:
+
+| Part | In a dictation app | In Unisay |
+|---|---|---|
+| A strong reader of speech | Their speech model | **Stronger listening** (Settings): ElevenLabs reads the recording instead of the phone's own recogniser. |
+| Your own words | A personal dictionary you fill in | **New:** the reader is told the names of your people and the jobs made in your home, taken from your records. Nothing to type. |
+| A clean-up by a language model | Removes slips, fixes words from the context | Claude reads what was heard together with your people, their jobs and what Unisay remembers, and decides who gets what. A name that is close but not exact is asked about, never guessed. |
+
+**What was added**
+
+| # | What | Where |
+|---|---|---|
+| 1 | The reader is told this home's own words: every helper's name and every custom job. An unusual name comes back spelled the way the home spells it. | `listenTerms` in `src/lib/ears.ts`, sent as `keyterms` |
+| 2 | The newest reader is asked first (`scribe_v3`), then the one before it, then the oldest. A reader or a word list that is refused once is not asked for again until the app is reopened. | `scribe` in `src/lib/brain.ts` |
+
+**Still weak here (honest)**
+
+| # | Weakness | Status |
+|---|---|---|
+| 1 | **Never run with a real key.** The two additions were written from the ElevenLabs manual (read on 11 Dec) and tested against a fake server only. | **Owner:** section 7, point 17. Say a sentence with an unusual name in it. |
+| 2 | The words appear after you stop speaking, not while you speak. (A dictation app works the same way: speak, stop, then the text.) | Live words with the stronger reader need a different, streaming service. Next. |
+| 3 | The phone's own recogniser (the default, and what the stage uses) cannot be given a word list. | Its mistakes are caught later: close names are asked about, and Claude reads for meaning. |
+| 4 | The word list costs a little more per request at ElevenLabs (their manual says 20%). | Small: a note is a few seconds of sound. |
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".

@@ -151,7 +151,7 @@ const fakePhone = ({ voices, recognition }) => {
     await openSunita();
     await page.locator('.u-voicenote input').setInputFiles(note);
     await page.waitForFunction(() => /The gas is finished/.test(document.body.innerText));
-    check('voice note: sent to ElevenLabs speech-to-text with the key, the newest model and her language', stt.length === 1 && stt[0].key === 'fake-voice-key-for-tests' && stt[0].model === 'scribe_v2' && stt[0].lang === 'bn' && stt[0].file && /multipart\/form-data; boundary=/.test(stt[0].type), JSON.stringify(stt[0]));
+    check('voice note: sent to ElevenLabs speech-to-text with the key, the newest model and her language', stt.length === 1 && stt[0].key === 'fake-voice-key-for-tests' && stt[0].model === 'scribe_v3' && stt[0].lang === 'bn' && stt[0].file && /multipart\/form-data; boundary=/.test(stt[0].type), JSON.stringify(stt[0]));
     const st = await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2')));
     const m = st.messages[st.messages.length - 1];
     check('voice note: stored as her reply, in her words and in English, with her own voice kept', m.from === 'helper' && m.helperId === 'sunita' && /গ্যাস/.test(m.native) && /gas is finished/.test(m.en) && /^data:audio\/ogg;base64,/.test(m.audio || ''), `${m.en} | ${(m.audio || '').slice(0, 28)}`);
@@ -165,7 +165,7 @@ const fakePhone = ({ voices, recognition }) => {
     refuse(); await openSunita();
     await page.locator('.u-voicenote input').setInputFiles(note);
     await page.waitForFunction(() => /The gas is finished/.test(document.body.innerText));
-    check('voice note: a refused language is tried again without it', stt.length === 2 && stt[0].lang === 'bn' && stt[1].lang === undefined && stt[1].model === 'scribe_v2');
+    check('voice note: a refused language is tried with the older reader, then without the language', stt.length === 3 && stt[0].model === 'scribe_v3' && stt[0].lang === 'bn' && stt[1].model === 'scribe_v2' && stt[1].lang === 'bn' && stt[2].lang === undefined && stt[2].model === 'scribe_v2', JSON.stringify(stt.map((x) => [x.model, x.lang])));
     await ctx.close();
   }
   {

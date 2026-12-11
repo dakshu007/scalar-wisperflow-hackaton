@@ -104,7 +104,7 @@ const claudeSays = (words) => sse([
   }
 
   // 3. The employer's app.
-  const app = async ({ brain, voice, size = [390, 800], prefs = {}, heard, sttStatus = 200 } = {}) => {
+  const app = async ({ brain, voice, size = [390, 800], prefs = {}, heard, sttStatus = 200, refuseNewest = false } = {}) => {
     const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, permissions: ['microphone'] });
     await ctx.addInitScript(([b, v, extra]) => { try {
       if (!localStorage.getItem('unisay:prefs')) localStorage.setItem('unisay:prefs', JSON.stringify({ onboarded: true, tipsSeen: true, haptics: false, ...extra }));
@@ -120,7 +120,10 @@ const claudeSays = (words) => sse([
     const stt = [];
     await ctx.route('https://api.elevenlabs.io/**', async (route) => {
       if (!/\/v1\/speech-to-text/.test(route.request().url())) return route.fulfill({ status: 404, body: '{}' });
-      stt.push(1);
+      const form = route.request().postData() || '';
+      const fields = (n) => [...form.matchAll(new RegExp(`name="${n}"\\r\\n\\r\\n([^\\r]*)`, 'g'))].map((m) => m[1]);
+      stt.push({ model: fields('model_id')[0], terms: fields('keyterms') });
+      if (refuseNewest && fields('model_id')[0] === 'scribe_v3') return route.fulfill({ status: 400, contentType: 'application/json', body: '{"detail":{"message":"unknown model"}}' });
       if (sttStatus !== 200) return route.fulfill({ status: sttStatus, contentType: 'application/json', body: '{}' });
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(heard ? { language_code: 'eng', text: heard, words: [] } : { language_code: 'ori', language_probability: 0.97, text: 'ମୁଁ ରୋଷେଇ କରେ', words: [] }) });
     });
@@ -301,7 +304,18 @@ const claudeSays = (words) => sse([
     const card = (await page.locator('.u-review-card').first().innerText()).replace(/\s+/g, ' ');
     check('ears: what ElevenLabs heard becomes the usual card to review', /Sunita/.test(card) && /6 extra rotis/i.test(card) && stt.length === 1, `${card.slice(0, 90)} calls=${stt.length}`);
     check('ears: nothing is sent before the tap', (await state()).messages.filter((m) => m.from === 'employer' && m.translated !== 'preset' && /rotis/.test(m.en)).length === 0);
+    check('ears: the newest reader is asked, and it is told the names of this home', stt[0].model === 'scribe_v3' && ['Sunita', 'Ramesh', 'Raju', 'Lakshmi', 'Manoj'].every((n) => stt[0].terms.includes(n)), JSON.stringify(stt[0]));
     check('ears: no script errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // The newest reader is refused: the older one is asked with the same names, and the person sees no difference.
+  {
+    const { ctx, page, stt } = await app({ brain: true, voice: true, prefs: { strongEars: true }, heard: 'Sunita, make 6 extra rotis tomorrow', refuseNewest: true });
+    await page.getByRole('button', { name: 'Talk to your home' }).click();
+    await page.waitForTimeout(1800);
+    await page.getByLabel('Finish speaking').click();
+    await page.waitForSelector('.u-review-card', { timeout: 25000 });
+    check('ears: a refused newest reader falls back to the one before it, names kept', stt.length === 2 && stt[0].model === 'scribe_v3' && stt[1].model === 'scribe_v2' && stt[1].terms.includes('Sunita'), JSON.stringify(stt));
     await ctx.close();
   }
   // The reader does not answer: the person is told, and the next try is the browser's own recogniser (no second call).

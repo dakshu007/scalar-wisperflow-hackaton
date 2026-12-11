@@ -317,9 +317,9 @@ export const transcribeWithLanguage = (audio: Blob) => scribe(audio)
  * What the employer just said, for the stronger listener: the words, or '' when nothing was said.
  * A short wait only: someone is standing there. Throws when ElevenLabs could not be reached or refused.
  */
-export async function hearWords(audio: Blob, timeoutMs: number): Promise<string> {
+export async function hearWords(audio: Blob, timeoutMs: number, terms: string[] = []): Promise<string> {
   try {
-    return (await scribe(audio, undefined, timeoutMs)).text
+    return (await scribe(audio, undefined, timeoutMs, terms)).text
   } catch (e) {
     if (e instanceof Error && e.message === NO_WORDS) return ''
     throw e
@@ -328,13 +328,30 @@ export async function hearWords(audio: Blob, timeoutMs: number): Promise<string>
 
 const NO_WORDS = 'No words were heard in that voice note.'
 
-async function scribe(audio: Blob, lang?: Lang, timeoutMs = 45_000): Promise<{ text: string; code?: string }> {
+// What this session learned about the reader: a refused model or word list is not asked for again.
+let newestReader = true
+let readerTakesTerms = true
+
+/**
+ * `terms`: this home's own words (names, jobs). The reader leans towards them, so "Thenmozhi" comes back
+ * as the home spells it and not as the nearest common word. This is the personal dictionary of a
+ * dictation app, filled in from the records instead of typed by hand.
+ */
+async function scribe(audio: Blob, lang?: Lang, timeoutMs = 45_000, terms: string[] = []): Promise<{ text: string; code?: string }> {
   const v = config.voice
   if (getPrefs().localOnly) throw new Error('"Keep everything on this phone" is on, so the voice note was not sent anywhere. Turn it off in Settings to read voice notes.')
   if (!v?.key) throw new Error('Reading a voice note needs the voice key (Settings - Connect AI).')
   if (audio.size > 20_000_000) throw new Error('That voice note is too long. Try one under about 10 minutes.')
   // The newest model with the helper's language first, then plainer requests if the API refuses one.
-  const tries: { model: string; lang?: string }[] = [{ model: 'scribe_v2', lang }, { model: 'scribe_v2' }, { model: 'scribe_v1' }]
+  const words = readerTakesTerms ? terms : []
+  const all: { model: string; lang?: string; terms?: string[] }[] = [
+    { model: newestReader ? 'scribe_v3' : 'scribe_v2', lang, terms: words },
+    { model: 'scribe_v2', lang, terms: words },
+    { model: 'scribe_v2' },
+    { model: 'scribe_v1' },
+  ]
+  const same = (a: typeof all[number], b: typeof all[number]) => a.model === b.model && (a.lang ?? '') === (b.lang ?? '') && (a.terms?.length ?? 0) === (b.terms?.length ?? 0)
+  const tries = all.filter((t, i) => !all.slice(0, i).some((u) => same(t, u)))
   let last = 'ElevenLabs could not read the voice note.'
   const ext = audioExt(audio.type)
   for (const t of tries) {
@@ -343,17 +360,23 @@ async function scribe(audio: Blob, lang?: Lang, timeoutMs = 45_000): Promise<{ t
     form.append('file', audio, `voice-note.${ext}`)
     form.append('tag_audio_events', 'false')
     if (t.lang) form.append('language_code', t.lang)
+    for (const w of t.terms ?? []) form.append('keyterms', w)
     // No content-type header here: the browser writes the multipart boundary itself.
     const res = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', body: form, headers: { 'xi-api-key': v.key }, signal: AbortSignal.timeout(timeoutMs) })
     if (res.ok) {
       const j = await res.json().catch(() => null) as { text?: unknown; language_code?: unknown; transcripts?: { text?: unknown; language_code?: unknown }[] } | null
       const text = typeof j?.text === 'string' ? j.text : typeof j?.transcripts?.[0]?.text === 'string' ? (j.transcripts[0].text as string) : ''
       const code = typeof j?.language_code === 'string' ? j.language_code : typeof j?.transcripts?.[0]?.language_code === 'string' ? (j.transcripts[0].language_code as string) : undefined
+      // An earlier, richer request was refused and this plainer one worked: do not ask for the refused part again.
+      if (t !== tries[0]) {
+        if (tries[0].model === 'scribe_v3' && t.model !== 'scribe_v3') newestReader = false
+        if (!lang && words.length && !t.terms?.length) readerTakesTerms = false
+      }
       if (text.trim()) return { text: text.trim(), code }
       throw new Error(NO_WORDS)
     }
     last = res.status === 400 || res.status === 422 ? 'ElevenLabs could not read that file. Send a normal voice note, not a video or a document.' : explain(res.status, 'ElevenLabs')
-    // Only a refused request (wrong model or language) is worth another shape; a bad key or a busy service is not.
+    // Only a refused request (wrong model, language or word list) is worth another shape; a bad key or a busy service is not.
     if (res.status !== 400 && res.status !== 404 && res.status !== 422) break
   }
   throw new Error(last)
