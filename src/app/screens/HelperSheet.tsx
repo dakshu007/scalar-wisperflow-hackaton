@@ -256,7 +256,7 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
               <IBook size={20} /> House guide
             </button>
           </div>
-          <small className="u-hint" style={{ textAlign: 'center' }}>Her link lets {live.name} tell you something first: by voice, or with six picture buttons.{ownNumber ? '' : ' Add your WhatsApp number in Settings so it comes straight to you.'}</small>
+          <small className="u-hint" style={{ textAlign: 'center' }}>The link lets {live.name} tell you something first: by voice, or with six picture buttons.{ownNumber ? '' : ' Add your WhatsApp number in Settings so it comes straight to you.'}</small>
 
           {/* Consent first: a new helper hears what Unisay is, in their language, and that they can say no. */}
           {!recent.some((m) => m.from === 'employer' && m.actions?.some((a) => a.noteKey === 'intro')) && (
@@ -329,7 +329,7 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
             }} />
           </label>
           {voiceError && <p className="u-hint bad" role="alert">{voiceError}</p>}
-          <small className="u-hint">On Android you can also hold her message in WhatsApp, tap Share and pick Unisay.</small>
+          <small className="u-hint">On Android you can also hold the message in WhatsApp, tap Share and pick Unisay.</small>
 
           <button className="u-btn ghost block" style={{ marginTop: 22, color: 'var(--warm-ink)' }} onClick={() => {
             if (!confirm(`Remove ${live.name} from your household?`)) return

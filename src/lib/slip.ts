@@ -7,7 +7,7 @@
  * and show. Like a note, the whole slip travels inside the link (after the #): no server sees or stores it.
  */
 import type { Helper, Lang, State } from './types'
-import { computeBill } from './ledger'
+import { computeBill, daysWorked } from './ledger'
 import { billSentence } from './i18n'
 import { jobLabel } from './jobs'
 import { iso, today } from './dates'
@@ -47,7 +47,7 @@ export function makeSlip(h: Helper, s: State, year = today().getFullYear(), mont
   const reply = waNumber(s.settings.phone)
   // The ledger counts paid leave inside the paid days of a monthly salary. The slip shows them apart,
   // so "days worked" and "paid leave" add up to the month instead of going past it.
-  const worked = h.pay.kind === 'monthly' ? Math.max(0, bill.work - bill.leaveDays) : bill.work
+  const worked = daysWorked(h, bill)
   return {
     n: h.name, ...(from ? { f: from } : {}), j: jobLabel(h), l: h.lang,
     m: `${year}-${String(month + 1).padStart(2, '0')}`, d: iso(today()),

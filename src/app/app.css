@@ -248,7 +248,17 @@ html, body { background: var(--bg); }
   flex: 1; resize: none; border: 0; outline: none; background: transparent;
   padding: 14px 6px; max-height: 120px; font-size: 17px; line-height: 1.3;
 }
-.u-composer textarea::placeholder { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A hint that is too wide for its box is set smaller by useFitHint (ui/fitHint.ts), never cut. */
+input::placeholder, textarea::placeholder { font-size: var(--hint, 1em); }
+.u-composer textarea::placeholder { color: var(--muted); white-space: nowrap; }
+/* A phone is narrow: the two small buttons give their side room to the words, so the grey hint is not cut.
+   With nobody added yet the long hint needs the room of the small mic (the big buttons above already speak). */
+@media (max-width: 400px) {
+  .u-composer .u-icon-btn { width: 42px; border-radius: 24px; }
+  .u-composer textarea { padding-left: 3px; padding-right: 3px; }
+  .u-composer.empty .u-dictate { display: none; }
+}
+@media (max-width: 350px) { .u-composer .u-dictate { display: none; } }
 .u-icon-btn {
   width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
   display: grid; place-items: center; color: var(--text-2);
@@ -305,6 +315,8 @@ html, body { background: var(--bg); }
   transition: background-color 0.15s;
 }
 .u-item:active { background: var(--bubble); }
+/* A row's icon keeps its size: beside a text box or long words it was squeezed to a dot (the basket in "Add an item"). */
+.u-item > svg { flex-shrink: 0; }
 .u-item small { display: block; font-size: 13.5px; color: var(--muted); margin-top: 1px; }
 .u-item .u-value { color: var(--muted); font-size: 15px; }
 .u-group-label { font-size: 14px; color: var(--muted); margin: 22px 6px 8px; }
@@ -470,8 +482,15 @@ html, body { background: var(--bg); }
 .u-play.soft { background: var(--accent-soft); color: var(--accent-text); }
 .u-ask { border-radius: 22px; padding: 16px; background: var(--warm-soft); margin-bottom: 12px; }
 .u-ask p { margin: 0 0 12px; font-weight: 500; color: var(--warm-ink); display: flex; gap: 8px; align-items: flex-start; }
-.u-hl { background: var(--gold-soft); border-radius: 6px; padding: 0 4px; }
+/* color: inherit, because a browser paints <mark> text black by itself: in dark mode "today" was black on dark gold. */
+.u-hl { background: var(--gold-soft); color: inherit; border-radius: 6px; padding: 0 4px; }
 .u-sticky-actions { position: sticky; bottom: calc(-1 * var(--bottom) - 18px); margin: 16px -18px 0; padding: 14px 18px calc(var(--bottom) + 18px); background: linear-gradient(var(--bg-fade), var(--bg) 22%); display: flex; gap: 10px; align-items: center; }
+/* Review sheet: when the hint ("Say yes, seri or haan") and the two buttons do not fit side by side (Tamil on a narrow
+   phone), the hint takes its own line above the buttons instead of being squeezed into a column of single words. */
+.u-sticky-actions.wrap { flex-wrap: wrap; justify-content: flex-end; }
+.u-sticky-actions.wrap > [role="status"] { flex: 1 1 100px; font-size: 13.5px; color: var(--muted); }
+.u-sticky-actions.wrap > [role="status"]:empty { flex-basis: 0; }
+.u-sticky-actions.wrap > .u-btn.primary { white-space: nowrap; }
 
 /* ---------- Feed (home) ---------- */
 
@@ -492,9 +511,10 @@ html, body { background: var(--bg); }
 .u-hp { min-height: 100dvh; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; }
 .u-hp-head { display: flex; align-items: center; gap: 12px; padding: var(--top) 16px 14px; position: sticky; top: 0; z-index: 5; background: linear-gradient(var(--bg) 75%, var(--bg-fade)); }
 .u-hp-who > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Very narrow screens (the small phones on the live stage): the bill button keeps only its rupee sign. */
-@media (max-width: 340px) { .u-hp-head .u-chip .lbl { display: none; } .u-hp-head .u-chip { padding: 0 12px; } }
-.u-hp-list { flex: 1; padding: 6px 16px 230px; display: flex; flex-direction: column; gap: 12px; }
+/* On a phone (and the small phones on the live stage) the bill button keeps only its rupee sign, so the title
+   beside it is shown whole: with the label, "বাড়ি থেকে বার্তা" was cut to its first word. */
+@media (max-width: 430px) { .u-hp-head .u-chip .lbl { display: none; } .u-hp-head .u-chip { padding: 0 12px; } }
+.u-hp-list { flex: 1; padding: 6px 16px 240px; display: flex; flex-direction: column; gap: 12px; }
 .u-note { position: relative; border-radius: 28px; padding: 16px; background: var(--surface); border: 1px solid var(--line); }
 .u-note.bill { background: var(--gold-soft); }
 .u-note .new { position: absolute; top: 14px; right: 14px; width: 12px; height: 12px; border-radius: 50%; background: var(--warm); }
@@ -514,9 +534,10 @@ html, body { background: var(--bg); }
 .u-mine { align-self: flex-end; max-width: 84%; padding: 12px 16px; border-radius: 22px 22px 6px 22px; background: var(--accent); color: var(--accent-ink); font-size: 17px; }
 .u-hp-foot {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
-  padding: 18px 16px var(--bottom);
+  padding: 26px 16px var(--bottom);
   display: flex; flex-direction: column; align-items: center; gap: 10px;
-  background: linear-gradient(var(--bg-fade), var(--bg) 30%);
+  /* The fade ends above the "say your reply" words, so a note scrolling under them never shows through. */
+  background: linear-gradient(var(--bg-fade), var(--bg) 20px);
 }
 .u-big-mic {
   position: relative; width: 104px; height: 104px; border-radius: 50%;
@@ -532,7 +553,8 @@ html, body { background: var(--bg); }
 
 /* ---------- Ledger ---------- */
 
-.u-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+/* minmax(0, ...): a day with a count under its number must not widen its column (on a 320 phone Saturday fell off the card). */
+.u-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .u-cal .wd { text-align: center; font-size: 12px; color: var(--muted); font-weight: 500; padding-bottom: 2px; }
 .u-day-cell {
   position: relative; aspect-ratio: 1; border-radius: 14px;
@@ -642,6 +664,7 @@ html, body { background: var(--bg); }
 .u-drawer-item { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 14px; border-radius: 18px; font-size: 17px; text-align: left; }
 .u-drawer-item.on { background: var(--surface); border: 1px solid var(--line-strong); }
 .u-drawer-item small { display: block; font-size: 13px; color: var(--muted); }
+.u-drawer-item svg { flex-shrink: 0; }
 .u-drawer-tip { margin-top: 10px; padding: 14px 16px; border-radius: 18px; background: var(--hero); font-size: 14px; color: var(--text-2); }
 .u-drawer-tip b { display: block; color: var(--text); font-weight: 500; margin-bottom: 2px; }
 
@@ -696,7 +719,9 @@ html, body { background: var(--bg); }
 /* Adding people by voice: the review cards */
 .u-name-input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 19px; font-weight: 500; color: var(--text); padding: 6px 0; border-bottom: 1.5px solid transparent; }
 .u-name-input:focus { border-bottom-color: var(--accent); }
-.u-person-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.u-person-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+/* On a phone two list boxes side by side cut their words ("House he", "Kann"): one under the other, each at full width. */
+@media (max-width: 420px) { .u-person-grid { grid-template-columns: minmax(0, 1fr); } }
 .u-person-grid .wide { grid-column: 1 / -1; }
 .u-field.ask { color: var(--warm-ink); font-weight: 500; }
 .u-field.ask select { border-color: var(--warm); background: var(--warm-soft); }
@@ -828,8 +853,9 @@ html, body { background: var(--bg); }
 
 .u-insights { margin-top: 16px; padding: 18px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
 .u-insights-head { display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 500; color: var(--text-2); }
-.u-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-.u-stats > div { padding: 12px 12px; border-radius: 18px; background: var(--bg); }
+.u-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+/* A label that wraps on a narrow phone ("Already paid") must not push its number below the other two. */
+.u-stats > div { padding: 12px 12px; border-radius: 18px; background: var(--bg); display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
 .u-stats small { display: block; font-size: 12px; color: var(--muted); }
 .u-stats b { display: block; font-size: 19px; font-weight: 500; letter-spacing: -0.01em; margin-top: 2px; }
 .u-stats .hl { background: var(--accent-soft); }

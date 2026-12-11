@@ -110,7 +110,8 @@ function Bubble({ item, onReview, onShopping }: { item: ChatItem; onReview: (i: 
       <div className="u-ask-foot">
         <span className={`u-via${item.by?.startsWith('Claude') || item.by === 'your AI' ? ' ai' : ''}`}>
           {item.by?.startsWith('this phone') ? <IPhone size={14} /> : <ISpark size={14} />}
-          <span>{item.by?.startsWith('this phone') ? <>Answered on <b>{item.by}</b></> : <>Answered by <b>{item.by ?? 'Unisay'}</b></>}</span>
+          {/* An error is not an answer: "Claude returned an error" must not be signed "Answered on this phone". */}
+          <span>{item.by?.startsWith('this phone') ? (item.failed ? <>Not answered</> : <>Answered on <b>{item.by}</b></>) : <>Answered by <b>{item.by ?? 'Unisay'}</b></>}</span>
         </span>
         {!item.failed && <PlayButton text={spoken(item.text)} lang={scriptLang(item.text)} soft size={34} />}
       </div>

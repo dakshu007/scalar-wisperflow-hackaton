@@ -405,6 +405,8 @@ export { audioExt } from ${JSON.stringify(resolve(root, 'src/lib/brain.ts'))}
 export { Loudness } from ${JSON.stringify(resolve(root, 'src/lib/ears.ts'))}
 export { fitSize } from ${JSON.stringify(resolve(root, 'src/lib/photo.ts'))}
 export { morningBrief, homeBrief, useSoFar } from ${JSON.stringify(resolve(root, 'src/lib/ask.ts'))}
+export { computeBill, daysWorked } from ${JSON.stringify(resolve(root, 'src/lib/ledger.ts'))}
+export { billSentence } from ${JSON.stringify(resolve(root, 'src/lib/i18n.ts'))}
 `)
 
 try {
@@ -515,7 +517,13 @@ try {
     SLIP.push(['Sunita: monthly salary 6000, advance 500, total 5500', sunita.k === 'days' && sunita.total === 5500 && sunita.adv === 500 && sunita.lines[0][0] === 'Monthly salary'])
     // Review, 10 Dec: for monthly pay the days worked and the paid leave must add up to the month, not past it.
     SLIP.push([`Sunita: days worked ${sunita.work} + paid leave ${sunita.paid} + unpaid ${sunita.unpaid} = 31`, sunita.work + sunita.paid + sunita.unpaid === 31 && sunita.paid >= 1])
-    SLIP.push(['the spoken line says the same days as the page', new RegExp(`\\b${sunita.work}\\b`).test(sunita.s)])
+    // Whole-app check, 11 Dec: the Ledger's voice bill said "31 days" while the slip said 28 + 3 paid leave. One count for both, for everyone.
+    const sameDays = st.helpers.every((h) => {
+      const bill = X.computeBill(h, st.ledger, 2026, 11, true)
+      const slip = makeSlip(h, st)
+      return X.daysWorked(h, bill) === slip.work && X.billSentence(h, h.lang, X.daysWorked(h, bill), bill.advance, bill.total) === slip.s && (h.pay.kind !== 'monthly' || slip.work + slip.paid + slip.unpaid === 31)
+    })
+    SLIP.push(['the spoken line says the same days as the page, and the bill read aloud says the same as the slip', new RegExp(`\\b${sunita.work}\\b`).test(sunita.s) && sameDays])
     SLIP.push(['the WhatsApp text is in her language and carries the link', slipWaText(sunita).includes(SLIP_UI.bn.title) && /\/p\/#[\w-]+$/.test(slipWaText(sunita))])
     SLIP.push(['a broken link opens as nothing', decodeSlip('#abc') === null && decodeSlip('') === null && decodeSlip('#' + encodeSlip({ ...sunita, l: 'xx' })) === null])
     const odd = decodeSlip('#' + encodeSlip({ ...sunita, total: '9999999', lines: [['x'.repeat(500), 5], 'junk'], r: 'call me' }))

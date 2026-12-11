@@ -7,7 +7,7 @@ import { setState, useStore } from '../../lib/store'
 import type { Helper, LedgerEntry } from '../../lib/types'
 import { MONTHS, WEEKDAYS_SHORT, fromIso, today } from '../../lib/dates'
 import { LANGS, billSentence, langStyle } from '../../lib/i18n'
-import { computeBill, upiLink, type DayCell } from '../../lib/ledger'
+import { computeBill, daysWorked, upiLink, type DayCell } from '../../lib/ledger'
 import { sendBill } from '../../lib/actions'
 import { recordVoices } from '../../lib/voice'
 import { haptic } from '../../lib/native'
@@ -70,7 +70,7 @@ export default function Ledger() {
   }
 
   const first = fromIso(bill.cells[0].date).getDay()
-  const voiceBill = billSentence(h, h.lang, bill.work, bill.advance, bill.total)
+  const voiceBill = billSentence(h, h.lang, daysWorked(h, bill), bill.advance, bill.total)
 
   return (
     <main className="u-screen">
@@ -164,7 +164,7 @@ export default function Ledger() {
       <div className="u-list">
         {entries.map((e) => (
           <div key={e.id} className="u-item" style={{ cursor: 'default', minHeight: 58 }}>
-            <span style={{ width: 54, fontSize: 14, color: 'var(--muted)' }}>{fromIso(e.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
+            <span style={{ width: 54, flexShrink: 0, whiteSpace: 'nowrap', fontSize: 14, color: 'var(--muted)' }}>{fromIso(e.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
             <span style={{ flex: 1, fontSize: 16 }}>
               {TYPE[e.type]}{e.qty ? ` · ${e.qty}` : ''}{e.amount ? ` · ₹${e.amount}` : ''}{e.type === 'leave' && e.paid === false ? ' · unpaid' : ''}
             </span>

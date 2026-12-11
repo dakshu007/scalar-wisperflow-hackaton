@@ -10,6 +10,7 @@ import { Orb } from '../ui/Orb'
 import { ICheck, IClose, IMic, IPlus, ISend } from '../ui/Icons'
 import { haptic } from '../../lib/native'
 import { pushLayer } from '../../lib/back'
+import { useFitHint } from '../ui/fitHint'
 import { Layer, useLayer } from '../../lib/layers'
 
 const HINTS = [
@@ -32,6 +33,7 @@ export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, o
   onType: (text: string) => void
 }) {
   const [typed, setTyped] = useState('')
+  const typeBox = useFitHint<HTMLInputElement>('Type instead')
   useLayer('sheet', open)
   useEffect(() => (open ? pushLayer(onClose) : undefined), [open, onClose])
   useEffect(() => { if (!open) setTyped('') }, [open])
@@ -78,7 +80,7 @@ export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, o
             <div className="u-talk-row">
               <form className="u-talk-input" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { haptic('medium'); onType(typed.trim()) } }}>
                 <IPlus size={24} style={{ color: 'var(--muted)', flexShrink: 0 }} />
-                <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Type instead" aria-label="Type instead" disabled={phase === 'thinking'} />
+                <input ref={typeBox} value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Type instead" aria-label="Type instead" disabled={phase === 'thinking'} />
                 {typed.trim() && <button className="u-talk-send" aria-label="Review"><ISend size={20} /></button>}
               </form>
               {phase === 'error' ? (

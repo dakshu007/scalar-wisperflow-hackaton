@@ -21,6 +21,7 @@ import { Orb } from '../ui/Orb'
 import { Avatar, PlayButton, useToast } from '../ui/kit'
 import { WhatsAppButton, WhatsAppNext, useWhatsApp } from '../ui/WhatsApp'
 import { HelperSheet } from './HelperSheet'
+import { useFitHint } from '../ui/fitHint'
 
 export const EXAMPLES = [
   { tag: 'Tanglish', text: 'Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave. Raju, school uniform mattum iron pannunga.' },
@@ -184,6 +185,9 @@ function InsightsCard() {
   const [lines, setLines] = useState<string[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [ai, setAi] = useState(false)
+  // The tiles above follow the records live. A summary written before a note changed the numbers would contradict them.
+  const stamp = `${i.cost}|${i.paid}|${i.toGive}|${i.pending.length}`
+  useEffect(() => { setLines(null) }, [stamp])
   const run = async () => {
     haptic('medium')
     setBusy(true)
@@ -234,6 +238,8 @@ function Composer({ easy }: { easy: boolean }) {
   const [text, setText] = useState('')
   const [tray, setTray] = useState(false)
   const busy = phase === 'thinking'
+  const hint = busy ? tl('understanding') : dictation.listening ? tl('listening') : hasPeople ? tl('tellHome') : tl('whoHelps')
+  const box = useFitHint<HTMLTextAreaElement>(hint)
   const submit = async () => {
     const t = text.trim()
     if (!t) return
@@ -264,21 +270,22 @@ function Composer({ easy }: { easy: boolean }) {
           </motion.div>
         )}
       </AnimatePresence>
-      <form className="u-composer" onSubmit={(e) => { e.preventDefault(); void submit() }}>
+      <form className={`u-composer${hasPeople ? '' : ' empty'}`} onSubmit={(e) => { e.preventDefault(); void submit() }}>
         <button type="button" className="u-icon-btn" aria-label={tray ? 'Close examples' : 'Examples'} aria-expanded={tray} onClick={() => { haptic('tick'); setTray(!tray) }}>
           {tray ? <IClose size={24} /> : <IPlus size={26} />}
         </button>
         <textarea
+          ref={box}
           rows={1}
           value={text}
           disabled={busy}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void submit() } }}
-          placeholder={busy ? tl('understanding') : dictation.listening ? tl('listening') : hasPeople ? tl('tellHome') : tl('whoHelps')}
+          placeholder={hint}
           aria-label="Message your household"
         />
         {recognitionSupported() && !text.trim() && (
-          <button type="button" className="u-icon-btn" aria-label={dictation.listening ? 'Stop dictation' : 'Dictate'} onClick={async () => {
+          <button type="button" className="u-icon-btn u-dictate" aria-label={dictation.listening ? 'Stop dictation' : 'Dictate'} onClick={async () => {
             if (dictation.listening) return dictation.stop()
             haptic('light')
             const r = await dictation.start()

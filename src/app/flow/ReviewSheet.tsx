@@ -326,7 +326,7 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
                 <form onSubmit={(e) => { e.preventDefault(); void saveEdit(d) }}>
                   <label className="u-field"><textarea rows={3} value={editText} onChange={(e) => setEditText(e.target.value)} autoFocus aria-label="Message" /></label>
                   <div className="u-row" style={{ marginTop: 10, gap: 8 }}>
-                    <button className="u-btn primary" style={{ height: 44 }}>Save & translate</button>
+                    <button className="u-btn primary" style={{ minHeight: 44, height: 'auto', padding: '6px 18px', lineHeight: 1.15 }}>Save & translate</button>
                     <button type="button" className="u-btn ghost" style={{ height: 44 }} onClick={() => setEditing(null)}>Cancel</button>
                   </div>
                 </form>
@@ -355,8 +355,8 @@ export function ReviewSheet({ open, said, via, drafts, setDrafts, clarifications
         </div>
       )}
 
-      <div className="u-sticky-actions">
-        <div style={{ flex: 1, fontSize: 13.5, color: 'var(--muted)' }} role="status">
+      <div className="u-sticky-actions wrap">
+        <div role="status">
           {voiceState === 'speaking' && 'Reading it back…'}
           {voiceState === 'awaiting' && <>Say <b style={{ color: 'var(--text)' }}>“yes”</b>, <b style={{ color: 'var(--text)' }}>“seri”</b> or <b style={{ color: 'var(--text)' }}>“haan”</b></>}
           {voiceState === 'idle' && blocking && 'Answer the question first'}

@@ -15,7 +15,7 @@ import { chime, useVoice } from '../../lib/speech'
 import { addReply, markHeard } from '../../lib/actions'
 import { freeTranslate, hasAI, understandReply } from '../../lib/ai'
 import { replyChips } from '../../lib/parser'
-import { computeBill } from '../../lib/ledger'
+import { computeBill, daysWorked } from '../../lib/ledger'
 import { today } from '../../lib/dates'
 import { haptic } from '../../lib/native'
 import { play, stopPlayback } from '../../lib/voice'
@@ -167,7 +167,7 @@ export default function HelperPhone() {
           <div style={{ fontSize: 18, fontWeight: 500, ...langStyle(helper.lang) }}>{ui.from}</div>
           <div className="u-muted" style={{ fontSize: 13 }}>{helper.name} · {jobLabel(helper)} · {LANGS[helper.lang].native}</div>
         </div>
-        <button className="u-chip on" style={langStyle(helper.lang)} onClick={() => void play(billSentence(helper, helper.lang, bill.work, bill.advance, bill.total), helper.lang, { rate: 0.9 })}>
+        <button className="u-chip on" aria-label={ui.hisaab} style={langStyle(helper.lang)} onClick={() => void play(billSentence(helper, helper.lang, daysWorked(helper, bill), bill.advance, bill.total), helper.lang, { rate: 0.9 })}>
           <IndianRupee size={15} /> <span className="lbl">{ui.hisaab}</span>
         </button>
       </header>

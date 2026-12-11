@@ -8,6 +8,7 @@ import { play, stopPlayback } from '../../lib/voice'
 import { agreement, interpret, type TalkLine } from '../../lib/talk'
 import { haptic } from '../../lib/native'
 import { useFlow } from '../flow/Flow'
+import { useFitHint } from '../ui/fitHint'
 import { IMic } from '../ui/Icons'
 import { useToast } from '../ui/kit'
 
@@ -19,6 +20,7 @@ export function TalkPanel({ helper, onDone }: { helper: Helper; onDone: () => vo
   const [lines, setLines] = useState<TalkLine[]>([])
   const [busy, setBusy] = useState<'you' | 'her' | null>(null)
   const [typed, setTyped] = useState('')
+  const typeBox = useFitHint<HTMLInputElement>('Or type what you want to say')
   const [closing, setClosing] = useState(false)
   const flow = useFlow()
   const toast = useToast()
@@ -103,7 +105,7 @@ export function TalkPanel({ helper, onDone }: { helper: Helper; onDone: () => vo
       </div>
 
       <form className="u-talk-type" onSubmit={(e) => { e.preventDefault(); if (busy) return; const t = typed; setTyped(''); void add('you', t) }}>
-        <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Or type what you want to say" aria-label="Type what you want to say" />
+        <input ref={typeBox} value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Or type what you want to say" aria-label="Type what you want to say" />
         <button className="u-chip" disabled={!typed.trim() || Boolean(busy)}>Say</button>
       </form>
 

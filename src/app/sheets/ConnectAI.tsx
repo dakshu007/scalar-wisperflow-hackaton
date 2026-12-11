@@ -8,6 +8,7 @@ import { ISend as ArrowUp, ICheck as Check, IKey as KeyRound, ISpark as Sparkles
 import { CLAUDE_MODELS, PROVIDER_LABEL, connectKey, detectKey, forget, setModel, useAI } from '../../lib/brain'
 import { haptic } from '../../lib/native'
 import { Segmented, useToast } from '../ui/kit'
+import { useFitHint } from '../ui/fitHint'
 
 function useConnect() {
   const [value, setValue] = useState('')
@@ -36,10 +37,12 @@ function useConnect() {
 }
 
 function PasteField({ c, placeholder }: { c: ReturnType<typeof useConnect>; placeholder: string }) {
+  const box = useFitHint<HTMLInputElement>(placeholder)
   return (
     <form className="u-paste" onSubmit={(e) => { e.preventDefault(); void c.submit() }}>
       <span className="tag"><KeyRound size={16} /> {c.kind ? PROVIDER_LABEL[c.kind] : 'API key'}</span>
       <input
+        ref={box}
         type="password"
         autoComplete="off"
         spellCheck={false}
@@ -102,7 +105,7 @@ export function ConnectRows() {
       )}
       {(!ai.brain || !ai.voice) && (
         <div style={{ marginTop: 10 }}>
-          <PasteField c={c} placeholder={ai.brain ? 'ElevenLabs key  sk_…' : 'Paste any supported key'} />
+          <PasteField c={c} placeholder={ai.brain ? 'ElevenLabs key  sk_…' : 'Paste a key'} />
           {c.error && <p role="alert" style={{ margin: '8px 6px 0', color: 'var(--warm-ink)', fontSize: 14 }}>{c.error}</p>}
           {!c.error && <p className="u-muted" style={{ margin: '8px 6px 0', fontSize: 13 }}>Detected from the key: Claude · Gemini · OpenAI · ElevenLabs. Tested before saving.</p>}
         </div>

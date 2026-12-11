@@ -371,6 +371,42 @@ Also fixed while doing this: the Android app did not ask for one audio permissio
 | 4 | Your voice leaves the phone in this mode. | It is off by default, the switch says it, and "Keep everything on this phone" hides it. |
 | 5 | The use numbers are one home's numbers, yours. That is a trial, not a pilot. | Say "my own home, three days", never "our users". |
 
+## 6i. 11 December, evening: "check the whole app for other bugs like this"
+
+After the two switches in one Settings row, the owner asked for the whole app to be checked for mistakes of the same kind: things a person sees at once, that no earlier test looked for.
+
+**How it was checked.** A new script, `scripts/qa/eyes.cjs`, walks every screen and every sheet of the app in a browser, in five set-ups (English at 390 wide, with fake keys, Tamil at 320 wide, Hindi + Easy mode + dark at 360 wide, the first run with the welcome tour), plus the stage and the landing page. At every stop it scrolls and takes pictures, and it runs rules on the page: one switch per row, the switch is named like its row, no button without a name, no "undefined" or "NaN" or "1 notes", no empty box, no button lying on another, no cut text, no grey hint cut in its box, nothing sticking out of its card, no cut choice in a list box, no words that are hard to see on their box, no squeezed icon. Then every picture was looked at by eye.
+
+**Found and fixed**
+
+| # | What you saw | What it is now |
+|---|---|---|
+| 1 | Home, the grey hint in the message box was cut on most phones: "Who helps at" instead of "Who helps at home?", "Tell your home" with the dots missing. In Tamil it was cut at every phone width. | The hint is measured and set a little smaller until all of it fits. On a narrow phone the two small buttons give room to the words; on a very narrow phone (under 350 wide) the small mic in the box is hidden (the big Talk button is right beside it). |
+| 2 | The person sheet said "Her link lets Raju tell you something first" and "hold her message in WhatsApp" for men too. | "The link lets Raju ...", "hold the message ...". |
+| 3 | Home, "Summarise insights": after a note changed the money, the three tiles showed the new totals but the written summary under them still showed the old ones. | The summary is cleared when the numbers change; tap again for a fresh one. |
+| 4 | Ledger and the helper's phone: the bill read aloud said "31 days worked" while the pay slip for the same month said "28 days worked, 3 days paid leave". The money was the same; the days disagreed. | One count for both (`daysWorked` in `ledger.ts`): days at work, with paid leave as its own line. A test checks it for every helper. |
+| 5 | Helper's phone: the small label "say your reply" sat on top of a note scrolling under it. | The bottom bar has a solid background and a little more room. |
+| 6 | The side menu: the icon of the "Ask" row was squeezed smaller than the others. | Same size as the others. |
+| 7 | The same cut grey hint in three more boxes: "Type inst" in the talk panel, "Or type what you want to s" in Talk together, "Paste any supported" in Settings. | All three are measured the same way (`src/app/ui/fitHint.ts`). The Settings box now says "Paste a key". |
+| 8 | Ask tab: when Claude could not be reached, the error was signed "Answered on this phone". | It says "Not answered". |
+| 9 | Ledger on a narrow phone (320 wide): the calendar's Saturday column fell off the card for helpers counted by the day (milk, paper, ironing). | All seven days stay inside the card. |
+| 10 | Ledger: the date of an entry broke into two lines ("13" above "Dec"). | One line. |
+| 11 | Review sheet in Tamil on a narrow phone: the hint "Say "yes", "seri" or "haan"" was squeezed into a column of single words beside the Send button. | When it does not fit beside the button, the hint takes its own line above it. |
+| 12 | Home, the three money tiles: when "Already paid" needed two lines, its number sat lower than the other two. | The three numbers stay on one line. |
+| 13 | Add people card on a phone: the two list boxes were cut ("House he" for House help, "Kann" for Kannada). | On a phone the two boxes sit one under the other, full width. |
+| 14 | Helper's phone in Easy mode: the title was cut to its first word because the bill button took the room. | On a phone the bill button shows only the rupee sign (it still has its name for screen readers). |
+| 15 | Dark mode: the highlighted day on a review card ("today", "Sunday") was black letters on dark gold, hard to read. | The letters keep the colour of the text around them. |
+| 16 | Easy mode: the button "Save & translate" was cut at the top and bottom. Shopping list: the basket icon beside "Add an item" was squeezed to a dot. | The button grows with its words. The icon is its full size. |
+
+**Looked at and left as it is:** the title on the helper's phone is cut with "..." when the home's name is long (by design); rows in "Helper phones" and People wrap to two or three lines on a narrow phone; "0 went out on WhatsApp. 0 replies came back." in the use answer before anything was sent; the Ask tab and most of Settings stay in English when the app language is Tamil or Hindi (a known limit: only the main buttons follow the app language).
+
+**Still weak here (honest)**
+
+| # | Weakness | Status |
+|---|---|---|
+| 1 | All of this was seen in a desktop browser set to phone sizes, **not on a real phone**. Fonts and the keyboard can differ. | **Owner:** if something still looks cut or jammed on your phone, send a screenshot like the last one. |
+| 2 | The script's rules catch the kinds of mistake listed above. A wrong word that is spelled right, or a wrong number that looks fine, is only caught by a person reading. | Every picture was read once on 11 Dec. |
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".

@@ -30,6 +30,9 @@ export interface Bill {
  * Compute a helper's month. `projectToMonthEnd` assumes normal service for
  * remaining days (what the 1st-of-month bill will look like).
  */
+/** Days at work, as a helper hears them. The bill counts paid leave inside the paid days of a monthly salary; said aloud and on the slip, leave is its own line. */
+export const daysWorked = (h: Helper, bill: { work: number; leaveDays: number }) => (h.pay.kind === 'monthly' ? Math.max(0, bill.work - bill.leaveDays) : bill.work)
+
 export function computeBill(h: Helper, ledger: LedgerEntry[], year: number, month: number, projectToMonthEnd = true): Bill {
   const n = daysInMonth(year, month)
   const t = iso(today())

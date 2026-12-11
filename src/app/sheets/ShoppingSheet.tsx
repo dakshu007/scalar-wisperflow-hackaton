@@ -43,7 +43,7 @@ export function ShoppingSheet({ open, onClose }: { open: boolean; onClose: () =>
         </AnimatePresence>
         <form className="u-item" onSubmit={(e) => { e.preventDefault(); add() }}>
           <IBasket size={22} className="u-muted" />
-          <input value={item} onChange={(e) => setItem(e.target.value)} placeholder="Add an item" aria-label="Add shopping item" style={{ flex: 1, border: 0, outline: 'none', background: 'transparent', fontSize: 17 }} />
+          <input value={item} onChange={(e) => setItem(e.target.value)} placeholder="Add an item" aria-label="Add shopping item" style={{ flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', fontSize: 17 }} />
           <button className="u-icon-btn" style={{ width: 40, height: 40 }} aria-label="Add" disabled={!item.trim()}><IPlus size={22} /></button>
         </form>
       </div>

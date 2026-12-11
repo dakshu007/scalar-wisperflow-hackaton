@@ -3,7 +3,7 @@ import type { Action, Chip, Draft, Helper, LedgerEntry, Message, State } from '.
 import { getState, setState, uid } from './store'
 import { iso, today } from './dates'
 import { billSentence } from './i18n'
-import { computeBill } from './ledger'
+import { computeBill, daysWorked } from './ledger'
 import { notify } from './native'
 import { settleUnderstood } from './understood'
 
@@ -108,8 +108,8 @@ export function sendBill(h: Helper) {
   const t = today()
   const st = getState()
   const bill = computeBill(h, st.ledger, t.getFullYear(), t.getMonth(), true)
-  const native = billSentence(h, h.lang, bill.work, bill.advance, bill.total)
-  const en = billSentence(h, 'en', bill.work, bill.advance, bill.total)
+  const native = billSentence(h, h.lang, daysWorked(h, bill), bill.advance, bill.total)
+  const en = billSentence(h, 'en', daysWorked(h, bill), bill.advance, bill.total)
   // The same bill sent again today replaces nothing and adds nothing: the note already there is returned.
   const same = st.messages.find((x) => x.kind === 'bill' && x.helperId === h.id && x.native === native && Date.now() - x.createdAt < 86400000)
   if (same) return { bill, message: same, again: true }
