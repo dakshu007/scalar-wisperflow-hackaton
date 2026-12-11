@@ -14,7 +14,7 @@
 <br>
 
 [![Download APK](https://img.shields.io/badge/Download-Android%20APK-5a60d8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk)
-[![Watch demo](https://img.shields.io/badge/Watch-2%20min%20demo-e5775c?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/7w3tCbQ9ejs)
+[![Watch the film](https://img.shields.io/badge/Watch-2%20min%20film-e5775c?style=for-the-badge&logo=googledisplayandvideo360&logoColor=white)](https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/Unisay-Film.mp4)
 [![Website](https://img.shields.io/badge/Open-Website-1b1b1a?style=for-the-badge&logo=googlechrome&logoColor=white)](https://dakshu007.github.io/scalar-wisperflow-hackaton/)
 [![Pitch deck](https://img.shields.io/badge/Read-Pitch%20deck-8c90f2?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://dakshu007.github.io/scalar-wisperflow-hackaton/Unisay-Pitch-Deck.pdf)
 
@@ -214,7 +214,8 @@ flowchart LR
 | 🌐 **Website** | https://dakshu007.github.io/scalar-wisperflow-hackaton/ |
 | 💻 **Web app** | https://dakshu007.github.io/scalar-wisperflow-hackaton/app (iPhone: Share, then Add to Home Screen) |
 | 🎤 **Live stage** | https://dakshu007.github.io/scalar-wisperflow-hackaton/stage |
-| 🎬 **Demo video** | https://youtu.be/7w3tCbQ9ejs, plus a 32-second [what's new clip](https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/whats-new.mp4) |
+| 🎬 **The film** | [Unisay in 2 minutes](https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/Unisay-Film.mp4) (1080p, 60 frames a second; a 4K 120 master is rendered from `video/`, see `video/README.md`) |
+| 🎥 **Narrated demo** | https://youtu.be/7w3tCbQ9ejs, plus a 32-second [what's new clip](https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/whats-new.mp4) |
 | 📊 **Pitch deck** | [Unisay-Pitch-Deck.pdf](https://dakshu007.github.io/scalar-wisperflow-hackaton/Unisay-Pitch-Deck.pdf) |
 
 ### Docker (one command, no keys, no `.env`)
@@ -256,7 +257,7 @@ src/
 ├── lib/            # parser, dates, notice (what you forgot), ask (questions), ledger, AI brain, voice, store
 └── pages/          # landing page and live stage
 android/            # Capacitor Android project
-deck/ · video/      # pitch deck and demo video sources
+deck/ · video/      # pitch deck (deck.html + real screens in deck/shots) and the film (a web page rendered frame by frame)
 docs/               # ROAST.md (every weakness and its status), finale demo kit and preparation guide
 ```
 

@@ -1,0 +1,639 @@
+{
+ "duration": 117.8,
+ "fps": 120,
+ "frames": 14136,
+ "scenes": [
+  {
+   "name": "1. Cold open - one voice, five notes",
+   "start": 0,
+   "end": 6,
+   "accent": true
+  },
+  {
+   "name": "2. Today - call after call",
+   "start": 6,
+   "end": 13.4,
+   "accent": false
+  },
+  {
+   "name": "3. The line",
+   "start": 13.4,
+   "end": 19.4,
+   "accent": true
+  },
+  {
+   "name": "4. Chapter 1 - Speak once",
+   "start": 19.4,
+   "end": 29,
+   "accent": false
+  },
+  {
+   "name": "5. Chapter 2 - Split by person",
+   "start": 29,
+   "end": 39.6,
+   "accent": true
+  },
+  {
+   "name": "6. Chapter 3 - Unisay noticed, and the receipt",
+   "start": 39.6,
+   "end": 50,
+   "accent": true
+  },
+  {
+   "name": "7. Chapter 4 - Sent on WhatsApp",
+   "start": 50,
+   "end": 55.8,
+   "accent": false
+  },
+  {
+   "name": "8. Chapter 5 - Heard in her language",
+   "start": 55.8,
+   "end": 62.8,
+   "accent": true
+  },
+  {
+   "name": "9. Chapter 6 - Answered in her voice",
+   "start": 62.8,
+   "end": 70.6,
+   "accent": false
+  },
+  {
+   "name": "10. Chapter 7 - The books write themselves",
+   "start": 70.6,
+   "end": 79.2,
+   "accent": true
+  },
+  {
+   "name": "11. Ask your home",
+   "start": 79.2,
+   "end": 85.4,
+   "accent": false
+  },
+  {
+   "name": "12. Also inside",
+   "start": 85.4,
+   "end": 91.8,
+   "accent": false
+  },
+  {
+   "name": "13. Why it is different",
+   "start": 91.8,
+   "end": 103.4,
+   "accent": true
+  },
+  {
+   "name": "14. Proof",
+   "start": 103.4,
+   "end": 111.4,
+   "accent": false
+  },
+  {
+   "name": "15. End card",
+   "start": 111.4,
+   "end": 117.8,
+   "accent": true
+  }
+ ],
+ "hits": [
+  {
+   "t": 0.5,
+   "kind": "swell",
+   "what": "the orb blooms"
+  },
+  {
+   "t": 2.5,
+   "kind": "land",
+   "what": "first note lands"
+  },
+  {
+   "t": 2.7,
+   "kind": "land",
+   "what": "note"
+  },
+  {
+   "t": 2.9,
+   "kind": "land",
+   "what": "note"
+  },
+  {
+   "t": 3.1,
+   "kind": "land",
+   "what": "note"
+  },
+  {
+   "t": 4.2,
+   "kind": "land",
+   "what": "fifth note (noticed)"
+  },
+  {
+   "t": 6.6,
+   "kind": "tick",
+   "what": "phone call"
+  },
+  {
+   "t": 7.1,
+   "kind": "tick",
+   "what": "phone call"
+  },
+  {
+   "t": 7.6,
+   "kind": "tick",
+   "what": "phone call"
+  },
+  {
+   "t": 8.1,
+   "kind": "tick",
+   "what": "phone call"
+  },
+  {
+   "t": 8.6,
+   "kind": "tick",
+   "what": "phone call"
+  },
+  {
+   "t": 10.2,
+   "kind": "land",
+   "what": "the knot"
+  },
+  {
+   "t": 13.4,
+   "kind": "swell",
+   "what": "the wave wipes the knot away"
+  },
+  {
+   "t": 13.9,
+   "kind": "land",
+   "what": "Wispr Flow removed typing."
+  },
+  {
+   "t": 15.35,
+   "kind": "swell",
+   "what": "the wordmark is written"
+  },
+  {
+   "t": 16,
+   "kind": "land",
+   "what": "Unisay removes the work after you speak."
+  },
+  {
+   "t": 19.6,
+   "kind": "land",
+   "what": "chapter: 1 Speak once"
+  },
+  {
+   "t": 20.2,
+   "kind": "tap",
+   "what": "tap Talk"
+  },
+  {
+   "t": 20.7,
+   "kind": "tick",
+   "what": "word: Friday"
+  },
+  {
+   "t": 21.156,
+   "kind": "tick",
+   "what": "word: Sunday"
+  },
+  {
+   "t": 21.612,
+   "kind": "tick",
+   "what": "word: ooru"
+  },
+  {
+   "t": 22.068,
+   "kind": "tick",
+   "what": "word: irukka"
+  },
+  {
+   "t": 22.524,
+   "kind": "tick",
+   "what": "word: so"
+  },
+  {
+   "t": 22.98,
+   "kind": "tick",
+   "what": "word: vendam,"
+  },
+  {
+   "t": 23.436,
+   "kind": "tick",
+   "what": "word: vendam."
+  },
+  {
+   "t": 24.242,
+   "kind": "tick",
+   "what": "word: akka"
+  },
+  {
+   "t": 24.698,
+   "kind": "tick",
+   "what": "word: two"
+  },
+  {
+   "t": 25.154,
+   "kind": "tick",
+   "what": "word: paid"
+  },
+  {
+   "t": 25.96,
+   "kind": "tick",
+   "what": "word: Raju,"
+  },
+  {
+   "t": 26.416,
+   "kind": "tick",
+   "what": "word: uniform"
+  },
+  {
+   "t": 26.872,
+   "kind": "tick",
+   "what": "word: iron"
+  },
+  {
+   "t": 27.7,
+   "kind": "tap",
+   "what": "tap Finish"
+  },
+  {
+   "t": 28.2,
+   "kind": "land",
+   "what": "the review sheet slides up"
+  },
+  {
+   "t": 29.2,
+   "kind": "land",
+   "what": "chapter: 2 Split by person"
+  },
+  {
+   "t": 30.6,
+   "kind": "land",
+   "what": "card: Ramesh"
+  },
+  {
+   "t": 32.7,
+   "kind": "land",
+   "what": "card: Manoj"
+  },
+  {
+   "t": 34.8,
+   "kind": "land",
+   "what": "card: Sunita"
+  },
+  {
+   "t": 36.9,
+   "kind": "land",
+   "what": "card: Raju"
+  },
+  {
+   "t": 39.6,
+   "kind": "land",
+   "what": "chapter: 3 Unisay noticed"
+  },
+  {
+   "t": 40.2,
+   "kind": "swell",
+   "what": "Unisay noticed rises"
+  },
+  {
+   "t": 44.8,
+   "kind": "tap",
+   "what": "tap Add paid leave"
+  },
+  {
+   "t": 45.2,
+   "kind": "land",
+   "what": "card: Lakshmi"
+  },
+  {
+   "t": 46.7,
+   "kind": "tick",
+   "what": "the receipt prints"
+  },
+  {
+   "t": 48.2,
+   "kind": "land",
+   "what": "₹204 off the bills"
+  },
+  {
+   "t": 50.2,
+   "kind": "land",
+   "what": "chapter: 4 Sent on WhatsApp"
+  },
+  {
+   "t": 50.6,
+   "kind": "tap",
+   "what": "tap Send to 5"
+  },
+  {
+   "t": 51.4,
+   "kind": "tap",
+   "what": "tap WhatsApp 1 of 5"
+  },
+  {
+   "t": 51.78,
+   "kind": "land",
+   "what": "note 1 of 5 arrives"
+  },
+  {
+   "t": 52,
+   "kind": "tap",
+   "what": "tap WhatsApp 2 of 5"
+  },
+  {
+   "t": 52.38,
+   "kind": "land",
+   "what": "note 2 of 5 arrives"
+  },
+  {
+   "t": 52.6,
+   "kind": "tap",
+   "what": "tap WhatsApp 3 of 5"
+  },
+  {
+   "t": 52.98,
+   "kind": "land",
+   "what": "note 3 of 5 arrives"
+  },
+  {
+   "t": 53.2,
+   "kind": "tap",
+   "what": "tap WhatsApp 4 of 5"
+  },
+  {
+   "t": 53.58,
+   "kind": "land",
+   "what": "note 4 of 5 arrives"
+  },
+  {
+   "t": 53.8,
+   "kind": "tap",
+   "what": "tap WhatsApp 5 of 5"
+  },
+  {
+   "t": 54.18,
+   "kind": "land",
+   "what": "note 5 of 5 arrives"
+  },
+  {
+   "t": 54.5,
+   "kind": "tap",
+   "what": "Sunita taps to listen"
+  },
+  {
+   "t": 56.2,
+   "kind": "land",
+   "what": "chapter: 5 Heard in her language"
+  },
+  {
+   "t": 57.4,
+   "kind": "tap",
+   "what": "she presses play"
+  },
+  {
+   "t": 57.6,
+   "kind": "swell",
+   "what": "her note is read aloud in Bengali"
+  },
+  {
+   "t": 59.5,
+   "kind": "land",
+   "what": "Paid leave. No pay cut."
+  },
+  {
+   "t": 63,
+   "kind": "land",
+   "what": "chapter: 6 Answered in her voice"
+  },
+  {
+   "t": 63.2,
+   "kind": "tap",
+   "what": "she taps the mic"
+  },
+  {
+   "t": 63.6,
+   "kind": "swell",
+   "what": "her voice (coral)"
+  },
+  {
+   "t": 64.85,
+   "kind": "land",
+   "what": "her voice note goes through WhatsApp"
+  },
+  {
+   "t": 65.15,
+   "kind": "tap",
+   "what": "shared into Unisay"
+  },
+  {
+   "t": 65.3,
+   "kind": "land",
+   "what": "her words in English"
+  },
+  {
+   "t": 67.9,
+   "kind": "tick",
+   "what": "chip"
+  },
+  {
+   "t": 68.35,
+   "kind": "tick",
+   "what": "chip"
+  },
+  {
+   "t": 71.8,
+   "kind": "tap",
+   "what": "tap Approve ₹500 advance"
+  },
+  {
+   "t": 71.8,
+   "kind": "tap",
+   "what": "Approve ₹500 advance"
+  },
+  {
+   "t": 72,
+   "kind": "land",
+   "what": "chapter: 7 The books write themselves"
+  },
+  {
+   "t": 72,
+   "kind": "land",
+   "what": "the Ledger"
+  },
+  {
+   "t": 73,
+   "kind": "tick",
+   "what": "Salary ₹6,000"
+  },
+  {
+   "t": 73.7,
+   "kind": "tick",
+   "what": "Advance"
+  },
+  {
+   "t": 74.3,
+   "kind": "land",
+   "what": "the ₹500 drops into the bill"
+  },
+  {
+   "t": 75.2,
+   "kind": "swell",
+   "what": "To pay ₹5,500"
+  },
+  {
+   "t": 75.35,
+   "kind": "land",
+   "what": "Both sides hear the same bill."
+  },
+  {
+   "t": 79.2,
+   "kind": "land",
+   "what": "chapter: 8 Ask your home"
+  },
+  {
+   "t": 79.2,
+   "kind": "land",
+   "what": "Ask your home"
+  },
+  {
+   "t": 80.9,
+   "kind": "swell",
+   "what": "the orb looks in the records"
+  },
+  {
+   "t": 81.8,
+   "kind": "land",
+   "what": "₹5,500, answered out loud"
+  },
+  {
+   "t": 85.6,
+   "kind": "land",
+   "what": "chapter: 9 Also inside"
+  },
+  {
+   "t": 86,
+   "kind": "land",
+   "what": "tile: Her pay slip"
+  },
+  {
+   "t": 87.2,
+   "kind": "land",
+   "what": "tile: Her door"
+  },
+  {
+   "t": 88.4,
+   "kind": "land",
+   "what": "tile: A word a day"
+  },
+  {
+   "t": 89.6,
+   "kind": "land",
+   "what": "tile: Today at home"
+  },
+  {
+   "t": 91.3,
+   "kind": "swell",
+   "what": "the tiles fly into the orb"
+  },
+  {
+   "t": 91.8,
+   "kind": "land",
+   "what": "the frame splits in two"
+  },
+  {
+   "t": 92.1,
+   "kind": "land",
+   "what": "Household tracker apps keep the employer’s books."
+  },
+  {
+   "t": 94,
+   "kind": "land",
+   "what": "None we found lets the helper hear or reply in her own language."
+  },
+  {
+   "t": 99.6,
+   "kind": "swell",
+   "what": "the loop comes alive"
+  },
+  {
+   "t": 100,
+   "kind": "land",
+   "what": "Unisay is the conversation. The books follow."
+  },
+  {
+   "t": 101.4,
+   "kind": "tick",
+   "what": "a row fills"
+  },
+  {
+   "t": 101.9,
+   "kind": "tick",
+   "what": "a row fills"
+  },
+  {
+   "t": 102.4,
+   "kind": "tick",
+   "what": "a row fills"
+  },
+  {
+   "t": 102.9,
+   "kind": "tick",
+   "what": "a row fills"
+  },
+  {
+   "t": 103.4,
+   "kind": "swell",
+   "what": "358 dots, one for each test"
+  },
+  {
+   "t": 104.1,
+   "kind": "land",
+   "what": "proof: 358 automated tests"
+  },
+  {
+   "t": 105.05,
+   "kind": "land",
+   "what": "proof: Notes in 7 languages"
+  },
+  {
+   "t": 106,
+   "kind": "land",
+   "what": "proof: Understands everyday sentences offline"
+  },
+  {
+   "t": 106.95,
+   "kind": "land",
+   "what": "proof: No account. No backend."
+  },
+  {
+   "t": 107.9,
+   "kind": "land",
+   "what": "proof: Real app screens. Public code."
+  },
+  {
+   "t": 110.9,
+   "kind": "swell",
+   "what": "the dots gather into the orb"
+  },
+  {
+   "t": 111.45,
+   "kind": "land",
+   "what": "the QR code"
+  },
+  {
+   "t": 111.6,
+   "kind": "swell",
+   "what": "the wordmark is written"
+  },
+  {
+   "t": 112.4,
+   "kind": "land",
+   "what": "Speak once. Run the home."
+  },
+  {
+   "t": 117.8,
+   "kind": "swell",
+   "what": "last frame (poster)"
+  }
+ ]
+}

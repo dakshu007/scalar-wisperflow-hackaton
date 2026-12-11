@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <title>Unisay - Pitch deck</title>
+<!-- Render: node scripts/deck.cjs  (pictures and the demo notes come from the real app: node deck/capture.cjs) -->
 <link rel="stylesheet" href="../node_modules/@fontsource-variable/google-sans/index.css" />
 <link rel="stylesheet" href="../node_modules/@fontsource-variable/noto-sans-devanagari/index.css" />
 <link rel="stylesheet" href="../node_modules/@fontsource-variable/noto-sans-bengali/index.css" />
@@ -11,249 +12,413 @@
 <link rel="stylesheet" href="../node_modules/@fontsource-variable/noto-sans-oriya/index.css" />
 <link rel="stylesheet" href="../node_modules/@fontsource/caveat/700.css" />
 <style>
+  /* One 1280 x 720 slide per page. No filters and no shadows: some PDF viewers draw them as grey boxes. */
   @page { size: 1280px 720px; margin: 0; }
   :root {
-    --bg: #f4f3ef; --surface: #fff; --hero: #ededfb; --text: #1b1b1a; --text-2: #4a4a46; --muted: #7a7973;
-    --accent: #5a60d8; --accent-soft: #ecedfc; --accent-text: #3f44b5; --warm: #e5775c; --line: #e3e2dc; --illus: #6a6fe0; --illus-2: #e5775c;
-    --orb: #8c90f2;
+    --bg: #f4f3ef; --surface: #fff; --hero: #ededfb; --text: #1b1b1a; --text-2: #4a4a46; --muted: #5e5d58;
+    --accent: #5a60d8; --accent-soft: #ecedfc; --accent-text: #3f44b5; --warm: #e5775c; --warm-soft: #fbe6dd; --warm-ink: #9a3f26;
+    --wa: #1fa855; --wa-soft: #dcf5e6; --wa-text: #0e6b39; --gold-soft: #fbefc9;
+    --line: #e3e2dc; --illus: #6a6fe0; --illus-2: #e5775c; --orb: #8c90f2; --bezel: #17171a;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: #f4f3ef; }
   body { font-family: "Google Sans Variable", "Noto Sans Devanagari Variable", "Noto Sans Bengali Variable", "Noto Sans Telugu Variable", "Noto Sans Tamil Variable", "Noto Sans Oriya Variable", sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
-  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; background: var(--bg); padding: 64px 76px; page-break-after: always; break-after: page; display: flex; flex-direction: column; }
-  .slide.dark { background: #111110; color: #f2f1ec; --text-2: #cfcec8; --muted: #94938c; --surface: #1d1d1b; --line: #2a2a28; --hero: #1d1e33; --illus: #a3a8ff; --illus-2: #f2a185; --accent-text: #bcc0ff; --accent-soft: #24264a; }
-  .eyebrow { font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: .01em; display: flex; align-items: center; gap: 10px; }
-  .eyebrow .n { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 600; }
-  h1 { font-size: 92px; line-height: .98; font-weight: 500; letter-spacing: -.035em; margin: 18px 0 0; }
-  h2 { max-width: 880px; font-size: 50px; line-height: 1.04; font-weight: 500; letter-spacing: -.025em; margin: 12px 0 0; }
-  h3 { font-size: 23px; font-weight: 500; margin: 0 0 6px; letter-spacing: -.01em; }
-  p { margin: 0; }
-  .lead { font-size: 23px; line-height: 1.45; color: var(--text-2); margin-top: 18px; max-width: 900px; }
+  p, h1, h2, h3 { margin: 0; }
+  b { font-weight: 500; color: var(--text); }
+
+  /* ---- the slide and its grid: 72 px side margins, 56 px top, a quiet footer ---- */
+  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; background: var(--bg); padding: 56px 72px 66px; page-break-after: always; break-after: page; display: flex; flex-direction: column; }
+  .slide.dark { background: #111110; color: #f2f1ec; --text: #f2f1ec; --text-2: #cfcec8; --muted: #94938c; --surface: #1d1d1b; --line: #2f2f2c; --hero: #1d1e33; --illus: #a3a8ff; --illus-2: #f2a185; --accent-text: #bcc0ff; --accent-soft: #24264a; --bezel: #2c2e5c; }
+  .kicker { font-size: 20px; font-weight: 500; color: var(--muted); letter-spacing: .01em; display: flex; align-items: center; gap: 12px; height: 34px; flex-shrink: 0; }
+  .kicker .n { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 17px; font-weight: 600; }
+  h1 { font-size: 98px; line-height: .98; font-weight: 500; letter-spacing: -.038em; }
+  h2 { font-size: 48px; line-height: 1.07; font-weight: 500; letter-spacing: -.028em; margin-top: 14px; text-wrap: balance; flex-shrink: 0; }
+  h3 { font-size: 23px; line-height: 1.2; font-weight: 500; letter-spacing: -.01em; }
+  .lead { font-size: 22px; line-height: 1.42; color: var(--text-2); margin-top: 14px; }
+  .body { font-size: 20px; line-height: 1.42; color: var(--text-2); }
   .hand { font-family: "Caveat", cursive; font-weight: 700; color: var(--accent); }
-  .grid { display: grid; gap: 16px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 26px; padding: 22px 24px; }
-  .card p, .card li { font-size: 17px; line-height: 1.45; color: var(--text-2); }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 24px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--muted); }
+  .mark { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+  .mark svg { width: 26px; height: 26px; color: var(--text); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 22px 26px; }
   .soft { background: var(--hero); border: 0; }
-  ul { margin: 0; padding-left: 0; list-style: none; }
-  li { position: relative; padding-left: 22px; margin-top: 8px; }
-  li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-  .big { font-size: 60px; font-weight: 500; letter-spacing: -.03em; line-height: 1; }
-  .foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 15px; color: var(--muted); }
-  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; color: var(--text); }
-  .pill { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 15px; background: var(--accent-soft); color: var(--accent-text); font-size: 15px; font-weight: 500; }
-  .phone { display: inline-block; width: fit-content; padding: 7px; border-radius: 34px; background: #121214; line-height: 0; }
-  .phone img { display: block; width: 190px; border-radius: 28px; }
-  .bubble { border-radius: 22px; padding: 12px 16px; font-size: 16px; line-height: 1.4; }
-  .you { background: var(--accent); color: #fff; border-radius: 22px 22px 6px 22px; margin-left: auto; max-width: 92%; }
-  .ai { background: var(--surface); border: 1px solid var(--line); border-radius: 6px 22px 22px 22px; }
-  .row { display: flex; gap: 12px; align-items: center; padding: 8px 10px; border-radius: 16px; background: var(--bg); margin-top: 8px; font-size: 15px; }
-  .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 500; color: #2a2a26; flex-shrink: 0; }
-  table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
-  td, th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-size: 14px; color: var(--muted); font-weight: 500; }
-  td b { font-weight: 500; }
-.art { position: absolute; top: 40px; right: 64px; width: 270px; }
+  .pill { display: inline-flex; align-items: center; height: 34px; padding: 0 16px; border-radius: 17px; background: var(--accent-soft); color: var(--accent-text); font-size: 17px; font-weight: 500; white-space: nowrap; }
+  .pill.plain { background: var(--surface); border: 1px solid var(--line); color: var(--text); }
+  .pill.warm { background: var(--warm-soft); color: var(--warm-ink); }
+  .pill.go { background: var(--wa-soft); color: var(--wa-text); }
+  .av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; font-weight: 500; color: #2a2a26; flex-shrink: 0; }
+  .big { font-size: 64px; font-weight: 500; letter-spacing: -.035em; line-height: 1; }
+
+  /* ---- a phone: a real screenshot in a plain bezel ---- */
+  .phone { display: block; width: calc(var(--w) + 16px); padding: 8px; border-radius: calc(var(--w) * .17); background: var(--bezel); line-height: 0; flex-shrink: 0; }
+  .phone img { display: block; width: var(--w); border-radius: calc(var(--w) * .135); }
+
+  /* ---- lines that fan out from one box to several (drawn by the script at the end) ---- */
+  [data-fan] { position: relative; }
+  svg.fan { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  svg.fan path { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+  svg.fan .call { stroke: #a3a29a; stroke-width: 3; stroke-dasharray: 1 9; }
+  svg.fan .missed { stroke: var(--warm); stroke-width: 3; stroke-dasharray: 1 9; }
+  svg.fan .note { stroke: var(--accent); }
+  svg.fan .seen { stroke: var(--accent); stroke-dasharray: 7 7; }
+
+  /* 1 title */
+  .title .glow { position: absolute; right: -150px; top: -70px; width: 860px; height: 860px; border-radius: 50%; background: radial-gradient(circle, #2f3170 0%, #1f2047 34%, #141427 58%, #111110 72%); }
+  .title .stage-line { font-size: 27px; line-height: 1.3; font-weight: 500; color: var(--accent-text); margin-top: 26px; max-width: 610px; }
+  /* 2 problem */
+  .who { display: flex; align-items: center; gap: 14px; height: 64px; width: 370px; padding: 0 14px 0 10px; border-radius: 32px; background: var(--surface); border: 1px solid var(--line); }
+  .who .t { font-size: 20px; font-weight: 500; line-height: 1.15; }
+  .who .t small { display: block; font-size: 19px; font-weight: 400; color: var(--text-2); margin-top: 1px; }
+  .pain { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .pain i { width: 44px; height: 44px; border-radius: 50%; background: var(--warm-soft); color: var(--warm-ink); display: grid; place-items: center; font-style: normal; font-size: 20px; font-weight: 600; }
+  .pain p { font-size: 22px; line-height: 1.34; color: var(--text-2); }
+  /* 3 solution */
+  .said { background: var(--accent); color: #fff; border-radius: 28px 28px 8px 28px; padding: 20px 24px; font-size: 21px; line-height: 1.42; }
+  .note { display: flex; align-items: center; gap: 14px; padding: 10px 16px 10px 12px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
+  .note .txt { flex: 1; min-width: 0; }
+  .note .native { font-size: 20px; line-height: 1.36; color: var(--text); }
+  .note .en { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 19px; line-height: 1.3; color: var(--text-2); margin-top: 3px; }
+  .note .en i { font-style: normal; font-weight: 500; color: var(--text); white-space: nowrap; }
+  .note.seen { background: var(--hero); border-color: transparent; }
+  /* 6 helper */
+  .cap { font-size: 20px; line-height: 1.28; color: var(--text-2); margin-top: 3px; text-wrap: balance; }
+  /* 4 thinks */
+  .think { display: grid; gap: 28px; margin-top: 34px; }
+  .think .lab { font-size: 17px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--accent-text); }
+  .think .say { font-size: 24px; line-height: 1.32; color: var(--text); margin-top: 6px; }
+  /* 10 depends */
+  .dep { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: center; }
+  .dep.head { font-size: 17px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 0 24px; }
+  .dep.row { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 11px 24px; min-height: 76px; }
+  .dep.row > b { font-size: 22px; }
+  .dep.row > span { font-size: 21px; line-height: 1.3; color: var(--text-2); }
+  .dep.row > span.safe { color: var(--wa-text); }
+  /* 11 launch */
+  .step { position: relative; padding-top: 30px; }
+  .step::before { content: ""; position: absolute; left: 0; right: -24px; top: 8px; height: 3px; border-radius: 2px; background: var(--line); }
+  .step:last-child::before { right: 0; }
+  .step::after { content: ""; position: absolute; left: 0; top: 0; width: 19px; height: 19px; border-radius: 50%; background: var(--accent); }
+  .step .when { font-size: 17px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--accent-text); }
+  .step h3 { font-size: 25px; margin-top: 6px; }
+  .step p { font-size: 21px; line-height: 1.4; color: var(--text-2); margin-top: 8px; }
+  /* lists */
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { position: relative; padding-left: 26px; font-size: 20px; line-height: 1.38; color: var(--text-2); }
+  li + li { margin-top: 10px; }
+  li::before { content: ""; position: absolute; left: 3px; top: .56em; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+  ul.warm li::before { background: var(--warm); }
   .art svg { width: 100%; height: auto; display: block; }
-  .art.sm { width: 220px; }
+  a { color: inherit; text-decoration: none; }
 </style>
 </head>
 <body>
 
 <!-- 1. Title -->
-<section class="slide">
-  <div style="display:flex; justify-content:space-between; align-items:flex-start">
-    <span class="brand" style="font-size:24px"><svg width="46" height="46" viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="#1b1b1a" stroke-width="4.2" stroke-linecap="round"/></svg> Unisay</span>
+<section class="slide dark title">
+  <div class="glow" data-bleed></div>
+  <div style="position:relative; display:flex; justify-content:space-between; align-items:center">
+    <span class="mark" style="font-size:25px; gap:10px"><svg style="width:44px;height:44px" viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg> Unisay</span>
     <span class="pill">Voice-First India · Grand Finale</span>
   </div>
-  <div style="display:flex; align-items:center; gap:60px; margin-top:40px">
-    <div style="flex:1">
-      <p class="eyebrow">Everyday access for all</p>
-      <h1>Speak once.<br>Run the home.</h1>
-      <p class="lead" style="color:var(--accent-text); font-weight:500; margin-top:14px">Wispr Flow removed typing. Unisay removes the work after you speak.</p>
-      <p class="lead">Say one sentence the way you talk at home - Tamil, Hindi, English or a mix - and every person who helps at home hears it in <b>their own language</b>. The month’s bills add themselves up.</p>
-    </div>
-    <div style="display:flex; gap:16px; align-items:flex-end; flex-shrink:0">
-      <div class="phone" style="transform: rotate(-4deg) translateY(10px)"><img src="../public/landing/shots/light-chat.webp" alt="" style="width:170px"></div>
-      <div class="phone"><img src="../public/landing/shots/light-review.webp" alt="" style="width:190px"></div>
-    </div>
+  <div style="position:relative; margin-top:50px; max-width:640px">
+    <p class="kicker" style="height:auto">Everyday access for all</p>
+    <h1 style="margin-top:14px">Speak once.<br>Run the home.</h1>
+    <p class="stage-line">Wispr Flow removed typing. Unisay removes the work after you speak.</p>
+    <p class="lead" style="max-width:600px">Say one sentence the way you talk at home. Every person who helps at home hears it in <b>their own language</b>. The month's bills add themselves up.</p>
   </div>
+  <div class="phone" style="--w:206px; position:absolute; left:742px; top:166px; transform:rotate(-5deg)"><img src="shots/listen.jpg" alt=""></div>
+  <div class="phone" style="--w:244px; position:absolute; left:944px; top:112px"><img src="shots/sent.jpg" alt=""></div>
   <div class="foot"><span>Dakshesh B · Tamil Nadu</span><span>dakshu007.github.io/scalar-wisperflow-hackaton · Android APK + web app + source on GitHub</span></div>
 </section>
 
 <!-- 2. Problem -->
 <section class="slide">
-  <p class="eyebrow"><span class="n">1</span>Problem - who has it</p>
-  <div class="art sm">{{art:people}}</div>
-  <h2 style="font-size:42px">An Indian home runs on 3 to 7 daily helpers.<br>Every instruction is a phone call in the wrong language.</h2>
-  <div class="grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 30px">
-    <div class="card"><h3>Many calls, missed people</h3><p>One trip out of town means calling the milkman, the paper boy, the cook and the press-wala one by one. Someone is always missed, and milk goes sour at the door.</p></div>
-    <div class="card"><h3>Language and reading</h3><p>Many helpers are migrants who speak Bengali, Odia, Hindi or Telugu while the family speaks Tamil or English. Many cannot read, so WhatsApp texts don’t reach them.</p></div>
-    <div class="card"><h3>Month-end disputes</h3><p>“How many days did she come?” Leave, extra packets and advances live in memory. The worker usually loses because she has no record.</p></div>
+  <p class="kicker"><span class="n">1</span>Problem - who has it</p>
+  <h2>One weekend away takes five phone calls, in five languages.</h2>
+  <p class="lead">Who has it: the family that runs the home, and the 3 to 7 people who help it run.</p>
+  <div style="display:flex; gap:44px; margin-top:30px; align-items:center">
+    <div data-fan data-spread="9" style="width:630px; height:364px; flex-shrink:0">
+      <svg class="fan" aria-hidden="true"></svg>
+      <div data-from class="card" style="position:absolute; left:0; top:117px; width:190px; padding:18px 20px; border-radius:28px">
+        <p style="font-size:24px; font-weight:500">You</p>
+        <p style="font-size:19px; line-height:1.3; color:var(--text-2); margin-top:4px">away Friday<br>to Sunday</p>
+      </div>
+      <div style="position:absolute; left:260px; top:0; display:grid; gap:11px">
+        <div class="who" data-to="call"><span class="av" style="background:#CFF5DC">R</span><span class="t">Ramesh<small>Milkman · speaks Hindi</small></span></div>
+        <div class="who" data-to="call"><span class="av" style="background:#C9E4FF">M</span><span class="t">Manoj<small>Newspaper · speaks Telugu</small></span></div>
+        <div class="who" data-to="call"><span class="av" style="background:#F0D7FF">S</span><span class="t">Sunita<small>Cook · speaks Bengali</small></span></div>
+        <div class="who" data-to="call"><span class="av" style="background:#FFE58A">R</span><span class="t">Raju<small>Press-wala · speaks Odia</small></span></div>
+        <div class="who" data-to="missed" style="border-color:var(--warm); position:relative"><span class="av" style="background:#FFD1C2">L</span><span class="t">Lakshmi<small>House help · speaks Tamil</small></span><span class="pill warm" style="position:absolute; right:36px; top:0; height:30px; font-size:17px; padding:0 13px; border-radius:0 0 15px 15px">forgotten</span></div>
+      </div>
+    </div>
+    <div style="display:grid; gap:24px">
+      <div class="pain"><i>1</i><p><b>Someone is always missed.</b> The milk goes sour at the door.</p></div>
+      <div class="pain"><i>2</i><p><b>Many helpers cannot read.</b> A WhatsApp text does not reach them.</p></div>
+      <div class="pain"><i>3</i><p><b>Month end is an argument.</b> Leave, extras and advances live in memory. She has no record, so she usually loses.</p></div>
+    </div>
   </div>
-  <div class="grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top: 16px">
-    <div class="card soft"><div class="big">4.75M+</div><p style="margin-top:8px">domestic workers in India by the official survey (NSSO 2004-05, given by the Government in Parliament). Unofficial estimates run to tens of millions.</p></div>
-    <div class="card soft"><div class="big">5-15</div><p style="margin-top:8px">small spoken instructions a busy home gives every day: menu, leave, delivery, advances.</p></div>
-    <div class="card soft"><div class="big">0</div><p style="margin-top:8px">of the household trackers we found let the helper hear or reply in her own language. They keep the employer’s books.</p></div>
-  </div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>2</span></div>
 </section>
 
 <!-- 3. Solution -->
 <section class="slide">
-  <p class="eyebrow"><span class="n">1</span>Solution - how Unisay solves it</p>
-  <div style="display:grid; grid-template-columns: 1.1fr 1fr; gap: 48px; margin-top: 10px; align-items:center; flex:1">
-    <div>
-      <h2>One sentence in. One clear note per person out.</h2>
-      <ul style="margin-top:22px; font-size:20px; line-height:1.45; color:var(--text-2)">
-        <li><b style="color:var(--text);font-weight:500">Speak naturally</b> - Unisay splits what you said by person, understands dates (“kal”, “naalaiku”, “Friday to Sunday”) and amounts (“dhai sau”).</li>
-        <li><b style="color:var(--text);font-weight:500">Each person hears it in their language</b> - written in their script and read aloud. Helpers need no app and no reading.</li>
-        <li><b style="color:var(--text);font-weight:500">You check before it goes</b> - one card per person, read back aloud; say “yes / seri / haan”. 10-second undo.</li>
-        <li><b style="color:var(--text);font-weight:500">The ledger writes itself</b> - leave, pauses, extras and advances become one fair bill, read to both sides, with UPI.</li>
+  <p class="kicker"><span class="n">1</span>Solution - how Unisay solves it</p>
+  <h2>One sentence in. One clear note per person out.</h2>
+  <div data-fan style="display:flex; align-items:center; gap:52px; margin-top:30px">
+    <svg class="fan" aria-hidden="true"></svg>
+    <div style="width:300px; flex-shrink:0">
+      <p style="font-size:20px; font-weight:500; color:var(--muted); margin-bottom:10px">You say, once</p>
+      <div class="said" data-from>Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave. Raju, school uniform mattum iron pannunga.</div>
+      <p class="body" style="margin-top:16px">Tamil and English, mixed, the way you talk at home. Each helper gets it <b>written in their own script and read aloud</b>.</p>
+    </div>
+    <div style="flex:1; min-width:0; display:grid; gap:10px; position:relative">
+      <div class="note" data-to="note"><span class="av" style="background:#CFF5DC">R</span><div class="txt"><p class="native">{{note:ramesh.native}}</p><p class="en"><span>{{note:ramesh.en}}</span><i>{{note:ramesh.job}} · {{note:ramesh.hears}}</i></p></div></div>
+      <div class="note" data-to="note"><span class="av" style="background:#C9E4FF">M</span><div class="txt"><p class="native">{{note:manoj.native}}</p><p class="en"><span>{{note:manoj.en}}</span><i>{{note:manoj.job}} · {{note:manoj.hears}}</i></p></div></div>
+      <div class="note" data-to="note"><span class="av" style="background:#F0D7FF">S</span><div class="txt"><p class="native">{{note:sunita.native}}</p><p class="en"><span>{{note:sunita.en}}</span><i>{{note:sunita.job}} · {{note:sunita.hears}}</i></p></div></div>
+      <div class="note" data-to="note"><span class="av" style="background:#FFE58A">R</span><div class="txt"><p class="native">{{note:raju.native}}</p><p class="en"><span>{{note:raju.en}}</span><i>{{note:raju.job}} · {{note:raju.hears}}</i></p></div></div>
+      <div class="note seen" data-to="seen"><span class="av" style="background:#FFD1C2">L</span><div class="txt"><p class="native">{{note:lakshmi.native}}</p><p class="en"><span style="color:var(--accent-text); font-weight:500">Not in your sentence. Unisay noticed and asked you.</span><i>{{note:lakshmi.job}} · {{note:lakshmi.hears}}</i></p></div></div>
+    </div>
+  </div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>3</span></div>
+</section>
+
+<!-- 4. Thinks past the sentence -->
+<section class="slide">
+  <div style="display:flex; gap:44px; flex:1; min-height:0">
+    <div style="flex:1; min-width:0">
+      <p class="kicker">Not transcription. Decisions.</p>
+      <h2>It thinks past the sentence.</h2>
+      <p class="lead">Turning speech into text is getting solved. The hard part is deciding what to do with it.</p>
+      <div class="think">
+        <div><p class="lab">Notices what you forgot</p><p class="say">“You're away from Friday to Sunday. Lakshmi wasn't mentioned.” One tap adds her paid leave.</p></div>
+        <div><p class="lab">Knows what it costs</p><p style="display:flex; gap:8px; flex-wrap:wrap; margin-top:9px"><span class="pill plain">1 sentence</span><span class="pill plain">4 people</span><span class="pill plain">4 languages</span><span class="pill">₹204 off the bills</span></p><p style="font-size:19px; line-height:1.3; color:var(--text-2); margin-top:9px">One tap adds Lakshmi: 5 people, 5 languages.</p></div>
+        <div><p class="lab">Answers from your records</p><p class="say">“How much do I owe Sunita this month?” ₹5,500, said out loud. Nothing is sent.</p></div>
+      </div>
+    </div>
+    <div style="display:flex; gap:20px; align-items:flex-start; padding-top:8px">
+      <div class="phone" style="--w:236px"><img src="shots/review.jpg" alt=""></div>
+      <div class="phone" style="--w:236px; margin-top:44px"><img src="shots/ask.jpg" alt=""></div>
+    </div>
+  </div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>4</span></div>
+</section>
+
+<!-- 5. You stay in charge -->
+<section class="slide">
+  <div style="display:flex; gap:56px; flex:1; min-height:0; align-items:flex-start">
+    <div style="flex:1; min-width:0">
+      <p class="kicker">Voice in a real Indian home</p>
+      <h2>Nothing is sent until you say yes.</h2>
+      <p class="lead">Noisy kitchens, mixed languages, misheard names. So every note comes back to you first.</p>
+      <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; margin-top:36px">
+        <div class="card" style="padding:26px 28px"><h3 style="font-size:25px">Read back first</h3><p class="body" style="font-size:21px; margin-top:8px">One card per person. Days and amounts are highlighted and read aloud.</p></div>
+        <div class="card" style="padding:26px 28px"><h3 style="font-size:25px">Unsure? It asks</h3><p class="body" style="font-size:21px; margin-top:8px">“Did you mean Ramesh?” “Who is this for?” Before anything goes.</p></div>
+        <div class="card" style="padding:26px 28px"><h3 style="font-size:25px">Money is never guessed</h3><p class="body" style="font-size:21px; margin-top:8px">An advance with no amount always asks for one.</p></div>
+        <div class="card" style="padding:26px 28px"><h3 style="font-size:25px">Yes, seri or haan</h3><p class="body" style="font-size:21px; margin-top:8px">Say it or tap Send. Every send has a 10-second undo.</p></div>
+      </div>
+    </div>
+    <div class="phone" style="--w:258px; margin-top:4px"><img src="shots/review-cards.jpg" alt="" style="height:calc(var(--w) * 1.988); object-fit:cover; object-position:bottom"></div>
+  </div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>5</span></div>
+</section>
+
+<!-- 6. The helper's side -->
+<section class="slide">
+  <p class="kicker">The helper's side</p>
+  <h2>She hears it, answers by voice, and keeps a record.</h2>
+  <div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:20px; margin-top:22px; justify-items:center; text-align:center">
+    <div><div class="phone" style="--w:188px; margin:0 auto"><img src="shots/s-listen.jpg" alt=""></div><h3 style="margin-top:12px">1 · She hears it</h3><p class="cap">A WhatsApp link. One tap plays the note in Bengali.</p></div>
+    <div><div class="phone" style="--w:188px; margin:0 auto"><img src="shots/s-reply.jpg" alt=""></div><h3 style="margin-top:12px">2 · She answers</h3><p class="cap">Her WhatsApp reply, shared into Unisay, becomes one-tap actions.</p></div>
+    <div><div class="phone" style="--w:188px; margin:0 auto"><img src="shots/s-slip.jpg" alt=""></div><h3 style="margin-top:12px">3 · She gets a pay slip</h3><p class="cap">Read aloud to her. She can say it is wrong.</p></div>
+    <div><div class="phone" style="--w:188px; margin:0 auto"><img src="shots/s-door.jpg" alt=""></div><h3 style="margin-top:12px">4 · She can speak first</h3><p class="cap">A link she keeps: a mic, or six picture buttons.</p></div>
+  </div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>6</span></div>
+</section>
+
+<!-- 7. Why it is different -->
+<section class="slide">
+  <p class="kicker">Why it is different</p>
+  <h2>Tracker apps keep the employer's books.<br>Unisay is the conversation.</h2>
+  <div style="display:grid; grid-template-columns:330px minmax(0,1fr) minmax(0,1fr); gap:20px; margin-top:38px; align-items:stretch">
+    <div style="padding-right:10px">
+      <p style="font-size:190px; line-height:.84; font-weight:500; letter-spacing:-.05em; color:var(--accent)">0</p>
+      <p style="font-size:22px; line-height:1.34; color:var(--text); margin-top:14px">of the household trackers we found let the helper <b>hear or reply in her own language</b>.</p>
+    </div>
+    <div class="card" style="background:transparent; padding:26px 28px">
+      <p class="pill plain">Household tracker apps</p>
+      <ul style="margin-top:18px">
+        <li style="font-size:22px">Attendance at the gate</li>
+        <li style="font-size:22px">Salary, and a pay slip</li>
+        <li style="font-size:22px">Records for the employer</li>
+      </ul>
+      <p style="font-size:17px; line-height:1.35; color:var(--muted); margin-top:20px">MyGate Daily Help, StaffAround, MaidCircle, Pratyek. Read on their own sites, 10 Dec 2026.</p>
+    </div>
+    <div class="card soft" style="padding:26px 28px">
+      <p class="pill" style="background:var(--accent); color:#fff">Unisay</p>
+      <ul style="margin-top:18px">
+        <li style="font-size:22px; color:var(--text)">Tells her, out loud, in her own language</li>
+        <li style="font-size:22px; color:var(--text)">She answers by voice</li>
+        <li style="font-size:22px; color:var(--text)">Both sides hear the same bill</li>
+        <li style="font-size:22px; color:var(--text)">The books are a by-product</li>
       </ul>
     </div>
-    <div class="card soft" style="padding:22px">
-      <p style="font-size:13px;color:var(--muted);text-align:right;margin-bottom:6px"><b>You</b> 7:42 pm</p>
-      <div class="bubble you">Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave.</div>
-      <p style="font-size:13px;color:var(--muted);margin:14px 0 6px"><b>Unisay</b> 7:42 pm</p>
-      <div class="bubble ai">Sent to Ramesh, Manoj and Sunita - in हिन्दी, తెలుగు and বাংলা.
-        <div class="row"><span class="av" style="background:#CFF5DC">R</span><span>रमेश, शुक्रवार से रविवार तक दूध मत देना।</span></div>
-        <div class="row"><span class="av" style="background:#C9E4FF">M</span><span>మనోజ్, శుక్రవారం నుండి ఆదివారం వరకు పేపర్ వద్దు.</span></div>
-        <div class="row"><span class="av" style="background:#F0D7FF">S</span><span>সুনিতা, শুক্রবার থেকে শনিবার পর্যন্ত আপনার ছুটি।</span></div>
-      </div>
+  </div>
+  <p class="hand" style="font-size:54px; line-height:1; margin-top:40px">A tracker counts her days. Unisay talks with her.</p>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>7</span></div>
+</section>
+
+<!-- 8. It is real -->
+<section class="slide dark">
+  <p class="kicker">The working prototype</p>
+  <h2>It is real: built, running and checked.</h2>
+  <div style="display:flex; gap:44px; margin-top:24px; align-items:flex-start">
+    <div style="flex-shrink:0">
+      <img src="shots/stage.jpg" alt="" style="display:block; width:776px; height:391px; border-radius:24px; border:1px solid #33345c">
+      <p style="font-size:19px; line-height:1.35; color:var(--text-2); margin-top:14px; max-width:776px">The live stage after one sentence: your phone and four helper views in one browser, each in its own language. On real phones the note arrives on WhatsApp.</p>
+    </div>
+    <div style="display:grid; gap:20px; padding-top:2px">
+      <div><p class="big" style="color:var(--accent-text)">2</p><p class="body" style="margin-top:4px">apps: Android and web</p></div>
+      <div><p class="big" style="color:var(--accent-text)">7</p><p class="body" style="margin-top:4px">languages a helper can hear</p></div>
+      <div><p class="big" style="color:var(--accent-text)">358</p><p class="body" style="margin-top:4px">automated checks</p></div>
+      <div><p class="big" style="color:var(--accent-text)">0</p><p class="body" style="margin-top:4px">keys needed: everyday sentences work offline</p></div>
     </div>
   </div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>8</span></div>
 </section>
 
-<!-- 4. Product -->
+<!-- 9. Who it is for -->
 <section class="slide">
-  <p class="eyebrow">The working prototype</p>
-  <h2>Built and running on Android today.</h2>
-  <div style="display:flex; gap:22px; margin-top:26px; align-items:flex-start">
-    <div style="text-align:center"><div class="phone"><img src="../public/landing/shots/light-chat.webp" alt=""></div><p style="margin-top:10px;font-size:15px;color:var(--text-2)">Home: You · Unisay · helper replies</p></div>
-    <div style="text-align:center"><div class="phone"><img src="../public/landing/shots/light-talk.webp" alt=""></div><p style="margin-top:10px;font-size:15px;color:var(--text-2)">Talk: the orb moves with your voice</p></div>
-    <div style="text-align:center"><div class="phone"><img src="../public/landing/shots/light-helper.webp" alt=""></div><p style="margin-top:10px;font-size:15px;color:var(--text-2)">Helper’s screen, in Bengali</p></div>
-    <div style="text-align:center"><div class="phone"><img src="../public/landing/shots/light-home.webp" alt=""></div><p style="margin-top:10px;font-size:15px;color:var(--text-2)">Month at a glance + insights</p></div>
-    <div style="flex:1; display:grid; gap:10px; font-size:16px; color:var(--text-2)">
-      <div class="card" style="padding:14px 16px">Welcome tour, Easy mode for elders, light & dark</div>
-      <div class="card" style="padding:14px 16px">Replies become one-tap actions: add to shopping list, approve advance or leave</div>
-      <div class="card" style="padding:14px 16px">Summarise insights: month total, paid, still to give, who is waiting</div>
-      <div class="card" style="padding:14px 16px">Ledger with UPI QR, and one-tap WhatsApp delivery to each helper</div>
-    </div>
-  </div>
-</section>
-
-<!-- Thinks past the sentence -->
-<section class="slide">
-  <p class="eyebrow">Not transcription. Decisions.</p>
-  <div style="display:flex; gap:34px; align-items:flex-start; margin-top:6px">
-    <div style="flex:1">
-      <h2>It thinks past the sentence.</h2>
-      <p class="lead" style="margin-top:10px">Turning speech into text is getting solved. The hard part is deciding what to do with it. One sentence becomes decisions for every person at home.</p>
-      <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top: 18px; gap: 12px">
-        <div class="card"><h3>Notices what you forgot</h3><p>"We're away Friday to Sunday" names four helpers. Unisay asks about the fifth: "Lakshmi wasn't mentioned. Paid leave too?" Guests coming? It tells the cook.</p></div>
-        <div class="card"><h3>Knows what it costs</h3><p>Every review shows the receipt: 1 sentence, 4 people, 4 languages, <b style="font-weight:500">₹204 off the bills</b>.</p></div>
-        <div class="card"><h3>Ask, or let it plan</h3><p>"How much do I owe Sunita?" is answered from your records. "10 guests on Saturday, plan it" becomes a note per helper and a shopping list. You approve.</p></div>
-        <div class="card"><h3>Works for both sides</h3><p>At month end each helper gets a pay slip in their own language, read aloud, and answers "correct" or "something is wrong". One record, held by both.</p></div>
-      </div>
-    </div>
-    <div class="phone" style="flex-shrink:0; margin-top:10px"><img src="../public/landing/shots/light-review.webp" alt="" style="width:230px"></div>
-  </div>
-</section>
-
-<!-- 5. Handling the real world -->
-<section class="slide">
-  <p class="eyebrow">Voice in a real Indian home</p>
-  <div class="art sm">{{art:phone}}</div>
-  <h2>Noisy kitchens, mixed languages, misheard names.</h2>
-  <div class="grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 28px">
-    <div class="card"><h3>Mixed languages</h3><p>Tanglish and Hinglish understood on the phone: weekday ranges, kal / naalaiku / parso, vendam / mat / nahi, dhai sau / ainooru.</p></div>
-    <div class="card"><h3>Noise and silence</h3><p>“Sorry, I couldn’t hear that. Come a little closer to the phone” - and the orb shows you’re being heard.</p></div>
-    <div class="card"><h3>Misheard names</h3><p>“Did you mean Ramesh?” before anything is sent. Unknown sentences ask “Who is this for?”.</p></div>
-    <div class="card"><h3>Money is never guessed</h3><p>An advance with no amount always asks. Numbers and days are highlighted on every card.</p></div>
-    <div class="card"><h3>Missing voices</h3><p>If the phone has no Odia voice, it plays in Hindi with large text - or in natural ElevenLabs speech when connected.</p></div>
-    <div class="card"><h3>Fair to the helper</h3><p>Every ledger entry shows who said it. Both sides hear the same bill and the helper can reply by voice to question it.</p></div>
-  </div>
-</section>
-
-<!-- 6. Who it's for -->
-<section class="slide">
-  <p class="eyebrow"><span class="n">2</span>Who it is for - and how many</p>
-  <div class="art">{{art:people}}</div>
+  <p class="kicker"><span class="n">2</span>Who it is for - and how many</p>
+  <div class="art" style="position:absolute; top:40px; right:72px; width:210px">{{art:people}}</div>
   <h2>Two users in every home.</h2>
-  <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top: 26px">
-    <div class="card"><h3>The person running the home</h3><ul><li>Working parents in metro apartments who manage helpers between meetings.</li><li>Elderly parents and mothers who prefer speaking to typing - Easy mode gives them one big Talk button.</li><li>Pain: calls, forgotten instructions, month-end arguments.</li></ul></div>
-    <div class="card"><h3>The people who help at home</h3><ul><li>Cooks, house help, milk and paper delivery, press-walas, drivers.</li><li>Often migrants with a different mother tongue; many cannot read.</li><li>Gain: instructions in their language, a record of their work and pay.</li></ul></div>
+  <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; margin-top:34px">
+    <div class="card" style="padding:24px 28px"><h3 style="font-size:25px">The person running the home</h3><p class="body" style="font-size:21px; margin-top:8px">Working parents managing helpers between meetings. Elders who would rather speak than type: Easy mode is one big Talk button.</p></div>
+    <div class="card" style="padding:24px 28px"><h3 style="font-size:25px">The people who help at home</h3><p class="body" style="font-size:21px; margin-top:8px">Cooks, house help, milk and paper delivery, press-walas, drivers. Often migrants. Many cannot read.</p></div>
   </div>
-  <div class="grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 16px">
-    <div class="card soft"><div class="big">4.75M+</div><p style="margin-top:8px">domestic workers in India by the official survey, many more unofficially. Each one usually works in several homes.</p></div>
-    <div class="card soft"><div class="big">Millions</div><p style="margin-top:8px">of urban households that employ them - every family with a cook, house help or daily milk delivery.</p></div>
-    <div class="card soft"><div class="big">Beyond India</div><p style="margin-top:8px">The same gap exists wherever households and helpers speak different languages: the Gulf, Singapore, Hong Kong.</p></div>
+  <div style="display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:18px; margin-top:18px">
+    <div class="card soft" style="padding:24px 28px"><p class="big" style="font-size:76px; color:var(--accent-text)">4.75M</p><p style="font-size:20px; line-height:1.34; color:var(--text-2); margin-top:10px">domestic workers in India by the official survey (NSSO 2004-05, given by the Government in Parliament). An ILO study of the same survey counts 4.2 million.</p></div>
+    <div class="card soft" style="padding:24px 28px"><p class="big" style="font-size:50px; padding-top:26px">Millions</p><p style="font-size:20px; line-height:1.34; color:var(--text-2); margin-top:10px">of urban homes employ them. Each helper usually works in several homes.</p></div>
+    <div class="card soft" style="padding:24px 28px"><p class="big" style="font-size:50px; letter-spacing:-.03em; padding-top:26px">All of India</p><p style="font-size:20px; line-height:1.34; color:var(--text-2); margin-top:10px">The same gap in every city where a home and its helpers speak different languages.</p></div>
   </div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>9</span></div>
 </section>
 
-<!-- 7. Dependencies -->
+<!-- 10. What it depends on -->
 <section class="slide">
-  <p class="eyebrow"><span class="n">3</span>What it depends on - and what if it gets costly or stops</p>
-  <div class="art sm">{{art:connect}}</div>
-  <h2 style="font-size:44px">Works with zero keys. Every service is optional and swappable.</h2>
-  <table style="margin-top:22px">
-    <tr><th style="width:22%">Part</th><th style="width:36%">What we use</th><th>If it gets costly or stops working</th></tr>
-    <tr><td><b>Speech to text</b></td><td>Android’s on-device speech recognition; Web Speech API in browsers. Free.</td><td>Typing and Wispr Flow-style dictation into the same box always work.</td></tr>
-    <tr><td><b>Understanding</b></td><td>Built-in offline parser for English, Tanglish, Hinglish and Kanglish. Optional AI brain: Claude, Gemini or OpenAI with the user’s own key.</td><td>Keys are detected from their prefix, so any provider swaps in instantly. Without one, the offline parser handles everyday sentences.</td></tr>
-    <tr><td><b>Translation</b></td><td>Verified message templates in 7 languages; AI or the free MyMemory API for free-text notes.</td><td>Templates cover leave, pauses, extras, counts, advances and bills with no network at all.</td></tr>
-    <tr><td><b>Voice out</b></td><td>The phone’s text-to-speech; optional ElevenLabs (Jessica voice) for natural speech.</td><td>Falls back to the device voice, then Hindi with large text.</td></tr>
-    <tr><td><b>App & hosting</b></td><td>React + Capacitor Android app; GitHub Actions builds the APK; GitHub Pages hosts the site.</td><td>No backend and no per-user server cost. Data stays on the phone.</td></tr>
-  </table>
+  <p class="kicker"><span class="n">3</span>What it depends on - and what if it gets costly or stops</p>
+  <h2>It starts with zero keys. Every service can be swapped.</h2>
+  <div style="display:grid; gap:9px; margin-top:30px">
+    <div class="dep head"><span>Part</span><span>What we use today</span><span>If it gets costly or stops</span></div>
+    <div class="dep row"><b>Hearing you</b><span>The phone's own speech recognition. Free.</span><span class="safe">Type it, or dictate with Wispr Flow.</span></div>
+    <div class="dep row"><b>Understanding</b><span>Offline parser on the phone. Optional AI: Claude, Gemini or OpenAI.</span><span class="safe">Swap the key, or use none. Everyday sentences still work.</span></div>
+    <div class="dep row"><b>Her language</b><span>Fixed templates in 7 languages. AI, or a free translation service, for free-text notes.</span><span class="safe">Leave, pauses, extras, advances and bills need no network.</span></div>
+    <div class="dep row"><b>The voice</b><span>The phone's own voice. Optional ElevenLabs.</span><span class="safe">Falls back to the phone's voice, then a Hindi voice.</span></div>
+    <div class="dep row"><b>Running it</b><span>Android app and website, built on GitHub. No backend.</span><span class="safe">No server cost per user. The home's records stay on the phone.</span></div>
+  </div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>10</span></div>
 </section>
 
-<!-- 8. Launch plan -->
+<!-- 11. Launch plan -->
 <section class="slide">
-  <p class="eyebrow"><span class="n">4</span>Launch plan - first users and growth</p>
-  <div class="art sm">{{art:home}}</div>
-  <h2>Start in one city. Let helpers carry it to the next home.</h2>
-  <div class="grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 26px">
-    <div class="card"><span class="pill">Month 1</span><h3 style="margin-top:12px">Chennai pilot</h3><ul><li>50 homes, about 150 helpers.</li><li>Recruit through apartment associations and mothers’ WhatsApp groups.</li><li>Sit with each family for the first send.</li></ul></div>
-    <div class="card"><span class="pill">Months 2-3</span><h3 style="margin-top:12px">Grow through helpers</h3><ul><li>One helper works in 3 to 5 homes - each sees the app work and tells the next family.</li><li>Play Store launch; short Tamil and Hindi reels showing one sentence reaching four people.</li></ul></div>
-    <div class="card"><span class="pill">Months 4-6</span><h3 style="margin-top:12px">Bengaluru, Hyderabad, Delhi NCR</h3><ul><li>Partner with RWAs and helper agencies.</li><li>Automatic WhatsApp sending (Business API) and family sharing.</li><li>More languages: Marathi, Malayalam.</li></ul></div>
+  <p class="kicker"><span class="n">4</span>Launch plan - first users and growth</p>
+  <div class="art" style="position:absolute; top:40px; right:72px; width:210px">{{art:home}}</div>
+  <h2 style="max-width:900px">Start with one apartment community. Then city by city, across India.</h2>
+  <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:24px; margin-top:44px">
+    <div class="step"><p class="when">Month 1</p><h3>The first pilot</h3><p>One apartment community: 50 homes, about 150 helpers. We sit with each family for the first send.</p></div>
+    <div class="step"><p class="when">Months 2-3</p><h3>Helpers carry it</h3><p>One helper works in 3 to 5 homes, and each home sees it work. Then the Play Store.</p></div>
+    <div class="step"><p class="when">Months 4-6</p><h3>City by city</h3><p>Resident associations and helper agencies. More languages: Marathi, Malayalam.</p></div>
   </div>
-  <div class="card soft" style="margin-top:16px; display:grid; grid-template-columns: repeat(4,1fr); gap:16px">
-    <div><b style="font-size:30px;font-weight:500">60%</b><p style="font-size:15px;color:var(--text-2)">of pilot homes still using it weekly by week 4</p></div>
-    <div><b style="font-size:30px;font-weight:500">80%</b><p style="font-size:15px;color:var(--text-2)">of notes heard or replied to by the helper</p></div>
-    <div><b style="font-size:30px;font-weight:500">½</b><p style="font-size:15px;color:var(--text-2)">the salary-day disputes, reported by both sides</p></div>
-    <div><b style="font-size:30px;font-weight:500">15 → 3 min</b><p style="font-size:15px;color:var(--text-2)">daily coordination time, target</p></div>
+  <div class="card soft" style="margin-top:36px; padding:22px 28px; display:grid; grid-template-columns:150px repeat(4, minmax(0,1fr)); gap:20px; align-items:start">
+    <p style="font-size:18px; line-height:1.25; font-weight:600; color:var(--accent-text); align-self:center">Pilot targets,<br>not results</p>
+    <div><p style="font-size:38px; line-height:1.1; font-weight:500; letter-spacing:-.025em">60%</p><p style="font-size:19px; line-height:1.28; color:var(--text-2); margin-top:4px; text-wrap:balance">of homes still using it weekly at week 4</p></div>
+    <div><p style="font-size:38px; line-height:1.1; font-weight:500; letter-spacing:-.025em">80%</p><p style="font-size:19px; line-height:1.28; color:var(--text-2); margin-top:4px; text-wrap:balance">of notes heard or answered</p></div>
+    <div><p style="font-size:38px; line-height:1.1; font-weight:500; letter-spacing:-.025em">½</p><p style="font-size:19px; line-height:1.28; color:var(--text-2); margin-top:4px; text-wrap:balance">the salary-day disputes, as reported by both sides</p></div>
+    <div><p style="font-size:38px; line-height:1.1; font-weight:500; letter-spacing:-.025em">3 min</p><p style="font-size:19px; line-height:1.28; color:var(--text-2); margin-top:4px; text-wrap:balance">of daily coordination, down from about 15 (our estimate)</p></div>
   </div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>11</span></div>
 </section>
 
-<!-- 9. Risk -->
+<!-- 12. The main risk -->
 <section class="slide">
-  <p class="eyebrow">The main risk, stated honestly</p>
-  <div class="art">{{art:ledger}}</div>
-  <h2>A ledger could be used against the worker.</h2>
-  <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top: 26px">
-    <div class="card"><h3>The risk</h3><ul><li>Surveillance, or pay cut because “the app says so”.</li><li>A translation mistake about money.</li><li>If helpers don’t trust it, the product fails.</li></ul></div>
-    <div class="card"><h3>How Unisay guards against it</h3><ul><li>Every entry shows who said it; the helper hears the same bill in her language.</li><li>She can reply by voice to question any entry; entries can be removed.</li><li>A new helper first hears, in her language, what Unisay is and that saying no is fine.</li><li>Money is never guessed - amounts are always confirmed.</li><li>Helper trust is the number we watch most closely.</li></ul></div>
+  <div style="display:flex; gap:52px; flex:1; min-height:0; align-items:flex-start">
+    <div style="flex:1; min-width:0">
+      <p class="kicker">The main risk, stated honestly</p>
+      <h2>A ledger could be used against the worker.</h2>
+      <div style="display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1fr); gap:16px; margin-top:34px">
+        <div class="card" style="padding:20px 22px"><p class="pill warm">The risk</p>
+          <ul class="warm" style="margin-top:14px"><li>Pay cut because “the app says so”.</li><li>A translation mistake about money.</li><li>If helpers do not trust it, it fails.</li></ul>
+        </div>
+        <div class="card" style="padding:20px 22px"><p class="pill">The guards</p>
+          <ul style="margin-top:14px"><li>Every entry shows who said it.</li><li>She hears the same bill and can say it is wrong.</li><li>A new helper can first be sent an introduction: saying no is fine.</li><li>Amounts are always confirmed.</li></ul>
+        </div>
+      </div>
+      <p style="font-size:21px; line-height:1.4; color:var(--text-2); margin-top:24px"><b>The number we watch most.</b> Target: at least 70% of helpers say, in their own language, that they trust the bill.</p>
+    </div>
+    <div class="phone" style="--w:248px; margin-top:6px"><img src="shots/ledger.jpg" alt=""></div>
   </div>
-  <div class="card soft" style="margin-top:16px; padding:28px 30px">
-    <p class="hand" style="font-size:44px; line-height:1.1">“Every household app treats her as data. This one gives her a voice.”</p>
-    <p style="margin-top:10px; font-size:17px; color:var(--text-2)">Success = homes keep using it <b style="font-weight:500">and</b> at least 70% of helpers say, in their own language, that they trust the monthly bill.</p>
-  </div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>12</span></div>
 </section>
 
-<!-- 10. Close -->
-<section class="slide dark" style="justify-content:center; align-items:center; text-align:center">
-  <div style="display:flex; gap:18px; align-items:flex-end; margin-bottom:6px">
-    <div class="phone" style="transform:rotate(-4deg)"><img src="../public/landing/shots/dark-home.webp" alt="" style="width:130px"></div>
-    <div class="phone"><img src="../public/landing/shots/dark-review.webp" alt="" style="width:146px"></div>
-    <div class="phone" style="transform:rotate(4deg)"><img src="../public/landing/shots/dark-ledger.webp" alt="" style="width:130px"></div>
+<!-- 13. Honest limits and what is next -->
+<section class="slide">
+  <p class="kicker">Honest limits, and what is next</p>
+  <div class="art" style="position:absolute; top:40px; right:72px; width:210px">{{art:connect}}</div>
+  <h2>What it does not do yet.</h2>
+  <div style="display:grid; gap:9px; margin-top:32px">
+    <div class="dep head" style="grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)"><span>Today</span><span></span><span>Next</span></div>
+    <div class="dep row" style="grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr); min-height:70px"><span style="font-size:21px">You tap send once per helper, in WhatsApp.</span><span class="arrow" style="font-size:24px; color:var(--muted)">→</span><span class="safe" style="font-size:21px">Automatic sending, through the WhatsApp Business API.</span></div>
+    <div class="dep row" style="grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr); min-height:70px"><span style="font-size:21px">Her reply lands in WhatsApp. You share it into Unisay.</span><span class="arrow" style="font-size:24px; color:var(--muted)">→</span><span class="safe" style="font-size:21px">Replies that arrive by themselves.</span></div>
+    <div class="dep row" style="grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr); min-height:70px"><span style="font-size:21px">She needs a smartphone with WhatsApp.</span><span class="arrow" style="font-size:24px; color:var(--muted)">→</span><span class="safe" style="font-size:21px">A phone-call version for basic phones.</span></div>
+    <div class="dep row" style="grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr); min-height:70px"><span style="font-size:21px">Everything lives on one phone.</span><span class="arrow" style="font-size:24px; color:var(--muted)">→</span><span class="safe" style="font-size:21px">Family sharing.</span></div>
+    <div class="dep row" style="grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr); min-height:70px"><span style="font-size:21px">No pilot with real homes yet. Her pages are tested in a browser, not yet in a helper's hands. Some wording still needs a native speaker.</span><span class="arrow" style="font-size:24px; color:var(--muted)">→</span><span class="safe" style="font-size:21px">The first pilot: one apartment community.</span></div>
   </div>
-  <svg width="0" height="0" viewBox="0 0 100 100" aria-hidden="true" style="display:none"><circle cx="50" cy="50" r="27" fill="#8f94ff"/><path d="M4 52 C 10 44, 16 58, 22 50 S 34 40, 40 52 S 52 62, 58 48 S 70 40, 76 53 S 88 56, 96 50" fill="none" stroke="#f6f5f0" stroke-width="3.4" stroke-linecap="round"/></svg>
-  <p class="hand" style="font-size:86px; line-height:1; margin-top:14px; color:#f6f5f0">Say it once.</p>
-  <p class="lead" style="margin: 12px auto 0; color:#cfcec8">Everyone at home understands.</p>
-  <div style="margin-top:22px; display:grid; gap:8px; font-size:18px; color:#cfcec8">
-    <p><b style="color:#f6f5f0;font-weight:500">Website</b> - dakshu007.github.io/scalar-wisperflow-hackaton</p>
-    <p><b style="color:#f6f5f0;font-weight:500">Android app</b> - github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk</p>
-    <p><b style="color:#f6f5f0;font-weight:500">Source</b> - github.com/dakshu007/scalar-wisperflow-hackaton · <span style="color:#bcc0ff">docker compose up</span> starts it with no keys</p>
-  </div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>13</span></div>
 </section>
 
+<!-- 14. Close -->
+<section class="slide dark title">
+  <div class="glow" data-bleed style="right:auto; left:-210px; top:-110px"></div>
+  <div style="position:relative; display:flex; gap:64px; align-items:center; margin-top:58px">
+    <div style="flex:1; min-width:0">
+      <p style="display:flex; align-items:center; gap:6px"><svg style="width:128px; height:128px; margin-left:-8px; color:#f2f1ec" viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg><span class="hand" style="font-size:150px; line-height:1; color:#f6f5f0">Unisay</span></p>
+      <p style="font-size:58px; line-height:1.06; font-weight:500; letter-spacing:-.03em; margin-top:14px">Speak once. Run the home.</p>
+      <p class="stage-line" style="margin-top:18px; max-width:none">Wispr Flow removed typing.<br>Unisay removes the work after you speak.</p>
+    </div>
+    <div style="flex-shrink:0; text-align:center">
+      <div class="qr" style="width:280px; height:280px; padding:24px; border-radius:28px; background:#fff">{{qr:https://dakshu007.github.io/scalar-wisperflow-hackaton/}}</div>
+      <p style="font-size:21px; font-weight:500; margin-top:14px">Scan to try it</p>
+      <p style="font-size:17px; color:var(--muted); margin-top:2px">No sign-up. No keys.</p>
+    </div>
+  </div>
+  <div style="position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:22px; row-gap:8px; margin-top:38px; padding-top:24px; border-top:1px solid #33345c; font-size:19px; line-height:1.3; color:var(--text-2)">
+    <b>Website and web app</b><span><a href="https://dakshu007.github.io/scalar-wisperflow-hackaton/">dakshu007.github.io/scalar-wisperflow-hackaton</a></span>
+    <b>Android app</b><span><a href="https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk">github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk</a></span>
+    <b>Source</b><span><a href="https://github.com/dakshu007/scalar-wisperflow-hackaton">github.com/dakshu007/scalar-wisperflow-hackaton</a> · <span style="color:#bcc0ff">docker compose up</span> starts it with no keys</span>
+  </div>
+  <div class="foot"><span>Dakshesh B · Tamil Nadu</span><span>Voice-First India · Grand Finale · 13 December 2026</span></div>
+</section>
+
+<script>
+  // Draw the fan lines: from the right edge of [data-from] to the left edge of every [data-to] in the same box.
+  document.fonts.ready.then(() => {
+    document.querySelectorAll('[data-fan]').forEach((box) => {
+      const b = box.getBoundingClientRect()
+      const from = box.querySelector('[data-from]').getBoundingClientRect()
+      const svg = box.querySelector('svg.fan')
+      svg.setAttribute('viewBox', `0 0 ${b.width} ${b.height}`)
+      const x1 = from.right - b.left, y1 = from.top + from.height / 2 - b.top
+      const spread = Number(box.dataset.spread || 0)          // px between the starts, so dotted lines do not sit on each other
+      const to = [...box.querySelectorAll('[data-to]')]
+      let inner = ''
+      to.forEach((el, i) => {
+        const t = el.getBoundingClientRect()
+        const y0 = y1 + (i - (to.length - 1) / 2) * spread
+        const x2 = t.left - b.left, y2 = t.top + t.height / 2 - b.top, mid = (x1 + x2) / 2
+        inner += `<path class="${el.dataset.to}" d="M${x1},${y0} C${mid},${y0} ${mid},${y2} ${x2},${y2}"/>`
+      })
+      svg.innerHTML = inner
+    })
+  })
+</script>
 </body>
 </html>

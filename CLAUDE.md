@@ -30,11 +30,12 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 - **11 Dec, evening** (the owner asked "check the whole app for other bugs like this" after the two switches; `docs/ROAST.md` 6i). A new check, `scripts/qa/eyes.cjs`, walks every screen and sheet in five set-ups, takes scrolled pictures and runs rules on each (one switch per row, named controls, no "undefined", no empty box, nothing lying on another control, no cut text, no cut grey hint, nothing sticking out of its card, no cut list box, readable words on their box, no squeezed icon); every picture was then read by eye. Sixteen things fixed (table in 6i): grey hints cut in four boxes (`useFitHint` in `src/app/ui/fitHint.ts` sets `--hint`; the small mic in the Home box hides under 350 wide), "Her link" / "her message" shown for men, a stale insights summary after the numbers changed, "31 days worked" read aloud while the slip said 28 + 3 paid leave (`daysWorked` in `ledger.ts`), an error in the Ask tab signed "Answered on this phone", and narrow-phone / dark-mode / Easy-mode layout slips (the Ledger calendar falling off its card at 320 wide, cut list boxes on the add-people card, the review sheet's bottom bar in Tamil, the helper-phone title, black words on dark gold). Grid columns that hold text use `minmax(0, 1fr)`, never a bare `1fr`. Tests stay 349 (one slip test was made stronger). Seen in a browser only, not on a real phone.
 - **11 Dec, night** (the owner uses Wispr Flow and asked for hearing as strong as that, "can we build our engine"; `docs/ROAST.md` 6j). A speech engine cannot be built in two days, but a dictation app's quality is a strong reader plus a personal dictionary plus a clean-up by a language model, and Unisay has all three places. Added to **Stronger listening**: the reader is told this home's own words (`listenTerms` in `ears.ts`: the people's names and the jobs made here, sent as ElevenLabs `keyterms`), and the newest reader `scribe_v3` is asked first, then `scribe_v2`, then `scribe_v1` (a refused model or word list is not asked for again in that session). Both were read in the ElevenLabs manual on 11 Dec and tested only against a fake server. Still off by default; never run with a real key.
 - **11 Dec, late** (the owner turned on multi-agent review; `docs/ROAST.md` 6k). Ten reviewers ran the stage on a "bad day", checked the numbers and compared the papers with the app; a second reader tried to disprove each finding (46 found, 41 confirmed). The fixes were then reviewed again the same way (16 found, 15 confirmed, all fixed). **The one that mattered: on 13 Dec the stage demo would have ended with Sunita at ₹5,000, not ₹5,500** (a sample advance dated "the 12th" only showed from the 13th; every check ran on the real clock). The seeded advance is gone and the checks can now run on any day (`DAY=2026-12-13 node scripts/qa/layout-stage.cjs`; tests for 11, 12, 13, 14 and 31 Dec). Also: Cancel really cancels (`run` and `hearing` counters in `Flow.tsx`), a double tap on a demo reply sends once, the Ask tab answers from the records after 10 s of silence from Claude, one slow voice answer no longer makes every Play wait 7 s (`unisay:voiceDown`, one minute), the spoken bill says the right unit word (litres, cans), a toast when the browser cannot save, and the papers now say what the app does (with a key Claude reads every instruction; privacy answer; no loan claim). New check `scripts/qa/bad-day.cjs` (14). Tests 349 -> 358. Left on purpose (table in 6k): an advance above the month's pay is shown but not carried into the next month, and seven smaller things off the stage script. Browser and fake services only.
+- **11 Dec, night, last** (the owner said: "I am doing it overall for India", so no pilot city, and asked for a 2-minute film, a landing page worthy of a finale and a better deck; `docs/ROAST.md` 6l). **The film**: `video/` is a web page that draws 117.8 seconds of motion graphics (15 scenes) from the real app screens, rendered frame by frame (`node video/render.cjs`, see `video/README.md`); the website copy is `public/demo/Unisay-Film.mp4` (1080p, 60 frames a second) with its poster, the 4K 120 master is rendered to `video/out/` (git-ignored, too big for the repo) and was sent to the owner. No voice-over; the music bed is made by `video/music.py` (numpy, measured, never heard by a person). **Landing page**: rebuilt (`src/pages/Landing.tsx`, `landing.css`, `src/pages/landing/`): the film first, a live "Try it here" block that runs the real offline engine on a sample home and saves nothing, a "why it is different" table, the helper's side, a judges strip. **Deck**: 14 slides, real screens from `deck/capture.cjs` in `deck/shots/`, a QR to the website on the last slide; `scripts/deck.cjs` now fails on any layout problem. **The plan is city-neutral everywhere** (deck, kit, guide question 43): one apartment community first, then city by city across India. Each piece was built, reviewed by a fresh reviewer and fixed. The film's QR opens the web app, the deck's QR opens the website (both read with a decoder program, not with a phone camera). Nobody watched the film play in real time or heard its music. `index.html` now carries link-preview tags (`public/og.jpg`).
 - The latest APK (built from the live branch head) and the website are live; both GitHub Actions runs passed.
 - All automated checks pass: 358/358 tests, the stage on a bad day (14 checks), the 11 Dec features in a browser against fake services (73 checks), the helper's side against a fake phone and a fake ElevenLabs (27 checks), the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (26 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
 - **Next: the owner continues in a Claude Fable 5.2 session on another account** (cloud or local folder). Same repo, same branch. Only one session should push at a time.
 - The owner has the finale preparation guide (`docs/finale/Unisay-Finale-Preparation-Guide.pdf`) and is practising with it.
-- **Waiting on the owner:** results of the phone checks (now seventeen rows in "Open"), three real-user quotes, a Kannada speaker reading the Kannada notes, and one choice: the deck says the pilot city is Chennai, the kit says Bengaluru (pick one and tell Claude). See "Open".
+- **Waiting on the owner:** results of the phone checks (now nineteen rows in "Open"), three real-user quotes, a Kannada speaker reading the Kannada notes. (The pilot city question is answered: all of India, no city named.) See "Open".
 
 ## Links
 
@@ -49,8 +50,9 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 | Pay slip page (opened from WhatsApp) | https://dakshu007.github.io/scalar-wisperflow-hackaton/p/#... (the slip is inside the #) |
 | Her door (the link a helper keeps) | https://dakshu007.github.io/scalar-wisperflow-hackaton/d/#... (her name, language and where to reply are inside the #) |
 | Android APK (rebuilt on every push) | https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk |
-| Demo video | https://youtu.be/7w3tCbQ9ejs (also `public/demo/Unisay-Demo.mp4`) |
-| Pitch deck | `public/Unisay-Pitch-Deck.pdf` (source `deck/deck.html`, render `node scripts/deck.cjs`) |
+| **The film (2 minutes, no voice-over)** | https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/Unisay-Film.mp4 (`public/demo/Unisay-Film.mp4`, 1080p 60; source `video/film.html`, render `node video/render.cjs`, the 4K 120 command is in `video/README.md`) |
+| Narrated demo video (Round 2) | https://youtu.be/7w3tCbQ9ejs (also `public/demo/Unisay-Demo.mp4`) |
+| Pitch deck (14 slides) | `public/Unisay-Pitch-Deck.pdf` (source `deck/deck.html`, render `node scripts/deck.cjs`: it reads `deck/shots/` and stops on any layout problem; new screen pictures: `node deck/capture.cjs` with the build served on port 4173) |
 | Finale demo kit (6 pages, for stage) | `docs/finale/Unisay-Finale-Demo-Kit.pdf` (source `docs/finale/kit.html`, render `node scripts/qa/render-kit.cjs`) |
 | **Finale preparation guide (27 pages, for the owner)** | `docs/finale/Unisay-Finale-Preparation-Guide.pdf` (source `docs/finale/guide.html`, pictures `docs/finale/guide/`, render `python3 scripts/qa/render-guide.py`): how it works, practice plan, demo script, 78 judge questions with answers, honest limits, day-by-day plan, cheat sheet |
 | The roast (every weakness found, and its status) | `docs/ROAST.md` |
@@ -92,7 +94,9 @@ docker compose up --build   # keyless app on http://localhost:8080
 
 ```
 src/main.tsx                 routes: /, /app (Home, /app/people, /app/ledger, /app/ask), /h/:id (helper phone), /stage, /n (listen page), /p (pay slip), /d (her door)
-src/pages/Landing.tsx        landing page (+ landing.css)
+src/pages/Landing.tsx        landing page (+ landing.css); its parts are in src/pages/landing/: Film (the film behind a poster, loaded only on a tap),
+                             TryIt + engine.ts (the live "Try it here" block: the real offline parser, notice and ask on a sample home, nothing saved,
+                             nothing sent), bits (small shared pieces)
 src/pages/Stage.tsx          live projector stage (+ stage.css): employer phone + 4 helper phones (Sunita, Lakshmi, Raju, Ramesh) in iframes,
                              QR to the web app, two-tap reset, Preflight pills (AI / Voices / Online, orange = missing),
                              live line under the title (sent / ready or heard / on WhatsApp / replies), "New note" glow,
@@ -195,6 +199,10 @@ scripts/qa/                  Playwright and render scripts, see "Verify before y
                              `eyes.cjs` is the walk-and-look check: a new screen or sheet should get a step there
 docs/ROAST.md                every weakness found on 8 Dec, its status, and what only the owner can test
 docs/finale/                 demo kit (kit.html -> PDF), preparation guide (guide.html -> PDF), their pictures
+video/                       the film: film.html + film.css + js/ (every frame is a pure function of the time: `FILM.seek(t)`), assets/film (real
+                             app screens, made by capture.cjs + prep.py), render.cjs (frames -> ffmpeg), music.py (the music bed), timeline.json,
+                             STORYBOARD.md, README.md. SCRIPT.md, composer.html and record.cjs are the older Round 2 video: leave them.
+deck/                        deck.html, arts.json, capture.cjs, shots/ (pictures and notes.json taken from the real app)
 .github/workflows/android.yml   signed APK -> artifact + release `unisay-latest`
 .github/workflows/pages.yml     Pages build + Docker check + deploy
 ```
@@ -226,7 +234,7 @@ node scripts/qa/live-words.mjs        # Android live listening logic against a f
 
 Look at the screenshots in `.qa-out/` with your own eyes too: the audits catch overflow and overlap, not ugliness.
 
-If you edited `docs/finale/kit.html` or `guide.html`: `node scripts/qa/render-kit.cjs` (every page must report `over: 0`) and `python3 scripts/qa/render-guide.py` (it also writes the real page numbers into the guide's contents). Deck: `node scripts/deck.cjs`.
+If you edited `docs/finale/kit.html` or `guide.html`: `node scripts/qa/render-kit.cjs` (every page must report `over: 0`) and `python3 scripts/qa/render-guide.py` (it also writes the real page numbers into the guide's contents). Deck: `node scripts/deck.cjs` (must end with `0 layout problems`). Film: see `video/README.md`; after any change to `video/`, render again and replace `public/demo/Unisay-Film.mp4` and its poster.
 
 ## AI and keys
 
@@ -286,6 +294,8 @@ None of these could be run in a cloud session. Ask the owner for the result befo
 | **Language from her voice** with the real voice key | `hearLanguage` in `hearLang.ts` (uses the transcript's script first, then `language_code`) | Wrong language: pick it from the list (always possible). |
 | **Stronger listening** in a noisy room with the real keys | `listenStrong` / `Loudness` in `src/lib/ears.ts`, `hearWords` in `brain.ts` (12 s wait; `scribe_v3` first, the home's names as `keyterms`: both from the manual, never sent to the real service); needs `getUserMedia` inside the Android WebView (`MODIFY_AUDIO_SETTINGS` added to the manifest, never run on a phone) | Worse than the phone, or "the stronger listener did not answer": switch it off (Settings). It is off by default; keep it off on stage unless the owner heard it be clearly better. |
 | **Wording written on 11 Dec** (AI-written): door sentences, thank-you note, passbook labels, the 14 daily words | `DOOR_SAYS` / `DOOR_UI` in `door.ts`, `thanks` in `i18n.ts`, `PASS_UI` in `passbook.ts`, `WORDS` in `words.ts` | The owner can read the Tamil; a speaker for the rest. |
+| **The film on the finale laptop**: sound, smoothness, the 4K 120 file, both QR codes with a phone camera | `video/` (music by `video/music.py`, measured only); `public/demo/Unisay-Film.mp4` | Music unpleasant: render again without `--audio`, or with another file (`video/README.md`). 4K stutters: use the website copy (1080p 60). |
+| **The new landing page on a real phone** (the try-it block, play on a card, the film) | `src/pages/Landing.tsx`, `src/pages/landing/` | Whatever the owner sees. |
 | **Pay slip wording** in Bengali, Odia, Telugu, Kannada, Hindi, Tamil (AI-written) | `SLIP_UI` in `src/lib/slip.ts` | Replace with a speaker's words. The owner can read the Tamil. |
 
 Also waiting on the owner (not code): three real-user quotes for the pitch, and their own answers to the "You" questions in Part 8 of the guide. (The 4.75 million figure is now sourced: NSSO 2004-05, given by the Government in Parliament; an ILO study of the same survey counts 4.2 million. Never say "up to 50 million": it has no source.)
@@ -296,7 +306,8 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 - The stage's helper phones are a view inside one browser; the real path is WhatsApp + the listen page.
 - Replies come back on WhatsApp; the employer brings them into Unisay by sharing the message (Android), pasting it, or adding the voice note. Not automatic.
 - Everything is on one phone: backup is a copied line of text, there is no family sharing.
-- No pilot with real homes yet.
+- No pilot with real homes yet. The plan names no city: one apartment community first, then city by city across India.
+- The film has no voice-over and its music is computer-made (never heard by a person before the owner). It shows the stage flow on real screens; it is not a recording of a real home.
 - An advance bigger than the month's pay is shown as "to adjust next month", but next month's bill does not take it off by itself.
 - A helper needs a smartphone with WhatsApp; a phone-call version is the next step.
 - Keys inside the APK can be extracted: spending limits, revoke after the finale.
@@ -323,6 +334,8 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 - 8 Dec, roast (see `docs/ROAST.md`): add people by voice; Kannada as a helper language; replies from the listen page; saved voice clips; live words on Android; honest status line; parser rewrite (29 -> 118 tests) after an independent review ran about 240 sentences through it; bill fixes; strict "say yes to send"; checked AI answers; double tap sends once; Approve button never hidden on stage.
 - 10 Dec, thinking past the sentence: Unisay noticed, the money receipt, Ask your home, judge pass (118 -> 186 tests), new opening line "Wispr Flow removed typing. Unisay removes the work after you speak."
 - 8 Dec, final pass: the real WhatsApp mark as the icon; layout audit over 161 app screens, the landing page and the stage at five projector sizes, all clean; the stage scales to the room it measures; the finale preparation guide PDF; QA scripts saved in `scripts/qa/`.
+
+- 11 Dec, night, last: the 2-minute film (4K 120 master, 1080p 60 on the website), the rebuilt landing page with a live try-it block, the 14-slide deck, the city-neutral plan.
 
 - 11 Dec, late: an independent review before the finale and a review of its fixes (the ₹5,500 finale-day fix, the bad-day check; 349 -> 358 tests).
 

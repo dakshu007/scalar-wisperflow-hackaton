@@ -1,0 +1,167 @@
+/* Unisay - the finale film. A 1920 x 1080 stage; everything on it is set from film time in seek().
+   No transitions, no animations, no timers: the picture is a pure function of t. */
+
+/* Fonts: the project's own files, straight from node_modules. */
+@font-face { font-family: "GS"; font-style: normal; font-weight: 400 700; font-display: block;
+  src: url(../node_modules/@fontsource-variable/google-sans/files/google-sans-latin-wght-normal.woff2) format("woff2-variations");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "GS"; font-style: normal; font-weight: 400 700; font-display: block;
+  src: url(../node_modules/@fontsource-variable/google-sans/files/google-sans-latin-ext-wght-normal.woff2) format("woff2-variations");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Noto Deva"; font-weight: 100 900; font-display: block;
+  src: url(../node_modules/@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2) format("woff2-variations"); }
+@font-face { font-family: "Noto Beng"; font-weight: 100 900; font-display: block;
+  src: url(../node_modules/@fontsource-variable/noto-sans-bengali/files/noto-sans-bengali-bengali-wght-normal.woff2) format("woff2-variations"); }
+@font-face { font-family: "Noto Orya"; font-weight: 100 900; font-display: block;
+  src: url(../node_modules/@fontsource-variable/noto-sans-oriya/files/noto-sans-oriya-oriya-wght-normal.woff2) format("woff2-variations"); }
+@font-face { font-family: "Noto Taml"; font-weight: 100 900; font-display: block;
+  src: url(../node_modules/@fontsource-variable/noto-sans-tamil/files/noto-sans-tamil-tamil-wght-normal.woff2) format("woff2-variations"); }
+@font-face { font-family: "Noto Telu"; font-weight: 100 900; font-display: block;
+  src: url(../node_modules/@fontsource-variable/noto-sans-telugu/files/noto-sans-telugu-telugu-wght-normal.woff2) format("woff2-variations"); }
+@font-face { font-family: "Noto Knda"; font-weight: 100 900; font-display: block;
+  src: url(../node_modules/@fontsource-variable/noto-sans-kannada/files/noto-sans-kannada-kannada-wght-normal.woff2) format("woff2-variations"); }
+@font-face { font-family: "Caveat"; font-weight: 700; font-display: block;
+  src: url(../node_modules/@fontsource/caveat/files/caveat-latin-700-normal.woff2) format("woff2"); }
+
+:root {
+  --bg: #f4f3ef; --surface: #ffffff; --surface-2: #fbfaf7; --text: #1b1b1a; --text-2: #4a4a46; --muted: #7a7973;
+  --line: rgba(27, 27, 26, 0.1); --line-strong: rgba(27, 27, 26, 0.18);
+  --accent: #5a60d8; --accent-soft: #ecedfc; --accent-text: #3f44b5; --bubble-me: #e9eafb; --orb: #8c90f2;
+  --warm: #e5775c; --warm-soft: #fbe6dd; --warm-ink: #9a3f26; --gold-soft: #fbefc9;
+  --wa: #1fa855; --wa-soft: #dcf5e6; --wa-text: #0e6b39;
+  --lilac: #f0d7ff; --lilac-ink: #7b3fb0; --mint: #cff5dc; --sky: #c9e4ff; --sun: #ffe58a; --peach: #ffd1c2;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #f4f3ef; overflow: hidden; }
+body { font-family: "GS", sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+#fit { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: var(--bg); }
+#bg, #world, #hud { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#world { transform-origin: 960px 540px; }
+/* Render mode (render.cjs turns it on): every moving thing is drawn on its own layer and placed between pixels,
+   so slow drifts glide instead of stepping one whole pixel at a time. film.js rebuilds the layers for every frame,
+   which keeps each frame a pure function of t. The live preview stays without it. */
+.smooth #world, .smooth #world .layer > * { will-change: transform; }
+.layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.a { position: absolute; left: 0; top: 0; }               /* an animated thing: placed with a transform */
+.o0 { transform-origin: 0 0; }
+svg { overflow: visible; }
+svg.full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+img { display: block; }
+
+.hi { font-family: "GS", "Noto Deva", sans-serif; }
+.bn { font-family: "GS", "Noto Beng", sans-serif; }
+.or { font-family: "GS", "Noto Orya", sans-serif; }
+.ta { font-family: "GS", "Noto Taml", sans-serif; }
+.te { font-family: "GS", "Noto Telu", sans-serif; }
+.kn { font-family: "GS", "Noto Knda", sans-serif; }
+
+/* Type */
+.h1 { font-size: 92px; line-height: 1.08; font-weight: 500; letter-spacing: -0.025em; white-space: nowrap; }
+.h2 { font-size: 68px; line-height: 1.12; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }
+.h3 { font-size: 52px; line-height: 1.16; font-weight: 500; letter-spacing: -0.015em; white-space: nowrap; }
+.cap { font-size: 40px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+.lbl { font-size: 31px; line-height: 1.2; font-weight: 500; white-space: nowrap; }
+.acc { color: var(--accent); }
+.mut { color: var(--muted); }
+.w { display: inline-block; white-space: pre; }
+.hand { font-family: "Caveat", cursive; font-weight: 700; }
+
+/* Avatar disc */
+.av { position: absolute; border-radius: 50%; display: grid; place-items: center; font-weight: 500; color: #1b1b1a; }
+.av .gr { position: absolute; inset: 0; border-radius: 50%; background: #d9d8d3; }
+.av b { position: relative; font-weight: 500; }
+.av .role { position: absolute; right: -6%; bottom: -6%; width: 42%; height: 42%; border-radius: 50%; background: #fff; display: grid; place-items: center; color: var(--accent); box-shadow: 0 1px 3px rgba(20, 20, 18, 0.16); }
+.av .role svg { width: 68%; height: 68%; }
+
+/* Phone */
+.phone { position: absolute; width: 414px; height: 868px; left: -207px; top: -434px; border-radius: 58px; background: #1b1b1a; box-shadow: 0 2px 6px rgba(20, 20, 18, 0.12), 0 28px 60px rgba(20, 20, 18, 0.2); }
+.phone .screen { position: absolute; left: 12px; top: 12px; width: 390px; height: 844px; border-radius: 46px; overflow: hidden; background: var(--bg); }
+.phone .screen > img, .phone .screen .full { position: absolute; left: 0; top: 0; width: 390px; height: 844px; }
+.phone .scrim { position: absolute; inset: 0; background: rgb(18, 18, 16); }
+.tap { position: absolute; width: 96px; height: 96px; left: -48px; top: -48px; border-radius: 50%; border: 5px solid rgba(27, 27, 26, 0.55); background: rgba(27, 27, 26, 0.1); }
+.tap.light { border-color: rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.22); }
+
+/* Small helper phone (a film graphic): a light screen in a thin frame; the note is her own words and one link to tap */
+.mini { position: absolute; width: 204px; height: 356px; left: -102px; top: -178px; border-radius: 30px; background: #2b2b29; box-shadow: 0 2px 5px rgba(20, 20, 18, 0.1), 0 16px 34px rgba(20, 20, 18, 0.16); }
+.mini .scr { position: absolute; left: 5px; top: 5px; right: 5px; bottom: 5px; border-radius: 25px; background: #eceae4; overflow: hidden; }
+.mini .scr .ear { position: absolute; left: 50%; top: 10px; width: 46px; height: 7px; margin-left: -23px; border-radius: 4px; background: #d3d1ca; }
+.mini .note { position: absolute; left: 6px; right: 6px; top: 28px; border-radius: 17px; background: #fff; padding: 10px 10px 11px; box-shadow: 0 1px 2px rgba(20, 20, 18, 0.06), 0 4px 12px rgba(20, 20, 18, 0.08); }
+.mini .note .txt { font-size: 20px; line-height: 1.32; color: var(--text); }
+.mini .note .go { margin-top: 10px; height: 38px; border-radius: 19px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 17px; font-weight: 500; white-space: nowrap; }
+
+/* Chapter rail */
+.rail-orb { position: absolute; }
+.chap { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 14px; white-space: nowrap; transform-origin: 0 50%; font-size: 30px; font-weight: 500; letter-spacing: -0.01em; }
+.chap i { font-style: normal; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 24px; font-weight: 600; }
+.rail-line { position: absolute; height: 4px; border-radius: 2px; background: var(--line-strong); overflow: hidden; }
+.rail-line b { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: var(--accent); transform-origin: 0 50%; border-radius: 2px; }
+
+/* The sentence */
+.sw { position: absolute; left: 0; top: 0; white-space: pre; transform-origin: 0 0; font-weight: 500; letter-spacing: -0.012em; }
+.pill { position: absolute; display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 26px; border-radius: 30px; background: #fff; box-shadow: 0 1px 2px rgba(20, 20, 18, 0.05), 0 6px 18px rgba(20, 20, 18, 0.07); font-size: 30px; font-weight: 500; white-space: nowrap; }
+.pill i { width: 16px; height: 16px; border-radius: 50%; }
+.bubble { position: absolute; border-radius: 34px; background: var(--bubble-me); }
+.hl { position: absolute; border-radius: 10px; background: #fbe9a6; }
+.ul { position: absolute; height: 7px; border-radius: 4px; transform-origin: 0 50%; }
+
+/* Note cards (the app's review card, rebuilt large) */
+.card { position: absolute; width: 255px; border-radius: 30px; background: #fff; padding: 18px; transform-origin: 50% 0; box-shadow: 0 1px 2px rgba(20, 20, 18, 0.05), 0 12px 34px rgba(20, 20, 18, 0.1); }
+.card .top { height: 6px; border-radius: 3px; margin: 0 0 10px; }
+.card .who { display: flex; align-items: center; gap: 12px; height: 60px; }
+.card .who .av { position: relative; flex: none; }
+.card .who .n { font-size: 30px; font-weight: 500; line-height: 1.12; letter-spacing: -0.01em; }
+.card .who .l { font-size: 30px; line-height: 1.12; color: var(--accent-text); font-weight: 400; }
+.card .capt { margin-top: 10px; font-size: 30px; line-height: 36px; font-weight: 500; letter-spacing: -0.015em; min-height: 108px; }
+.card .capt mark { background: rgb(251, 233, 166); color: inherit; border-radius: 7px; padding: 0 3px; margin: 0 -3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.card .nat { margin-top: 12px; border-radius: 20px; background: var(--surface-2); border: 1.5px solid var(--line); padding: 10px 10px 11px; }
+.card .nat .row { display: flex; align-items: center; gap: 10px; height: 36px; }
+.card .nat .pl { width: 36px; height: 36px; flex: none; border-radius: 50%; background: #1b1b1a; color: #fff; display: grid; place-items: center; }
+.card .nat .txt { margin-top: 7px; font-size: 20px; line-height: 1.36; color: var(--text); }
+.slot { position: absolute; border-radius: 30px; border: 3px dashed #f3a58c; background: rgba(255, 209, 194, 0.28); }
+
+/* "Unisay noticed" card, enlarged */
+.noticed { position: absolute; width: 860px; border-radius: 40px; background: var(--accent-soft); padding: 26px 28px 28px; transform-origin: 50% 100%; box-shadow: 0 1px 2px rgba(20, 20, 18, 0.04), 0 16px 44px rgba(63, 68, 181, 0.16); }
+.noticed .t { display: flex; align-items: center; gap: 12px; font-size: 32px; font-weight: 500; color: var(--accent-text); height: 42px; }
+.noticed .in { margin-top: 18px; border-radius: 30px; background: #fff; padding: 24px 26px 26px; }
+.noticed .say { display: flex; gap: 20px; align-items: center; font-size: 38px; line-height: 1.24; font-weight: 500; letter-spacing: -0.012em; }
+.noticed .say .av { position: relative; flex: none; }
+.noticed .btns { display: flex; gap: 16px; margin-top: 22px; }
+.btn { height: 76px; border-radius: 38px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 34px; font-weight: 500; white-space: nowrap; }
+.btn.ink { background: #1b1b1a; color: #fff; padding: 0 44px; }
+.btn.ghost { background: #fff; border: 2px solid var(--line-strong); padding: 0 34px; color: var(--text); }
+.btn.ok { background: var(--wa); color: #fff; }
+
+/* Receipt pills */
+.rc { position: absolute; display: flex; align-items: baseline; gap: 12px; height: 84px; padding: 18px 32px 0; border-radius: 42px; background: #fff; font-size: 38px; white-space: nowrap; box-shadow: 0 1px 2px rgba(20, 20, 18, 0.05), 0 8px 22px rgba(20, 20, 18, 0.08); transform-origin: 0 50%; }
+.rc b { font-weight: 600; font-size: 44px; font-variant-numeric: tabular-nums; }
+.rc.money { background: var(--accent-soft); color: var(--accent-text); }
+
+/* Chips */
+.chip { position: absolute; height: 76px; border-radius: 38px; background: #1b1b1a; color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 34px 0 28px; font-size: 34px; font-weight: 500; white-space: nowrap; transform-origin: 50% 50%; box-shadow: 0 10px 26px rgba(20, 20, 18, 0.16); }
+.chip.done { background: #fff; color: var(--wa-text); border: 2.5px solid var(--wa); box-shadow: none; }
+.tag { position: absolute; display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 24px; border-radius: 30px; background: #fff; font-size: 31px; font-weight: 500; white-space: nowrap; box-shadow: 0 1px 2px rgba(20, 20, 18, 0.05), 0 8px 22px rgba(20, 20, 18, 0.1); }
+
+/* Ask box */
+.askbox { position: absolute; height: 128px; border-radius: 64px; background: #fff; box-shadow: 0 1px 2px rgba(20, 20, 18, 0.05), 0 18px 50px rgba(20, 20, 18, 0.1); }
+.askbox .mic { position: absolute; right: 20px; top: 20px; width: 88px; height: 88px; border-radius: 50%; background: #1b1b1a; color: #fff; display: grid; place-items: center; }
+
+/* Tiles */
+.tile { position: absolute; width: 396px; height: 600px; border-radius: 44px; background: #fff; box-shadow: 0 1px 2px rgba(20, 20, 18, 0.05), 0 18px 46px rgba(20, 20, 18, 0.11); transform-origin: 50% 50%; }
+.tile .crop { position: absolute; left: 16px; top: 16px; width: 364px; height: 484px; border-radius: 30px; overflow: hidden; background: var(--bg); }
+.tile .crop img { position: absolute; left: 0; top: 0; width: 364px; }
+.tile .crop::before, .tile .crop::after { content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
+.tile .crop::before { top: 0; height: 22px; background: linear-gradient(rgba(244, 243, 239, 0.96), rgba(244, 243, 239, 0)); }
+.tile .crop::after { bottom: 0; height: 46px; background: linear-gradient(rgba(244, 243, 239, 0), rgba(244, 243, 239, 0.98)); }
+.tile .crop .tap { z-index: 2; }
+.tile .name { position: absolute; left: 0; right: 0; top: 500px; height: 100px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 44px; line-height: 50px; font-weight: 500; letter-spacing: -0.018em; white-space: nowrap; }
+.chip svg, .tag svg, .btn svg { flex: none; }
+
+/* Proof chips */
+.proof { position: absolute; height: 116px; border-radius: 34px; background: #fff; display: flex; align-items: center; gap: 22px; padding: 0 44px 0 34px; font-size: 44px; font-weight: 500; letter-spacing: -0.015em; white-space: nowrap; box-shadow: 0 1px 2px rgba(20, 20, 18, 0.05), 0 14px 38px rgba(20, 20, 18, 0.09); transform-origin: 50% 50%; }
+.proof svg { flex: none; }
+.proof .num { font-variant-numeric: tabular-nums; display: inline-block; min-width: 2.05ch; }
+
+/* End card */
+.qr { position: absolute; width: 440px; height: 440px; border-radius: 44px; background: #fff; box-shadow: 0 1px 2px rgba(20, 20, 18, 0.05), 0 24px 64px rgba(20, 20, 18, 0.12); }
+.tally { position: absolute; width: 340px; height: 210px; border-radius: 34px; background: #fff; box-shadow: 0 1px 2px rgba(20, 20, 18, 0.05), 0 14px 38px rgba(20, 20, 18, 0.12); transform-origin: 50% 50%; }
+.tally .num { position: absolute; left: 34px; bottom: 26px; font-size: 64px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }

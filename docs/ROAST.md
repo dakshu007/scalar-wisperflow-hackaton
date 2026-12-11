@@ -500,7 +500,7 @@ Ten reviewers read the day's changes, ran the stage demo on a "bad day" (no inte
 | 5 | Passbook: two different slips made the same day replace each other in the order they are opened. | Needs the time in the link. The slips on WhatsApp are the record. |
 | 6 | Six-digit totals (a home paying over one lakh a month) stick out of the tiles at 360 px. | Rare; the stage and a normal home are fine. |
 | 7 | While the stronger listener reads, the chip still says "Listening - microphone on". | Wording only, on a switch that is off by default. |
-| 8 | Pilot city: the deck says Chennai, the kit says Bengaluru. | The owner's plan, the owner's choice. |
+| 8 | Pilot city: the deck says Chennai, the kit says Bengaluru. | **Answered** later on 11 Dec: the owner builds for all of India, so no city is named anywhere (see 6l). |
 
 **The fixes, reviewed again.** Four more reviewers read the fixes above and ran them; a second reader tried to disprove each finding. 16 findings, 15 confirmed, 1 refuted. On the stage path they found nothing: on every day from 11 to 14 Dec the demo starts at "₹12,763 / ₹300 / ₹12,463" and ends at "₹12,559 / ₹800 / ₹11,759", Sunita ₹5,500.
 
@@ -521,6 +521,55 @@ Ten reviewers read the day's changes, ran the stage demo on a "bad day" (no inte
 Refuted and left: a busy answer from the newest reader followed by a good answer from the one before it keeps the older reader for the session. Nobody sees a difference, and staying with the reader that just worked is the safer choice for a demo.
 
 **Not proven by any of this:** nothing here ran with a real Claude or ElevenLabs key, or on a real phone. Which answer ElevenLabs really gives for a busy or unknown reader is still unknown.
+
+## 6l. 11 December, night: the film, the landing page, the deck, and "all of India"
+
+The owner said two things: the app is for all of India, not one city, and the finale format is not known (a live demo, a pitch, or only a screen). So the idea now also has to stand on its own with nobody speaking: a 2-minute film, a landing page that proves it in one try, and a deck a judge can read alone. Each of the three was built, then looked at by a fresh reviewer who had not built it, then fixed.
+
+**The film** (`video/`, `public/demo/Unisay-Film.mp4`)
+
+- 117.8 seconds, 15 scenes, no voice-over: the words on screen carry it. Three storyboards were written from three angles (the story, the demo, a judge's doubts), a fourth reader picked the spine and took the best moments of the other two.
+- It is a web page, not a screen recording: every frame is drawn from the time alone (`FILM.seek(t)`), so it renders frame by frame at any size and speed. The phone screens inside it are real captures of the app; the notes, numbers and the helper's reply are the app's own (a reviewer ran the demo line in the built app on 7 Dec and on 13 Dec and compared them character by character).
+- The master is 3840 x 2160 at 120 frames a second (14,136 frames); the website carries a 1920 x 1080, 60 frames a second copy made from the same frames.
+- The music is made by `video/music.py` on this machine (no samples, no outside service). It is measured (loudness, peaks, clicks, bar lines on the scene changes), not heard.
+
+| What the two reviewers found in the film | Now |
+|---|---|
+| The whole picture jumped in one frame at three places (the camera table had breaks). | Fixed, and the page now refuses to load if two camera rows do not meet. |
+| The end card was complete for under 3 seconds; the QR code could be scanned for about 3.4. | The QR is complete for 5.5 seconds, with "Scan to try it. No install. No account." It opens the web app. |
+| The scene with her reply showed her speech turning into typed words on her phone, a path that was only ever run with a scripted recogniser. | She speaks, a voice note goes through WhatsApp, a tap brings it into Unisay, and a large caption says "Her WhatsApp reply, shared into Unisay." |
+| The line that says why Unisay is different had the least time on screen. | Three large rows, earlier, readable to the end of the scene: "Household tracker apps keep the employer's books. None we found lets the helper hear or reply in her own language." |
+| Proof chips that could be picked at ("Works offline", "No server"). | "Understands everyday sentences offline", "No account. No backend.", "Real app screens. Public code." |
+| A tile showed "Talk together" with an empty screen (a feature never run on a phone). | Replaced by "A word a day", a real capture. |
+| Slow drifts moved in whole-pixel steps; a frame could depend on the frames drawn before it. | A "smooth" render mode places moving things between pixels and rebuilds the layers for every frame (same picture, byte for byte, at 11 of 11 test moments). |
+| The film opened on an empty frame and the product had no name for 15 seconds. | The orb is there at second 0 and a small wordmark sits top left through the first two scenes; the helpers' jobs are named. |
+| Smaller things: text too small in three scenes, a blocky glow in one capture at 4K, numbers that popped in one frame, a phone sliding over a caption, chapter titles drawn over each other. | All fixed. |
+
+**The landing page** (`src/pages/Landing.tsx`, `src/pages/landing/`)
+
+- The film first, loaded only on a tap. Then **"Try it here"**: the real offline engine from the app runs in the page on a sample home. Pick a sentence (Tamil + English, Hindi + English, Kannada + English, English, a question) or type one, and see one card per helper in her script, the receipt ("1 sentence, 4 people, 4 languages, ₹204 off the bills") and "Unisay noticed" with a working "Add paid leave". Nothing is saved and nothing is sent. A reviewer typed 18 sentences of his own: same cards and numbers as the app.
+- "Tracker apps keep the books. Unisay is the conversation.": a fair table, with the four apps named and the date they were read.
+- The helper's side (her listen page, pay slip and door as real screens), four steps, a judges strip (stage, APK, web app, deck, film, source, what is proven, honest limits, the sourced 4.75 million), questions.
+
+| What the reviewer found on the page | Now |
+|---|---|
+| "0 accounts or servers" and "358 checks run before every release" said more than is true. | "No sign-up, no backend of our own, starts with no key"; "358 automated checks on the engine that reads your sentence". The limits list says AI and natural voices need Claude, ElevenLabs and the internet. |
+| Everything below the first screen started invisible and needed the scroll animation to appear. | Every block is visible from the start; only blocks still below the screen after a real scroll rise in. |
+| With "reduce motion" on, the drawings still wobbled; grey text failed contrast in the light theme; a round badge covered a corner of the playing film. | All three fixed and measured. |
+| A pasted sentence was cut at 400 characters without saying so. | 600, with a count from 500. |
+| "Does it work on an iPhone? Yes." | "It should open in Safari, but we have not tested it there yet." |
+| No picture or title when the link is shared on WhatsApp or LinkedIn. | Link-preview tags in `index.html` with a picture from the film. |
+| Too long on a phone (16,500 px). | 13,900 px: one section folded into the live block, the old clips became three links. |
+
+**The deck** (`deck/deck.html`, 14 slides)
+
+- Rebuilt around one sentence per slide, with real screens taken from the app by `deck/capture.cjs` (the five notes on slide 3 are the app's own words, read from `deck/shots/notes.json`), a slide for "why it is different", one for the main risk, one for honest limits, and a QR to the website on the last slide (decoded with a QR reader: it opens the website; the film's QR opens the web app).
+- `scripts/deck.cjs` now measures every slide and stops if anything is cut, overlaps or leaves the safe area.
+- The reviewer found no high problem. Fixed: "four helpers' phones" under "It is real" (they are views in one browser), "her reply reaches you" (she replies on WhatsApp and it is shared in), "Data stays on the phone" (the free translation service is now named), grey text too faint, and 11 smaller things.
+
+**All of India.** No city is named anywhere now: "Start with one apartment community. Then city by city, across India." (deck slide 11, kit "What's next?", guide question 43). The targets on that slide are labelled "Pilot targets, not results".
+
+**Not proven by any of this:** nobody watched the film play in real time or heard its music; whether the finale laptop and projector can play 4K at 120 frames a second is unknown (most show 60: use the 1080p copy); the QR codes were read by a decoder program, not by a phone camera; the landing page was not opened on a real phone or in Safari; the wording in Indian languages on every captured screen is still the app's own, AI-written.
 
 ## 7. What only you can check
 
@@ -545,6 +594,10 @@ Refuted and left: a busy answer from the newest reader followed by a good answer
 
 17. **Stronger listening (new, off by default).** Settings - "Stronger listening" on. Play music or a video nearby. Tap Talk, say the demo line, tap the round button when you finish. Words should appear a second or two later, then the cards. If it is not clearly better than before, turn it off and leave it off for the stage.
 18. **Your own numbers (new).** Use Unisay at home today and tomorrow with a real helper. Then type or say "How many notes have I sent?" and write down the answer for the stage.
+
+19. **The film (new).** Open the website on the finale laptop and play the film with sound. Is the music pleasant, not too loud, not dull? Does it play smoothly? Then try the 4K file from Claude on the same laptop: if it stutters, use the website copy on stage.
+20. **The two QR codes (new).** Scan the last slide of the deck (it should open the website) and the last frame of the film (it should open the web app) with your phone camera.
+21. **The landing page on your phone (new).** Open the website on your phone, tap a sentence under "Try it here", tap play on a card. Tell Claude anything that looks wrong.
 
 ## 8. Stage rules that came out of the roast
 

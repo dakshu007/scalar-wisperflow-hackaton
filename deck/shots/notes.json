@@ -1,0 +1,52 @@
+{
+  "line": "Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave. Raju, school uniform mattum iron pannunga.",
+  "receipt": "1 sentence 4 people 4 languages ₹204 off the bills",
+  "noticed": "Unisay noticed L You're away from Friday to Sunday. Lakshmi wasn't mentioned. Add paid leave No",
+  "notes": [
+    {
+      "who": "ramesh",
+      "name": "Ramesh",
+      "job": "Milkman",
+      "hears": "हिन्दी",
+      "lang": "hi",
+      "en": "Ramesh, no milk needed from Friday to Sunday.",
+      "native": "Ramesh, शुक्रवार से रविवार तक दूध मत देना।"
+    },
+    {
+      "who": "manoj",
+      "name": "Manoj",
+      "job": "Newspaper",
+      "hears": "తెలుగు",
+      "lang": "te",
+      "en": "Manoj, no newspaper needed from Friday to Sunday.",
+      "native": "Manoj, శుక్రవారం నుండి ఆదివారం వరకు పేపర్ వద్దు."
+    },
+    {
+      "who": "sunita",
+      "name": "Sunita",
+      "job": "Cook",
+      "hears": "বাংলা",
+      "lang": "bn",
+      "en": "Sunita, you have paid leave on Friday and Saturday - no salary cut.",
+      "native": "Sunita, শুক্রবার থেকে শনিবার পর্যন্ত আপনার ছুটি, টাকা কাটা হবে না।"
+    },
+    {
+      "who": "raju",
+      "name": "Raju",
+      "job": "Press-wala",
+      "hears": "ଓଡ଼ିଆ",
+      "lang": "or",
+      "en": "Raju, iron only the school uniform.",
+      "native": "Raju, କେବଳ ସ୍କୁଲ ୟୁନିଫର୍ମ ଇସ୍ତ୍ରି କରନ୍ତୁ।"
+    },
+    {
+      "who": "lakshmi",
+      "name": "Lakshmi",
+      "job": "House help",
+      "hears": "தமிழ்",
+      "lang": "ta",
+      "en": "Lakshmi, you have paid leave from Friday to Sunday - no salary cut.",
+      "native": "Lakshmi, வெள்ளி முதல் ஞாயிறு வரை உங்களுக்கு லீவு, சம்பளம் பிடிக்க மாட்டோம்."
+    }
+  ]
+}

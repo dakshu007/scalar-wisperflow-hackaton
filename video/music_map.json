@@ -1,0 +1,5994 @@
+{
+ "duration": 117.8,
+ "sample_rate": 48000,
+ "seed": 20261213,
+ "key": "D major",
+ "bpm_min": 96.62,
+ "bpm_max": 103.72,
+ "measured_here": {
+  "lufs": -16.03,
+  "true_peak_dbtp": -1.98,
+  "limiter_db": 1.13,
+  "compressor_max_db": 3.77
+ },
+ "beats": [
+  0.0,
+  0.5993,
+  1.1975,
+  1.795,
+  2.3924,
+  2.99,
+  3.5885,
+  4.1883,
+  4.7898,
+  5.3935,
+  6.0,
+  6.61,
+  7.2237,
+  7.8402,
+  8.4589,
+  9.0791,
+  9.7,
+  10.3209,
+  10.9411,
+  11.5598,
+  12.1763,
+  12.79,
+  13.4,
+  14.0065,
+  14.6102,
+  15.2117,
+  15.8115,
+  16.41,
+  17.0076,
+  17.605,
+  18.2025,
+  18.8007,
+  19.4,
+  20.0003,
+  20.6012,
+  21.2025,
+  21.8041,
+  22.4059,
+  23.0077,
+  23.6095,
+  24.211,
+  24.8122,
+  25.4129,
+  26.013,
+  26.6124,
+  27.2109,
+  27.8084,
+  28.4048,
+  29.0,
+  29.5933,
+  30.1845,
+  30.7739,
+  31.3617,
+  31.9483,
+  32.534,
+  33.119,
+  33.7037,
+  34.2884,
+  34.8734,
+  35.459,
+  36.0455,
+  36.6331,
+  37.2223,
+  37.8133,
+  38.4063,
+  39.0018,
+  39.6,
+  40.2013,
+  40.8055,
+  41.4124,
+  42.0215,
+  42.6325,
+  43.245,
+  43.8588,
+  44.4733,
+  45.0882,
+  45.7033,
+  46.318,
+  46.9321,
+  47.5451,
+  48.1568,
+  48.7668,
+  49.3746,
+  49.98,
+  50.5818,
+  51.1809,
+  51.78,
+  52.38,
+  52.9711,
+  53.5581,
+  54.1419,
+  54.7232,
+  55.3028,
+  55.8815,
+  56.4601,
+  57.0393,
+  57.62,
+  58.2009,
+  58.7805,
+  59.3594,
+  59.9382,
+  60.5175,
+  61.0977,
+  61.6795,
+  62.2634,
+  62.85,
+  63.4386,
+  64.0285,
+  64.6194,
+  65.2116,
+  65.805,
+  66.3997,
+  66.9957,
+  67.593,
+  68.1916,
+  68.7916,
+  69.393,
+  69.9958,
+  70.6,
+  71.2064,
+  71.8154,
+  72.4268,
+  73.04,
+  73.6548,
+  74.2708,
+  74.8877,
+  75.505,
+  76.1226,
+  76.7399,
+  77.3566,
+  77.9725,
+  78.5871,
+  79.2,
+  79.8125,
+  80.4256,
+  81.039,
+  81.6521,
+  82.2645,
+  82.8757,
+  83.4853,
+  84.0929,
+  84.6979,
+  85.3,
+  85.8981,
+  86.4922,
+  87.0831,
+  87.6717,
+  88.2588,
+  88.8453,
+  89.4322,
+  90.0202,
+  90.6103,
+  91.2032,
+  91.8,
+  92.3999,
+  93.0016,
+  93.6049,
+  94.2097,
+  94.816,
+  95.4235,
+  96.0321,
+  96.6417,
+  97.2522,
+  97.8634,
+  98.4752,
+  99.0874,
+  99.7,
+  100.314,
+  100.9301,
+  101.5474,
+  102.1654,
+  102.7832,
+  103.4,
+  104.0167,
+  104.6344,
+  105.2527,
+  105.8714,
+  106.4901,
+  107.1084,
+  107.7261,
+  108.3428,
+  108.9582,
+  109.5719,
+  110.1837,
+  110.7932,
+  111.4,
+  112.0,
+  112.6,
+  113.2,
+  113.8,
+  114.4,
+  115.0,
+  115.6,
+  116.2,
+  116.8,
+  117.4
+ ],
+ "bars": [
+  {
+   "t": 0.0,
+   "end": 2.3924,
+   "beats": 4,
+   "chord": "D",
+   "section": "open",
+   "bass": 38,
+   "pad": [
+    57,
+    62,
+    64,
+    66,
+    69
+   ],
+   "shimmer": [
+    74,
+    78,
+    81
+   ],
+   "percussion": 0
+  },
+  {
+   "t": 2.3924,
+   "end": 4.7898,
+   "beats": 4,
+   "chord": "D",
+   "section": "open",
+   "bass": 38,
+   "pad": [
+    57,
+    62,
+    64,
+    66,
+    69
+   ],
+   "shimmer": [
+    74,
+    78,
+    81
+   ],
+   "percussion": 0
+  },
+  {
+   "t": 4.7898,
+   "end": 6.0,
+   "beats": 2,
+   "chord": "Bm",
+   "section": "open",
+   "bass": 35,
+   "pad": [
+    57,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 0
+  },
+  {
+   "t": 6.0,
+   "end": 8.4589,
+   "beats": 4,
+   "chord": "Bm",
+   "section": "today",
+   "bass": 35,
+   "pad": [
+    57,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 0
+  },
+  {
+   "t": 8.4589,
+   "end": 10.9411,
+   "beats": 4,
+   "chord": "Em",
+   "section": "today",
+   "bass": 40,
+   "pad": [
+    55,
+    59,
+    62,
+    66
+   ],
+   "shimmer": [],
+   "percussion": 0
+  },
+  {
+   "t": 10.9411,
+   "end": 13.4,
+   "beats": 4,
+   "chord": "As",
+   "section": "today",
+   "bass": 33,
+   "pad": [
+    55,
+    59,
+    62,
+    64,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 0
+  },
+  {
+   "t": 13.4,
+   "end": 15.8115,
+   "beats": 4,
+   "chord": "D",
+   "section": "title",
+   "bass": 38,
+   "pad": [
+    57,
+    62,
+    64,
+    66,
+    69
+   ],
+   "shimmer": [
+    74,
+    78,
+    81
+   ],
+   "percussion": 0
+  },
+  {
+   "t": 15.8115,
+   "end": 18.2025,
+   "beats": 4,
+   "chord": "G",
+   "section": "title",
+   "bass": 31,
+   "pad": [
+    55,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [
+    74,
+    78,
+    81
+   ],
+   "percussion": 0
+  },
+  {
+   "t": 18.2025,
+   "end": 19.4,
+   "beats": 2,
+   "chord": "As",
+   "section": "title",
+   "bass": 33,
+   "pad": [
+    55,
+    59,
+    62,
+    64,
+    69
+   ],
+   "shimmer": [
+    74,
+    76,
+    81
+   ],
+   "percussion": 0
+  },
+  {
+   "t": 19.4,
+   "end": 21.8041,
+   "beats": 4,
+   "chord": "D",
+   "section": "ch1",
+   "bass": 38,
+   "pad": [
+    57,
+    62,
+    64,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 1
+  },
+  {
+   "t": 21.8041,
+   "end": 24.211,
+   "beats": 4,
+   "chord": "A",
+   "section": "ch1",
+   "bass": 37,
+   "pad": [
+    57,
+    59,
+    64,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 24.211,
+   "end": 26.6124,
+   "beats": 4,
+   "chord": "Bm",
+   "section": "ch1",
+   "bass": 35,
+   "pad": [
+    57,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 26.6124,
+   "end": 29.0,
+   "beats": 4,
+   "chord": "G",
+   "section": "ch1",
+   "bass": 31,
+   "pad": [
+    55,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 29.0,
+   "end": 31.3617,
+   "beats": 4,
+   "chord": "D",
+   "section": "ch2",
+   "bass": 38,
+   "pad": [
+    57,
+    62,
+    64,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 31.3617,
+   "end": 33.7037,
+   "beats": 4,
+   "chord": "A",
+   "section": "ch2",
+   "bass": 37,
+   "pad": [
+    57,
+    59,
+    64,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 33.7037,
+   "end": 36.0455,
+   "beats": 4,
+   "chord": "Bm",
+   "section": "ch2",
+   "bass": 35,
+   "pad": [
+    57,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 36.0455,
+   "end": 38.4063,
+   "beats": 4,
+   "chord": "G",
+   "section": "ch2",
+   "bass": 31,
+   "pad": [
+    55,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 38.4063,
+   "end": 39.6,
+   "beats": 2,
+   "chord": "As",
+   "section": "ch2",
+   "bass": 33,
+   "pad": [
+    55,
+    59,
+    62,
+    64,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 39.6,
+   "end": 42.0215,
+   "beats": 4,
+   "chord": "G",
+   "section": "ch3",
+   "bass": 31,
+   "pad": [
+    55,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [
+    74,
+    78,
+    81
+   ],
+   "percussion": 2
+  },
+  {
+   "t": 42.0215,
+   "end": 44.4733,
+   "beats": 4,
+   "chord": "D/F#",
+   "section": "ch3",
+   "bass": 42,
+   "pad": [
+    57,
+    62,
+    64,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 44.4733,
+   "end": 46.9321,
+   "beats": 4,
+   "chord": "Em",
+   "section": "ch3",
+   "bass": 40,
+   "pad": [
+    55,
+    59,
+    62,
+    66
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 46.9321,
+   "end": 49.98,
+   "beats": 5,
+   "chord": "As",
+   "section": "ch3",
+   "bass": 33,
+   "pad": [
+    55,
+    59,
+    62,
+    64,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 49.98,
+   "end": 52.38,
+   "beats": 4,
+   "chord": "D",
+   "section": "ch4",
+   "bass": 38,
+   "pad": [
+    57,
+    62,
+    64,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 52.38,
+   "end": 54.7232,
+   "beats": 4,
+   "chord": "Bm",
+   "section": "ch4",
+   "bass": 35,
+   "pad": [
+    57,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 54.7232,
+   "end": 55.8815,
+   "beats": 2,
+   "chord": "G",
+   "section": "ch4",
+   "bass": 31,
+   "pad": [
+    55,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 55.8815,
+   "end": 57.62,
+   "beats": 3,
+   "chord": "As",
+   "section": "hold",
+   "bass": 33,
+   "pad": [
+    55,
+    59,
+    62,
+    64,
+    69
+   ],
+   "shimmer": [
+    74,
+    76,
+    81
+   ],
+   "percussion": 0
+  },
+  {
+   "t": 57.62,
+   "end": 59.9382,
+   "beats": 4,
+   "chord": "D",
+   "section": "hero",
+   "bass": 38,
+   "pad": [
+    57,
+    62,
+    64,
+    66,
+    69
+   ],
+   "shimmer": [
+    74,
+    78,
+    81
+   ],
+   "percussion": 1
+  },
+  {
+   "t": 59.9382,
+   "end": 62.85,
+   "beats": 5,
+   "chord": "G",
+   "section": "hero",
+   "bass": 31,
+   "pad": [
+    55,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [
+    74,
+    78,
+    81
+   ],
+   "percussion": 1
+  },
+  {
+   "t": 62.85,
+   "end": 65.2116,
+   "beats": 4,
+   "chord": "Bm",
+   "section": "ch6",
+   "bass": 35,
+   "pad": [
+    57,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 1
+  },
+  {
+   "t": 65.2116,
+   "end": 67.593,
+   "beats": 4,
+   "chord": "G",
+   "section": "ch6",
+   "bass": 31,
+   "pad": [
+    55,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 67.593,
+   "end": 70.6,
+   "beats": 5,
+   "chord": "As",
+   "section": "ch6",
+   "bass": 33,
+   "pad": [
+    55,
+    59,
+    62,
+    64,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 70.6,
+   "end": 73.04,
+   "beats": 4,
+   "chord": "D",
+   "section": "ch7",
+   "bass": 38,
+   "pad": [
+    57,
+    62,
+    64,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 73.04,
+   "end": 75.505,
+   "beats": 4,
+   "chord": "Bm",
+   "section": "ch7",
+   "bass": 35,
+   "pad": [
+    57,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 75.505,
+   "end": 77.9725,
+   "beats": 4,
+   "chord": "G",
+   "section": "ch7",
+   "bass": 31,
+   "pad": [
+    55,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [
+    74,
+    78,
+    81
+   ],
+   "percussion": 2
+  },
+  {
+   "t": 77.9725,
+   "end": 79.2,
+   "beats": 2,
+   "chord": "As",
+   "section": "ch7",
+   "bass": 33,
+   "pad": [
+    55,
+    59,
+    62,
+    64,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 79.2,
+   "end": 81.6521,
+   "beats": 4,
+   "chord": "Em",
+   "section": "ask",
+   "bass": 40,
+   "pad": [
+    55,
+    59,
+    62,
+    66
+   ],
+   "shimmer": [],
+   "percussion": 1
+  },
+  {
+   "t": 81.6521,
+   "end": 84.0929,
+   "beats": 4,
+   "chord": "D",
+   "section": "ask",
+   "bass": 38,
+   "pad": [
+    57,
+    62,
+    64,
+    66,
+    69
+   ],
+   "shimmer": [
+    74,
+    78,
+    81
+   ],
+   "percussion": 2
+  },
+  {
+   "t": 84.0929,
+   "end": 85.3,
+   "beats": 2,
+   "chord": "G",
+   "section": "ask",
+   "bass": 31,
+   "pad": [
+    55,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 85.3,
+   "end": 87.6717,
+   "beats": 4,
+   "chord": "D/F#",
+   "section": "inside",
+   "bass": 42,
+   "pad": [
+    57,
+    62,
+    64,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 87.6717,
+   "end": 90.0202,
+   "beats": 4,
+   "chord": "G",
+   "section": "inside",
+   "bass": 31,
+   "pad": [
+    55,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 90.0202,
+   "end": 91.8,
+   "beats": 3,
+   "chord": "As",
+   "section": "inside",
+   "bass": 33,
+   "pad": [
+    55,
+    59,
+    62,
+    64,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 1
+  },
+  {
+   "t": 91.8,
+   "end": 94.2097,
+   "beats": 4,
+   "chord": "Bm",
+   "section": "diff",
+   "bass": 35,
+   "pad": [
+    57,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 0
+  },
+  {
+   "t": 94.2097,
+   "end": 96.6417,
+   "beats": 4,
+   "chord": "Em",
+   "section": "diff",
+   "bass": 40,
+   "pad": [
+    55,
+    59,
+    62,
+    66
+   ],
+   "shimmer": [],
+   "percussion": 0
+  },
+  {
+   "t": 96.6417,
+   "end": 99.7,
+   "beats": 5,
+   "chord": "As",
+   "section": "diff",
+   "bass": 33,
+   "pad": [
+    55,
+    59,
+    62,
+    64,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 0
+  },
+  {
+   "t": 99.7,
+   "end": 102.1654,
+   "beats": 4,
+   "chord": "D",
+   "section": "lift",
+   "bass": 38,
+   "pad": [
+    57,
+    62,
+    64,
+    66,
+    69
+   ],
+   "shimmer": [
+    74,
+    78,
+    81
+   ],
+   "percussion": 2
+  },
+  {
+   "t": 102.1654,
+   "end": 103.4,
+   "beats": 2,
+   "chord": "As",
+   "section": "lift",
+   "bass": 33,
+   "pad": [
+    55,
+    59,
+    62,
+    64,
+    69
+   ],
+   "shimmer": [
+    74,
+    76,
+    81
+   ],
+   "percussion": 2
+  },
+  {
+   "t": 103.4,
+   "end": 105.8714,
+   "beats": 4,
+   "chord": "G",
+   "section": "proof",
+   "bass": 31,
+   "pad": [
+    55,
+    59,
+    62,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 105.8714,
+   "end": 108.3428,
+   "beats": 4,
+   "chord": "D/F#",
+   "section": "proof",
+   "bass": 42,
+   "pad": [
+    57,
+    62,
+    64,
+    66,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 108.3428,
+   "end": 111.4,
+   "beats": 5,
+   "chord": "As",
+   "section": "proof",
+   "bass": 33,
+   "pad": [
+    55,
+    59,
+    62,
+    64,
+    69
+   ],
+   "shimmer": [],
+   "percussion": 2
+  },
+  {
+   "t": 111.4,
+   "end": 117.4,
+   "beats": 10,
+   "chord": "D",
+   "section": "end",
+   "bass": 38,
+   "pad": [
+    57,
+    62,
+    64,
+    66,
+    69
+   ],
+   "shimmer": [
+    74,
+    78,
+    81
+   ],
+   "percussion": 3
+  }
+ ],
+ "notes": [
+  {
+   "voice": "pad",
+   "t": 0.0,
+   "midi": 57,
+   "end": 8.9889
+  },
+  {
+   "voice": "pad",
+   "t": 0.0,
+   "midi": 62,
+   "end": 22.3341
+  },
+  {
+   "voice": "pad",
+   "t": 0.0,
+   "midi": 64,
+   "end": 5.3198
+  },
+  {
+   "voice": "pad",
+   "t": 0.0,
+   "midi": 66,
+   "end": 11.4711
+  },
+  {
+   "voice": "pad",
+   "t": 0.0,
+   "midi": 69,
+   "end": 8.9889
+  },
+  {
+   "voice": "shim",
+   "t": 0.0,
+   "midi": 74,
+   "end": 5.3198
+  },
+  {
+   "voice": "shim",
+   "t": 0.0,
+   "midi": 78,
+   "end": 5.3198
+  },
+  {
+   "voice": "shim",
+   "t": 0.0,
+   "midi": 81,
+   "end": 5.3198
+  },
+  {
+   "voice": "sub",
+   "t": 0.0,
+   "midi": 38,
+   "end": 5.1398
+  },
+  {
+   "voice": "chime",
+   "t": 2.5,
+   "midi": 66,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 2.7,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 2.9,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 3.1,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 4.2,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 4.6398,
+   "midi": 59,
+   "end": 13.93
+  },
+  {
+   "voice": "sub",
+   "t": 4.7598,
+   "midi": 35,
+   "end": 8.8089
+  },
+  {
+   "voice": "dull",
+   "t": 6.6,
+   "midi": 66,
+   "end": null
+  },
+  {
+   "voice": "dull",
+   "t": 7.1,
+   "midi": 66,
+   "end": null
+  },
+  {
+   "voice": "dull",
+   "t": 7.6,
+   "midi": 66,
+   "end": null
+  },
+  {
+   "voice": "dull",
+   "t": 8.1,
+   "midi": 66,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 8.3089,
+   "midi": 55,
+   "end": 13.93
+  },
+  {
+   "voice": "sub",
+   "t": 8.4289,
+   "midi": 40,
+   "end": 11.2911
+  },
+  {
+   "voice": "dull",
+   "t": 8.6,
+   "midi": 66,
+   "end": null
+  },
+  {
+   "voice": "dull",
+   "t": 10.2,
+   "midi": 52,
+   "end": null
+  },
+  {
+   "voice": "dull",
+   "t": 10.22,
+   "midi": 40,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 10.7911,
+   "midi": 64,
+   "end": 16.3415
+  },
+  {
+   "voice": "pad",
+   "t": 10.7911,
+   "midi": 69,
+   "end": 45.0033
+  },
+  {
+   "voice": "sub",
+   "t": 10.9111,
+   "midi": 33,
+   "end": 13.75
+  },
+  {
+   "voice": "pad",
+   "t": 13.25,
+   "midi": 57,
+   "end": 16.3415
+  },
+  {
+   "voice": "pad",
+   "t": 13.25,
+   "midi": 66,
+   "end": 18.7325
+  },
+  {
+   "voice": "shim",
+   "t": 13.25,
+   "midi": 74,
+   "end": 19.93
+  },
+  {
+   "voice": "shim",
+   "t": 13.25,
+   "midi": 78,
+   "end": 18.7325
+  },
+  {
+   "voice": "shim",
+   "t": 13.25,
+   "midi": 81,
+   "end": 19.93
+  },
+  {
+   "voice": "sub",
+   "t": 13.37,
+   "midi": 38,
+   "end": 16.1615
+  },
+  {
+   "voice": "pluck",
+   "t": 13.4,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 13.7036,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 13.8551,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 14.1576,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 14.3086,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 14.3102,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 14.6117,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 14.7608,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 14.9112,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 15.2129,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 15.3618,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 15.6615,
+   "midi": 55,
+   "end": 19.93
+  },
+  {
+   "voice": "pad",
+   "t": 15.6615,
+   "midi": 59,
+   "end": 19.93
+  },
+  {
+   "voice": "sub",
+   "t": 15.7815,
+   "midi": 31,
+   "end": 18.5525
+  },
+  {
+   "voice": "pluck",
+   "t": 15.8115,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 15.8124,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 16.2604,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 16.7094,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 17.0076,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 17.4557,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 17.605,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 17.9037,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 18.0525,
+   "midi": 64,
+   "end": 24.741
+  },
+  {
+   "voice": "shim",
+   "t": 18.0525,
+   "midi": 76,
+   "end": 19.93
+  },
+  {
+   "voice": "pluck",
+   "t": 18.0531,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "sub",
+   "t": 18.1725,
+   "midi": 33,
+   "end": 19.75
+  },
+  {
+   "voice": "pluck",
+   "t": 18.2025,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 18.5012,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 18.6511,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 19.0996,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 19.25,
+   "midi": 57,
+   "end": 27.1424
+  },
+  {
+   "voice": "pad",
+   "t": 19.25,
+   "midi": 66,
+   "end": 22.3341
+  },
+  {
+   "voice": "sub",
+   "t": 19.37,
+   "midi": 38,
+   "end": 22.1541
+  },
+  {
+   "voice": "pluck",
+   "t": 19.4,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 19.4,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 19.7001,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 19.7001,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 19.8502,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 20.1505,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "tap",
+   "t": 20.2,
+   "midi": 57,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 20.3004,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 20.3007,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 20.3007,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 20.6009,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 20.6012,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 20.7515,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 20.9018,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 20.9018,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 21.2023,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 21.3529,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 21.5033,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 21.6541,
+   "midi": 59,
+   "end": 29.53
+  },
+  {
+   "voice": "sub",
+   "t": 21.7741,
+   "midi": 37,
+   "end": 24.561
+  },
+  {
+   "voice": "pluck",
+   "t": 21.804,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 21.8041,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 21.8041,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 21.8041,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 22.105,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 22.2555,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 22.4059,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 22.4059,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 22.7068,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 22.7068,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 23.0077,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 23.0077,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 23.3086,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 23.6095,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 23.6095,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 23.9103,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 24.061,
+   "midi": 62,
+   "end": 31.8917
+  },
+  {
+   "voice": "pad",
+   "t": 24.061,
+   "midi": 66,
+   "end": 31.8917
+  },
+  {
+   "voice": "sub",
+   "t": 24.181,
+   "midi": 35,
+   "end": 26.9624
+  },
+  {
+   "voice": "pluck",
+   "t": 24.211,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 24.211,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 24.211,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 24.5116,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 24.5116,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 24.6619,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 24.8122,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 24.8122,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 24.9624,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 25.1126,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 25.1126,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 25.1128,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 25.4129,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 25.4129,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 25.4132,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 25.563,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 25.713,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 25.713,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 26.013,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 26.013,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 26.0134,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 26.1629,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 26.3128,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 26.4624,
+   "midi": 55,
+   "end": 29.53
+  },
+  {
+   "voice": "sub",
+   "t": 26.5824,
+   "midi": 31,
+   "end": 29.35
+  },
+  {
+   "voice": "pluck",
+   "t": 26.6124,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 26.6124,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 26.6124,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 26.6128,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 26.9117,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 27.0613,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 27.2109,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 27.2109,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 27.5098,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 27.5103,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "tap",
+   "t": 27.7,
+   "midi": 57,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 27.8084,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 27.8084,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 28.1068,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 28.2,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 28.4048,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 28.4048,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 28.7026,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 28.85,
+   "midi": 57,
+   "end": 36.5755
+  },
+  {
+   "voice": "pad",
+   "t": 28.85,
+   "midi": 64,
+   "end": 34.2337
+  },
+  {
+   "voice": "sub",
+   "t": 28.97,
+   "midi": 38,
+   "end": 31.7117
+  },
+  {
+   "voice": "pluck",
+   "t": 29.0,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 29.0,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 29.0,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 29.297,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 29.297,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 29.4452,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 29.5933,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 29.5933,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 29.7413,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 29.8892,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 29.8904,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 30.1845,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 30.1845,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 30.1857,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 30.4794,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 30.6,
+   "midi": 66,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 30.7739,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 30.7739,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 31.068,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 31.2117,
+   "midi": 59,
+   "end": 42.5515
+  },
+  {
+   "voice": "sub",
+   "t": 31.3317,
+   "midi": 37,
+   "end": 34.0537
+  },
+  {
+   "voice": "thump",
+   "t": 31.3617,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 31.3617,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 31.6551,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 31.9483,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 31.9483,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 32.2412,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 32.534,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 32.534,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 32.7,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 32.8265,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 33.119,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 33.119,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 33.4114,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 33.5537,
+   "midi": 62,
+   "end": 116.58
+  },
+  {
+   "voice": "pad",
+   "t": 33.5537,
+   "midi": 66,
+   "end": 38.9363
+  },
+  {
+   "voice": "sub",
+   "t": 33.6737,
+   "midi": 35,
+   "end": 36.3955
+  },
+  {
+   "voice": "thump",
+   "t": 33.7037,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 33.7037,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 33.9961,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 34.2884,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 34.2884,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 34.5809,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 34.8,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 34.8734,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 34.8734,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 35.1661,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 35.459,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 35.459,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 35.7521,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 35.8955,
+   "midi": 55,
+   "end": 42.5515
+  },
+  {
+   "voice": "sub",
+   "t": 36.0155,
+   "midi": 31,
+   "end": 38.7563
+  },
+  {
+   "voice": "thump",
+   "t": 36.0455,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 36.0455,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 36.3391,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 36.6331,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 36.6331,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 36.9,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 36.9275,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 37.2223,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 37.2223,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 37.5175,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 37.8133,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 37.8133,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 38.1095,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 38.2563,
+   "midi": 64,
+   "end": 40.13
+  },
+  {
+   "voice": "sub",
+   "t": 38.3763,
+   "midi": 33,
+   "end": 39.95
+  },
+  {
+   "voice": "pluck",
+   "t": 38.4063,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 38.4063,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 38.4063,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 38.7038,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 38.8527,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 39.0018,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 39.0018,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 39.2991,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 39.3005,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 39.45,
+   "midi": 66,
+   "end": 47.4621
+  },
+  {
+   "voice": "shim",
+   "t": 39.45,
+   "midi": 74,
+   "end": 42.5515
+  },
+  {
+   "voice": "shim",
+   "t": 39.45,
+   "midi": 78,
+   "end": 42.5515
+  },
+  {
+   "voice": "shim",
+   "t": 39.45,
+   "midi": 81,
+   "end": 42.5515
+  },
+  {
+   "voice": "sub",
+   "t": 39.57,
+   "midi": 31,
+   "end": 42.3715
+  },
+  {
+   "voice": "pluck",
+   "t": 39.6,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 39.6,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 39.6,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 39.9002,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 39.9002,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 40.0507,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 40.2013,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 40.2013,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 40.3521,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 40.5013,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 40.503,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 40.503,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 40.8039,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 40.8055,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 40.8055,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 40.957,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 41.1086,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 41.1086,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 41.4109,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 41.4124,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 41.4124,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 41.5644,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 41.7167,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 41.8715,
+   "midi": 57,
+   "end": 45.0033
+  },
+  {
+   "voice": "pad",
+   "t": 41.8715,
+   "midi": 64,
+   "end": 45.0033
+  },
+  {
+   "voice": "sub",
+   "t": 41.9915,
+   "midi": 42,
+   "end": 44.8233
+  },
+  {
+   "voice": "pluck",
+   "t": 42.0203,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 42.0215,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 42.0215,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 42.0215,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 42.3268,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 42.4796,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 42.6325,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 42.6325,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 42.9377,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 42.9386,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 43.245,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 43.245,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 43.5518,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 43.8588,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 43.8588,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 44.1659,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 44.3233,
+   "midi": 55,
+   "end": 50.51
+  },
+  {
+   "voice": "pad",
+   "t": 44.3233,
+   "midi": 59,
+   "end": 50.51
+  },
+  {
+   "voice": "sub",
+   "t": 44.4433,
+   "midi": 40,
+   "end": 47.2821
+  },
+  {
+   "voice": "pluck",
+   "t": 44.4733,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 44.4733,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 44.4733,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 44.7807,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 44.7807,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tap",
+   "t": 44.8,
+   "midi": 57,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 44.9345,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 45.0882,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 45.0882,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 45.2,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 45.242,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 45.3957,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 45.3957,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 45.7033,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 45.7033,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 45.7033,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 46.0107,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 46.0107,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 46.318,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 46.318,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 46.4716,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 46.6251,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 46.7821,
+   "midi": 64,
+   "end": 52.91
+  },
+  {
+   "voice": "pad",
+   "t": 46.7821,
+   "midi": 69,
+   "end": 79.73
+  },
+  {
+   "voice": "sub",
+   "t": 46.9021,
+   "midi": 33,
+   "end": 50.33
+  },
+  {
+   "voice": "thump",
+   "t": 46.9321,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 46.9321,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 46.9325,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 47.2388,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 47.5451,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 47.5451,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 47.8512,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 48.1568,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 48.1568,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 48.2,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 48.2,
+   "midi": 81,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 48.4621,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 48.7668,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 48.7668,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 48.7668,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 49.071,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 49.2229,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 49.3746,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 49.6776,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 49.679,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 49.83,
+   "midi": 57,
+   "end": 55.2532
+  },
+  {
+   "voice": "pad",
+   "t": 49.83,
+   "midi": 66,
+   "end": 56.4115
+  },
+  {
+   "voice": "sub",
+   "t": 49.95,
+   "midi": 38,
+   "end": 52.73
+  },
+  {
+   "voice": "pluck",
+   "t": 49.98,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 49.98,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 49.98,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 50.2814,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 50.2814,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 50.4317,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 50.5818,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 50.5818,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tap",
+   "t": 50.6,
+   "midi": 57,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 50.7317,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 50.8815,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 50.8834,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 51.1809,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 51.1809,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 51.182,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "tap",
+   "t": 51.4,
+   "midi": 57,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 51.4803,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 51.78,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 51.78,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 51.78,
+   "midi": 66,
+   "end": null
+  },
+  {
+   "voice": "tap",
+   "t": 52.0,
+   "midi": 57,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 52.0808,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 52.23,
+   "midi": 59,
+   "end": 58.15
+  },
+  {
+   "voice": "sub",
+   "t": 52.35,
+   "midi": 35,
+   "end": 55.0732
+  },
+  {
+   "voice": "thump",
+   "t": 52.38,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 52.38,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 52.38,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "tap",
+   "t": 52.6,
+   "midi": 57,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 52.6761,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 52.9711,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 52.9711,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 52.98,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "tap",
+   "t": 53.2,
+   "midi": 57,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 53.265,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 53.5581,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 53.5581,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 53.58,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "tap",
+   "t": 53.8,
+   "midi": 57,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 53.8504,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 54.1419,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 54.1419,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 54.18,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 54.4328,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tap",
+   "t": 54.5,
+   "midi": 57,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 54.5732,
+   "midi": 55,
+   "end": 58.15
+  },
+  {
+   "voice": "sub",
+   "t": 54.6932,
+   "midi": 31,
+   "end": 56.2315
+  },
+  {
+   "voice": "thump",
+   "t": 54.7232,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 54.7232,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 55.0132,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 55.3028,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 55.3028,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 55.5922,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 55.7315,
+   "midi": 64,
+   "end": 60.4682
+  },
+  {
+   "voice": "shim",
+   "t": 55.7315,
+   "midi": 74,
+   "end": 63.38
+  },
+  {
+   "voice": "shim",
+   "t": 55.7315,
+   "midi": 76,
+   "end": 58.15
+  },
+  {
+   "voice": "shim",
+   "t": 55.7315,
+   "midi": 81,
+   "end": 63.38
+  },
+  {
+   "voice": "sub",
+   "t": 55.8515,
+   "midi": 33,
+   "end": 57.97
+  },
+  {
+   "voice": "tap",
+   "t": 57.4,
+   "midi": 57,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 57.47,
+   "midi": 57,
+   "end": 60.4682
+  },
+  {
+   "voice": "pad",
+   "t": 57.47,
+   "midi": 66,
+   "end": 68.123
+  },
+  {
+   "voice": "shim",
+   "t": 57.47,
+   "midi": 78,
+   "end": 63.38
+  },
+  {
+   "voice": "sub",
+   "t": 57.59,
+   "midi": 38,
+   "end": 60.2882
+  },
+  {
+   "voice": "pluck",
+   "t": 57.62,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 57.62,
+   "midi": 86,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 57.62,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 57.9106,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 57.9106,
+   "midi": 81,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 57.9106,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 58.0558,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 58.3459,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 58.4908,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 58.4908,
+   "midi": 83,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 58.4908,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 58.4916,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 58.7805,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 58.7811,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 58.9253,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 59.07,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 59.07,
+   "midi": 90,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 59.07,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 59.3597,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 59.5,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 59.5,
+   "midi": 83,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 59.5041,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 59.6488,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 59.7882,
+   "midi": 55,
+   "end": 63.38
+  },
+  {
+   "voice": "pad",
+   "t": 59.7882,
+   "midi": 59,
+   "end": 71.13
+  },
+  {
+   "voice": "sub",
+   "t": 59.9082,
+   "midi": 31,
+   "end": 63.2
+  },
+  {
+   "voice": "pluck",
+   "t": 59.9382,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 59.9382,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 59.9382,
+   "midi": 88,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 59.9382,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 60.2278,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 60.3726,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 60.807,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 60.8075,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 61.0977,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 61.0977,
+   "midi": 86,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 61.0977,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 61.3884,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 61.5339,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 61.9701,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 61.9712,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 62.2634,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 62.2634,
+   "midi": 81,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 62.5564,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 62.7,
+   "midi": 57,
+   "end": 65.7416
+  },
+  {
+   "voice": "pluck",
+   "t": 62.7031,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "sub",
+   "t": 62.82,
+   "midi": 35,
+   "end": 65.5616
+  },
+  {
+   "voice": "thump",
+   "t": 62.85,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 63.1427,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 63.1442,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tap",
+   "t": 63.2,
+   "midi": 57,
+   "end": null
+  },
+  {
+   "voice": "hum",
+   "t": 63.6,
+   "midi": 71,
+   "end": 64.005
+  },
+  {
+   "voice": "shaker",
+   "t": 63.7334,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "hum",
+   "t": 64.005,
+   "midi": 74,
+   "end": 64.41
+  },
+  {
+   "voice": "thump",
+   "t": 64.0285,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 64.3238,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "hum",
+   "t": 64.41,
+   "midi": 76,
+   "end": 64.761
+  },
+  {
+   "voice": "hum",
+   "t": 64.761,
+   "midi": 74,
+   "end": 65.05
+  },
+  {
+   "voice": "shaker",
+   "t": 64.9154,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 65.0616,
+   "midi": 55,
+   "end": 71.13
+  },
+  {
+   "voice": "sub",
+   "t": 65.1816,
+   "midi": 31,
+   "end": 67.943
+  },
+  {
+   "voice": "thump",
+   "t": 65.2116,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 65.2116,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 65.3,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 65.5082,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 65.805,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 65.805,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 66.1022,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 66.3997,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 66.3997,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 66.6976,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 66.9957,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 66.9957,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 67.2942,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 67.443,
+   "midi": 64,
+   "end": 73.57
+  },
+  {
+   "voice": "sub",
+   "t": 67.563,
+   "midi": 33,
+   "end": 70.95
+  },
+  {
+   "voice": "pluck",
+   "t": 67.593,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 67.593,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 67.593,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 67.8921,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 67.9,
+   "midi": 81,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 68.0418,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 68.1916,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 68.1916,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 68.35,
+   "midi": 83,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 68.4907,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 68.4914,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 68.7916,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 68.7916,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 69.0921,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 69.393,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 69.393,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 69.393,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 69.6942,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 69.8449,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 69.9958,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 70.2969,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 70.2977,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 70.45,
+   "midi": 57,
+   "end": 76.035
+  },
+  {
+   "voice": "pad",
+   "t": 70.45,
+   "midi": 66,
+   "end": 78.5025
+  },
+  {
+   "voice": "sub",
+   "t": 70.57,
+   "midi": 38,
+   "end": 73.39
+  },
+  {
+   "voice": "pluck",
+   "t": 70.6,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 70.6,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 70.6,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 70.9029,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 70.9029,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 71.0545,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 71.2064,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 71.2064,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 71.3584,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 71.5091,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 71.5106,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tap",
+   "t": 71.8,
+   "midi": 57,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 71.814,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 71.8154,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 71.8154,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 72.0,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 72.1208,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 72.4268,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 72.4268,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 72.7332,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 72.89,
+   "midi": 59,
+   "end": 82.1821
+  },
+  {
+   "voice": "chime",
+   "t": 73.0,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "sub",
+   "t": 73.01,
+   "midi": 35,
+   "end": 75.855
+  },
+  {
+   "voice": "thump",
+   "t": 73.04,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 73.04,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 73.3472,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 73.6548,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 73.6548,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 73.7,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 73.9627,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 74.2708,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 74.2708,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 74.3,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 74.5792,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 74.8877,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 74.8877,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 75.1963,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 75.2,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 75.2,
+   "midi": 81,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 75.29,
+   "midi": 86,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 75.355,
+   "midi": 55,
+   "end": 82.1821
+  },
+  {
+   "voice": "shim",
+   "t": 75.355,
+   "midi": 74,
+   "end": 78.5025
+  },
+  {
+   "voice": "shim",
+   "t": 75.355,
+   "midi": 78,
+   "end": 78.5025
+  },
+  {
+   "voice": "shim",
+   "t": 75.355,
+   "midi": 81,
+   "end": 78.5025
+  },
+  {
+   "voice": "sub",
+   "t": 75.475,
+   "midi": 31,
+   "end": 78.3225
+  },
+  {
+   "voice": "thump",
+   "t": 75.505,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 75.505,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 75.8138,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 76.1226,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 76.1226,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 76.4313,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 76.7399,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 76.7399,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 77.0484,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 77.0484,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 77.3566,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 77.3566,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 77.5107,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 77.6647,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 77.8225,
+   "midi": 64,
+   "end": 79.73
+  },
+  {
+   "voice": "sub",
+   "t": 77.9425,
+   "midi": 33,
+   "end": 79.55
+  },
+  {
+   "voice": "pluck",
+   "t": 77.9725,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 77.9725,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 77.9725,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 77.973,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 78.2799,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 78.4335,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 78.5871,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 78.5871,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 78.8938,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 78.8946,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 79.05,
+   "midi": 66,
+   "end": 90.5502
+  },
+  {
+   "voice": "sub",
+   "t": 79.17,
+   "midi": 40,
+   "end": 82.0021
+  },
+  {
+   "voice": "pluck",
+   "t": 79.2,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 79.2,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 79.5061,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 79.5061,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 79.6593,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 79.9657,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 80.1186,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 80.119,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 80.119,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 80.4253,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 80.4256,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 80.579,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 80.7323,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 80.7323,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 81.0389,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 81.1923,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 81.3456,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 81.5021,
+   "midi": 57,
+   "end": 84.6229
+  },
+  {
+   "voice": "pad",
+   "t": 81.5021,
+   "midi": 64,
+   "end": 84.6229
+  },
+  {
+   "voice": "pad",
+   "t": 81.5021,
+   "midi": 69,
+   "end": 94.7397
+  },
+  {
+   "voice": "shim",
+   "t": 81.5021,
+   "midi": 74,
+   "end": 84.6229
+  },
+  {
+   "voice": "shim",
+   "t": 81.5021,
+   "midi": 78,
+   "end": 84.6229
+  },
+  {
+   "voice": "shim",
+   "t": 81.5021,
+   "midi": 81,
+   "end": 84.6229
+  },
+  {
+   "voice": "sub",
+   "t": 81.6221,
+   "midi": 38,
+   "end": 84.4429
+  },
+  {
+   "voice": "thump",
+   "t": 81.6521,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 81.6521,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 81.6523,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 81.8,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 81.8,
+   "midi": 81,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 81.9584,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 82.2645,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 82.2645,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 82.5702,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 82.8757,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 82.8757,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 82.8757,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 83.1807,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 83.3331,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 83.4853,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 83.4853,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 83.4853,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 83.7894,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 83.7905,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 83.9412,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 83.9429,
+   "midi": 55,
+   "end": 85.83
+  },
+  {
+   "voice": "pad",
+   "t": 83.9429,
+   "midi": 59,
+   "end": 85.83
+  },
+  {
+   "voice": "sub",
+   "t": 84.0629,
+   "midi": 31,
+   "end": 85.65
+  },
+  {
+   "voice": "pluck",
+   "t": 84.0929,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 84.0929,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 84.0929,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 84.3957,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 84.3971,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 84.5469,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 84.6979,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 84.6979,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 84.9994,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 85.001,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 85.15,
+   "midi": 57,
+   "end": 88.2017
+  },
+  {
+   "voice": "pad",
+   "t": 85.15,
+   "midi": 64,
+   "end": 88.2017
+  },
+  {
+   "voice": "sub",
+   "t": 85.27,
+   "midi": 42,
+   "end": 88.0217
+  },
+  {
+   "voice": "thump",
+   "t": 85.3,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 85.3,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 85.5996,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 85.8981,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 85.8981,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 86.0,
+   "midi": 66,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 86.1956,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 86.4922,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 86.4922,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 86.788,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 87.0831,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 87.0831,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 87.2,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 87.3776,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 87.5217,
+   "midi": 55,
+   "end": 92.33
+  },
+  {
+   "voice": "pad",
+   "t": 87.5217,
+   "midi": 59,
+   "end": 100.23
+  },
+  {
+   "voice": "sub",
+   "t": 87.6417,
+   "midi": 31,
+   "end": 90.3702
+  },
+  {
+   "voice": "thump",
+   "t": 87.6717,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 87.6717,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 87.9653,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 88.2588,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 88.2588,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 88.4,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 88.5521,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 88.8453,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 88.8453,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 89.1387,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 89.4322,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 89.4322,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 89.6,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 89.726,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 89.8702,
+   "midi": 64,
+   "end": 92.33
+  },
+  {
+   "voice": "sub",
+   "t": 89.9902,
+   "midi": 33,
+   "end": 92.15
+  },
+  {
+   "voice": "pluck",
+   "t": 90.0202,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 90.0202,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 90.3149,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 90.4625,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 90.9048,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 90.9063,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 91.5011,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 91.65,
+   "midi": 57,
+   "end": 94.7397
+  },
+  {
+   "voice": "pad",
+   "t": 91.65,
+   "midi": 66,
+   "end": 97.1717
+  },
+  {
+   "voice": "sub",
+   "t": 91.77,
+   "midi": 35,
+   "end": 94.5597
+  },
+  {
+   "voice": "pluck",
+   "t": 91.8,
+   "midi": 66,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 94.0597,
+   "midi": 55,
+   "end": 100.23
+  },
+  {
+   "voice": "sub",
+   "t": 94.1797,
+   "midi": 40,
+   "end": 96.9917
+  },
+  {
+   "voice": "pluck",
+   "t": 94.2097,
+   "midi": 64,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 95.4235,
+   "midi": 67,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 96.4917,
+   "midi": 64,
+   "end": 103.93
+  },
+  {
+   "voice": "pad",
+   "t": 96.4917,
+   "midi": 69,
+   "end": 116.58
+  },
+  {
+   "voice": "sub",
+   "t": 96.6117,
+   "midi": 33,
+   "end": 100.05
+  },
+  {
+   "voice": "pluck",
+   "t": 96.6417,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 99.55,
+   "midi": 57,
+   "end": 102.6954
+  },
+  {
+   "voice": "pad",
+   "t": 99.55,
+   "midi": 66,
+   "end": 102.6954
+  },
+  {
+   "voice": "shim",
+   "t": 99.55,
+   "midi": 74,
+   "end": 103.93
+  },
+  {
+   "voice": "shim",
+   "t": 99.55,
+   "midi": 78,
+   "end": 102.6954
+  },
+  {
+   "voice": "shim",
+   "t": 99.55,
+   "midi": 81,
+   "end": 103.93
+  },
+  {
+   "voice": "sub",
+   "t": 99.67,
+   "midi": 38,
+   "end": 102.5154
+  },
+  {
+   "voice": "pluck",
+   "t": 99.7,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 99.7,
+   "midi": 86,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 99.7,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 99.7,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 100.0067,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 100.0067,
+   "midi": 81,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 100.0067,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 100.1603,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 100.314,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 100.314,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 100.4678,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 100.6205,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 100.6218,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 100.6218,
+   "midi": 83,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 100.6218,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 100.929,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 100.9301,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 100.9301,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 101.0843,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 101.2386,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 101.2386,
+   "midi": 90,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 101.2386,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 101.5468,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 101.5474,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 101.5474,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 101.7019,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 101.8564,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 102.0154,
+   "midi": 55,
+   "end": 106.4014
+  },
+  {
+   "voice": "pad",
+   "t": 102.0154,
+   "midi": 59,
+   "end": 106.4014
+  },
+  {
+   "voice": "shim",
+   "t": 102.0154,
+   "midi": 76,
+   "end": 103.93
+  },
+  {
+   "voice": "sub",
+   "t": 102.1354,
+   "midi": 33,
+   "end": 103.75
+  },
+  {
+   "voice": "pluck",
+   "t": 102.1652,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 102.1654,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 102.1654,
+   "midi": 88,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 102.1654,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 102.1654,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 102.4744,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 102.6288,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 102.7832,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 102.7832,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 103.0918,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 103.0922,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 103.25,
+   "midi": 66,
+   "end": 108.8728
+  },
+  {
+   "voice": "sub",
+   "t": 103.37,
+   "midi": 31,
+   "end": 106.2214
+  },
+  {
+   "voice": "thump",
+   "t": 103.4,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 103.4,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 103.7082,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 104.0167,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 104.0167,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 104.1,
+   "midi": 66,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 104.3254,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 104.6344,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 104.6344,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 104.9435,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 105.05,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 105.2527,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 105.2527,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 105.5621,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 105.7214,
+   "midi": 57,
+   "end": 108.8728
+  },
+  {
+   "voice": "pad",
+   "t": 105.7214,
+   "midi": 64,
+   "end": 116.58
+  },
+  {
+   "voice": "sub",
+   "t": 105.8414,
+   "midi": 42,
+   "end": 108.6928
+  },
+  {
+   "voice": "thump",
+   "t": 105.8714,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 105.8714,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 106.0,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 106.1808,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 106.4901,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 106.4901,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 106.7993,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 106.95,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 107.1084,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 107.1084,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 107.4174,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 107.7261,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 107.7261,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 107.9,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 108.0346,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 108.1928,
+   "midi": 55,
+   "end": 111.93
+  },
+  {
+   "voice": "pad",
+   "t": 108.1928,
+   "midi": 59,
+   "end": 111.93
+  },
+  {
+   "voice": "sub",
+   "t": 108.3128,
+   "midi": 33,
+   "end": 111.75
+  },
+  {
+   "voice": "pluck",
+   "t": 108.3428,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 108.3428,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 108.3428,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 108.6507,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 108.6507,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 108.8045,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 108.9582,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 108.9582,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 109.1118,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 109.2653,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 109.2653,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 109.2662,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 109.5719,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 109.5719,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 109.5729,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 109.7251,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 109.8781,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 109.8781,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "tok",
+   "t": 110.1837,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 110.1837,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 110.1849,
+   "midi": 71,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 110.3363,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 110.4887,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 110.7932,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 110.7945,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "shaker",
+   "t": 111.0969,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "pad",
+   "t": 111.25,
+   "midi": 57,
+   "end": 116.58
+  },
+  {
+   "voice": "pad",
+   "t": 111.25,
+   "midi": 66,
+   "end": 116.58
+  },
+  {
+   "voice": "shim",
+   "t": 111.25,
+   "midi": 74,
+   "end": 116.58
+  },
+  {
+   "voice": "shim",
+   "t": 111.25,
+   "midi": 78,
+   "end": 116.58
+  },
+  {
+   "voice": "shim",
+   "t": 111.25,
+   "midi": 81,
+   "end": 116.58
+  },
+  {
+   "voice": "sub",
+   "t": 111.37,
+   "midi": 38,
+   "end": 116.85
+  },
+  {
+   "voice": "pluck",
+   "t": 111.4,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 111.4,
+   "midi": 90,
+   "end": null
+  },
+  {
+   "voice": "thump",
+   "t": 111.4,
+   "midi": null,
+   "end": null
+  },
+  {
+   "voice": "chime",
+   "t": 111.45,
+   "midi": 86,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 111.8503,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 112.0,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 112.0,
+   "midi": 88,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 112.3005,
+   "midi": 78,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 112.45,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 112.6,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 112.6,
+   "midi": 86,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 112.6,
+   "midi": 62,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 112.6,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 112.6,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 112.6,
+   "midi": 81,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 112.9,
+   "midi": 76,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 113.05,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 113.05,
+   "midi": 62,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 113.05,
+   "midi": 69,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 113.5,
+   "midi": 74,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 113.5,
+   "midi": 62,
+   "end": null
+  },
+  {
+   "voice": "pluck",
+   "t": 113.5,
+   "midi": 69,
+   "end": null
+  }
+ ]
+}

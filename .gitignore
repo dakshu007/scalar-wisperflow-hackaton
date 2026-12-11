@@ -10,3 +10,9 @@ dist
 # Screenshots and reports from scripts/qa
 .qa-out/
 scripts/qa/.live-words-tmp*
+
+# film scratch and renders (the web copy lives in public/demo)
+video/.tmp/
+video/out/
+video/*.wav
+video/assets/shots/
