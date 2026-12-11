@@ -8,19 +8,29 @@ import type { Lang } from './types'
 import type { Slip } from './slip'
 import { slipMonth } from './slip'
 
-export interface PassEntry { /** home (the employer's name; '' when the slip has none) */ f: string; m: string; total: number; d: string }
+export interface PassEntry { /** whose slip it is (the helper's name on it) */ n: string; /** home: the employer's name, or their number when the slip has no name */ f: string; m: string; total: number; d: string }
 
 const KEY = 'unisay:passbook'
 const KEEP = 60
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
-/** Pure: the book with this slip in it. The newest slip from the same home and month replaces the older one. */
-export function withSlip(book: PassEntry[], slip: Pick<Slip, 'f' | 'm' | 'total' | 'd'>): PassEntry[] {
-  const f = (slip.f ?? '').trim()
-  const entry: PassEntry = { f, m: slip.m, total: slip.total, d: slip.d }
-  const rest = book.filter((e) => !(e.f.toLowerCase() === f.toLowerCase() && e.m === slip.m))
-  return [...rest, entry].sort((a, b) => (a.m === b.m ? a.f.localeCompare(b.f) : a.m < b.m ? 1 : -1)).slice(0, KEEP)
+/**
+ * Pure: the book with this slip in it. One entry per person, home and month; a slip made on a later day replaces
+ * the earlier one (opening an old link again changes nothing). A slip that names no home and has no number cannot
+ * be told apart from another home's, so it is not kept.
+ */
+export function withSlip(book: PassEntry[], slip: Pick<Slip, 'm' | 'total' | 'd'> & Partial<Pick<Slip, 'n' | 'f' | 'r'>>): PassEntry[] {
+  const n = (slip.n ?? '').trim()
+  const f = (slip.f ?? '').trim() || (slip.r ?? '').trim()
+  if (!f) return book
+  const old = book.find((e) => same(e.n, n) && same(e.f, f) && e.m === slip.m)
+  if (old && old.d > slip.d) return book
+  const rest = book.filter((e) => e !== old)
+  return [...rest, { n, f, m: slip.m, total: slip.total, d: slip.d }].sort((a, b) => (a.m === b.m ? a.f.localeCompare(b.f) : a.m < b.m ? 1 : -1)).slice(0, KEEP)
 }
 
+/** Only this person's slips: a phone is often shared, and a husband's pay is not hers. */
+export const bookFor = (book: PassEntry[], n: string) => book.filter((e) => same(e.n, n))
 export const monthOf = (book: PassEntry[], m: string) => book.filter((e) => e.m === m)
 export const monthTotal = (book: PassEntry[], m: string) => monthOf(book, m).reduce((a, e) => a + e.total, 0)
 /** Earlier months, newest first: [month, total, homes]. */
@@ -31,7 +41,7 @@ export function pastMonths(book: PassEntry[], m: string): [string, number, numbe
 function clean(v: unknown): PassEntry[] {
   if (!Array.isArray(v)) return []
   return v.filter((e): e is PassEntry => Boolean(e) && typeof e === 'object' && typeof (e as PassEntry).f === 'string' && /^20\d{2}-(0[1-9]|1[0-2])$/.test(String((e as PassEntry).m)) && Number.isFinite((e as PassEntry).total))
-    .map((e) => ({ f: e.f.slice(0, 60), m: e.m, total: Math.round(e.total), d: typeof e.d === 'string' ? e.d.slice(0, 10) : '' }))
+    .map((e) => ({ n: typeof e.n === 'string' ? e.n.slice(0, 60) : '', f: e.f.slice(0, 60), m: e.m, total: Math.round(e.total), d: typeof e.d === 'string' ? e.d.slice(0, 10) : '' }))
     .slice(0, KEEP)
 }
 
@@ -39,11 +49,11 @@ export function readPassbook(): PassEntry[] {
   try { return clean(JSON.parse(localStorage.getItem(KEY) ?? '[]')) } catch { return [] }
 }
 
-/** Keep this slip on this phone and give back the whole book. */
+/** Keep this slip on this phone and give back this person's book. */
 export function keepSlip(slip: Slip): PassEntry[] {
   const book = withSlip(readPassbook(), slip)
   try { localStorage.setItem(KEY, JSON.stringify(book)) } catch { /* private mode: the page still shows this slip */ }
-  return book
+  return bookFor(book, slip.n)
 }
 
 export function forgetPassbook() {

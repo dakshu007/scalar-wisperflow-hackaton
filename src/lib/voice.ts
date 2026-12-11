@@ -28,8 +28,11 @@ export async function recordVoices(messageIds: string[]) {
 
 let current: HTMLAudioElement | null = null
 let finish: (() => void) | null = null
+/** Goes up every time playback is stopped or started, so a clip that was still loading knows it is no longer wanted. */
+let turn = 0
 
 export function stopPlayback() {
+  turn++
   current?.pause()
   current = null
   // Whoever was waiting for that clip to end (the read-back, a "heard" tick) is told it ended.
@@ -41,7 +44,10 @@ export function stopPlayback() {
 /** Plays text (or a recorded clip) and resolves when finished. Returns whether a fallback voice was used. */
 export async function play(text: string, lang: Lang, opts: { audio?: string; rate?: number; device?: boolean } = {}): Promise<{ fallback: boolean }> {
   stopPlayback()
+  const mine = turn
   const src = opts.audio ?? (hasVoice() && !opts.device ? await elevenAudio(text, lang) : null)
+  // Stopped, or something else started, while the voice was loading: stay silent (it must not play into an open microphone).
+  if (mine !== turn) return { fallback: false }
   if (src) {
     return new Promise((resolve) => {
       const a = new Audio(src)

@@ -117,7 +117,7 @@ export default function SlipPage() {
             </button>
           </header>
           <ul>
-            {homes.map((e, i) => <li key={i}><span>{e.f || `${pass.home} ${i + 1}`}</span><b>{e.total < 0 ? '−' : ''}{inr(e.total)}</b></li>)}
+            {homes.map((e, i) => <li key={i}><span>{/^\d*$/.test(e.f) ? `${pass.home} ${i + 1}` : e.f}</span><b>{e.total < 0 ? '−' : ''}{inr(e.total)}</b></li>)}
             <li className="total"><span style={own}>{pass.all}</span><b>{inr(monthTotal(book, slip.m))}</b></li>
           </ul>
           {past.length > 0 && (

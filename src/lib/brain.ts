@@ -308,6 +308,9 @@ export async function transcribe(audio: Blob, lang?: Lang): Promise<string> {
   return (await scribe(audio, lang)).text
 }
 
+
+/** The file ending for a clip: a browser recording is "audio/webm;codecs=opus", which is WebM, not Ogg. */
+export const audioExt = (type: string) => (/webm/.test(type) ? 'webm' : /ogg|opus/.test(type) ? 'ogg' : /mp4|m4a|aac/.test(type) ? 'm4a' : /mpeg|mp3/.test(type) ? 'mp3' : /wav/.test(type) ? 'wav' : /amr/.test(type) ? 'amr' : 'ogg')
 /** The words of a short clip and the language ElevenLabs heard in it (its code, like "ben" or "bn"), for "find the language from her voice". */
 export const transcribeWithLanguage = (audio: Blob) => scribe(audio)
 
@@ -319,7 +322,7 @@ async function scribe(audio: Blob, lang?: Lang): Promise<{ text: string; code?: 
   // The newest model with the helper's language first, then plainer requests if the API refuses one.
   const tries: { model: string; lang?: string }[] = [{ model: 'scribe_v2', lang }, { model: 'scribe_v2' }, { model: 'scribe_v1' }]
   let last = 'ElevenLabs could not read the voice note.'
-  const ext = /ogg|opus/.test(audio.type) ? 'ogg' : /mp4|m4a|aac/.test(audio.type) ? 'm4a' : /mpeg|mp3/.test(audio.type) ? 'mp3' : /wav/.test(audio.type) ? 'wav' : /amr/.test(audio.type) ? 'amr' : /webm/.test(audio.type) ? 'webm' : 'ogg'
+  const ext = audioExt(audio.type)
   for (const t of tries) {
     const form = new FormData()
     form.append('model_id', t.model)

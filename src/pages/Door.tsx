@@ -59,7 +59,7 @@ export default function DoorPage() {
 
       <div className="u-door-grid">
         {DOOR_SAYS.map((s) => (
-          <button key={s.key} type="button" className={picked === s.key ? 'on' : ''} aria-pressed={picked === s.key} style={langStyle(door.l)}
+          <button key={s.key} type="button" className={picked === s.key ? 'on' : ''} aria-pressed={picked === s.key} style={langStyle(door.l)} disabled={hearing}
             onClick={() => { setWords(''); setPicked(s.key); void back.toggle(s.text[door.l], door.l) }}>
             <span className="pic" aria-hidden>{s.emoji}</span>
             <span>{s.text[door.l]}</span>

@@ -76,6 +76,12 @@ export async function ensureNotificationPermission() {
   return permission === 'granted'
 }
 
+/** Whether notifications are allowed right now. Never shows the system question. */
+export async function hasNotificationPermission() {
+  if (!isNative) return false
+  try { return (await LocalNotifications.checkPermissions()).display === 'granted' } catch { return false }
+}
+
 /** A system notification, e.g. when a helper replies. */
 export async function notify(title: string, body: string) {
   if (!isNative || !getPrefs().notifications) return

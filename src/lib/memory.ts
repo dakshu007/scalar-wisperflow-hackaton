@@ -7,6 +7,7 @@ import { getState, setState } from './store'
 import { parseOffline } from './parser'
 import { findDates } from './dates'
 import type { Helper } from './types'
+import { jobLabel } from './jobs'
 
 const MAX = 40
 
@@ -55,12 +56,20 @@ export function forgetFact(fact: string) {
  * Facts about another helper stay private, and so do codes and passwords. Empty when there is nothing to tell.
  */
 export function houseGuide(helper: Helper, facts: string[], helpers: Helper[]): string {
-  const others = helpers.filter((h) => h.id !== helper.id).map((h) => h.name.trim().toLowerCase()).filter(Boolean)
+  // Whole words only, in any script ("\b" knows only English letters). A name with no letters in it matches nothing.
+  const word = (w: string) => new RegExp(`(?:^|[^\\p{L}\\p{M}])${w}(?![\\p{L}\\p{M}])`, 'iu')
+  const letters = (x: string) => x.trim().toLowerCase().replace(/[^\p{L}\p{M}\s]/gu, '').trim()
+  const mine = new Set([letters(jobLabel(helper)), helper.role])
+  const others = helpers.filter((h) => h.id !== helper.id)
+    .flatMap((h) => [letters(h.name), letters(jobLabel(h)), /^(?:cook|maid|milkman|driver)$/.test(h.role) ? h.role : ''])
+    .filter((w) => w.length > 1 && !mine.has(w))
+    .map(word)
   const usable = facts
     .map((f) => f.trim().replace(/[.!]+$/, ''))
     .filter((f) => f.length > 3)
-    .filter((f) => !/\b(?:code|password|passcode|pin|otp|locker|upi)\b/i.test(f))
-    .filter((f) => !others.some((n) => new RegExp(`\\b${n.replace(/[^\p{L}\s]/gu, '')}\\b`, 'iu').test(f)))
+    // Codes, keys, money and anything with a long number are for the family, not for a message.
+    .filter((f) => !/\b(?:code|password|passcode|pin|otp|locker|upi|keys?|wi-?fi|alarm|safe|salary|salaries|pay|pays|paid|rupees|rs|bank|account)\b|₹|\d{4,}|[a-z]+\d{3,}/i.test(f))
+    .filter((f) => !others.some((re) => re.test(f)))
     .slice(0, 8)
   if (!usable.length) return ''
   return `${helper.name}, welcome. This is how our home works. ${usable.join('. ')}.`

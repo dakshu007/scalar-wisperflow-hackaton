@@ -17,7 +17,7 @@ import type { Helper, State } from './types'
 import { computeBill } from './ledger'
 import { parseOffline } from './parser'
 import { addDays, findDates, fromIso, iso, today } from './dates'
-import { festivalLine, festivalsSoon, festivalSentence } from './festivals'
+import { festivalAsked, festivalLine, festivalsSoon, festivalSentence } from './festivals'
 
 export interface Answer { kind: 'bill' | 'day' | 'shopping' | 'heard' | 'said' | 'leave' | 'advance' | 'brief' | 'festival' | 'help'; text: string }
 
@@ -34,6 +34,7 @@ const ADVANCE_Q = /\badvances?\b/i
 // "What is happening at home today?", "Today at home", "Give me today's brief", "Indraikku veetla enna nadakkudhu?"
 const BRIEF = /\b(?:(?:today'?s|morning|daily|my|quick) brief(?:ing)?|brief me|today at home|what(?:'s| is) (?:happening|going on|up|new)\b.*\b(?:today|home|house)|what (?:do|should) i (?:need to )?know|anything (?:i should|to) know|how is (?:the|my) (?:home|house)|veet+la enna (?:nadakk?u\w*|irukku)|ghar (?:me|mein) (?:aaj )?kya (?:ho raha|chal raha)|maneyalli enu (?:nadeyu\w*|aagu\w*))\b/i
 // "Which festivals are coming?", "When is Pongal?", "Any festival this month?"
+const FESTIVAL_LIST = /\b(?:festivals?|pandigai|tyoh?aar?|habba|panduga|parab|utsav)\b/i
 const FESTIVAL_Q = /\b(?:festivals?|pandigai|tyoh?aar?|habba|panduga|parab|utsav|pongal|sankranti|diwali|deepavali|durga puja|holi|ugadi|christmas|dussehra|rath yatra)\b/i
 const EVERYONE_Q = /\b(?:everyone|everybody|all|anyone|anybody|my (?:last )?(?:message|note)s?)\b/i
 
@@ -137,7 +138,8 @@ export function answerQuestion(text: string, s: State): Answer | null {
 
   if (BRIEF.test(text) && !who.length) return { kind: 'brief', text: homeBrief(s) }
 
-  if (FESTIVAL_Q.test(text) && !who.length) {
+  // "Which festivals are coming?" asks for the calendar. A festival word inside a bill, shopping or leave question does not.
+  if (FESTIVAL_LIST.test(text) && !who.length && !/\b(?:owe|pay|paid|bills?|salary|list|buy|leave|hear|heard|listen(?:ed)?|milk|paper)\b/i.test(text)) {
     const soon = festivalsSoon(helpers, 120, now)
     return { kind: 'festival', text: soon.length ? soon.slice(0, 4).map(festivalSentence).join(' ') : 'No festival for this home in the next four months that I know of.' }
   }
@@ -253,6 +255,14 @@ export function answerQuestion(text: string, s: State): Answer | null {
     if (!off.length) return { kind: 'day', text: `${day}: everyone is coming as usual.` }
     const offText = off.map(({ h, st: x }) => (x !== 'paused' ? `${h.name} is on ${x}` : h.role === 'milkman' ? 'no milk' : h.role === 'paper' ? 'no newspaper' : `${h.name} is not coming`))
     return { kind: 'day', text: `${day}: ${list(offText)}.${on.length ? ` ${list(on)} ${on.length === 1 ? 'comes' : 'come'} as usual.` : ''}` }
+  }
+
+  // Asked last, so "the shopping list for Pongal" and "what do I owe before Christmas" are answered as what they are.
+  if (FESTIVAL_Q.test(text) && !who.length) {
+    const one = festivalAsked(text, helpers, now)
+    if (one) return { kind: 'festival', text: one }
+    const soon = festivalsSoon(helpers, 120, now)
+    return { kind: 'festival', text: soon.length ? soon.slice(0, 4).map(festivalSentence).join(' ') : 'No festival for this home in the next four months that I know of.' }
   }
 
   return { kind: 'help', text: 'I can answer questions about bills, who is on leave, the shopping list, and who heard your notes. To send a message, start with a name, like "Sunita, make 6 extra rotis tomorrow".' }

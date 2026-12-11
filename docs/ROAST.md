@@ -306,7 +306,25 @@ The stage script did not change. Everything here is extra, for the questions aft
 2. A pattern for "does this fact name another helper" was written with doubled backslashes and matched nothing. Fixed, with a test.
 3. The plain (no key) summary of Talk together made a second sentence with no name, which the app then asked "Who is this for?" about. Each sentence now starts with her name, and questions are left out.
 
-<!-- review -->
+**Bugs an independent review of this work found (all fixed before going live, each with a test)**
+
+The review ran the old and new code side by side. It found nothing that breaks the stage demo. It found these:
+
+1. **Reminders ate days and times that belonged to the note.** "Remind Sunita at 5 pm that she has leave tomorrow and day after" lost "tomorrow" and rang a day late. "Remind Sunita to come at 7 tomorrow" became a note that only said "come". Now the time must come right after "Remind (name)"; anything else in the sentence stays in the note. "At 12" is noon. A reminder for "Friday" or "the 15th" is left as a normal note (Unisay only rings today or tomorrow).
+2. **"Remember that the reminder for the gate code is at 9"** was saved as a broken fact, and "Sunita, 500 advance. Remind me at 8 pm to pay Ramesh" lost the advance. A reminder is now only a sentence that starts with "Remind".
+3. **A festival word took over other questions.** "How much do I owe everyone before Christmas?" answered with a list of festivals. Festival questions are now answered last, and "When is Diwali?" names Diwali.
+4. **"No milk on Christmas" meant "no milk tomorrow".** A festival said with "on" (or "Diwali day") is now its date from the calendar. "Pongal" alone is not a date, because it is also a breakfast.
+5. **"Understood" was wrong in both directions.** "Okay, no milk tomorrow" (repeating the note back) was flagged as a refusal. A Hindi sentence about vegetables was marked "Understood" because it contains the letters for "ji". Tamil and Kannada "not right" contain the word for "okay". The Bengali "no" was never matched. All fixed; short sounds like "k" and "ji" count only when they are nearly the whole reply.
+6. **A reply after a bill was pinned on an older note.** Now a reply after a bill marks nothing. An "ok" followed later by "sorry, I cannot" now changes the mark to "Check this".
+7. **Her passbook added another person's pay.** A husband's slip opened on the same phone was added to hers. Two homes with no name became one. Opening an old link put the old number back. The passbook is now per person and per home, the newest slip wins, and it is not printed with a home's slip.
+8. **Talk together did nothing under `npm run dev`** (it worked in the real build). Fixed.
+9. **The house guide let private things through**: where the spare key is, the wifi, the alarm number, the driver's pay, and names written in Tamil script. The filter now drops keys, wifi, alarm, pay, any long number, and other helpers' names and jobs in any script.
+10. **On her door page, a picture tapped while the mic was on was replaced by the heard words.** The pictures are locked while it listens.
+11. **A photo with the words "what is this bill?"** could be answered from the home's ledger. With a photo, the ledger answer is skipped.
+12. **"Say thanks to everyone"** sent five broken notes; now it is the thank-you note for each person. "Tell Sunita to thank Lakshmi" no longer thanks Sunita.
+13. **In Talk together, a translation voice that was still loading could play into the other person's open mic.** A voice that is stopped while loading now stays silent, everywhere in the app.
+14. Small: a browser recording was sent to ElevenLabs with the wrong file ending; two reminders could share an id and replace each other; the 7 am brief could raise Android's permission question by itself.
+
 
 **Still weak here (honest)**
 
@@ -321,6 +339,10 @@ The stage script did not change. Everything here is extra, for the questions aft
 | 7 | Talk together needs the internet to translate, and on one phone the two sides must speak in turn. | With no internet it keeps the words as said. |
 | 8 | Android may delay or drop a timed notification on phones with strict battery saving. | The note is already prepared in the app; the ring is a nudge. |
 | 9 | These fourteen are not in the stage script. Showing them live adds risk. | Mention two in answers (her door, understood); show them only if asked. |
+| 10 | Reminders are read only in the English form "Remind (name) at (time) to ...", for today or tomorrow. Said any other way, it is sent as a normal note now. | The safe side: nothing is lost, she is told at once. |
+| 11 | Undo after sending does not cancel the ring. | The ring only says "time to send"; ignore it. |
+| 12 | A festival name is a date only with "on" ("on Christmas") or "day". "Sunita, Pongal ku leave" still needs the date said. | The review sheet shows the day before anything is sent. |
+| 13 | Two voices in Talk together use two listeners; two taps at the very same moment could start both. | Not seen in testing; tap one side at a time. |
 
 ## 7. What only you can check
 

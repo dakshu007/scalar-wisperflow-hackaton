@@ -393,14 +393,15 @@ export { toDevanagari } from ${JSON.stringify(resolve(root, 'src/lib/translit.ts
 export { asAudio } from ${JSON.stringify(resolve(root, 'src/lib/reply.ts'))}
 export { composeMessage } from ${JSON.stringify(resolve(root, 'src/lib/i18n.ts'))}
 export { encodeDoor, decodeDoor, DOOR_SAYS, DOOR_UI, doorMessage, doorWaText } from ${JSON.stringify(resolve(root, 'src/lib/door.ts'))}
-export { judgeReply } from ${JSON.stringify(resolve(root, 'src/lib/understood.ts'))}
+export { judgeReply, noteAnswered } from ${JSON.stringify(resolve(root, 'src/lib/understood.ts'))}
 export { festivalsSoon, festivalLine, nextFestivalFor, FESTIVALS } from ${JSON.stringify(resolve(root, 'src/lib/festivals.ts'))}
 export { wordOfDay, WORDS, WORD_MEANS } from ${JSON.stringify(resolve(root, 'src/lib/words.ts'))}
 export { reminderTime, clockText } from ${JSON.stringify(resolve(root, 'src/lib/reminders.ts'))}
-export { withSlip, monthOf, monthTotal, pastMonths, passbookSay, PASS_UI } from ${JSON.stringify(resolve(root, 'src/lib/passbook.ts'))}
+export { withSlip, bookFor, monthOf, monthTotal, pastMonths, passbookSay, PASS_UI } from ${JSON.stringify(resolve(root, 'src/lib/passbook.ts'))}
 export { houseGuide } from ${JSON.stringify(resolve(root, 'src/lib/memory.ts'))}
 export { plainAgreement, talkScript } from ${JSON.stringify(resolve(root, 'src/lib/talk.ts'))}
 export { langFromCode, langFromScript } from ${JSON.stringify(resolve(root, 'src/lib/hearLang.ts'))}
+export { audioExt } from ${JSON.stringify(resolve(root, 'src/lib/brain.ts'))}
 export { fitSize } from ${JSON.stringify(resolve(root, 'src/lib/photo.ts'))}
 export { morningBrief, homeBrief } from ${JSON.stringify(resolve(root, 'src/lib/ask.ts'))}
 `)
@@ -642,6 +643,50 @@ try {
     MORE.push(['hear', 'the script of her words decides first', X.langFromScript('আমি রান্না করি') === 'bn' && X.langFromScript('ମୁଁ ରୋଷେଇ କରେ') === 'or' && X.langFromScript('hello there') === null])
     // Photo to notes.
     MORE.push(['photo', 'a photo is made small before it leaves the phone, keeping its shape', (() => { const a = X.fitSize(4000, 3000); const b = X.fitSize(800, 600); const c = X.fitSize(0, 10); return a.w === 1568 && a.h === 1176 && b.w === 800 && b.h === 600 && c.w === 0 })()])
+    // What the independent review of the 11 Dec work found. Each of these was wrong before its fix.
+    const at15 = new Date(2026, 11, 13, 15, 0, 0)
+    MORE.push(['remind', 'a day inside the note stays in the note: "at 5 pm that she has leave tomorrow and day after"', (() => { const r = R('Remind Sunita at 5 pm that she has leave tomorrow and day after', at15); return hm(r) === '13 17:00' && r.rest === 'Sunita, she has leave tomorrow and day after' })()])
+    MORE.push(['remind', '"Remind Raju at 4 pm, 20 clothes tomorrow" rings today and keeps tomorrow', (() => { const r = R('Remind Raju at 4 pm, 20 clothes tomorrow'); return hm(r) === '13 16:00' && r.rest === 'Raju, 20 clothes tomorrow' })()])
+    MORE.push(['remind', 'a time that belongs to the note is not a reminder time', R('Remind Sunita to come at 7 tomorrow') === null && R('Remind Sunita to switch on the motor at 5 pm') === null])
+    MORE.push(['remind', 'a helper told to remind someone is a note, not a reminder', R('Sunita, remind the watchman at 6 to switch on the motor') === null])
+    MORE.push(['remind', 'a reminder for another day of the week is left alone', R('Remind Sunita at 5 pm on Friday to make sweets') === null && R('Remind Sunita on the 15th at 10 am to make sweets') === null])
+    MORE.push(['remind', '"at 12" is noon', hm(R('Remind Sunita at 12 to cook lunch')) === '13 12:00' && hm(R('Remind Sunita at 12 to cook lunch', at15)) === '14 12:00'])
+    MORE.push(['remind', '"Remember that ..." with a time in it is a fact, not a reminder', R('Remember that the reminder for the gate code is at 9') === null && R('Remember that I remind Raju by 7 every day') === null])
+    MORE.push(['remind', 'a note followed by "remind me" is not swallowed', R('Sunita, 500 advance. Remind me at 8 pm to pay Ramesh') === null])
+    MORE.push(['remind', '"Please remind me in 10 minutes ...", "this evening at 6", "at 7 am tomorrow"', (() => { const a = R('Please remind me in 10 minutes to switch off the stove'); const b = R('Remind Sunita this evening at 6 to light the lamp'); const c = R('Remind Sunita at 7 am tomorrow to make idli'); return a.self && hm(a) === '13 10:10' && a.rest === 'switch off the stove' && hm(b) === '13 18:00' && b.rest === 'Sunita, light the lamp' && hm(c) === '14 7:00' && c.rest === 'Sunita, make idli' })()])
+    const askKind = (q) => answerQuestion(q, st)
+    MORE.push(['festival', 'a festival word does not take over a bill or shopping question', /₹/.test(askKind('How much do I owe everyone before Christmas?')?.text ?? '') && askKind('How much do I owe everyone before Christmas?').kind !== 'festival' && askKind('What is on the shopping list for Pongal?').kind === 'shopping'])
+    MORE.push(['festival', '"When is Diwali?" names Diwali, not the next four', (() => { const a = askKind('When is Diwali?'); return a?.kind === 'festival' && /Diwali is on Fri 29 Oct/.test(a.text) && !/Christmas|Pongal/.test(a.text) })()])
+    MORE.push(['festival', '"Who is on leave on Christmas?" is answered for 25 December', (() => { const a = askKind('Who is on leave on Christmas?'); return a?.kind === 'day' && /25/.test(a.text) })()])
+    const datesOf = (say) => parseOffline(say, helpers).drafts.flatMap((d) => d.actions.flatMap((a) => a.dates))
+    MORE.push(['festival', '"Ramesh, no milk on Christmas" is 25 December, not tomorrow', JSON.stringify(datesOf('Ramesh, no milk on Christmas')) === '["2026-12-25"]'])
+    MORE.push(['festival', '"Lakshmi, paid leave on Pongal" is 15 January', JSON.stringify(datesOf('Lakshmi, paid leave on Pongal')) === '["2027-01-15"]'])
+    MORE.push(['festival', 'pongal the dish is not a date', !datesOf('Sunita, make pongal for breakfast tomorrow').includes('2027-01-15') && !datesOf('Sunita, pongal pannunga').includes('2027-01-15')])
+    const noMilk = { en: 'Ramesh, no milk tomorrow.', actions: [{ type: 'pause', dates: ['2026-12-14'] }] }
+    const JN = (en, native = en) => X.judgeReply({ en, native }, noMilk)
+    MORE.push(['understood', 'repeating a "no milk" note back is not a refusal', JN('Okay, no milk tomorrow')?.verdict === 'yes' && JN('Theek hai, kal doodh nahi')?.verdict === 'yes' && JN('ok, not a problem')?.verdict === 'yes'])
+    MORE.push(['understood', 'short sounds count only as a whole reply', J('k')?.verdict === 'yes' && J('', 'जी')?.verdict === 'yes' && J('Vegetables are finished', 'सब्जी खत्म हो गई') === null && J('Main school k baad aaungi') === null && J('sare kapde ready hain') === null])
+    MORE.push(['understood', '"not right" in Tamil and Kannada is not a yes', J('', 'சரியில்ல')?.verdict !== 'yes' && J('', 'ಸರಿಯಿಲ್ಲ')?.verdict !== 'yes'])
+    MORE.push(['understood', 'the Bengali no is heard; "ranna" (cooking) is not a no', J('', 'না')?.verdict === 'check' && J('Cooking is done', 'রান্না হয়ে গেছে')?.verdict !== 'check'])
+    MORE.push(['understood', '"Today\'s work is done." says nothing about a note for Friday', J("Today's work is done.") === null])
+    MORE.push(['understood', 'a request with a day in it is still only a request', J('ok today gas is over', 'x', [{ kind: 'shopping', label: 'Add gas' }]) === null])
+    const t0 = new Date(2026, 11, 13, 9).getTime()
+    const msgs = [{ id: 'a', from: 'employer', helperId: 'sunita', createdAt: t0, en: 'Sunita, make 6 extra rotis.' }, { id: 'b', from: 'employer', helperId: 'sunita', kind: 'bill', createdAt: t0 + 1000, en: 'bill' }]
+    MORE.push(['understood', 'a reply after a bill is about the bill, not the older note', X.noteAnswered(msgs, { helperId: 'sunita', createdAt: t0 + 2000 }) === undefined && X.noteAnswered(msgs.slice(0, 1), { helperId: 'sunita', createdAt: t0 + 2000 })?.id === 'a'])
+    let pb = X.withSlip([], { n: 'Sunita', f: 'Priya', m: '2026-12', total: 6000, d: '2026-12-13' })
+    pb = X.withSlip(pb, { n: 'Sunita', f: 'Anita', m: '2026-12', total: 4000, d: '2026-12-13' })
+    pb = X.withSlip(pb, { n: 'Raju', f: 'Meena', m: '2026-12', total: 9000, d: '2026-12-13' })
+    MORE.push(['passbook', 'another person\'s slip opened on the same phone is not added to hers', X.monthTotal(X.bookFor(pb, 'sunita'), '2026-12') === 10000 && X.monthOf(X.bookFor(pb, 'Raju'), '2026-12').length === 1])
+    MORE.push(['passbook', 'an older slip opened again does not replace the newer one', (() => { let b = X.withSlip([], { n: 'Sunita', f: 'Priya', m: '2026-12', total: 5500, d: '2026-12-31' }); b = X.withSlip(b, { n: 'Sunita', f: 'Priya', m: '2026-12', total: 6000, d: '2026-12-13' }); return X.monthTotal(b, '2026-12') === 5500 })()])
+    MORE.push(['passbook', 'homes are told apart by number when they have no name; a slip with neither is not kept', (() => { let b = X.withSlip([], { n: 'Sunita', r: '919800000001', m: '2026-12', total: 6000, d: '2026-12-13' }); b = X.withSlip(b, { n: 'Sunita', r: '919800000002', m: '2026-12', total: 3000, d: '2026-12-13' }); const c = X.withSlip(b, { n: 'Sunita', m: '2026-12', total: 1000, d: '2026-12-13' }); return X.monthTotal(b, '2026-12') === 9000 && c.length === 2 })()])
+    const lakshmiTa = { ...st.helpers.find((h) => h.id === 'lakshmi'), name: 'லட்சுமி' }
+    const g2 = X.houseGuide(sunita, ['We are vegetarian', 'The maid takes sugar home', 'We pay the driver 15000', 'Spare key is under the blue pot', 'Gate number is 4521', 'The wifi is home1234', 'The alarm is 9876', 'லட்சுமி is slow'], [...st.helpers.filter((h) => h.id !== 'lakshmi'), lakshmiTa])
+    MORE.push(['guide', 'keys, numbers, pay, wifi, the alarm and other people\'s jobs stay out of the guide', /We are vegetarian/.test(g2) && !/sugar|15000|key|4521|wifi|alarm|லட்சுமி/i.test(g2)])
+    MORE.push(['guide', 'a helper with an odd name does not empty everyone\'s guide', /We are vegetarian/.test(X.houseGuide(sunita, ['We are vegetarian'], [...st.helpers, { ...sunita, id: 'x', name: '123' }]))])
+    const keysOf = (say) => parseOffline(say, helpers).drafts.flatMap((d) => d.actions.map((a) => `${d.helperId}:${a.noteKey ?? a.type}`))
+    MORE.push(['thanks', '"Say thanks to everyone" is the thank-you note for each person', (() => { const k = keysOf('Say thanks to everyone'); return k.length === helpers.length && k.every((x) => x.endsWith(':thanks')) })()])
+    MORE.push(['thanks', '"Tell Sunita to thank Lakshmi" does not thank Sunita', !keysOf('Tell Sunita to thank Lakshmi').includes('sunita:thanks')])
+    MORE.push(['hear', 'a Chrome recording is named for what it is', X.audioExt('audio/webm;codecs=opus') === 'webm' && X.audioExt('audio/ogg; codecs=opus') === 'ogg' && X.audioExt('') === 'ogg'])
   }
   for (const [tag, name, ok] of MORE) {
     if (!ok) failed++

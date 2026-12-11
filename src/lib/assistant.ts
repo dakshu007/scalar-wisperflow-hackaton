@@ -326,7 +326,8 @@ export async function ask(text: string, photo?: Photo): Promise<ChatItem | null>
   // A question about the world ("What is a fair salary for a cook?") never gets this home's numbers as its answer.
   let home: string | null = null
   try {
-    const local = answerQuestion(said, state)
+    // With a photo, the question is about the photo ("what is this bill?"), not about the home's ledger.
+    const local = photo ? null : answerQuestion(said, state)
     if (local && local.kind !== 'help' && !aboutTheWorld(said, state)) home = local.text
   } catch (e) { console.warn(e) }
   if (photo && (!hasBrain() || brainProvider() !== 'claude')) {

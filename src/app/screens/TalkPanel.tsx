@@ -25,7 +25,8 @@ export function TalkPanel({ helper, onDone }: { helper: Helper; onDone: () => vo
   const end = useRef<HTMLDivElement>(null)
   const alive = useRef(true)
 
-  useEffect(() => () => { alive.current = false; you.cancel(); her.cancel(); stopPlayback() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // Set on every mount: in development React mounts twice, and a ref left false would silence the panel for good.
+  useEffect(() => { alive.current = true; return () => { alive.current = false; you.cancel(); her.cancel(); stopPlayback() } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [lines.length, busy])
 
   const add = async (by: 'you' | 'her', said: string) => {

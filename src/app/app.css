@@ -808,6 +808,7 @@ html, body { background: var(--bg); }
 .u-door-grid button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; min-height: 124px; padding: 14px 8px 12px; border-radius: 24px; background: var(--surface); border: 2px solid var(--line); color: var(--text); font: inherit; font-size: 15.5px; line-height: 1.35; text-align: center; overflow-wrap: anywhere; transition: transform 0.15s; }
 .u-door-grid button:active { transform: scale(0.96); }
 .u-door-grid button.on { border-color: var(--accent); background: var(--bubble); }
+.u-door-grid button:disabled { opacity: 0.45; }
 .u-door-grid .pic { font-size: 38px; line-height: 1.1; }
 .u-door .u-listen-reply { position: sticky; bottom: 12px; }
 .u-door .u-listen-said { box-shadow: 0 18px 44px -20px rgba(0, 0, 0, 0.45); }
@@ -983,7 +984,8 @@ html, body { background: var(--bg); }
 .u-passbook ul.past { font-size: 13.5px; color: var(--text-2); gap: 4px; }
 .u-passbook-clear { margin-top: 12px; padding: 6px 0; border: 0; background: none; font: inherit; font-size: 13px; color: var(--muted); text-decoration: underline; }
 .u-slip-play.small { width: 48px; height: 48px; flex: none; }
-@media print { .u-passbook-clear { display: none; } }
+/* The passbook is hers alone: a printed slip for one home must not carry the others. */
+@media print { .u-passbook, .u-passbook-clear { display: none; } }
 .u-slip-keep { margin: 18px 4px 0; font-size: 17px; line-height: 1.45; text-align: center; }
 .u-slip-save { align-self: center; margin-top: 12px; }
 .u-slip-share { display: block; margin: 22px 0 0; padding: 14px 16px; border-radius: 20px; border: 1px dashed var(--line-strong); color: var(--text-2); font-size: 15px; line-height: 1.4; text-align: center; text-decoration: none; }

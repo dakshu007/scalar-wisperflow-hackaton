@@ -91,6 +91,15 @@ const claudeSays = (words) => sse([
     check('passbook: a corrected slip from the same home replaces the old one', /₹8,200/.test(await page.locator('.u-passbook').innerText()));
     check('passbook: nothing wider than the screen, no script errors', (await wide(page)) <= 0 && errors.length === 0, errors.join(' | '));
     await page.locator('.u-passbook').scrollIntoViewIfNeeded(); await page.waitForTimeout(200); await page.screenshot({ path: OUT + 'passbook.png' });
+    // A second person's slip on the same phone (a husband's) is his own book: her homes are not added to it, nor his to hers.
+    await page.goto(`${BASE}/p/#${b64({ ...slip('Meena', 9000), n: 'Raju' })}`); await page.reload(); await page.waitForSelector('.u-slip-card');
+    check('passbook: another person\'s slip does not show her homes', await page.locator('.u-passbook').count() === 0);
+    await page.goto(`${BASE}/p/#${b64(slip('Priya', 5200))}`); await page.reload(); await page.waitForSelector('.u-passbook');
+    const again = (await page.locator('.u-passbook').innerText()).replace(/\s+/g, ' ');
+    check('passbook: hers is unchanged by his slip', /₹8,200/.test(again) && !/Meena|9,000/.test(again), again.slice(0, 120));
+    await page.emulateMedia({ media: 'print' });
+    check('passbook: a printed slip carries this home only', !(await page.locator('.u-passbook').isVisible()) && await page.locator('.u-slip-card').isVisible());
+    await page.emulateMedia({ media: 'screen' });
     await ctx.close();
   }
 

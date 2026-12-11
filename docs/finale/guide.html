@@ -301,7 +301,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
     <tr><td>Adding people by voice</td><td><code>src/lib/people.ts</code></td></tr>
     <tr><td>WhatsApp and the listen link</td><td><code>src/lib/whatsapp.ts</code> and <code>src/pages/Listen.tsx</code></td></tr>
     <tr><td>The bill</td><td><code>src/lib/ledger.ts</code></td></tr>
-    <tr><td>The tests</td><td><code>scripts/test-parser.mjs</code>: 311 checks, run with <code>npm run test:parser</code></td></tr>
+    <tr><td>The tests</td><td><code>scripts/test-parser.mjs</code>: 341 checks, run with <code>npm run test:parser</code></td></tr>
   </table>
 </section>
 
@@ -404,7 +404,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
   <div class="qa"><div class="q">22. What works offline, and what needs the internet?</div><div class="a">Offline: everyday sentences, the checked notes in 7 languages, the device voice, the ledger. Internet is needed for Claude on free sentences, the natural ElevenLabs voices, and of course WhatsApp.</div></div>
   <div class="qa"><div class="q">23. Which AI model, and why?</div><div class="a">Claude Opus 5.5, because it is the best at mixed Indian languages and at translating into Bengali, Odia and Telugu. It runs with low effort and fast mode so it answers quickly. Settings can switch to a smaller, faster model.</div></div>
   <div class="qa"><div class="q">24. What happens if the AI is slow or down?</div><div class="a">After 15 seconds the phone answers by itself, and the app says so on screen. It is designed so that the AI is an upgrade, not a dependency.</div></div>
-  <div class="qa"><div class="q">25. How accurate is it? How did you test it? <span class="tag hard">Hard</span></div><div class="a">I don't have an accuracy number from real homes yet, and I won't invent one. What I have: 311 automated checks that must pass before every release, and a review this week that ran about 240 sentences through the offline reader and found real mistakes, which I fixed and added as tests. The honest list is in the repo, in <code>docs/ROAST.md</code>.</div></div>
+  <div class="qa"><div class="q">25. How accurate is it? How did you test it? <span class="tag hard">Hard</span></div><div class="a">I don't have an accuracy number from real homes yet, and I won't invent one. What I have: 341 automated checks that must pass before every release, and a review this week that ran about 240 sentences through the offline reader and found real mistakes, which I fixed and added as tests. The honest list is in the repo, in <code>docs/ROAST.md</code>.</div></div>
   <div class="qa"><div class="q">26. Is the offline reader just rules? Does that scale? <span class="tag hard">Hard</span></div><div class="a">Yes, it is rules, on purpose. For the ten things a home says every day, rules are instant, free, work offline and are predictable. The AI covers everything else. Each new language adds words to the rules and sentences to the templates, and the tests protect what already works.</div></div>
   <div class="qa"><div class="q">27. Are the translations correct?</div><div class="a">The everyday notes use fixed sentences checked in each language, not machine translation, so they are the same every time. Free notes are translated by Claude.</div><div class="tip">Honest note for you: the Kannada sentences were added this week and have not been read by a Kannada speaker yet. Get them checked before Sunday. If asked, say so.</div></div>
   <div class="qa"><div class="q">28. How do you handle speech recognition mistakes?</div><div class="a">The app never trusts the recogniser blindly. Speech arrives without punctuation, so the reader works from each name forward. Common spellings count as the same person, so "Laxmi" is Lakshmi. A near miss asks "Did you mean ...?". And you always see the card before it goes.</div></div>
@@ -438,7 +438,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
   <h3>F. The hackathon, and you</h3>
   <div class="qa"><div class="q">51. How is this "voice-first"?</div><div class="a">Voice is the way in on both sides. I add people by speaking, instruct by speaking and can confirm by speaking. The helper hears, and replies by voice. Typing exists only as a backup. You can use the whole app without reading a word.</div></div>
   <div class="qa"><div class="q">52. How does this relate to Wispr Flow?</div><div class="a">It is built for the same idea: speaking is faster and more natural than typing. Any dictation tool, Wispr Flow included, can speak straight into Unisay's text box and get the same result.</div><div class="tip">Do not claim a built-in integration. There isn't one.</div></div>
-  <div class="qa"><div class="q">53. What did you build for this round? <span class="tag you">You</span></div><div class="a">Since the prototype round: real WhatsApp delivery with a listen page, adding people by voice, Kannada, the "understood by" line, a much stronger offline reader with 311 tests, and the live stage.</div><div class="tip">Add what you want to stress: <span class="fill"></span></div></div>
+  <div class="qa"><div class="q">53. What did you build for this round? <span class="tag you">You</span></div><div class="a">Since the prototype round: real WhatsApp delivery with a listen page, adding people by voice, Kannada, the "understood by" line, a much stronger offline reader with 341 tests, and the live stage.</div><div class="tip">Add what you want to stress: <span class="fill"></span></div></div>
   <div class="qa"><div class="q">54. Why are you the right person to build this? <span class="tag you">You</span></div><div class="a"><span class="fill" style="min-width:150mm"></span><br><span class="fill" style="min-width:150mm"></span></div><div class="tip">Two sentences. Your own home, your own language mix, why it bothers you.</div></div>
   <div class="qa"><div class="q">55. What would you do with three more months?</div><div class="a">Run the 50-home pilot. Add automatic WhatsApp sending so replies come back inside Unisay. Add family sharing and backup. Add a call-in line for basic phones.</div></div>
   <div class="qa"><div class="q">56. Is the code open? Can I run it?</div><div class="a">Yes. It is public on GitHub, and one command, <code>docker compose up</code>, starts it with no keys at all.</div></div>
@@ -580,7 +580,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
       <div class="kv small" style="grid-template-columns:24mm 1fr">
         <b>1 sentence</b><span>4 people, 4 languages, ₹204 off</span>
         <b>7</b><span>languages a helper can hear</span>
-        <b>311</b><span>automated checks before every release</span>
+        <b>341</b><span>automated checks before every release</span>
         <b>15 s</b><span>then the phone answers without AI</span>
         <b>10 s</b><span>undo after Send</span>
         <b>0</b><span>servers, accounts, words to read</span>

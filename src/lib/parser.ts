@@ -213,11 +213,13 @@ function isPause(t: string, helper: Helper) {
 }
 
 const THANKS = /\b(?:thank\s*(?:you|u)|thanks|thank|nandri|dhanyavaa?d|dhanyawaa?d|shukriya|dhanyavada(?:galu|lu)?)\b/gi
-const THANKS_FILLER = new Set(['say', 'tell', 'big', 'so', 'much', 'very', 'sollu', 'bol', 'bolna', 'kehna', 'keh', 'helu', 'cheppu', 'cheppandi', 'and', 'her', 'him', 'them', 'my', 'our'])
+const THANKS_FILLER = new Set(['say', 'tell', 'big', 'so', 'much', 'very', 'sollu', 'bol', 'bolna', 'kehna', 'keh', 'helu', 'cheppu', 'cheppandi', 'and', 'her', 'him', 'them', 'my', 'our', 'everyone', 'everybody', 'all', 'ellarukum', 'sabko'])
 
 /** "Say thank you to Sunita", "Sunita ku thanks sollu": only a thank-you, nothing else asked in the clause. */
 function isThanks(u: string, helper: Helper) {
   if (!new RegExp(THANKS.source, 'i').test(u)) return false
+  // "Tell Sunita to thank Lakshmi" asks Sunita to do the thanking: it is an instruction, not a thank-you to her.
+  if (/\bto\s+thank\b/i.test(u)) return false
   const name = nameRegex(helper.name)
   let rest = name ? u.toLowerCase().replace(name, ' ') : u.toLowerCase()
   rest = rest.replace(THANKS, ' ').replace(new RegExp(roleSrc(helper), 'gi'), ' ')
@@ -364,7 +366,7 @@ export function parseOffline(transcript: string, helpers: Helper[]): ParseResult
     ? helpers.map((helper) => {
         const r = readSegment(text.replace(EVERYONE, ' ').trim(), helper, { helperId: helper.id, start: 0, end: 0, how: 'role' }, {})
         // People who deliver or are paid by the piece don't take "leave": for them it means "don't come".
-        const actions = r.actions.filter((a) => a.type !== 'note').map((a): Action => (a.type === 'leave' && helper.pay.kind !== 'monthly' ? { type: 'pause', dates: a.dates } : a))
+        const actions = r.actions.filter((a) => a.type !== 'note' || a.noteKey === 'thanks').map((a): Action => (a.type === 'leave' && helper.pay.kind !== 'monthly' ? { type: 'pause', dates: a.dates } : a))
         return { helper, actions, conf: r.conf }
       }).filter((x) => x.actions.length)
     : []

@@ -6,34 +6,13 @@
  * The language a helper hears is used as a hint for where home is. It is a hint, not a fact:
  * the line says "ask", it never books leave on its own.
  *
- * Dates: timeanddate.com "Holidays and Observances in India in 2027", read on 11 Dec 2026.
- * Dates set by the moon can move by a day from place to place.
+ * The calendar itself is in festivalDays.ts.
  */
 import type { Helper, Lang, State } from './types'
 import { fromIso, iso, today } from './dates'
+import { FESTIVALS, festivalNamed, type Festival } from './festivalDays'
 
-export interface Festival { date: string; name: string; langs: Lang[] | 'all'; days?: number }
-
-export const FESTIVALS: Festival[] = [
-  { date: '2026-12-25', name: 'Christmas', langs: 'all' },
-  { date: '2027-01-14', name: 'Makar Sankranti', langs: ['hi', 'bn', 'or', 'te', 'kn'] },
-  { date: '2027-01-15', name: 'Pongal', langs: ['ta'] },
-  { date: '2027-02-11', name: 'Saraswati Puja', langs: ['bn', 'or'] },
-  { date: '2027-03-06', name: 'Maha Shivaratri', langs: ['hi'] },
-  { date: '2027-03-22', name: 'Holi', langs: ['hi'] },
-  { date: '2027-03-22', name: 'Dol Jatra', langs: ['bn', 'or'] },
-  { date: '2027-04-07', name: 'Ugadi', langs: ['te', 'kn'] },
-  { date: '2027-04-14', name: 'Tamil New Year', langs: ['ta'] },
-  { date: '2027-04-14', name: 'Odia New Year', langs: ['or'] },
-  { date: '2027-04-15', name: 'Poila Boishakh, the Bengali New Year', langs: ['bn'] },
-  { date: '2027-07-05', name: 'Rath Yatra', langs: ['or'] },
-  { date: '2027-09-04', name: 'Ganesh Chaturthi', langs: ['hi', 'te', 'kn'] },
-  { date: '2027-10-06', name: 'Durga Puja', langs: ['bn', 'or'], days: 4 },
-  { date: '2027-10-09', name: 'Dussehra', langs: ['hi', 'te', 'kn', 'ta'] },
-  { date: '2027-10-29', name: 'Diwali', langs: 'all' },
-  { date: '2027-11-04', name: 'Chhath Puja', langs: ['hi'] },
-  { date: '2027-12-25', name: 'Christmas', langs: 'all' },
-]
+export { FESTIVALS, type Festival } from './festivalDays'
 
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -72,3 +51,10 @@ export function nextFestivalFor(h: Helper, within = 45, now = today()): string {
 }
 
 const LANG_HOME: Record<Lang, string> = { en: '', hi: 'Hindi-speaking', bn: 'Bengali', or: 'Odia', ta: 'Tamil', te: 'Telugu', kn: 'Kannada' }
+
+/** "When is Diwali?": that one festival, and whose big day it is in this home. Null when no festival is named. */
+export function festivalAsked(text: string, helpers: Helper[], now = today()): string | null {
+  const festival = festivalNamed(text, iso(now))
+  if (!festival) return null
+  return festivalSentence({ festival, inDays: daysTo(festival.date, now), who: festival.langs === 'all' ? [] : helpers.filter((h) => (festival.langs as Lang[]).includes(h.lang)) })
+}

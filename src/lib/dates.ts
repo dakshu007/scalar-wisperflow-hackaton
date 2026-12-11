@@ -1,3 +1,5 @@
+import { FESTIVAL_ANY, festivalNamed } from './festivalDays'
+
 export const pad = (n: number) => String(n).padStart(2, '0')
 
 export const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -135,6 +137,14 @@ export function findDates(text: string, base = today()): Found[] {
   while ((m = weekendRe.exec(lower))) {
     const sat = base.getDay() === 0 ? addDays(base, -1) : nextWeekday(base, 6)
     add(m.index, m.index + m[0].length, [sat, addDays(sat, 1)].filter((d) => d >= base).map(iso))
+  }
+
+  // "on Christmas", "Diwali day", "Pongal andru": the festival's next day, from Unisay's small calendar.
+  // Only with "on" or a word for "day": "pongal" alone is also a breakfast.
+  const festRe = new RegExp(`\\bon\\s+(?:the\\s+)?(${FESTIVAL_ANY})(?:\\s+day)?\\b|\\b(${FESTIVAL_ANY})\\s+(?:day|andru|annaiku|anniku|ke din|dina|roju)\\b`, 'gi')
+  while ((m = festRe.exec(lower))) {
+    const f = festivalNamed(m[1] ?? m[2], iso(base))
+    if (f && !isCovered(m.index, m.index + m[0].length)) add(m.index, m.index + m[0].length, [f.date])
   }
 
   // A day of the month: "the 15th", "22nd December", "15 Dec". This month, or the next one if it has passed.
