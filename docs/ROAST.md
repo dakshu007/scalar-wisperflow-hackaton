@@ -278,6 +278,50 @@ The review also compiled the Android code against hand-written stand-ins for the
 | 7 | The Hindi voice says ja-sounds of Bengali and Odia as "ya", and numbers as Hindi number words. | Part of the same fallback: understandable, not native. |
 | 5 | Unisay now shows up in every app's Share list for text and audio. | Expected for a share target; anything shared still needs a tap on a person before it is used. |
 
+## 6g. 11 December: fourteen things past "one note", built, tested, reviewed
+
+The owner asked what else would make Unisay different and easy to use every day, then said: build all of it.
+The stage script did not change. Everything here is extra, for the questions after the demo and for daily use.
+
+| # | What | Where to tap | Tested how |
+|---|---|---|---|
+| 1 | **Her door: she speaks first.** A link she keeps. One mic and six picture buttons (I will be late, I am not well, I cannot come tomorrow, gas is finishing, I need an advance, call me). Each is read aloud in her language, then goes to you on WhatsApp in her words with the English beside it. | People - the person - "Send Sunita's link" (her name is on the button) | Browser check at two phone sizes. **Not opened on a real second phone.** |
+| 2 | **Thank you.** One tap, or say "Thank Sunita for the lunch". A ready-made note in her language. | People - the person - "Say thank you" | Unit tests + browser check. Wording is AI-written. |
+| 3 | **Sent, heard, understood.** When her reply comes in, Unisay reads it against your note: an okay is "Understood"; a reply about a different day, or a no, is "Check this". | Shown under the reply on Home and in the person sheet | Unit tests for the rules in 7 languages. The Claude check for unclear replies was **never run with a real key**. |
+| 4 | **Festival sense.** "Today at home" says which festival is coming for which helper (Pongal for a Tamil speaker, Durga Puja for a Bengali speaker) and tells you to ask about leave. | Ask - "What is happening at home today?", or the person sheet | Unit tests. Dates read from timeanddate.com on 11 Dec. It guesses home from her language. |
+| 5 | **One word a day** in her language, with how to say it. | The person sheet | Unit tests. Words are AI-written. |
+| 6 | **The shopping list to the shop.** Save the shop's WhatsApp number once; one tap sends the list. | Shopping list - "Send to the shop" | Browser check. |
+| 7 | **Today at home at 7 am** as a phone notification. | Settings - "Today at home, every morning at 7" | The text: unit tests. The notification: **Android only, never run on a phone.** |
+| 8 | **Her passbook.** The slip page remembers every slip she opens, from every home that uses Unisay, and adds them up for the month in her language. | She opens two slips on her phone | Browser check with two slips. Kept in her browser only. |
+| 9 | **Talk together.** You and she stand at one phone; each side speaks, the other side hears it in their language; at the end, what you agreed becomes the usual notes to review. | People - the person - "Talk together" | Browser check with typed lines and no key. **Two microphones in turn were not tried on a phone.** |
+| 10 | **Photo to notes.** Photograph a school circular or a bill in the Ask tab; Claude says what it means for the home and prepares the notes. | Ask - camera button (needs the Claude key) | Browser check against a **fake** Claude. |
+| 11 | **House guide.** Everything you asked Unisay to remember, minus other people's matters and codes, as one message for a new helper in her language. | People - the person - "House guide" | Unit tests + browser check. |
+| 12 | **Month end for everyone.** One list, one WhatsApp tap per person for the pay slip. | Ledger - "Month end, everyone" | Browser check. |
+| 13 | **Timed reminders.** "Remind Sunita at 5 pm to switch on the motor": the note is made now and your phone rings at 5 to send it. "Remind me at 6 to pay the milkman" rings only for you. | Say it | Unit tests for the time and the sentence. The ring: **Android only, never run on a phone.** |
+| 14 | **Language from her voice.** When adding a person, she says a few words and Unisay picks the language. | Add a person - "Not sure? Let them say a few words" (needs the voice key) | Browser check against a **fake** ElevenLabs. |
+
+**Bugs my own testing found (fixed)**
+
+1. The Talk together panel used a style name the Ask tab's mic button already owned, so the panel collapsed into a small circle. The automatic "not wider than the screen" check passed while it was broken; looking at the screenshot caught it. Renamed, and a width check added.
+2. A pattern for "does this fact name another helper" was written with doubled backslashes and matched nothing. Fixed, with a test.
+3. The plain (no key) summary of Talk together made a second sentence with no name, which the app then asked "Who is this for?" about. Each sentence now starts with her name, and questions are left out.
+
+<!-- review -->
+
+**Still weak here (honest)**
+
+| # | Weakness | Status |
+|---|---|---|
+| 1 | Nothing in this section was run on a real phone or with a real key. | **Owner:** section 7, points 11 to 16. |
+| 2 | A timed reminder rings your phone; it does not send the note by itself. | True until there is a server (WhatsApp cannot hold a message). Say it plainly. |
+| 3 | "Understood" is Unisay's reading of her reply, not proof she understood. | It is worded as a reading, and "Check this" always shows why. |
+| 4 | Her passbook lives in her phone's browser. Clearing the browser clears it. | The slips in WhatsApp stay; the passbook is a convenience. |
+| 5 | Festival sense guesses where home is from the language she hears. A Hindi speaker from Bihar and one from Rajasthan get the same list. | It only says "ask her"; it never books leave. |
+| 6 | The door sentences, the thank-you note, the passbook labels and the daily words are AI-written in six languages. | The owner reads the Tamil; a speaker for the rest. |
+| 7 | Talk together needs the internet to translate, and on one phone the two sides must speak in turn. | With no internet it keeps the words as said. |
+| 8 | Android may delay or drop a timed notification on phones with strict battery saving. | The note is already prepared in the app; the ring is a nudge. |
+| 9 | These fourteen are not in the stage script. Showing them live adds risk. | Mention two in answers (her door, understood); show them only if asked. |
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".
@@ -291,6 +335,13 @@ The review also compiled the Android code against hand-written stand-ins for the
 
 9. **Her voice note into Unisay (new).** From the second phone, send a WhatsApp voice note to your phone. Hold it, tap Share (maybe under the three dots), pick Unisay, tap the person. You should see her words in English in your chat. If Unisay is missing from the list or it says it could not read it, tell Claude the exact words on screen. Backup: People - the person - "Add voice note".
 10. **Her spoken reply and the Hindi-voice fallback (new).** On the second phone open a note's link. Tap the mic, speak, tap the green button: WhatsApp should open with her words typed. Then open Raju's Odia note and tap play: tell Claude if you hear Odia, a Hindi accent, or nothing.
+
+11. **Her link (new, 11 Dec).** People - the person - "Send Sunita's link" (her name is on the button) to your second phone. Open it there. Tap a picture button: you should hear it, then WhatsApp should open to you with her words and the English. Try the mic too.
+12. **A timed reminder (new).** Say or type: "Remind Sunita at (two minutes from now) to switch on the motor". Send the note. Does the phone ring at that time? If Android asks to allow notifications, say yes.
+13. **The 7 am brief (new).** Settings - "Today at home, every morning at 7" on. Tomorrow morning: did a notification come?
+14. **Talk together (new).** People - a person - "Talk together". Tap your side, speak; tap her side, speak in her language. Does each side show and say the other language?
+15. **A photo (new).** Ask tab - camera button - photograph any printed notice. Does Claude say what it means and offer notes?
+16. **Language from her voice (new).** Add a person - "Not sure? Let them say a few words" - speak Tamil for a few seconds. Does it pick Tamil?
 
 ## 8. Stage rules that came out of the roast
 

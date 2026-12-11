@@ -81,6 +81,24 @@ At month end each helper gets their month on WhatsApp as a page in their own lan
 ### 🧠 It remembers
 *"Remember that Appa is diabetic."* Said once, kept on the phone, used whenever Unisay plans or writes a note. See and delete what it remembers in Settings.
 
+### 🚪 She can speak first
+Every helper gets one link to keep on WhatsApp. She opens it any time and tells the home something: by voice in her language, or with six picture buttons (not well, late, need leave, need an advance, call me, work done). Each one is read aloud before she sends it, so she never has to read.
+
+### ✅ Sent, heard, understood
+"Heard" only means she pressed play. When she replies, Unisay holds her reply against the note: "okay" in any of the seven languages marks it understood, and a reply that talks about a different day is flagged for you to read.
+
+### 🤝 Talk together
+In the same room with no shared language? One phone between you: you speak, it says it in her language; she speaks, you hear it in yours. "Keep what we agreed" turns the talk into a normal note and a ledger entry.
+
+### 📗 Her passbook
+A helper works in several homes. Each home's pay slip opens on her phone, and her phone adds them up: one page, every home, one total, read aloud. No home sees another home's number.
+
+### 🙏 The small things
+A **thank-you** in her language in one tap (or say "Thank Sunita"). **Festival sense**: "Pongal is in 33 days, a big day for Lakshmi. Ask about leave early." **One word a day** of each helper's language. A **house guide** for a new helper, made from what the home asked Unisay to remember.
+
+### ⏰ Daily use
+"**Remind Sunita at 5 pm** to switch on the motor": the note is made now and your phone rings at 5 to send it. **Today at home** as a 7 am notification. The **shopping list** goes to the shop's WhatsApp in one tap. **Month end** for everyone in one list. A **photo** of a school circular or a bill in the Ask tab becomes notes. Not sure which language a new helper speaks? **She says a few words** and Unisay sets it.
+
 </td>
 </tr>
 </table>
@@ -254,7 +272,7 @@ After **Send**, every note has a green WhatsApp button, and one **Send on WhatsA
 
 ## Tested, then roasted
 
-`npm run test:parser` runs 259 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people (custom jobs too), questions, who was forgotten, what the bills change by, what to remember, the cards the chat proposes, the pay slip link, the script change for a phone with no Odia voice, and the demo line on every weekday. `node scripts/qa/chat.cjs` runs the chat tab against a fake Claude. `node scripts/qa/voice-reply.cjs` runs the helper's side (a phone with no voice for her language, her spoken reply, her voice note) against a fake phone and a fake ElevenLabs. [`docs/WHY-VOICE-APPS-FAIL.md`](docs/WHY-VOICE-APPS-FAIL.md) is the analysis of why voice apps get dropped and what Unisay does about each reason. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
+`npm run test:parser` runs 311 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people (custom jobs too), questions, who was forgotten, what the bills change by, what to remember, the cards the chat proposes, the pay slip link, the script change for a phone with no Odia voice, and the demo line on every weekday. `node scripts/qa/chat.cjs` runs the chat tab against a fake Claude. `node scripts/qa/voice-reply.cjs` runs the helper's side (a phone with no voice for her language, her spoken reply, her voice note) against a fake phone and a fake ElevenLabs. `node scripts/qa/more.cjs` runs the 11 December features (her door, her passbook, talk together, sent-heard-understood, reminders, the shop, month end, a photo, the language from her voice) in a browser against fake services, 56 checks. [`docs/WHY-VOICE-APPS-FAIL.md`](docs/WHY-VOICE-APPS-FAIL.md) is the analysis of why voice apps get dropped and what Unisay does about each reason. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
 
 ## Built-in AI keys (Android build only)
 

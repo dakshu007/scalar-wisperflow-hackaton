@@ -86,9 +86,9 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
       <div><b>6. The live demo</b><span>12</span></div>
       <div><b>7. If something breaks</b><span>14</span></div>
       <div><b>8. Judge questions and answers</b><span>15</span></div>
-      <div><b>9. Honest limits to say out loud</b><span>24</span></div>
-      <div><b>10. Day-by-day plan and checklists</b><span>25</span></div>
-      <div><b>11. One-page cheat sheet</b><span>26</span></div>
+      <div><b>9. Honest limits to say out loud</b><span>25</span></div>
+      <div><b>10. Day-by-day plan and checklists</b><span>26</span></div>
+      <div><b>11. One-page cheat sheet</b><span>27</span></div>
     </div>
   </div>
 </section>
@@ -245,7 +245,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
   </table>
   <div class="card warm"><h4>If you find something wrong</h4>Write down the exact sentence and what the card said, and send it to me. A wrong card found on Wednesday is a fix. A wrong card found on Sunday is a problem.</div>
 
-  <h3>Eight things only your phone can prove</h3>
+  <h3>Fourteen things only your phone can prove</h3>
   <p>These could not be tested without a real phone and real keys. Please check them first, and tell me the result.</p>
   <table>
     <tr><th style="width:44mm">Check</th><th>How</th><th style="width:58mm">If it is wrong</th></tr>
@@ -257,6 +257,12 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
     <tr><td><b>Her voice note into Unisay</b> (new)</td><td>On the second phone, send a WhatsApp voice note back to your phone. On your phone: hold that voice note, tap Share (it may be under the three dots), pick <b>Unisay</b>, tap the person's name. Her words should appear in your chat in English.</td><td>Unisay is not in the Share list, or it says it could not read it: tell me the exact words on screen. Backup: People, the person, "Add voice note", pick the file.</td></tr>
     <tr><td><b>Her spoken reply as text</b> (new)</td><td>On the second phone open the link from a note. Tap the mic button, speak, then tap the green button. WhatsApp should open with her words typed.</td><td>If the mic button only opens WhatsApp, that phone cannot hear that language. That is the old path and it is fine.</td></tr>
     <tr><td><b>Odia note on a phone with no Odia voice</b> (new)</td><td>Send Raju's note (Odia) to the second phone, open the link, tap play.</td><td>Tell me what you hear: Odia, a Hindi accent, or nothing.</td></tr>
+    <tr><td><b>Her link</b> (new, 11 Dec)</td><td>People, a person with your second phone's number, "Send Sunita's link" (her name is on the button). On the second phone open the link, tap a picture, tap the green button. Then try the big mic button.</td><td>The message should reach your WhatsApp in her language with English under it. Tell me what happens.</td></tr>
+    <tr><td><b>Reminder at a time</b> (new)</td><td>Say "Remind Sunita in 2 minutes to switch on the motor". Tap Send. Lock the phone and wait.</td><td>No notification after 2 minutes: check that notifications are allowed for Unisay, then tell me.</td></tr>
+    <tr><td><b>Morning notification</b> (new)</td><td>Settings, turn on "Today at home, every morning at 7". Look at your phone at 7 am.</td><td>Nothing came: tell me. It is off unless you turn it on.</td></tr>
+    <tr><td><b>Talk together</b> (new)</td><td>People, a person, "Talk together". Tap "You speak", say a sentence. Tap her side and speak in her language (or ask someone).</td><td>Her side does not hear her language: that phone cannot. Type instead.</td></tr>
+    <tr><td><b>A photo in the Ask tab</b> (new)</td><td>Ask tab, tap the camera, take a photo of any notice or bill, send.</td><td>"Could not reach Claude" or an error: read me the words on screen.</td></tr>
+    <tr><td><b>Language from her voice</b> (new)</td><td>People, +, "Add a person", tap "Not sure? Let them say a few words", speak Tamil for 6 seconds.</td><td>It should say "That sounded like Tamil". Tell me if it picks the wrong one.</td></tr>
   </table>
 </section>
 
@@ -295,7 +301,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
     <tr><td>Adding people by voice</td><td><code>src/lib/people.ts</code></td></tr>
     <tr><td>WhatsApp and the listen link</td><td><code>src/lib/whatsapp.ts</code> and <code>src/pages/Listen.tsx</code></td></tr>
     <tr><td>The bill</td><td><code>src/lib/ledger.ts</code></td></tr>
-    <tr><td>The tests</td><td><code>scripts/test-parser.mjs</code>: 168 sentences, run with <code>npm run test:parser</code></td></tr>
+    <tr><td>The tests</td><td><code>scripts/test-parser.mjs</code>: 311 checks, run with <code>npm run test:parser</code></td></tr>
   </table>
 </section>
 
@@ -366,7 +372,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
 <section class="part">
   <div class="eyebrow">Part 8</div>
   <h2>Judge questions and answers</h2>
-  <p>Seventy-two questions, grouped. Answers are short on purpose: say the first sentence, stop, and add more only if they ask. <span class="tag hard">Hard</span> marks the ones meant to push you. <span class="tag you">You</span> marks the ones only you can answer: write your own words in the gap.</p>
+  <p>Seventy-eight questions, grouped. Answers are short on purpose: say the first sentence, stop, and add more only if they ask. <span class="tag hard">Hard</span> marks the ones meant to push you. <span class="tag you">You</span> marks the ones only you can answer: write your own words in the gap.</p>
   <div class="card gold"><h4>How to answer anything</h4>1. Answer in one sentence. 2. Give one fact or show one screen. 3. Stop talking. If you do not know: <i>"Good question. I haven't tested that yet, and here is how I would."</i> Never guess a number.</div>
 
   <h3>A. The problem and the people</h3>
@@ -398,7 +404,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
   <div class="qa"><div class="q">22. What works offline, and what needs the internet?</div><div class="a">Offline: everyday sentences, the checked notes in 7 languages, the device voice, the ledger. Internet is needed for Claude on free sentences, the natural ElevenLabs voices, and of course WhatsApp.</div></div>
   <div class="qa"><div class="q">23. Which AI model, and why?</div><div class="a">Claude Opus 5.5, because it is the best at mixed Indian languages and at translating into Bengali, Odia and Telugu. It runs with low effort and fast mode so it answers quickly. Settings can switch to a smaller, faster model.</div></div>
   <div class="qa"><div class="q">24. What happens if the AI is slow or down?</div><div class="a">After 15 seconds the phone answers by itself, and the app says so on screen. It is designed so that the AI is an upgrade, not a dependency.</div></div>
-  <div class="qa"><div class="q">25. How accurate is it? How did you test it? <span class="tag hard">Hard</span></div><div class="a">I don't have an accuracy number from real homes yet, and I won't invent one. What I have: 118 test sentences that must pass before every release, and a review this week that ran about 240 sentences through the offline reader and found real mistakes, which I fixed and added as tests. The honest list is in the repo, in <code>docs/ROAST.md</code>.</div></div>
+  <div class="qa"><div class="q">25. How accurate is it? How did you test it? <span class="tag hard">Hard</span></div><div class="a">I don't have an accuracy number from real homes yet, and I won't invent one. What I have: 311 automated checks that must pass before every release, and a review this week that ran about 240 sentences through the offline reader and found real mistakes, which I fixed and added as tests. The honest list is in the repo, in <code>docs/ROAST.md</code>.</div></div>
   <div class="qa"><div class="q">26. Is the offline reader just rules? Does that scale? <span class="tag hard">Hard</span></div><div class="a">Yes, it is rules, on purpose. For the ten things a home says every day, rules are instant, free, work offline and are predictable. The AI covers everything else. Each new language adds words to the rules and sentences to the templates, and the tests protect what already works.</div></div>
   <div class="qa"><div class="q">27. Are the translations correct?</div><div class="a">The everyday notes use fixed sentences checked in each language, not machine translation, so they are the same every time. Free notes are translated by Claude.</div><div class="tip">Honest note for you: the Kannada sentences were added this week and have not been read by a Kannada speaker yet. Get them checked before Sunday. If asked, say so.</div></div>
   <div class="qa"><div class="q">28. How do you handle speech recognition mistakes?</div><div class="a">The app never trusts the recogniser blindly. Speech arrives without punctuation, so the reader works from each name forward. Common spellings count as the same person, so "Laxmi" is Lakshmi. A near miss asks "Did you mean ...?". And you always see the card before it goes.</div></div>
@@ -432,7 +438,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
   <h3>F. The hackathon, and you</h3>
   <div class="qa"><div class="q">51. How is this "voice-first"?</div><div class="a">Voice is the way in on both sides. I add people by speaking, instruct by speaking and can confirm by speaking. The helper hears, and replies by voice. Typing exists only as a backup. You can use the whole app without reading a word.</div></div>
   <div class="qa"><div class="q">52. How does this relate to Wispr Flow?</div><div class="a">It is built for the same idea: speaking is faster and more natural than typing. Any dictation tool, Wispr Flow included, can speak straight into Unisay's text box and get the same result.</div><div class="tip">Do not claim a built-in integration. There isn't one.</div></div>
-  <div class="qa"><div class="q">53. What did you build for this round? <span class="tag you">You</span></div><div class="a">Since the prototype round: real WhatsApp delivery with a listen page, adding people by voice, Kannada, the "understood by" line, a much stronger offline reader with 118 tests, and the live stage.</div><div class="tip">Add what you want to stress: <span class="fill"></span></div></div>
+  <div class="qa"><div class="q">53. What did you build for this round? <span class="tag you">You</span></div><div class="a">Since the prototype round: real WhatsApp delivery with a listen page, adding people by voice, Kannada, the "understood by" line, a much stronger offline reader with 311 tests, and the live stage.</div><div class="tip">Add what you want to stress: <span class="fill"></span></div></div>
   <div class="qa"><div class="q">54. Why are you the right person to build this? <span class="tag you">You</span></div><div class="a"><span class="fill" style="min-width:150mm"></span><br><span class="fill" style="min-width:150mm"></span></div><div class="tip">Two sentences. Your own home, your own language mix, why it bothers you.</div></div>
   <div class="qa"><div class="q">55. What would you do with three more months?</div><div class="a">Run the 50-home pilot. Add automatic WhatsApp sending so replies come back inside Unisay. Add family sharing and backup. Add a call-in line for basic phones.</div></div>
   <div class="qa"><div class="q">56. Is the code open? Can I run it?</div><div class="a">Yes. It is public on GitHub, and one command, <code>docker compose up</code>, starts it with no keys at all.</div></div>
@@ -454,6 +460,12 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
   <div class="qa"><div class="q">70. "She can't read, so she replies with a voice note in Odia. Who understands it?" <span class="tag hard">Hard</span></div><div class="a">Unisay does, in two ways. One: on the link page she taps the mic and speaks. Her phone turns it into words, she can hear them back, and one tap sends them to me on WhatsApp as text. Two: she sends a normal WhatsApp voice note. I hold it, tap Share, pick Unisay, tap her name. Unisay turns her voice into words, then into English, with one-tap actions like "Approve ₹500 advance". The second way needs the voice key and the internet. <i>(Try both once on your phone first, Part 4. If one does not work for you, say: "It is built and passes my tests. I have not proven it on a real phone yet.")</i></div></div>
   <div class="qa"><div class="q">71. "My cook and I already manage in broken Hindi. Why would I use this?" <span class="tag hard">Hard</span></div><div class="a">If you share a language and have one helper, you need it less. It is for homes with several helpers and no common language, for instructions when you are not at home, and for the month-end record that both sides can hear.</div></div>
   <div class="qa"><div class="q">72. "Why an app? Why not a WhatsApp bot?"</div><div class="a">A bot is probably the right shape later. It needs the WhatsApp Business API, a server and approval. The app works today with no server, works offline, and shows every note for review before it goes.</div></div>
+  <div class="qa"><div class="q">73. "Everything starts with the employer. Can the helper start a conversation?"</div><div class="a">Yes. Each helper gets one link to keep on WhatsApp. She opens it any time and tells me something first: she speaks in her language, or taps one of six pictures: not well, late, need leave, need an advance, call me, work done. Each one is read aloud to her before it goes, so she does not need to read. It reaches me on WhatsApp in her words with the English beside it. <i>(Person, "Send Sunita's link" (her name is on the button). Try it once on your second phone.)</i></div></div>
+  <div class="qa"><div class="q">74. "She pressed play. How do you know she understood?" <span class="tag hard">Hard</span></div><div class="a">Pressing play only proves she heard it. So when she replies, Unisay holds her reply against my note. "Okay" in any of the seven languages marks the note as understood. If I said Friday and she answers about Wednesday, it tells me to read her reply. With Claude connected it reads replies the simple rules cannot place. It is a reading of her reply, not a proof, and I say that.</div></div>
+  <div class="qa"><div class="q">75. "She works in four homes. What does she get from one home using this?"</div><div class="a">Her passbook. Every pay slip she opens stays on her phone, and the page adds up all her homes for the month and reads the total aloud. No home sees another home's number, and nothing goes to a server. Today it lives in her phone's browser, so the slips on WhatsApp stay the real record.</div></div>
+  <div class="qa"><div class="q">76. "What if we are in the same room and still can't talk?"</div><div class="a">Talk together. One phone between us. I tap my side and speak, it says it in Bengali. She taps her side and speaks, I hear it in English. At the end, "Keep what we agreed" turns the talk into a normal note and a ledger entry, so a spoken promise is not lost. Translation needs the internet.</div></div>
+  <div class="qa"><div class="q">77. "Can it send her a message at 5 pm by itself?"</div><div class="a">Not by itself: WhatsApp does not let an app hold a message, and I have no server. So I say "Remind Sunita at 5 pm to switch on the motor". The note is made now, and at 5 my phone rings: one tap and it goes. Fully automatic sending is the same WhatsApp Business API step as before.</div></div>
+  <div class="qa"><div class="q">78. "Which part is not about work at all?"</div><div class="a">Three small things. A thank-you in her language in one tap. Festival sense: "Pongal is in 33 days, a big day for Lakshmi, ask about leave early". And one word of her language a day, so I learn to say "thank you" in Bengali. A home runs on more than instructions.</div></div>
 </section>
 
 <!-- ============ 9 ============ -->
@@ -470,6 +482,10 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
     <tr><td><b>No real-home pilot yet</b></td><td>"I have tests and a few people I showed it to this week. The 50-home pilot is what I do next."</td></tr>
     <tr><td><b>The pay slip is not a bank document</b></td><td>"No lender has agreed to accept it. It is a record both sides agree on. That is the first step."</td></tr>
     <tr><td><b>The chat needs the AI key and the internet</b></td><td>"Planning and web answers use Claude. Questions about my own home still work on the phone with no internet."</td></tr>
+    <tr><td><b>A reminder rings my phone, it does not send</b></td><td>"At 5 pm my phone tells me to send it. One tap. Automatic sending needs the Business API."</td></tr>
+    <tr><td><b>"Understood" is a reading of her reply</b></td><td>"It marks okay, and it flags a reply that does not match. It cannot see inside her head."</td></tr>
+    <tr><td><b>Her passbook lives in her phone's browser</b></td><td>"If she clears the browser it is gone. The slips on WhatsApp stay the real record."</td></tr>
+    <tr><td><b>Festivals are guessed from her language</b></td><td>"It is a hint from the language she hears. So it says ask her, it never books leave by itself."</td></tr>
     <tr><td><b>One phone, no backup, no family sharing</b></td><td>"Everything is on one phone today. That is what made it possible to build with no server."</td></tr>
   </table>
   <h3>Things to keep off the stage</h3>
@@ -564,7 +580,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
       <div class="kv small" style="grid-template-columns:24mm 1fr">
         <b>1 sentence</b><span>4 people, 4 languages, ₹204 off</span>
         <b>7</b><span>languages a helper can hear</span>
-        <b>168</b><span>test sentences before every release</span>
+        <b>311</b><span>automated checks before every release</span>
         <b>15 s</b><span>then the phone answers without AI</span>
         <b>10 s</b><span>undo after Send</span>
         <b>0</b><span>servers, accounts, words to read</span>
