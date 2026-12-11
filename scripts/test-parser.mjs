@@ -396,7 +396,7 @@ export { encodeDoor, decodeDoor, DOOR_SAYS, DOOR_UI, doorMessage, doorWaText } f
 export { judgeReply, noteAnswered } from ${JSON.stringify(resolve(root, 'src/lib/understood.ts'))}
 export { festivalsSoon, festivalLine, nextFestivalFor, FESTIVALS } from ${JSON.stringify(resolve(root, 'src/lib/festivals.ts'))}
 export { wordOfDay, WORDS, WORD_MEANS } from ${JSON.stringify(resolve(root, 'src/lib/words.ts'))}
-export { reminderTime, clockText } from ${JSON.stringify(resolve(root, 'src/lib/reminders.ts'))}
+export { reminderTime, plainRemind, clockText } from ${JSON.stringify(resolve(root, 'src/lib/reminders.ts'))}
 export { withSlip, bookFor, monthOf, monthTotal, pastMonths, passbookSay, PASS_UI } from ${JSON.stringify(resolve(root, 'src/lib/passbook.ts'))}
 export { houseGuide } from ${JSON.stringify(resolve(root, 'src/lib/memory.ts'))}
 export { plainAgreement, talkScript } from ${JSON.stringify(resolve(root, 'src/lib/talk.ts'))}
@@ -648,6 +648,7 @@ try {
     MORE.push(['remind', 'a day inside the note stays in the note: "at 5 pm that she has leave tomorrow and day after"', (() => { const r = R('Remind Sunita at 5 pm that she has leave tomorrow and day after', at15); return hm(r) === '13 17:00' && r.rest === 'Sunita, she has leave tomorrow and day after' })()])
     MORE.push(['remind', '"Remind Raju at 4 pm, 20 clothes tomorrow" rings today and keeps tomorrow', (() => { const r = R('Remind Raju at 4 pm, 20 clothes tomorrow'); return hm(r) === '13 16:00' && r.rest === 'Raju, 20 clothes tomorrow' })()])
     MORE.push(['remind', 'a time that belongs to the note is not a reminder time', R('Remind Sunita to come at 7 tomorrow') === null && R('Remind Sunita to switch on the motor at 5 pm') === null])
+    MORE.push(['remind', 'with no reminder time, "Remind Sunita to come at 7 tomorrow" is a plain note to Sunita', X.plainRemind('Remind Sunita to come at 7 tomorrow') === 'Sunita, come at 7 tomorrow' && X.plainRemind('Please remind the cook that guests are coming') === 'the cook, guests are coming' && X.plainRemind('Remind me to pay the milkman') === 'Remind me to pay the milkman' && X.plainRemind('Sunita, remind the watchman to lock up') === 'Sunita, remind the watchman to lock up' && parseOffline(X.plainRemind('Remind Sunita to come at 7 tomorrow'), helpers).drafts[0]?.helperId === 'sunita'])
     MORE.push(['remind', 'a helper told to remind someone is a note, not a reminder', R('Sunita, remind the watchman at 6 to switch on the motor') === null])
     MORE.push(['remind', 'a reminder for another day of the week is left alone', R('Remind Sunita at 5 pm on Friday to make sweets') === null && R('Remind Sunita on the 15th at 10 am to make sweets') === null])
     MORE.push(['remind', '"at 12" is noon', hm(R('Remind Sunita at 12 to cook lunch')) === '13 12:00' && hm(R('Remind Sunita at 12 to cook lunch', at15)) === '14 12:00'])

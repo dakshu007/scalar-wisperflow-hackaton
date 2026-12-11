@@ -80,6 +80,15 @@ export function reminderTime(said: string, now = new Date()): Reminder | null {
   return { at, rest: self ? after : `${who}, ${after}`, self }
 }
 
+/**
+ * "Remind Sunita to come at 7 tomorrow" has no reminder time of its own, so it is sent now as a note:
+ * "Sunita, come at 7 tomorrow". "Remind me ..." and anything not starting with "Remind" are left as said.
+ */
+export function plainRemind(said: string): string {
+  const m = /^\s*(?:(?:please|pls|kindly)[\s,]+)*remind\s+(?!me\b)([\p{L}\p{M}' ]{1,30}?)\s+(?:to|that)\s+(\S.*)$/iu.exec(said)
+  return m ? `${m[1].trim()}, ${m[2].trim()}` : said
+}
+
 export const clockText = (d: Date) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?(am|pm)$/i, (x) => x.toLowerCase())
 
 /** Ids come from the clock, so a reminder made after the app was closed and opened never replaces one still waiting. */

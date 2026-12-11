@@ -15,7 +15,7 @@ import { brainLabel } from '../../lib/brain'
 import { chime, useVoice } from '../../lib/speech'
 import { sendDrafts, undoSend } from '../../lib/actions'
 import { factToRemember, readsAsInstruction, remember } from '../../lib/memory'
-import { clockText, reminderTime, scheduleReminder } from '../../lib/reminders'
+import { clockText, plainRemind, reminderTime, scheduleReminder } from '../../lib/reminders'
 import { haptic } from '../../lib/native'
 import { play, recordVoices, stopPlayback } from '../../lib/voice'
 import { useToast } from '../ui/kit'
@@ -93,6 +93,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       return
     }
     if (rem) { clean = rem.rest; setRemindAt(rem.at) }
+    else if (how1 !== 'people') clean = plainRemind(clean)
     // "Remember that Sunita is vegetarian": a fact about the home, kept on this phone. Nobody is messaged.
     const fact = how1 === 'people' ? null : factToRemember(clean)
     // "Don't forget that Lakshmi has leave on Friday" is said like a fact, but Lakshmi must be told: it goes on as a note.
