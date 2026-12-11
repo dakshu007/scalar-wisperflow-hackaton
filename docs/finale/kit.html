@@ -55,7 +55,7 @@ li{margin:0 0 1.2mm}
   <div class="grid2" style="margin-top:5mm">
     <div class="card soft">
       <b class="t">The setup</b>
-      <p><b>Laptop on the projector:</b> the live stage. Your phone on the left, Sunita, Raju and Ramesh on the right. Every screen updates live.</p>
+      <p><b>Laptop on the projector:</b> the live stage. Your phone on the left, Sunita, Lakshmi, Raju and Ramesh on the right. Every screen updates live.</p>
       <p style="margin:0"><b>Android phone in your hand:</b> the real app, to send a note to a real WhatsApp number and to hand to a judge.</p>
     </div>
     <div class="card">
@@ -63,7 +63,8 @@ li{margin:0 0 1.2mm}
       <div class="kv">
         <b>Live stage</b><span class="mono">dakshu007.github.io/scalar-wisperflow-hackaton/stage</span>
         <b>Website</b><span class="mono">dakshu007.github.io/scalar-wisperflow-hackaton</span>
-        <b>APK</b><span>QR code on the stage, top right</span>
+        <b>Stage QR</b><span>The web app (no AI keys)</span>
+        <b>APK</b><span>On the website</span>
         <b>Backup video</b><span class="mono">youtu.be/7w3tCbQ9ejs</span>
       </div>
     </div>
@@ -87,7 +88,7 @@ li{margin:0 0 1.2mm}
     <tr><td class="time">0:40</td><td class="do">Review sheet opens. Point at the cards and "₹204 off the bills". Tap <b>Add paid leave</b> under "Unisay noticed".</td><td class="say">"Four people, four languages, and the bills already go down by ₹204. And I forgot Lakshmi: Unisay noticed and asks about her. It doesn't just write down what I say. It decides what to do."</td></tr>
     <tr><td class="time">1:00</td><td class="do">Tap <b>Send to 5</b> yourself (the hall is noisy). The helper phones glow. Tap play on Sunita's phone.</td><td class="say">"One tap, and each helper gets a voice note. Sunita doesn't need to read. She just presses play."</td></tr>
     <tr><td class="time">1:20</td><td class="do">On Sunita's phone: <b>Demo replies</b> → the gas and advance reply.</td><td class="say">"She replies by voice, in Bengali. On my side it arrives in English, with one-tap actions."</td></tr>
-    <tr><td class="time">1:40</td><td class="do">Tap <b>Approve ₹500 advance</b>, then the <b>Ledger</b> tab.</td><td class="say">"Everything that's said becomes the ledger: leave, paused milk, extras, advances. One fair bill that both of us hear, in her language, with UPI to pay."</td></tr>
+    <tr><td class="time">1:40</td><td class="do">Tap <b>Approve ₹500 advance</b>, then the <b>Ledger</b> tab.</td><td class="say">"Everything that's said becomes the ledger: leave, paused milk, extras, advances. One fair bill that both of us hear, in her language."</td></tr>
     <tr><td class="time">1:55</td><td class="do"><b>+</b>, Examples, <b>Ask</b>: "How much do I owe Sunita this month?"</td><td class="say">"And I can just ask. It answers from my records, and nothing is sent."</td></tr>
     <tr><td class="time">2:10</td><td class="do">Hold up the Android phone. Tap the green <b>WhatsApp</b> button on a note, press send. The second phone buzzes.</td><td class="say">"And this is how it reaches her real phone: one tap, and the note is on her WhatsApp, in Bengali, with the voice. Nothing to install on her side."</td></tr>
     <tr><td class="time">2:35</td><td class="do">Point at the QR code.</td><td class="say">"4.75 million domestic workers by the official survey, and many more unofficially. Zero words for a helper to read. One sentence to run the whole home. Scan the code and try it. Thank you."</td></tr>
@@ -155,11 +156,11 @@ li{margin:0 0 1.2mm}
     <div class="card"><b>How does a note reach the helper's own phone?</b><p>One tap sends it on WhatsApp to their number: the note in their language, a tap-to-listen link, and from the Android app the voice itself. They answer with one tap. Nothing to install. A call-in line for basic phones is next.</p></div>
     <div class="card"><b>Why not just send WhatsApp voice notes?</b><p>That's five notes in five languages, and nothing is remembered. Unisay splits one sentence by person, translates it, and turns it into a ledger both sides agree on.</p></div>
     <div class="card"><b>What if it mishears?</b><p>It reads every card back before sending, asks "Did you mean Ramesh?" for unclear names, never guesses money, and has a 10-second undo.</p></div>
-    <div class="card"><b>How does it understand mixed languages?</b><p>An on-phone parser handles everyday English, Tanglish, Hinglish and Kanglish: dates, kal / naalaiku / naale, vendam / mat / beda, amounts. Claude handles everything else. The review sheet shows which one understood, and how fast.</p></div>
+    <div class="card"><b>How does it understand mixed languages?</b><p>With the AI on, Claude reads the sentence. The on-phone parser is the backup (after 15 seconds, or with no internet). With no key it reads everyday English, Tanglish, Hinglish and Kanglish alone. The review sheet shows which one understood.</p></div>
     <div class="card"><b>Which languages?</b><p>You can speak English, Tamil, Hindi, Kannada-English or a mix. Helpers hear Hindi, Kannada, Bengali, Odia, Tamil, Telugu or English, in their own script and read aloud. Adding a language means adding its templates and a voice.</p></div>
-    <div class="card"><b>What about privacy?</b><p>No account and no Unisay server: the household and ledger stay on the phone. With AI on, the sentence goes to Claude and the note to ElevenLabs. With no key, only a free-text note uses a free translation service.</p></div>
-    <div class="card"><b>What does it cost to run?</b><p>Everyday sentences run on the phone for free. AI and natural voices are used only when needed, so the cost per household stays low. A free tier with paid AI voices is the plan.</p></div>
-    <div class="card"><b>Who pays? How does it grow?</b><p>Households first, then housing societies and helper agencies. For helpers, the ledger becomes a record of income they can show for a loan or rent.</p></div>
+    <div class="card"><b>What about privacy?</b><p>Nothing is stored on a Unisay server. With AI on, Claude gets the sentence and my helpers' names, jobs and languages; in the Ask chat, also this month's records. Note text, and a voice note if I hand one over, go to ElevenLabs. One switch, Keep everything on this phone, turns all of it off.</p></div>
+    <div class="card"><b>What does it cost to run?</b><p>With no key it runs on the phone and costs nothing. With AI on, each sentence costs roughly a rupee or two. A free tier with paid AI voices is the plan.</p></div>
+    <div class="card"><b>Who pays? How does it grow?</b><p>Households first, then housing societies and helper agencies. For helpers, it is a monthly record both sides agree on.</p></div>
     <div class="card"><b>Why voice-first?</b><p>Many helpers can't read, and employers are cooking, driving or rushing out. Speaking is the only interface both sides already use.</p></div>
     <div class="card"><b>How big is this?</b><p>4.75 million domestic workers by the official survey (NSSO 2004-05); unofficially, tens of millions. Plus every milkman and press-wala.</p></div>
     <div class="card"><b>What did you build it with?</b><p>React and TypeScript, Capacitor for Android, on-device speech recognition, an offline parser, Claude for understanding and ElevenLabs for voices.</p></div>

@@ -120,6 +120,18 @@ export function Shell() {
   const { pathname } = useLocation()
   useBackRules()
   useEffect(() => { watchShares(); watchMornings(subscribeState) }, [])
+  // The store could not save a change (this browser's storage is full): say it once, not on every change.
+  const toast = useToast()
+  const warned = useRef(0)
+  useEffect(() => {
+    const full = () => {
+      if (Date.now() - warned.current < 15_000) return
+      warned.current = Date.now()
+      toast('This phone has no room left to save. The last change is not saved: free some space in the browser, then try again.', { ms: 9000 })
+    }
+    window.addEventListener('unisay:not-saved', full)
+    return () => window.removeEventListener('unisay:not-saved', full)
+  }, [toast])
   const unheard = useStore((s) => s.messages.filter((m) => m.from === 'helper' && !m.heard).length)
   const close = () => setSheet(null)
   return (

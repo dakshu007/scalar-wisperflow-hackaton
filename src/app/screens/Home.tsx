@@ -12,7 +12,7 @@ import { applyChip } from '../../lib/actions'
 import { findNumber } from '../../lib/numbers'
 import { haptic } from '../../lib/native'
 import { recognitionSupported, useVoice } from '../../lib/speech'
-import { computeInsights, inr, summarize } from '../../lib/insights'
+import { computeInsights, inr, localSummary, summarize } from '../../lib/insights'
 import { usePrefs } from '../../lib/prefs'
 import { useFlow } from '../flow/Flow'
 import { useShell } from '../shell/Shell'
@@ -186,14 +186,19 @@ function InsightsCard() {
   const [busy, setBusy] = useState(false)
   const [ai, setAi] = useState(false)
   // The tiles above follow the records live. A summary written before a note changed the numbers would contradict them.
-  const stamp = `${i.cost}|${i.paid}|${i.toGive}|${i.pending.length}`
+  // Everything the summary is written from is in `i` (money, who is waiting, leave, the shopping count), so any change clears it.
+  const stamp = JSON.stringify(i)
   useEffect(() => { setLines(null) }, [stamp])
   const run = async () => {
     haptic('medium')
     setBusy(true)
-    const r = await summarize(computeInsights(getState()))
-    setLines(r.lines)
-    setAi(r.ai)
+    const before = computeInsights(getState())
+    const r = await summarize(before)
+    // The records moved while the AI was writing: its summary is about the old numbers. Show this phone's summary of the new ones.
+    const now = computeInsights(getState())
+    const same = JSON.stringify(now) === JSON.stringify(before)
+    setLines(same ? r.lines : localSummary(now))
+    setAi(same && r.ai)
     setBusy(false)
     haptic('success')
   }
@@ -229,6 +234,7 @@ function InsightsCard() {
 /* ---------------- Composer ---------------- */
 
 function Composer({ easy }: { easy: boolean }) {
+  const toast = useToast()
   const { talk, understand, phase } = useFlow()
   const lang = useStore((s) => s.settings.recogLang)
   const hasPeople = useStore((s) => s.helpers.length > 0)
@@ -290,6 +296,7 @@ function Composer({ easy }: { easy: boolean }) {
             haptic('light')
             const r = await dictation.start()
             if (r.transcript) setText((t) => `${t} ${r.transcript}`.trim())
+            else if (r.error === 'strong-failed') toast('The stronger listener did not answer. Tap again: this time the phone listens by itself.')
           }}>
             <IMic size={23} style={dictation.listening ? { color: 'var(--warm)' } : undefined} />
           </button>

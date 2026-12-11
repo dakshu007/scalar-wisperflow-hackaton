@@ -110,8 +110,8 @@ function Bubble({ item, onReview, onShopping }: { item: ChatItem; onReview: (i: 
       <div className="u-ask-foot">
         <span className={`u-via${item.by?.startsWith('Claude') || item.by === 'your AI' ? ' ai' : ''}`}>
           {item.by?.startsWith('this phone') ? <IPhone size={14} /> : <ISpark size={14} />}
-          {/* An error is not an answer: "Claude returned an error" must not be signed "Answered on this phone". */}
-          <span>{item.by?.startsWith('this phone') ? (item.failed ? <>Not answered</> : <>Answered on <b>{item.by}</b></>) : <>Answered by <b>{item.by ?? 'Unisay'}</b></>}</span>
+          {/* An error is not an answer: "Claude returned an error" or "Stopped." must not be signed "Answered ...". */}
+          <span>{item.failed ? <>Not answered</> : item.by?.startsWith('this phone') ? <>Answered on <b>{item.by}</b></> : <>Answered by <b>{item.by ?? 'Unisay'}</b></>}</span>
         </span>
         {!item.failed && <PlayButton text={spoken(item.text)} lang={scriptLang(item.text)} soft size={34} />}
       </div>
@@ -263,7 +263,7 @@ export default function Ask() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(text) } }}
-            placeholder={voice.listening ? (voice.interim || tl('listening')) : live.busy ? 'Thinking…' : photo ? 'Add a few words, or just send' : 'Ask anything…'}
+            placeholder={voice.listening ? (voice.interim || tl('listening')) : live.busy ? 'Thinking…' : photo ? 'Add a few words…' : 'Ask anything…'}
             aria-label="Ask Unisay"
             style={{ paddingLeft: canSee && !live.busy ? 4 : 14 }}
           />

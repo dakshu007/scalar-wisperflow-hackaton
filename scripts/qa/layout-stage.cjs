@@ -1,6 +1,7 @@
 // The whole stage demo at 1920x1080, 1536x864, 1366x768, 1280x720 and 1024x768, with overlap checks
 // (QR card vs title, page taller than the screen, phones cut off) and the Approve button visible without scrolling.
 // Expect 'no layout problems' and 'bill ₹5,500' on every line.
+// DAY=2026-12-13 runs it with the browser's clock on that day (the finale day must also end at ₹5,500).
 const OUT = require('path').resolve(__dirname, '../../.qa-out') + '/'; require('fs').mkdirSync(OUT, { recursive: true });
 // The live stage at projector sizes, through the whole demo, with overlap checks inside every phone.
 const { chromium } = require('playwright');
@@ -10,6 +11,7 @@ const LINE = 'Friday to Sunday naanga ooru la irukka maatom, so paal vendam, pap
   for (const [w, h] of [[1920, 1080], [1536, 864], [1366, 768], [1280, 720], [1024, 768]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
     await ctx.addInitScript(() => { try { localStorage.setItem('unisay:prefs', JSON.stringify({ onboarded: true, tipsSeen: true })) } catch {} });
+    if (process.env.DAY) await ctx.clock.install({ time: new Date(process.env.DAY + 'T10:00:00') });
     await ctx.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'WA' }));
     const page = await ctx.newPage();
     const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
@@ -71,7 +73,7 @@ const LINE = 'Friday to Sunday naanga ooru la irukka maatom, so paal vendam, pap
     await page.waitForTimeout(1300);
     const total = await emp.locator('.u-bill .total').innerText();
     await stageCheck('5-ledger');
-    console.log(`${w}x${h}: bill ${total}, approve visible ${pos.visible} (bottom ${pos.bottom} above composer ${pos.composerTop}) | ${notes.length ? notes.join(' ; ') : 'no layout problems'} | errors ${errors.length}`);
+    console.log(`${process.env.DAY ? process.env.DAY + ' ' : ''}${w}x${h}: bill ${total}, approve visible ${pos.visible} (bottom ${pos.bottom} above composer ${pos.composerTop}) | ${notes.length ? notes.join(' ; ') : 'no layout problems'} | errors ${errors.length}`);
     await ctx.close();
   }
   await browser.close();

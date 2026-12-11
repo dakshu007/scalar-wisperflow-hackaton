@@ -288,16 +288,21 @@ export const UI: Record<Lang, { listen: string; reply: string; hisaab: string; r
 /** Month-end voice bill. */
 export function billSentence(h: Helper, lang: Lang, work: number, advance: number, total: number) {
   const kind = h.pay.kind
-  // What is counted: packets for milk, papers for the newspaper.
-  const each = (l: Lang) => (h.role === 'paper' ? ITEMS.paper[l] : ITEMS.packet[l])
+  // What is counted. A unit with a checked translation is translated (packets, papers, clothes);
+  // any other unit ("litres", "cans", "washes") is said as it was typed, the same as the slip row.
+  const unit = h.pay.kind === 'monthly' ? '' : (h.pay.unit ?? '').trim()
+  const known = kind === 'perUnit' ? (h.role === 'paper' || /^(news)?papers?$/i.test(unit) ? 'paper' : !unit || /^packets?$/i.test(unit) ? 'packet' : null) : !unit || /^clothes?$/i.test(unit) ? 'clothes' : null
+  const each = (l: Lang) => (known ? ITEMS[known][l] : unit)
+  const typed = `${work} ${unit}`
+  const item = known === 'clothes'
   const workTxt = {
-    en: kind === 'monthly' ? `${work} days worked` : kind === 'perUnit' ? `${work} ${h.pay.unit}` : `${work} ${h.pay.unit}`,
-    hi: kind === 'monthly' ? `${work} दिन काम` : kind === 'perUnit' ? `${work} ${each('hi')}` : `${work} कपड़े`,
-    bn: kind === 'monthly' ? `${work} দিন কাজ` : kind === 'perUnit' ? `${work} ${each('bn')}` : `${work}টা কাপড়`,
-    or: kind === 'monthly' ? `${work} ଦିନ କାମ` : kind === 'perUnit' ? `${work} ${each('or')}` : `${work}ଟି ଲୁଗା`,
-    ta: kind === 'monthly' ? `${work} நாள் வேலை` : kind === 'perUnit' ? `${work} ${each('ta')}` : `${work} துணி`,
-    te: kind === 'monthly' ? `${work} రోజులు పని` : kind === 'perUnit' ? `${work} ${each('te')}` : `${work} బట్టలు`,
-    kn: kind === 'monthly' ? `${work} ದಿನ ಕೆಲಸ` : kind === 'perUnit' ? `${work} ${each('kn')}` : `${work} ಬಟ್ಟೆ`,
+    en: kind === 'monthly' ? `${work} days worked` : `${work} ${unit || each('en')}`,
+    hi: kind === 'monthly' ? `${work} दिन काम` : kind === 'perUnit' ? `${work} ${each('hi')}` : item ? `${work} कपड़े` : typed,
+    bn: kind === 'monthly' ? `${work} দিন কাজ` : kind === 'perUnit' ? `${work} ${each('bn')}` : item ? `${work}টা কাপড়` : typed,
+    or: kind === 'monthly' ? `${work} ଦିନ କାମ` : kind === 'perUnit' ? `${work} ${each('or')}` : item ? `${work}ଟି ଲୁଗା` : typed,
+    ta: kind === 'monthly' ? `${work} நாள் வேலை` : kind === 'perUnit' ? `${work} ${each('ta')}` : item ? `${work} துணி` : typed,
+    te: kind === 'monthly' ? `${work} రోజులు పని` : kind === 'perUnit' ? `${work} ${each('te')}` : item ? `${work} బట్టలు` : typed,
+    kn: kind === 'monthly' ? `${work} ದಿನ ಕೆಲಸ` : kind === 'perUnit' ? `${work} ${each('kn')}` : item ? `${work} ಬಟ್ಟೆ` : typed,
   }[lang]
   const adv = advance
     ? {

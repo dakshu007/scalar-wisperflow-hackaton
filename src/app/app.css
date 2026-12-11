@@ -487,7 +487,9 @@ input::placeholder, textarea::placeholder { font-size: var(--hint, 1em); }
 .u-sticky-actions { position: sticky; bottom: calc(-1 * var(--bottom) - 18px); margin: 16px -18px 0; padding: 14px 18px calc(var(--bottom) + 18px); background: linear-gradient(var(--bg-fade), var(--bg) 22%); display: flex; gap: 10px; align-items: center; }
 /* Review sheet: when the hint ("Say yes, seri or haan") and the two buttons do not fit side by side (Tamil on a narrow
    phone), the hint takes its own line above the buttons instead of being squeezed into a column of single words. */
-.u-sticky-actions.wrap { flex-wrap: wrap; justify-content: flex-end; }
+/* The fade at the top is a fixed 16px here: with two rows, a fade of 22% of the height reached the hint line and the
+   cards scrolling under it showed through the words. */
+.u-sticky-actions.wrap { flex-wrap: wrap; justify-content: flex-end; background: linear-gradient(var(--bg-fade), var(--bg) 16px); }
 .u-sticky-actions.wrap > [role="status"] { flex: 1 1 100px; font-size: 13.5px; color: var(--muted); }
 .u-sticky-actions.wrap > [role="status"]:empty { flex-basis: 0; }
 .u-sticky-actions.wrap > .u-btn.primary { white-space: nowrap; }
@@ -511,8 +513,11 @@ input::placeholder, textarea::placeholder { font-size: var(--hint, 1em); }
 .u-hp { min-height: 100dvh; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; }
 .u-hp-head { display: flex; align-items: center; gap: 12px; padding: var(--top) 16px 14px; position: sticky; top: 0; z-index: 5; background: linear-gradient(var(--bg) 75%, var(--bg-fade)); }
 .u-hp-who > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* On a phone (and the small phones on the live stage) the bill button keeps only its rupee sign, so the title
-   beside it is shown whole: with the label, "বাড়ি থেকে বার্তা" was cut to its first word. */
+/* The title may take two lines: the Tamil one ("வீட்டிலிருந்து செய்திகள்") is too long for one on a phone and on the
+   stage, and was cut to its first word. The line under it (name, job, language) stays on one line. */
+.u-hp-who > div:first-child { white-space: normal; }
+/* On a phone (and the small phones on the live stage) the bill button keeps only its rupee sign, which leaves the
+   title more room: with the label, "বাড়ি থেকে বার্তা" was cut to its first word. */
 @media (max-width: 430px) { .u-hp-head .u-chip .lbl { display: none; } .u-hp-head .u-chip { padding: 0 12px; } }
 .u-hp-list { flex: 1; padding: 6px 16px 240px; display: flex; flex-direction: column; gap: 12px; }
 .u-note { position: relative; border-radius: 28px; padding: 16px; background: var(--surface); border: 1px solid var(--line); }
@@ -886,6 +891,9 @@ input::placeholder, textarea::placeholder { font-size: var(--hint, 1em); }
 .u[data-easy] .u-native p { font-size: 21px; }
 .u[data-easy] .u-play { width: 48px !important; height: 48px !important; }
 .u[data-easy] .u-person .n { font-size: 15px; }
+
+/* A 320px phone: the three money tiles are narrow, and in Easy mode "₹12,763" stuck out of its tile. */
+@media (max-width: 350px) { .u-stats > div { padding: 12px 8px; } .u[data-easy] .u-stats b { font-size: 19px; } }
 
 /* Keep focused fields above the on-screen keyboard. */
 .u-sheet { scroll-padding-bottom: 120px; }

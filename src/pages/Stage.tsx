@@ -181,7 +181,7 @@ export default function Stage() {
 
       {qr && (
         <aside className="st-qr">
-          <img src={qr} alt="QR code to download the Unisay Android app" />
+          <img src={qr} alt="QR code to open the Unisay web app" />
           <div>
             <b>Try it now</b>
             <span>Scan to open it on your phone</span>

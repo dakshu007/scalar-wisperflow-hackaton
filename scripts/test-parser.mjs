@@ -407,6 +407,8 @@ export { fitSize } from ${JSON.stringify(resolve(root, 'src/lib/photo.ts'))}
 export { morningBrief, homeBrief, useSoFar } from ${JSON.stringify(resolve(root, 'src/lib/ask.ts'))}
 export { computeBill, daysWorked } from ${JSON.stringify(resolve(root, 'src/lib/ledger.ts'))}
 export { billSentence } from ${JSON.stringify(resolve(root, 'src/lib/i18n.ts'))}
+export { sendBill } from ${JSON.stringify(resolve(root, 'src/lib/actions.ts'))}
+export { getState, setState, loadDemo } from ${JSON.stringify(resolve(root, 'src/lib/store.ts'))}
 `)
 
 try {
@@ -513,6 +515,18 @@ try {
       const back = decodeSlip('#' + encodeSlip(slip))
       SLIP.push([`slip for ${h.name} survives the link (${slip.total})`, JSON.stringify(back) === JSON.stringify(slip) && slip.r === '919876543210' && slip.m === '2026-12' && slip.s.length > 5])
     }
+    // Review, 11 Dec: from the 13th on the sample household carried a ₹500 advance for Sunita, so on the finale day the stage
+    // demo ended at ₹5,000 and not the ₹5,500 that was practised. The sample has no advance for her on any day now.
+    const noAdvance = ['2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-31'].every((day) => {
+      setDay(day)
+      const d = demoState()
+      const h = d.helpers.find((x) => x.id === 'sunita')
+      const after = X.computeBill(h, [...d.ledger, { id: 't', helperId: 'sunita', date: day, type: 'advance', amount: 500, source: 'voice', createdAt: 0 }], 2026, 11, true)
+      return !d.ledger.some((e) => e.helperId === 'sunita' && e.type === 'advance') && after.total === 5500 && after.advance === 500
+    })
+    setDay()
+    SLIP.push(['the stage demo ends at ₹5,500 for Sunita on every day up to month end, the finale day too', noAdvance])
+    st.ledger.push({ id: 'test-adv', helperId: 'sunita', date: '2026-12-12', type: 'advance', amount: 500, source: 'voice', createdAt: 0 })
     const sunita = makeSlip(st.helpers.find((h) => h.id === 'sunita'), st)
     SLIP.push(['Sunita: monthly salary 6000, advance 500, total 5500', sunita.k === 'days' && sunita.total === 5500 && sunita.adv === 500 && sunita.lines[0][0] === 'Monthly salary'])
     // Review, 10 Dec: for monthly pay the days worked and the paid leave must add up to the month, not past it.
@@ -524,6 +538,38 @@ try {
       return X.daysWorked(h, bill) === slip.work && X.billSentence(h, h.lang, X.daysWorked(h, bill), bill.advance, bill.total) === slip.s && (h.pay.kind !== 'monthly' || slip.work + slip.paid + slip.unpaid === 31)
     })
     SLIP.push(['the spoken line says the same days as the page, and the bill read aloud says the same as the slip', new RegExp(`\\b${sunita.work}\\b`).test(sunita.s) && sameDays])
+    // Review, 11 Dec: the bill read to the helper said "packets" for any daily unit and "clothes" for any per-item job.
+    // A unit with a checked translation is translated; any other unit is said as it was typed, the same as the slip row.
+    {
+      const say = (h) => X.billSentence(h, h.lang, 31, 0, 1860)
+      const by = (id) => st.helpers.find((h) => h.id === id)
+      SLIP.push(['the sample people keep their words: packets, papers, clothes', say(by('ramesh')).includes('31 पैकेट') && say(by('manoj')).includes('31 పేపర్') && say(by('raju')).includes('31ଟି ଲୁଗା')])
+      const litres = { ...by('ramesh'), pay: { kind: 'perUnit', unitPrice: 60, defaultQty: 1, unit: 'litres' } }
+      SLIP.push(['milk by the litre is read as litres, not packets', say(litres).includes('31 litres') && !say(litres).includes('पैकेट') && X.billSentence(litres, 'en', 31, 0, 1860).includes('31 litres')])
+      const cans = { ...by('manoj'), role: 'other', pay: { kind: 'perUnit', unitPrice: 40, defaultQty: 1, unit: 'cans' } }
+      SLIP.push(['water cans are read as cans', say(cans).includes('31 cans') && !say(cans).includes('ప్యాకెట్లు')])
+      const washes = { ...by('lakshmi'), pay: { kind: 'perItem', rate: 50, unit: 'washes' } }
+      SLIP.push(['car washes are read as washes, not clothes', say(washes).includes('31 washes') && !say(washes).includes('துணி')])
+      const blank = { ...by('ramesh'), pay: { kind: 'perUnit', unitPrice: 30, defaultQty: 2, unit: ' ' } }
+      SLIP.push(['an empty unit still says packets', say(blank).includes('31 पैकेट')])
+    }
+    // Review, 11 Dec: bill, a mistaken advance, bill, the advance removed, bill: the last send said "already has this bill"
+    // while the newest bill in her thread still showed the advance.
+    {
+      setDay('2026-12-11')
+      X.loadDemo()
+      const sun = () => X.getState().helpers.find((h) => h.id === 'sunita')
+      const first = X.sendBill(sun())
+      const second = X.sendBill(sun())
+      X.setState((s) => ({ ...s, ledger: [...s.ledger, { id: 'mistake', helperId: 'sunita', date: '2026-12-11', type: 'advance', amount: 500, source: 'voice', createdAt: 0 }] }))
+      const third = X.sendBill(sun())
+      X.setState((s) => ({ ...s, ledger: s.ledger.filter((e) => e.id !== 'mistake') }))
+      const fourth = X.sendBill(sun())
+      const bills = X.getState().messages.filter((m) => m.kind === 'bill' && m.helperId === 'sunita')
+      SLIP.push(['the same bill twice is sent once', !first.again && second.again && second.message.id === first.message.id])
+      SLIP.push(['a bill that changed back is sent again: her newest bill always shows the numbers in the ledger', !third.again && !fourth.again && bills.length === 3 && bills.at(-1).en === fourth.message.en && /6,?000/.test(bills.at(-1).en) && !/advance/.test(bills.at(-1).en)])
+      setDay()
+    }
     SLIP.push(['the WhatsApp text is in her language and carries the link', slipWaText(sunita).includes(SLIP_UI.bn.title) && /\/p\/#[\w-]+$/.test(slipWaText(sunita))])
     SLIP.push(['a broken link opens as nothing', decodeSlip('#abc') === null && decodeSlip('') === null && decodeSlip('#' + encodeSlip({ ...sunita, l: 'xx' })) === null])
     const odd = decodeSlip('#' + encodeSlip({ ...sunita, total: '9999999', lines: [['x'.repeat(500), 5], 'junk'], r: 'call me' }))

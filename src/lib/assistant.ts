@@ -340,6 +340,10 @@ export async function ask(text: string, photo?: Photo): Promise<ChatItem | null>
   }
   stopper = new AbortController()
   const signal = stopper.signal
+  // A question about the home already has its answer from the records. Claude gets ten seconds to start a fuller one;
+  // after that the answer from the records is shown, not a minute of "Thinking...".
+  const mine = stopper
+  const slow = home ? setTimeout(() => { if (!live.text.trim()) mine.abort() }, 10_000) : undefined
   // What the tools already did in this answer (cards prepared, shopping added, facts kept) is shown even if the answer then fails.
   const cards: ChatCard[] = []
   try {
@@ -416,6 +420,8 @@ export async function ask(text: string, photo?: Photo): Promise<ChatItem | null>
     })
   } catch (e) {
     const done = cards.length ? cards : undefined
+    // Stopped (by a tap, or by the ten-second wait above) before Claude wrote a word: the records still answer.
+    if (signal.aborted && home && !live.text.trim() && !done) return finish({ text: home, by: 'this phone (Claude did not answer)' })
     if (signal.aborted) return finish({ text: live.text.trim() || (done ? 'Stopped. This much was done:' : 'Stopped.'), by: 'Claude', cards: done, failed: !live.text.trim() && !done })
     console.warn(e)
     // The AI did not answer: a question about the home still gets its answer from the records.
@@ -424,6 +430,7 @@ export async function ask(text: string, photo?: Photo): Promise<ChatItem | null>
     if (done) return finish({ text: `${live.text.trim() ? `${live.text.trim()}\n\n` : ''}The answer stopped half way (${why.replace(/\.$/, '')}). This much was done:`, by: 'Claude', cards: done })
     return finish({ text: why, by: 'this phone', failed: true })
   } finally {
+    clearTimeout(slow)
     if (stopper?.signal === signal) stopper = null
     if (born === era && live.busy) setLive({ busy: false, status: 'idle', text: '' })
   }

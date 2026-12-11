@@ -123,7 +123,7 @@ const claudeSays = (words) => sse([
       const form = route.request().postData() || '';
       const fields = (n) => [...form.matchAll(new RegExp(`name="${n}"\\r\\n\\r\\n([^\\r]*)`, 'g'))].map((m) => m[1]);
       stt.push({ model: fields('model_id')[0], terms: fields('keyterms') });
-      if (refuseNewest && fields('model_id')[0] === 'scribe_v3') return route.fulfill({ status: 400, contentType: 'application/json', body: '{"detail":{"message":"unknown model"}}' });
+      if (refuseNewest && fields('model_id')[0] === 'scribe_v3') return route.fulfill({ status: refuseNewest === true ? 400 : refuseNewest, contentType: 'application/json', body: '{"detail":{"message":"unknown model"}}' });
       if (sttStatus !== 200) return route.fulfill({ status: sttStatus, contentType: 'application/json', body: '{}' });
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(heard ? { language_code: 'eng', text: heard, words: [] } : { language_code: 'ori', language_probability: 0.97, text: 'ମୁଁ ରୋଷେଇ କରେ', words: [] }) });
     });
@@ -316,6 +316,16 @@ const claudeSays = (words) => sse([
     await page.getByLabel('Finish speaking').click();
     await page.waitForSelector('.u-review-card', { timeout: 25000 });
     check('ears: a refused newest reader falls back to the one before it, names kept', stt.length === 2 && stt[0].model === 'scribe_v3' && stt[1].model === 'scribe_v2' && stt[1].terms.includes('Sunita'), JSON.stringify(stt));
+    await ctx.close();
+  }
+  // Review, 11 Dec: the newest reader is busy (429), not refused. The reader before it, the first one asked until 11 Dec, still gets its try.
+  {
+    const { ctx, page, stt } = await app({ brain: true, voice: true, prefs: { strongEars: true }, heard: 'Sunita, make 6 extra rotis tomorrow', refuseNewest: 429 });
+    await page.getByRole('button', { name: 'Talk to your home' }).click();
+    await page.waitForTimeout(1800);
+    await page.getByLabel('Finish speaking').click();
+    await page.waitForSelector('.u-review-card', { timeout: 25000 });
+    check('ears: a busy newest reader does not end the read: the one before it is asked', stt.length === 2 && stt[0].model === 'scribe_v3' && stt[1].model === 'scribe_v2' && stt[1].terms.includes('Sunita'), JSON.stringify(stt));
     await ctx.close();
   }
   // The reader does not answer: the person is told, and the next try is the browser's own recogniser (no second call).

@@ -184,9 +184,9 @@ export async function freeTranslate(text: string, from: Lang, to: Lang): Promise
 export const hasAI = () => hasBrain()
 
 /** Translate a short English instruction into the helper's language (AI if available, else free API). */
-export async function translateText(text: string, to: Lang): Promise<{ text: string; via: 'ai' | 'free' } | null> {
+export async function translateText(text: string, to: Lang, skipAI = false): Promise<{ text: string; via: 'ai' | 'free' } | null> {
   if (to === 'en') return { text, via: 'free' }
-  if (hasAI()) {
+  if (hasAI() && !skipAI) {
     try {
       const out = await askJSON<{ text: string }>(SYSTEM, `Translate this instruction for a household helper into ${LANGS[to].name}, in its native script, simple spoken style: """${text}"""\n\nJSON shape: {"text":string}`, 10_000)
       if (out?.text) return { text: out.text, via: 'ai' }

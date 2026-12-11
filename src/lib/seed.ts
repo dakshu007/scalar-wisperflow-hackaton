@@ -22,7 +22,7 @@ function seedLedger(): LedgerEntry[] {
     out.push({ id: `seed-${helperId}-${day}-${e.type}`, helperId, date: iso(d), source: 'seed', createdAt: d.getTime(), type: 'leave', ...e } as LedgerEntry)
   }
   add('sunita', 9, { type: 'leave', paid: true })
-  add('sunita', 12, { type: 'advance', amount: 500 })
+  // No advance for Sunita here: the stage demo approves one (₹500 -> ₹5,500), and a second one from the sample would make it ₹5,000.
   add('ramesh', 2, { type: 'pause' })
   add('ramesh', 14, { type: 'extra', qty: 1 })
   add('ramesh', 15, { type: 'extra', qty: 2 })

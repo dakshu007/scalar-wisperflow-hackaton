@@ -56,6 +56,7 @@ export function TalkPanel({ helper, onDone }: { helper: Helper; onDone: () => vo
     if (!alive.current) return
     if (r.error === 'mic-denied' || r.error === 'not-allowed') { toast('Unisay needs the microphone. Allow it in settings, or type below.'); return }
     if (r.error === 'no-recognition') { toast('This phone cannot listen here. Type below instead.'); return }
+    if (r.error === 'strong-failed') { toast('The stronger listener did not answer. Tap again: this time the phone listens by itself.'); return }
     if (!r.transcript.trim()) { toast('I could not hear that. Try once more, a little closer.'); return }
     await add(by, r.transcript)
   }

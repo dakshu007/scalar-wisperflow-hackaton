@@ -22,10 +22,10 @@
 [![Pages](https://img.shields.io/github/actions/workflow/status/dakshu007/scalar-wisperflow-hackaton/pages.yml?label=website&logo=githubpages&logoColor=white)](https://github.com/dakshu007/scalar-wisperflow-hackaton/actions/workflows/pages.yml)
 ![Android 7+](https://img.shields.io/badge/Android-7%2B-3ddc84?logo=android&logoColor=white)
 ![Languages](https://img.shields.io/badge/helper%20languages-7-5a60d8)
-![Tests](https://img.shields.io/badge/parser%20tests-186%20passing-3ddc84)
+![Tests](https://img.shields.io/badge/parser%20tests-349%20passing-3ddc84)
 ![Works offline](https://img.shields.io/badge/works-offline-1b1b1a)
 
-<sub>Built for <b>Voice-First India</b> · Scalar × Wispr Flow hackathon</sub>
+<sub>Built for <b>Voice-First India</b> · Scaler × Wispr Flow hackathon</sub>
 
 </div>
 
@@ -272,7 +272,7 @@ After **Send**, every note has a green WhatsApp button, and one **Send on WhatsA
 
 ## Tested, then roasted
 
-`npm run test:parser` runs 349 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people (custom jobs too), questions, who was forgotten, what the bills change by, what to remember, the cards the chat proposes, the pay slip link, the script change for a phone with no Odia voice, and the demo line on every weekday. `node scripts/qa/chat.cjs` runs the chat tab against a fake Claude. `node scripts/qa/voice-reply.cjs` runs the helper's side (a phone with no voice for her language, her spoken reply, her voice note) against a fake phone and a fake ElevenLabs. `node scripts/qa/more.cjs` runs the 11 December features (the stronger listener for noisy rooms, her door, her passbook, talk together, sent-heard-understood, reminders, the shop, month end, a photo, the language from her voice) in a browser against fake services, 70 checks. [`docs/WHY-VOICE-APPS-FAIL.md`](docs/WHY-VOICE-APPS-FAIL.md) is the analysis of why voice apps get dropped and what Unisay does about each reason. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
+`npm run test:parser` runs 349 offline cases with the clock fixed to the finale day: who gets what, dates, spoken amounts, adding people (custom jobs too), questions, who was forgotten, what the bills change by, what to remember, the cards the chat proposes, the pay slip link, the script change for a phone with no Odia voice, and the demo line on every weekday. `node scripts/qa/chat.cjs` runs the chat tab against a fake Claude. `node scripts/qa/voice-reply.cjs` runs the helper's side (a phone with no voice for her language, her spoken reply, her voice note) against a fake phone and a fake ElevenLabs. `node scripts/qa/more.cjs` runs the 11 December features (the stronger listener for noisy rooms, her door, her passbook, talk together, sent-heard-understood, reminders, the shop, month end, a photo, the language from her voice) in a browser against fake services, 72 checks. [`docs/WHY-VOICE-APPS-FAIL.md`](docs/WHY-VOICE-APPS-FAIL.md) is the analysis of why voice apps get dropped and what Unisay does about each reason. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
 
 ## Built-in AI keys (Android build only)
 

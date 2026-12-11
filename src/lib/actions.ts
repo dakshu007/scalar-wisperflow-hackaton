@@ -111,8 +111,9 @@ export function sendBill(h: Helper) {
   const native = billSentence(h, h.lang, daysWorked(h, bill), bill.advance, bill.total)
   const en = billSentence(h, 'en', daysWorked(h, bill), bill.advance, bill.total)
   // The same bill sent again today replaces nothing and adds nothing: the note already there is returned.
-  const same = st.messages.find((x) => x.kind === 'bill' && x.helperId === h.id && x.native === native && Date.now() - x.createdAt < 86400000)
-  if (same) return { bill, message: same, again: true }
+  // Only her newest bill counts: if the numbers changed and changed back, the bill goes again, so the last one she has is right.
+  const last = [...st.messages].reverse().find((x) => x.kind === 'bill' && x.helperId === h.id)
+  if (last && last.native === native && Date.now() - last.createdAt < 86400000) return { bill, message: last, again: true }
   const m: Message = { id: uid(), helperId: h.id, from: 'employer', createdAt: Date.now(), en, native, nativeLang: h.lang, translated: 'template', kind: 'bill' }
   setState((s) => ({ ...s, messages: [...s.messages, m] }))
   return { bill, message: m, again: false }

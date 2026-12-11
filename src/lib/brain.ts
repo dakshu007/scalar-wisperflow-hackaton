@@ -354,7 +354,10 @@ async function scribe(audio: Blob, lang?: Lang, timeoutMs = 45_000, terms: strin
   const tries = all.filter((t, i) => !all.slice(0, i).some((u) => same(t, u)))
   let last = 'ElevenLabs could not read the voice note.'
   const ext = audioExt(audio.type)
+  const began = Date.now()
   for (const t of tries) {
+    // Each try has its own wait, but no new try starts once the whole wait is used up: the person is looking at "Reading...".
+    if (t !== tries[0] && Date.now() - began > timeoutMs) break
     const form = new FormData()
     form.append('model_id', t.model)
     form.append('file', audio, `voice-note.${ext}`)
@@ -377,12 +380,23 @@ async function scribe(audio: Blob, lang?: Lang, timeoutMs = 45_000, terms: strin
     }
     last = res.status === 400 || res.status === 422 ? 'ElevenLabs could not read that file. Send a normal voice note, not a video or a document.' : explain(res.status, 'ElevenLabs')
     // Only a refused request (wrong model, language or word list) is worth another shape; a bad key or a busy service is not.
-    if (res.status !== 400 && res.status !== 404 && res.status !== 422) break
+    // The newest reader is the exception: whatever it answers, the reader before it (the first request until 11 Dec) is asked once.
+    if (t.model !== 'scribe_v3' && res.status !== 400 && res.status !== 404 && res.status !== 422) break
   }
   throw new Error(last)
 }
 
 const audioCache = new Map<string, string>()
+
+// A voice request that timed out is remembered for one minute, on every screen of this browser (the stage's phones share it),
+// so the device voice answers at once instead of after 7 silent seconds per tap. One good answer clears it.
+const VOICE_DOWN = 'unisay:voiceDown'
+function voiceDown() {
+  try { return Date.now() - Number(localStorage.getItem(VOICE_DOWN) ?? 0) < 60_000 } catch { return false }
+}
+function markVoice(down: boolean) {
+  try { if (down) localStorage.setItem(VOICE_DOWN, String(Date.now())); else localStorage.removeItem(VOICE_DOWN) } catch { /* storage is full or off: only this tap waits */ }
+}
 
 /** Natural speech in the helper's language. Returns an object URL, or null to use the device voice. */
 export async function elevenAudio(text: string, lang: Lang): Promise<string | null> {
@@ -391,15 +405,19 @@ export async function elevenAudio(text: string, lang: Lang): Promise<string | nu
   const cacheKey = `${v.voiceId}|${lang}|${text}`
   const hit = audioCache.get(cacheKey)
   if (hit) return hit
+  // The voice service did not answer a moment ago: do not make every tap on Play wait for it again.
+  if (voiceDown()) return null
   // v3 covers Bengali, Odia, Telugu and Kannada; multilingual v2 is steadier for the rest.
   const models = ['bn', 'or', 'te', 'kn'].includes(lang) ? ['eleven_v3', 'eleven_multilingual_v2'] : ['eleven_multilingual_v2', 'eleven_v3']
   for (const model of models) {
     try {
       const url = await synth(v, text, model, 7000)
       audioCache.set(cacheKey, url)
+      markVoice(false)
       return url
     } catch (e) {
       // A slow network will be just as slow for the second model: go to the device voice now.
+      if (e instanceof DOMException && e.name === 'TimeoutError') markVoice(true)
       if (e instanceof DOMException && (e.name === 'TimeoutError' || e.name === 'AbortError')) return null
       /* the model refused: try the next one */
     }

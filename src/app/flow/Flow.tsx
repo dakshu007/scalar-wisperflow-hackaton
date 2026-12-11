@@ -65,6 +65,8 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const mode = useRef<Mode>('auto')
   const manualAdd = useRef<(() => void) | null>(null)
   const busy = useRef(false)
+  /** Which "understand" is the live one. Cancel moves it on, so a slow answer to a cancelled sentence opens nothing. */
+  const run = useRef(0)
   const afterSend = useRef<(() => void) | null>(null)
   /** "Remind Sunita at 5 pm ...": the time the phone should say "send it now". */
   const [remindAt, setRemindAt] = useState<Date | null>(null)
@@ -73,6 +75,8 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     let clean = text.trim()
     if (!clean || busy.current) return
     busy.current = true
+    const mine = ++run.current
+    const stale = () => mine !== run.current
     setSaid(clean)
     setPhase('thinking')
     const started = Date.now()
@@ -112,6 +116,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     const asked = how1 === 'people' ? null : answerQuestion(clean, getState())
     if (asked) {
       await new Promise((res) => setTimeout(res, Math.max(0, 500 - (Date.now() - started))))
+      if (stale()) return
       setAnswer(asked)
       setPhase('idle')
       setOverlay(false)
@@ -124,6 +129,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     if (how1 === 'people' || looksLikeAddPeople(clean, helpers)) {
       const r = await understandPeople(clean)
       await new Promise((res) => setTimeout(res, Math.max(0, 700 - (Date.now() - started))))
+      if (stale()) return
       setPeople(r.people)
       setVia({ by: r.by, name: brainLabel(), ms: Date.now() - started })
       setPhase('idle')
@@ -136,28 +142,40 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     let result
     let how: Understood
     if (hasAI()) {
+      // The name is read before the call: after a slow answer the next call uses a faster model, and the line must name the one that was asked.
+      const brain = brainLabel()
       try {
         result = await parseWithAI(clean, helpers)
-        how = { by: 'ai', name: brainLabel(), ms: performance.now() - t0 }
+        how = { by: 'ai', name: brain, ms: performance.now() - t0 }
+        // The AI answered, but with nothing to send and nothing to ask: the phone's own reader gets a try before "Nothing to send yet".
+        if (!result.drafts.length && !result.clarifications.length) {
+          const t1 = performance.now()
+          const own = parseOffline(clean, helpers)
+          if (own.drafts.length || own.clarifications.length) { result = own; how = { by: 'phone', ms: performance.now() - t1 } }
+        }
       } catch (e) {
         console.warn(e)
         const t1 = performance.now()
         result = parseOffline(clean, helpers)
-        how = { by: 'fallback', name: brainLabel(), ms: performance.now() - t1 }
+        how = { by: 'fallback', name: brain, ms: performance.now() - t1 }
       }
     } else {
       result = parseOffline(clean, helpers)
       how = { by: 'phone', ms: performance.now() - t0 }
     }
+    if (stale()) return
     setVia(how)
     // Free-text notes without a verified template get a translation pass.
+    // The AI just failed to answer: the translation does not wait for it a second time, the free service is asked at once.
+    const skipAI = how.by === 'fallback'
     const filled = await Promise.all(result.drafts.map(async (d) => {
       if (d.native) return d
       const h = helpers.find((x) => x.id === d.helperId)!
-      const t = await translateText(d.en, h.lang)
+      const t = await translateText(d.en, h.lang, skipAI)
       return t ? { ...d, native: t.text, translated: t.via } : d
     }))
     await new Promise((r) => setTimeout(r, Math.max(0, 700 - (Date.now() - started))))
+    if (stale()) return
     setDrafts(filled)
     setClar(result.clarifications)
     setPhase('idle')
@@ -167,11 +185,13 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       // Whatever went wrong, the mic and the box must work again.
       console.warn(e)
+      if (stale()) return
       setPhase('idle')
       setOverlay(false)
       toast('Sorry, that didn’t work. Please say it again.')
     } finally {
-      busy.current = false
+      // A cancelled run must not unlock the door for the run that came after it.
+      if (!stale()) busy.current = false
     }
   }, [helpers, toast])
 
@@ -201,6 +221,12 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       setError('The stronger listener did not answer. Tap the mic again: this time the phone listens by itself.')
       return
     }
+    if (!r.transcript.trim() && (r.error === 'network' || r.error === 'audio-capture')) {
+      // The browser's listener said why it heard nothing: say that, not "come a little closer".
+      setPhase('error')
+      setError(r.error === 'network' ? 'Listening needs the internet in this browser. Type it here instead, or use + and Examples.' : 'No microphone was found. Type your note instead.')
+      return
+    }
     if (!r.transcript.trim()) {
       setPhase('error')
       setError(HEARING_TROUBLE)
@@ -213,6 +239,9 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const closeOverlay = useCallback(() => {
     mode.current = 'auto'
     voice.cancel()
+    // Cancel means cancel: whatever is still being understood is dropped, and the next sentence can start at once.
+    run.current++
+    busy.current = false
     setOverlay(false)
     setPhase('idle')
   }, [voice])

@@ -60,7 +60,7 @@ The connected AI handles free sentences, so these only showed when Claude was of
 | 3.1 | Say "leave", then correct it to "unpaid leave": the bill kept the first one. | **Fixed** - the latest word for a day wins. |
 | 3.2 | A milk rate change re-priced the days already delivered. | **Fixed** - the old price stays for days up to today; the bill shows both lines. |
 | 3.3 | "So far" for a cook showed the whole month's salary on the 13th. | **Fixed** - it counts the paid days up to today. |
-| 3.4 | An advance larger than the salary just disappeared. | **Fixed** - the bill shows "Advance to adjust next month". |
+| 3.4 | An advance larger than the salary just disappeared. | **Shown, not yet carried over** - the bill shows "Advance to adjust next month", but next month's bill does not take it off by itself yet (found in the review of 11 Dec, see 6k). |
 | 3.5 | The UPI link sent an amount of 0 when nothing was due. | **Fixed** |
 | 3.6 | The sample UPI ids (sunita@upi) are not real, so a judge who scans the Pay QR sees an error. | **Open.** Do not offer the QR for scanning on stage, or put a real UPI id on one person. |
 
@@ -432,6 +432,77 @@ After the two switches in one Settings row, the owner asked for the whole app to
 | 2 | The words appear after you stop speaking, not while you speak. (A dictation app works the same way: speak, stop, then the text.) | Live words with the stronger reader need a different, streaming service. Next. |
 | 3 | The phone's own recogniser (the default, and what the stage uses) cannot be given a word list. | Its mistakes are caught later: close names are asked about, and Claude reads for meaning. |
 | 4 | The word list costs a little more per request at ElevenLabs (their manual says 20%). | Small: a note is a few seconds of sound. |
+
+## 6k. 11 December, late: an independent review before the finale
+
+Ten reviewers read the day's changes, ran the stage demo on a "bad day" (no internet, Claude silent, the voice service silent, taps landing twice) and compared the papers with the app. A second reader then tried to disprove every finding. 46 findings, 41 confirmed, 4 refuted, 1 unclear. The fixes were then reviewed again the same way (results at the end of this section).
+
+**The one that mattered most**
+
+| What a person would have seen | Why | Fix |
+|---|---|---|
+| On the finale day the stage demo ended with Sunita at **₹5,000**, not the ₹5,500 that was practised, and "Already paid ₹800", not ₹300. | The sample household showed a ₹500 advance for Sunita "on the 12th". Entries show only after their day, so it appeared from 13 Dec on, and the demo's own ₹500 advance came on top. Every check ran on the real clock (before the 13th), so none saw it. | The seeded advance is gone (`src/lib/seed.ts`). A test now checks the demo ends at ₹5,500 on 11, 12, 13, 14 and 31 Dec. `layout-stage.cjs` takes `DAY=2026-12-13` and was run that way: ₹5,500 at all five projector sizes. |
+
+**The stage on a bad day** (new check: `node scripts/qa/bad-day.cjs`, 14 checks)
+
+| # | What a person would have seen | Fix |
+|---|---|---|
+| 1 | Claude silent, Cancel tapped: the app looked ready but ignored + - Examples - Tanglish and typing, and 15 seconds later the cancelled sentence opened its sheet by itself. | Cancel really cancels (`run` counter in `Flow.tsx`). The backup sentence starts at once; the old one opens nothing. |
+| 2 | A double tap on a demo reply sent it twice (two "Approve ₹500" buttons, so ₹1,000 of advance) or started the helper's microphone. | A second tap within 2.5 s does nothing; the mic ignores a tap that lands right after (`lastPreset` in `HelperPhone.tsx`). |
+| 3 | Ask tab with a key and Claude silent: "Thinking..." for 60 seconds for a question the records can answer; Stop gave "Stopped." with no answer. | The records answer after 10 seconds, and at once on Stop (`slow` timer in `assistant.ts`), signed "this phone (Claude did not answer)". |
+| 4 | A sentence outside the checked wording waited 25 to 33 seconds when Claude was silent (parse 15 s, then the translation asked Claude again). | After a parse that fell back, the translation goes straight to the free service (`skipAI`). About 15 seconds, plus up to 7 for the translation. |
+| 5 | The voice service silent: every tap on Play was 7 seconds of nothing, on every phone. | One timeout is remembered for a minute across the browser (`unisay:voiceDown`); the device voice answers at once. One good answer clears it. |
+| 6 | Claude answered with nothing in it: "Nothing to send yet", and the people named in the sentence listed as "not mentioned". | The phone's own reader gets a try first; the line then says "Understood on this phone". |
+| 7 | After Opus timed out the sheet said "Claude Sonnet (switched for speed) didn't answer". | The name is read before the call. |
+| 8 | No internet in Chrome, or no microphone: "Sorry, I couldn't hear that. Come a little closer", read aloud. | It says what happened: "Listening needs the internet in this browser. Type it here instead, or use + and Examples." / "No microphone was found." |
+| 9 | Browser storage full: "Sent to ..." was shown but nothing was saved, with no word about it. | A toast says the change is not saved (`unisay:not-saved`), and the console says it too. |
+
+**Numbers and words**
+
+| # | What a person would have seen | Fix |
+|---|---|---|
+| 10 | The bill read to the helper said "31 packets" for milk priced by the litre, and "4 clothes" for car washes. | `billSentence` picks the word by the unit: packets, papers and clothes are translated; any other unit is said as typed, the same as the slip row. |
+| 11 | Bill, a mistaken advance, bill, advance removed, bill: "already has this bill", while the newest bill in her thread still showed the advance. | Only her newest bill counts (`sendBill`). |
+| 12 | Stronger listening: a busy answer (not a refusal) from the newest reader ended the read, though the reader before it would have worked. | Whatever `scribe_v3` answers, `scribe_v2` gets one try. No new try starts once the whole wait is used up. |
+| 13 | Talk together and the small mic in the Home box showed "I could not hear that" (or nothing) when the stronger listener had failed. | They say so, like the Talk panel does. |
+
+**Screens**
+
+| # | What a person would have seen | Fix |
+|---|---|---|
+| 14 | A summary written by the AI while a reply changed the records was shown next to tiles with other numbers. | The records are compared after the AI answers; if they moved, this phone's summary of the new records is shown. |
+| 15 | The summary stayed when only the shopping list changed ("1 thing" next to "2 to buy"). | Any change in what the summary is written from clears it. |
+| 16 | 320 px phone in Easy mode: "₹12,763" stuck out of its tile. | Narrower padding and the normal number size under 350 px. |
+| 17 | Ask tab: "Stopped." was signed "Answered by Claude". | A failed item says "Not answered". |
+| 18 | Ask tab with a photo picked: the grey hint was cut at 360 px. | Shorter hint. |
+| 19 | Review sheet with a two-row bottom bar: the hint sat in the see-through part and cards showed through it. | The fade is a fixed 16 px there. |
+| 20 | Lakshmi's phone on the stage: the Tamil title was cut to its first word. | The title may take two lines. |
+
+**Papers** (guide, kit, deck, README, website)
+
+| # | What was wrong | Now |
+|---|---|---|
+| 21 | "Everyday sentences run on the phone; AI only when needed." With a key, every instruction goes to Claude. | "With the AI on, Claude reads every instruction; the phone's reader is the backup (15 seconds, or no internet). With no key the phone reads everyday sentences alone." |
+| 22 | Kit and website: "a record she can show for a loan or rent". | "A monthly record both sides agree on." |
+| 23 | Privacy answers: "only the sentence goes to Claude". The request also carries the helpers' names, jobs and languages, remembered facts, and in the Ask chat the month's records. | The answer says so, and names the one switch that turns it off. |
+| 24 | Guide: the consent introduction "is not there yet"; "there is no backup". Both exist. | Corrected. |
+| 25 | "APK: QR on the stage", three helper phones, "with UPI to pay" (the sample people have no UPI id), "eight phone checks", "marked Unsure". | Corrected. The pictures in the kit and guide still show the older stage with three phones. |
+| 26 | README badge said 186 tests, host spelled "Scalar"; deck listed Kannada as a future language and called all trackers "tap-to-mark apps for the employer only"; website clip "40 seconds". | Corrected. |
+
+**Found and left as they are** (off the stage script; changing them two days before the demo is the bigger risk)
+
+| # | What | Why left |
+|---|---|---|
+| 1 | "Advance to adjust next month" is shown, but next month's bill does not take it off. | Needs carry-over between months; nobody can see January before January. Said in the limits. |
+| 2 | An extra said for a paused day shows "+N" on the calendar and the slip but is not billed. | Either fix changes a bill number; the total shown is consistent. After the finale: the later word wins. |
+| 3 | "Pauses saved ₹X" uses today's price for a pause from before a price change. | A few rupees in one summary line, only after a price change. |
+| 4 | The sample note "1 extra packet tomorrow" for Ramesh has no ledger entry. | Adding it moves the numbers that were practised (₹12,763 and others). |
+| 5 | Passbook: two different slips made the same day replace each other in the order they are opened. | Needs the time in the link. The slips on WhatsApp are the record. |
+| 6 | Six-digit totals (a home paying over one lakh a month) stick out of the tiles at 360 px. | Rare; the stage and a normal home are fine. |
+| 7 | While the stronger listener reads, the chip still says "Listening - microphone on". | Wording only, on a switch that is off by default. |
+| 8 | Pilot city: the deck says Chennai, the kit says Bengaluru. | The owner's plan, the owner's choice. |
+
+**Not proven by any of this:** nothing here ran with a real Claude or ElevenLabs key, or on a real phone. Which answer ElevenLabs really gives for a busy or unknown reader is still unknown.
 
 ## 7. What only you can check
 

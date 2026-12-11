@@ -99,7 +99,7 @@ export default function Landing() {
         <section className="lp-video" id="demo">
           <p className="u-eyebrow" style={{ textAlign: 'center' }}>Watch the 2-minute demo</p>
           <video controls preload="none" poster={`${base}demo/poster.jpg`} src={`${base}demo/Unisay-Demo.mp4`} />
-          <p className="u-eyebrow" style={{ textAlign: 'center', marginTop: 28 }}>New this week · 40 seconds, no sound</p>
+          <p className="u-eyebrow" style={{ textAlign: 'center', marginTop: 28 }}>New this week · 32 seconds, no sound</p>
           <video controls muted playsInline preload="none" poster={`${base}demo/whats-new.jpg`} src={`${base}demo/whats-new.mp4`} />
           <p className="lp-note" style={{ textAlign: 'center' }}>Also on <a href="https://youtu.be/7w3tCbQ9ejs" style={{ color: 'var(--accent-text)' }}>YouTube</a></p>
         </section>
@@ -156,7 +156,7 @@ export default function Landing() {
             <p className="u-eyebrow">Built for the helper too</p>
             <h2 className="lp-h2">Every household app treats her as data. This one gives her a voice.</h2>
             <ul className="lp-ticks">
-              {['Hears every note in her own language', 'Replies by voice - “gas khatam”, “500 advance”', 'Hears the same monthly bill you see', 'A record she can show for a loan or rent'].map((t) => (
+              {['Hears every note in her own language', 'Replies by voice - “gas khatam”, “500 advance”', 'Hears the same monthly bill you see', 'A monthly record both sides agree on'].map((t) => (
                 <li key={t}><ICheck size={18} /> {t}</li>
               ))}
             </ul>
