@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import QRCode from 'qrcode'
-import { IMic as Mic, ISend as Send, ITrash as Trash2, ISpeaker as Volume2, IWallet as Wallet, IWhatsApp } from '../ui/Icons'
+import { ICheck, IMic as Mic, ISend as Send, ITrash as Trash2, ISpeaker as Volume2, IWallet as Wallet, IWhatsApp } from '../ui/Icons'
 import { setState, useStore } from '../../lib/store'
 import type { Helper, LedgerEntry } from '../../lib/types'
 import { MONTHS, WEEKDAYS_SHORT, fromIso, today } from '../../lib/dates'
@@ -51,6 +51,9 @@ export default function Ledger() {
   const sofar = useMemo(() => (h ? computeBill(h, ledger, t.getFullYear(), t.getMonth(), false) : null), [h, ledger, t])
   const entries = useMemo(() => ledger.filter((e) => e.helperId === h?.id).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).slice(0, 14), [ledger, h])
   const total = bill?.total ?? 0
+  // Month end in one place: every person's total, and one tap each to send the pay slip.
+  const everyone = useMemo(() => helpers.map((x) => ({ x, total: computeBill(x, ledger, t.getFullYear(), t.getMonth(), true).total })), [helpers, ledger, t])
+  const [slipped, setSlipped] = useState<string[]>([])
 
   useEffect(() => {
     if (!h) return
@@ -136,6 +139,26 @@ export default function Ledger() {
           <a className="u-chip" target="_blank" rel="noreferrer" href={slipLink(makeSlip(h, getState()))} onClick={() => haptic('light')}>See what {h.name} gets</a>
         </div>
       </div>
+
+      {helpers.length > 1 && (
+        <>
+          <h2 className="u-h2">Month end, everyone</h2>
+          <p className="u-muted" style={{ margin: '-4px 2px 10px', fontSize: 14 }}>
+            {MONTHS[t.getMonth()]} for {helpers.length} people: ₹{everyone.reduce((a, e) => a + e.total, 0).toLocaleString('en-IN')}. One tap each: WhatsApp opens with that person's pay slip, in their language.
+          </p>
+          <div className="u-list u-monthend">
+            {everyone.map(({ x, total: sum }) => (
+              <div key={x.id} className="u-item" style={{ cursor: 'default', minHeight: 60 }}>
+                <Avatar helper={x} size={34} />
+                <span style={{ flex: 1, minWidth: 0 }}>{x.name}<small>₹{sum.toLocaleString('en-IN')} · {LANGS[x.lang].name}</small></span>
+                <a className={`u-chip${slipped.includes(x.id) ? '' : ' on'}`} target="_blank" rel="noreferrer" href={slipWaHref(x, makeSlip(x, getState()))} aria-label={`Send ${x.name}'s pay slip on WhatsApp`} onClick={() => { haptic('light'); setSlipped((ids) => (ids.includes(x.id) ? ids : [...ids, x.id])) }}>
+                  {slipped.includes(x.id) ? <><ICheck size={15} /> Opened</> : <><IWhatsApp size={15} /> Slip</>}
+                </a>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
 
       <h2 className="u-h2">Every entry, and who said it</h2>
       <div className="u-list">

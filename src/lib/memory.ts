@@ -49,3 +49,19 @@ export function remember(fact: string): boolean {
 export function forgetFact(fact: string) {
   setState((s) => ({ ...s, settings: { ...s.settings, memory: (s.settings.memory ?? []).filter((x) => x !== fact) } }))
 }
+
+/**
+ * The house manual: what a new helper should know on day one, built from what the home asked Unisay to remember.
+ * Facts about another helper stay private, and so do codes and passwords. Empty when there is nothing to tell.
+ */
+export function houseGuide(helper: Helper, facts: string[], helpers: Helper[]): string {
+  const others = helpers.filter((h) => h.id !== helper.id).map((h) => h.name.trim().toLowerCase()).filter(Boolean)
+  const usable = facts
+    .map((f) => f.trim().replace(/[.!]+$/, ''))
+    .filter((f) => f.length > 3)
+    .filter((f) => !/\b(?:code|password|passcode|pin|otp|locker|upi)\b/i.test(f))
+    .filter((f) => !others.some((n) => new RegExp(`\\b${n.replace(/[^\p{L}\s]/gu, '')}\\b`, 'iu').test(f)))
+    .slice(0, 8)
+  if (!usable.length) return ''
+  return `${helper.name}, welcome. This is how our home works. ${usable.join('. ')}.`
+}

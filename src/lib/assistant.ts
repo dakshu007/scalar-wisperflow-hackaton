@@ -8,6 +8,7 @@
  * With no key, questions about the home are still answered on this phone (src/lib/ask.ts).
  */
 import { useSyncExternalStore } from 'react'
+import { PHOTO_ASK, type Photo } from './photo'
 import type { Draft, State } from './types'
 import { getState, onHouseholdReset, setState, uid } from './store'
 import { answerQuestion } from './ask'
@@ -305,10 +306,11 @@ function aboutTheWorld(said: string, s: State): boolean {
 const OFFLINE_HELP = 'On this phone I can answer questions about your home: bills, who is on leave, the shopping list, what you told someone. To plan a day, remember things, or ask about anything else, connect Claude in Settings.'
 
 /** Ask the assistant. The answer streams into the chat; nothing is thrown. */
-export async function ask(text: string): Promise<ChatItem | null> {
-  const said = text.trim()
+export async function ask(text: string, photo?: Photo): Promise<ChatItem | null> {
+  const said = text.trim() || (photo ? PHOTO_ASK : '')
   if (!said || live.busy) return null
-  push({ id: uid(), role: 'user', text: said, at: Date.now() })
+  // The chat keeps the words, never the photo: it is sent with this one question only.
+  push({ id: uid(), role: 'user', text: photo ? `📷 ${text.trim() || 'Photo'}` : said, at: Date.now() })
   setLive({ busy: true, status: 'thinking', text: '' })
   const born = era
   const finish = (it: Omit<ChatItem, 'id' | 'role' | 'at'>) => {
@@ -327,6 +329,10 @@ export async function ask(text: string): Promise<ChatItem | null> {
     const local = answerQuestion(said, state)
     if (local && local.kind !== 'help' && !aboutTheWorld(said, state)) home = local.text
   } catch (e) { console.warn(e) }
+  if (photo && (!hasBrain() || brainProvider() !== 'claude')) {
+    await new Promise((r) => setTimeout(r, 350))
+    return finish({ text: 'Reading a photo needs Claude. Connect it in Settings, then send the photo again.', by: 'this phone', failed: true })
+  }
   if (!hasBrain()) {
     await new Promise((r) => setTimeout(r, 350))
     return finish({ text: home ?? OFFLINE_HELP, by: 'this phone' })
@@ -350,6 +356,14 @@ export async function ask(text: string): Promise<ChatItem | null> {
     const asked = turns[turns.length - 1]
     if (home && asked?.role === 'user' && typeof asked.content === 'string') {
       asked.content = `${asked.content}\n\n(Worked out by the app from this home's ledger, exact: "${home}" If this is what was asked, answer with these numbers.)`
+    }
+    // A photo rides on this one question: the picture first, then the words.
+    if (photo && asked?.role === 'user' && typeof asked.content === 'string') {
+      const words = asked.content.replace(/📷 Photo\s*$/m, '').replace(/📷 /g, '').trim()
+      asked.content = [
+        { type: 'image', source: { type: 'base64', media_type: photo.type, data: photo.data } },
+        { type: 'text', text: words ? `${words}\n\n(${PHOTO_ASK})` : PHOTO_ASK },
+      ]
     }
     const all: ChatBlock[] = []
     let written = ''

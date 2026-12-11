@@ -1,7 +1,7 @@
 /** One person: today, this month, recent notes, their phone, and edit. */
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { IMic, IPencil as Pencil, IPhone as Smartphone, ITrash as Trash2, IWhatsApp } from '../ui/Icons'
+import { IBook, IDoor, IHeart, IMic, ITalkTwo as ITalk, IPencil as Pencil, IPhone as Smartphone, ITrash as Trash2, IWhatsApp } from '../ui/Icons'
 import { setState, uid, useStore } from '../../lib/store'
 import type { Helper, Lang, PayRule } from '../../lib/types'
 import { LANGS, composeMessage, langStyle } from '../../lib/i18n'
@@ -18,6 +18,15 @@ import { defaultPay } from '../../lib/people'
 import { Avatar, PlayButton, Segmented, Sheet, useToast } from '../ui/kit'
 import { useWhatsApp } from '../ui/WhatsApp'
 import { prettyPhone, waNumber, waUrl } from '../../lib/whatsapp'
+import { doorWaText } from '../../lib/door'
+import { wordOfDay } from '../../lib/words'
+import { nextFestivalFor } from '../../lib/festivals'
+import { houseGuide } from '../../lib/memory'
+import { useFlow } from '../flow/Flow'
+import { TalkPanel } from './TalkPanel'
+import { hearLanguage } from '../../lib/hearLang'
+import { useAI } from '../../lib/brain'
+import { usePrefs } from '../../lib/prefs'
 
 
 export function payLabel(p: PayRule) {
@@ -36,6 +45,22 @@ function HelperForm({ initial, onSave, onCancel }: { initial?: Helper; onSave: (
   const p = h.pay
   // A custom job needs a name before it can be saved.
   const jobOk = !h.job || Boolean(h.job.label.trim())
+  // "Which language does she speak at home?": she says a few words and Unisay sets it (needs the voice key).
+  const canHear = Boolean(useAI().voice?.key) && !usePrefs().localOnly
+  const [hearing, setHearing] = useState(false)
+  const [heardNote, setHeardNote] = useState('')
+  const hear = () => {
+    if (hearing) return
+    setHearing(true)
+    setHeardNote('')
+    hearLanguage()
+      .then((r) => {
+        if (r.lang) { setH((x) => ({ ...x, lang: r.lang! })); setHeardNote(`That sounded like ${LANGS[r.lang].name}. Change it if that is wrong.`); haptic('success') }
+        else setHeardNote('I could not tell. Pick the language from the list.')
+      })
+      .catch((e: Error) => setHeardNote(e.message || 'That did not work. Pick the language from the list.'))
+      .finally(() => setHearing(false))
+  }
   return (
     <form
       onSubmit={(e) => {
@@ -54,6 +79,12 @@ function HelperForm({ initial, onSave, onCancel }: { initial?: Helper; onSave: (
         <select value={h.lang} onChange={(e) => setH({ ...h, lang: e.target.value as Lang })}>
           {Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>{v.native} - {v.name}</option>)}
         </select>
+        {canHear && (
+          <button type="button" className="u-hear-lang" onClick={hear} disabled={hearing}>
+            <IMic size={16} /> {hearing ? 'Listening for 6 seconds: ask them to say a few words...' : 'Not sure? Let them say a few words'}
+          </button>
+        )}
+        {heardNote && <small className="u-hint" role="status">{heardNote}</small>}
       </label>
       <label className="u-field">WhatsApp number
         <input type="tel" inputMode="tel" autoComplete="off" value={h.phone ?? ''} onChange={(e) => setH({ ...h, phone: e.target.value })} placeholder="98765 43210" aria-describedby="u-phone-hint" />
@@ -97,8 +128,13 @@ function HelperForm({ initial, onSave, onCancel }: { initial?: Helper; onSave: (
 export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null; adding?: boolean; onClose: () => void }) {
   const messages = useStore((s) => s.messages)
   const ledger = useStore((s) => s.ledger)
+  const ownNumber = useStore((s) => Boolean(waNumber(s.settings.phone)))
   const live = useStore((s) => s.helpers.find((h) => h.id === helper?.id)) ?? helper
   const [editing, setEditing] = useState(false)
+  const [talking, setTalking] = useState(false)
+  const memory = useStore((s) => s.settings.memory)
+  const everyone = useStore((s) => s.helpers)
+  const flow = useFlow()
   const [reply, setReply] = useState('')
   const [busy, setBusy] = useState(false)
   const [voiceBusy, setVoiceBusy] = useState(false)
@@ -106,7 +142,7 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
   const nav = useNavigate()
   const toast = useToast()
   const wa = useWhatsApp()
-  useEffect(() => { setEditing(false); setReply('') }, [helper?.id])
+  useEffect(() => { setEditing(false); setTalking(false); setReply('') }, [helper?.id])
 
   const t = today()
   const bill = useMemo(() => (live ? computeBill(live, ledger, t.getFullYear(), t.getMonth(), false) : null), [live, ledger, t])
@@ -130,10 +166,14 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
   }
 
   const last = recent.find((m) => m.from === 'employer')
+  const word = live ? wordOfDay(live.lang) : null
+  const festival = live ? nextFestivalFor(live) : ''
   const st = live ? todayStatus(live, ledger) : null
   return (
-    <Sheet open={open} onClose={onClose} label={live?.name ?? 'Person'} title={editing ? 'Edit' : ''}>
-      {live && (editing ? (
+    <Sheet open={open} onClose={onClose} label={live?.name ?? 'Person'} title={editing ? 'Edit' : talking && live ? `Talk with ${live.name}` : ''} action={talking ? <button className="u-done" onClick={() => setTalking(false)}>Back</button> : undefined}>
+      {live && (talking ? (
+        <TalkPanel helper={live} onDone={() => { setTalking(false); onClose() }} />
+      ) : editing ? (
         <HelperForm
           initial={live}
           onCancel={() => setEditing(false)}
@@ -158,6 +198,18 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
             </div>
           </div>
 
+          {(word || festival) && (
+            <div className="u-person-know">
+              {word && (
+                <p>
+                  <PlayButton text={word.native} lang={live.lang} size={32} soft />
+                  <span>A word in {LANGS[live.lang].name} today: <b style={langStyle(live.lang)}>{word.native}</b> ({word.say}) means "{word.means}".</span>
+                </p>
+              )}
+              {festival && <p><span aria-hidden="true" className="emoji">🪔</span><span>{festival}</span></p>}
+            </div>
+          )}
+
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 20 }}>
             <button className="u-card" style={{ padding: '14px 6px', display: 'grid', placeItems: 'center', gap: 6, fontSize: 14 }} onClick={() => { haptic('light'); onClose(); nav(`/h/${live.id}`) }}>
               <Smartphone size={22} /> Their phone
@@ -176,6 +228,35 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
               <Pencil size={22} /> Edit
             </button>
           </div>
+
+          {/* Kindness and her own way in: a thank-you in her language, and the link she can open any time to speak first. */}
+          <div className="u-person-more">
+            <button className="u-card" onClick={() => {
+              haptic('success')
+              const action = { type: 'note' as const, noteKey: 'thanks' as const, dates: [] }
+              const ids = sendDrafts([{ helperId: live.id, actions: [action], en: composeMessage(live, [action], 'en'), native: composeMessage(live, [action], live.lang), confidence: 1, translated: 'template' }], `Thank ${live.name}`)
+              void recordVoices(ids.messageIds)
+              toast(`Thank-you ready for ${live.name}, in ${LANGS[live.lang].name}. Tap WhatsApp to send it.`)
+            }}>
+              <IHeart size={20} /> Say thank you
+            </button>
+            <a className="u-card" href={waUrl(waNumber(live.phone), doorWaText(live))} target="_blank" rel="noreferrer" onClick={() => haptic('light')}>
+              <IDoor size={20} /> Send {live.name}'s link
+            </a>
+            <button className="u-card" onClick={() => { haptic('light'); setTalking(true) }}>
+              <ITalk size={20} /> Talk together
+            </button>
+            <button className="u-card" onClick={() => {
+              const text = houseGuide(live, memory ?? [], everyone)
+              if (!text) { toast('Nothing to tell yet. Say things like "Remember that we are vegetarian" and they go into the guide.', { ms: 5200 }); return }
+              haptic('light')
+              onClose()
+              setTimeout(() => flow.review([{ helperId: live.id, actions: [{ type: 'note', dates: [] }], en: text, native: live.lang === 'en' ? text : '', confidence: 1, translated: live.lang === 'en' ? 'template' : undefined }], `House guide for ${live.name}`), 280)
+            }}>
+              <IBook size={20} /> House guide
+            </button>
+          </div>
+          <small className="u-hint" style={{ textAlign: 'center' }}>Her link lets {live.name} tell you something first: by voice, or with six picture buttons.{ownNumber ? '' : ' Add your WhatsApp number in Settings so it comes straight to you.'}</small>
 
           {/* Consent first: a new helper hears what Unisay is, in their language, and that they can say no. */}
           {!recent.some((m) => m.from === 'employer' && m.actions?.some((a) => a.noteKey === 'intro')) && (
@@ -208,7 +289,7 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
                     <PlayButton text={m.native} lang={m.nativeLang} audio={m.audio} size={36} soft={m.from === 'employer'} />
                     <span style={{ flex: 1, fontSize: 15 }}>
                       {m.from === 'helper' ? `${live.name}: ` : ''}{m.en}
-                      <small>{new Date(m.createdAt).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}{m.from === 'employer' && m.heard ? ' · heard' : ''}{m.from === 'employer' && m.wa ? ' · on WhatsApp' : ''}</small>
+                      <small>{new Date(m.createdAt).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}{m.from === 'employer' && m.heard ? ' · heard' : ''}{m.from === 'employer' && m.wa ? ' · on WhatsApp' : ''}{m.from === 'employer' && m.understood === 'yes' ? ' · understood' : ''}{m.from === 'employer' && m.understood === 'check' ? ' · check the reply' : ''}</small>
                     </span>
                   </div>
                 ))}

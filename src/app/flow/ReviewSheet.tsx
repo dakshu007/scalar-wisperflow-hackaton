@@ -50,7 +50,7 @@ function shortSummary(d: Draft, h: Helper) {
       case 'extra': return `${a.qty} extra ${dt}`
       case 'count': return `${a.qty} clothes`
       case 'advance': return `${a.amount} rupees advance`
-      case 'note': return a.noteKey === 'only_iron' ? `only ${a.item}` : a.noteKey === 'guests' ? 'guests are coming' : a.noteKey === 'leave_cancelled' ? 'leave cancelled' : a.noteKey === 'intro' ? 'an introduction' : 'a note'
+      case 'note': return a.noteKey === 'only_iron' ? `only ${a.item}` : a.noteKey === 'guests' ? 'guests are coming' : a.noteKey === 'leave_cancelled' ? 'leave cancelled' : a.noteKey === 'intro' ? 'an introduction' : a.noteKey === 'thanks' ? 'a thank you' : 'a note'
     }
   })
   return `${h.name}, ${parts.join(', ')}`

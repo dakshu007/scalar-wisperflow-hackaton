@@ -51,7 +51,7 @@ export interface Action {
   paid?: boolean
   item?: string
   /** A note with verified wording in every language. */
-  noteKey?: 'only_iron' | 'guests' | 'leave_cancelled' | 'intro'
+  noteKey?: 'only_iron' | 'guests' | 'leave_cancelled' | 'intro' | 'thanks'
   noteText?: string
 }
 
@@ -88,6 +88,9 @@ export interface Message {
   said?: string
   /** When this note was handed to WhatsApp for the helper's own phone. */
   wa?: number
+  /** On a note: what the helper's reply showed. 'yes' = she understood it, 'check' = her reply does not match the note. */
+  understood?: 'yes' | 'check'
+  understoodWhy?: string
 }
 
 export interface ShoppingItem {
@@ -108,6 +111,8 @@ export interface Settings {
   jobs?: CustomJob[]
   /** Things Unisay was asked to remember about this home ("Sunita is vegetarian"). Given to the AI with every request. */
   memory?: string[]
+  /** The grocery shop's WhatsApp number: the shopping list goes there in one tap. */
+  shopPhone?: string
 }
 
 export interface State {

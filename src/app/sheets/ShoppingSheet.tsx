@@ -4,13 +4,18 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { setState, uid, useStore } from '../../lib/store'
 import { clearDoneShopping, toggleShopping } from '../../lib/actions'
 import { haptic } from '../../lib/native'
-import { IBasket, ICheck, IPlus, IShare } from '../ui/Icons'
+import { prettyPhone, waNumber, waUrl } from '../../lib/whatsapp'
+import { IBasket, ICheck, IPlus, IShare, IWhatsApp } from '../ui/Icons'
 import { Sheet } from '../ui/kit'
 
 export function ShoppingSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const shopping = useStore((s) => s.shopping)
   const name = useStore((s) => s.settings.employerName)
   const [item, setItem] = useState('')
+  const shop = useStore((s) => s.settings.shopPhone ?? '')
+  const [shopEdit, setShopEdit] = useState(false)
+  const [shopText, setShopText] = useState('')
+  const shopTo = waNumber(shop)
   const toBuy = shopping.filter((s) => !s.done)
 
   const add = () => {
@@ -44,12 +49,30 @@ export function ShoppingSheet({ open, onClose }: { open: boolean; onClose: () =>
       </div>
       <div className="u-row" style={{ gap: 8, marginTop: 12 }}>
         {toBuy.length > 0 && (
-          <a className="u-chip" href={`https://wa.me/?text=${encodeURIComponent('Shopping list:\n' + toBuy.map((s) => `• ${s.name}`).join('\n'))}`} target="_blank" rel="noreferrer" onClick={() => haptic('light')}>
-            <IShare size={16} /> Share on WhatsApp
+          <a className={`u-chip${shopTo ? ' on' : ''}`} href={waUrl(shopTo, `${name ? `${name}: ` : ''}Please send these:\n` + toBuy.map((s) => `• ${s.name}`).join('\n'))} target="_blank" rel="noreferrer" onClick={() => haptic('light')}>
+            {shopTo ? <><IWhatsApp size={16} /> Send to the shop</> : <><IShare size={16} /> Share on WhatsApp</>}
           </a>
         )}
         {shopping.some((s) => s.done) && <button className="u-chip" onClick={() => { haptic('light'); clearDoneShopping() }}>Clear bought</button>}
       </div>
+      {/* The shop's own WhatsApp number: saved once, then the list goes there in one tap. */}
+      {shopEdit ? (
+        <form className="u-item" style={{ marginTop: 10 }} onSubmit={(e) => {
+          e.preventDefault()
+          const digits = shopText.trim()
+          if (digits && !waNumber(digits)) return
+          setState((s) => ({ ...s, settings: { ...s.settings, shopPhone: digits || undefined } }))
+          setShopEdit(false)
+          haptic('success')
+        }}>
+          <input value={shopText} onChange={(e) => setShopText(e.target.value)} inputMode="tel" autoFocus placeholder="Shop's WhatsApp number" aria-label="Shop's WhatsApp number" style={{ flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', fontSize: 17 }} />
+          <button className="u-chip on" disabled={Boolean(shopText.trim()) && !waNumber(shopText)}>Save</button>
+        </form>
+      ) : (
+        <button className="u-shop-set" onClick={() => { setShopText(shop); setShopEdit(true) }}>
+          {shopTo ? `Shop: ${prettyPhone(shop)} · change` : 'Add your shop\'s WhatsApp number, and the list goes there in one tap'}
+        </button>
+      )}
     </Sheet>
   )
 }

@@ -9,6 +9,7 @@ import { Orb } from '../app/ui/Orb'
 import { usePlayer } from '../app/ui/kit'
 import { langStyle } from '../lib/i18n'
 import { SLIP_UI, decodeSlip, slipMonth } from '../lib/slip'
+import { PASS_UI, forgetPassbook, keepSlip, monthOf, monthTotal, passbookSay, pastMonths, type PassEntry } from '../lib/passbook'
 import { site, waUrl } from '../lib/whatsapp'
 import { stopPlayback } from '../lib/voice'
 
@@ -25,6 +26,9 @@ export default function SlipPage() {
     return () => { window.removeEventListener('hashchange', on); stopPlayback() }
   }, [])
   useEffect(() => { document.title = slip ? `Unisay - pay slip for ${slip.n}` : 'Unisay' }, [slip])
+  // Her passbook: this phone keeps every slip it opens, from every home, and adds them up.
+  const [book, setBook] = useState<PassEntry[]>([])
+  useEffect(() => { if (slip) setBook(keepSlip(slip)) }, [slip])
 
   if (!slip) {
     return (
@@ -48,6 +52,9 @@ export default function SlipPage() {
     ...(slip.extra ? [{ k: 'extra' as const, v: `+${slip.extra}` }] : []),
     ...(slip.adv ? [{ k: 'adv' as const, v: inr(slip.adv), minus: true }] : []),
   ]
+  const pass = PASS_UI[slip.l]
+  const homes = monthOf(book, slip.m)
+  const past = pastMonths(book, slip.m)
   const said = `🧾 ${month} · ₹${slip.total.toLocaleString('en-IN')}`
   return (
     <main className="u-listen u-slip" lang={slip.l}>
@@ -96,6 +103,30 @@ export default function SlipPage() {
           <a className="ok" href={waUrl(slip.r, `✅ ${said}\n${ui.ok}`)} target="_blank" rel="noreferrer" style={own}><ICheck size={24} strokeWidth={2.6} /> {ui.ok}</a>
           <a href={waUrl(slip.r, `⚠️ ${said}\n${ui.wrong}: `)} target="_blank" rel="noreferrer" style={own}><IWhatsApp size={24} /> {ui.wrong}</a>
         </div>
+      )}
+
+      {homes.length > 0 && (homes.length > 1 || past.length > 0) && (
+        <section className="u-passbook" aria-label={PASS_UI.en.title}>
+          <header>
+            <div>
+              <h2 style={own}>{pass.title}{slip.l === 'en' ? null : <small>{PASS_UI.en.title}</small>}</h2>
+              <p style={own}>{month}</p>
+            </div>
+            <button type="button" className="u-slip-play small" aria-label="Listen to the total" onClick={() => void toggle(passbookSay(book, slip.m, slip.l), slip.l)}>
+              <Play size={22} fill="currentColor" strokeWidth={0} style={{ marginLeft: 2 }} />
+            </button>
+          </header>
+          <ul>
+            {homes.map((e, i) => <li key={i}><span>{e.f || `${pass.home} ${i + 1}`}</span><b>{e.total < 0 ? '−' : ''}{inr(e.total)}</b></li>)}
+            <li className="total"><span style={own}>{pass.all}</span><b>{inr(monthTotal(book, slip.m))}</b></li>
+          </ul>
+          {past.length > 0 && (
+            <ul className="past">
+              {past.map(([m, total, n]) => <li key={m}><span style={own}>{slipMonth(m, slip.l)} · {n}</span><b>{inr(total)}</b></li>)}
+            </ul>
+          )}
+          <button type="button" className="u-passbook-clear" style={own} onClick={() => { if (window.confirm(PASS_UI.en.clear + '?')) { forgetPassbook(); setBook([]) } }}>{pass.clear}</button>
+        </section>
       )}
 
       <p className="u-slip-keep" style={own}>{ui.keep}</p>

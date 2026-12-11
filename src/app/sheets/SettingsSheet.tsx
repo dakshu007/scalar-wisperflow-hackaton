@@ -96,6 +96,12 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         <div className="u-item" style={{ cursor: 'default' }}>
           <Bell size={22} />
           <span style={{ flex: 1 }}>Notifications<small>When a helper replies</small></span>
+          <Switch label="Today at home, every morning at 7" checked={prefs.morning} onChange={async (v) => {
+            setPrefs({ morning: v })
+            if (!v) return
+            if (!isNative) { toast('The morning notification works in the Android app. Here, ask "What is happening at home today?"'); return }
+            if (!(await ensureNotificationPermission())) toast('Allow notifications for Unisay in Android settings.')
+          }} />
           <Switch label="Notifications" checked={prefs.notifications} onChange={async (v) => {
             setPrefs({ notifications: v })
             if (v && isNative && !(await ensureNotificationPermission())) {

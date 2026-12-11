@@ -83,6 +83,12 @@ if (typeof window !== 'undefined') {
   })
 }
 
+/** For code outside React that follows the records (the morning brief). */
+export function subscribeState(l: () => void) {
+  listeners.add(l)
+  return () => { listeners.delete(l) }
+}
+
 export function useStore<T>(selector: (s: State) => T): T {
   return useSyncExternalStore(
     (l) => {

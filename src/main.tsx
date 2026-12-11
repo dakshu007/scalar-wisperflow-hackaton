@@ -15,6 +15,7 @@ import Landing from './pages/Landing'
 import Stage from './pages/Stage'
 import Listen from './pages/Listen'
 import SlipPage from './pages/Slip'
+import DoorPage from './pages/Door'
 
 const app = (node: JSX.Element, welcome = false) => <AppRoot welcome={welcome}><Toasts>{node}</Toasts></AppRoot>
 
@@ -40,6 +41,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/n" element={app(<Listen />)} />
         {/* The monthly pay slip a helper keeps; the slip is in the link's # too. */}
         <Route path="/p" element={app(<SlipPage />)} />
+        <Route path="/d" element={app(<DoorPage />)} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

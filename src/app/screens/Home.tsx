@@ -141,6 +141,11 @@ function ReplyBlock({ m, helper }: { m: Message; helper: Helper }) {
           <PlayButton text={m.native} lang={m.nativeLang} audio={m.audio} size={36} />
           <span style={langStyle(m.nativeLang)}>{m.native}</span>
         </div>
+        {m.understood && (
+          <p className={`u-understood ${m.understood}`}>
+            {m.understood === 'yes' ? <><ICheck size={15} /> Understood your note</> : <>Check this reply. {m.understoodWhy}</>}
+          </p>
+        )}
         {!!m.chips?.length && (
           <div className="chips">
             {m.chips.map((c) => (

@@ -212,6 +212,18 @@ function isPause(t: string, helper: Helper) {
   return words.filter((w) => !FILLER.has(w)).length <= 1
 }
 
+const THANKS = /\b(?:thank\s*(?:you|u)|thanks|thank|nandri|dhanyavaa?d|dhanyawaa?d|shukriya|dhanyavada(?:galu|lu)?)\b/gi
+const THANKS_FILLER = new Set(['say', 'tell', 'big', 'so', 'much', 'very', 'sollu', 'bol', 'bolna', 'kehna', 'keh', 'helu', 'cheppu', 'cheppandi', 'and', 'her', 'him', 'them', 'my', 'our'])
+
+/** "Say thank you to Sunita", "Sunita ku thanks sollu": only a thank-you, nothing else asked in the clause. */
+function isThanks(u: string, helper: Helper) {
+  if (!new RegExp(THANKS.source, 'i').test(u)) return false
+  const name = nameRegex(helper.name)
+  let rest = name ? u.toLowerCase().replace(name, ' ') : u.toLowerCase()
+  rest = rest.replace(THANKS, ' ').replace(new RegExp(roleSrc(helper), 'gi'), ' ')
+  return (rest.match(/[a-z']+/g) ?? []).filter((w) => !FILLER.has(w) && !THANKS_FILLER.has(w)).length === 0
+}
+
 interface Context { before?: string[]; after?: string[]; durBefore?: number }
 interface Outcome { actions: Action[]; conf: number; ask: Clarification[] }
 
@@ -259,6 +271,8 @@ function readUnit(u: string, helper: Helper, m: Mention, ctx: Context, first: bo
   } else if (isPause(u, helper)) {
     actions.push({ type: 'pause', dates: dateList })
     if (guessed) conf = Math.min(conf, 0.75)
+  } else if (isThanks(u, helper)) {
+    actions.push({ type: 'note', dates: [], noteKey: 'thanks' })
   } else note(0.7)
   return { actions, conf, ask }
 }

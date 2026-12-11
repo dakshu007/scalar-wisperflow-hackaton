@@ -305,6 +305,13 @@ async function synth(v: VoiceConfig, text: string, model: string, timeoutMs = 10
  * Used for a helper's WhatsApp voice reply. Throws with a sentence the user can read.
  */
 export async function transcribe(audio: Blob, lang?: Lang): Promise<string> {
+  return (await scribe(audio, lang)).text
+}
+
+/** The words of a short clip and the language ElevenLabs heard in it (its code, like "ben" or "bn"), for "find the language from her voice". */
+export const transcribeWithLanguage = (audio: Blob) => scribe(audio)
+
+async function scribe(audio: Blob, lang?: Lang): Promise<{ text: string; code?: string }> {
   const v = config.voice
   if (getPrefs().localOnly) throw new Error('"Keep everything on this phone" is on, so the voice note was not sent anywhere. Turn it off in Settings to read voice notes.')
   if (!v?.key) throw new Error('Reading a voice note needs the voice key (Settings - Connect AI).')
@@ -322,9 +329,10 @@ export async function transcribe(audio: Blob, lang?: Lang): Promise<string> {
     // No content-type header here: the browser writes the multipart boundary itself.
     const res = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', body: form, headers: { 'xi-api-key': v.key }, signal: AbortSignal.timeout(45_000) })
     if (res.ok) {
-      const j = await res.json().catch(() => null) as { text?: unknown; transcripts?: { text?: unknown }[] } | null
+      const j = await res.json().catch(() => null) as { text?: unknown; language_code?: unknown; transcripts?: { text?: unknown; language_code?: unknown }[] } | null
       const text = typeof j?.text === 'string' ? j.text : typeof j?.transcripts?.[0]?.text === 'string' ? (j.transcripts[0].text as string) : ''
-      if (text.trim()) return text.trim()
+      const code = typeof j?.language_code === 'string' ? j.language_code : typeof j?.transcripts?.[0]?.language_code === 'string' ? (j.transcripts[0].language_code as string) : undefined
+      if (text.trim()) return { text: text.trim(), code }
       throw new Error('No words were heard in that voice note.')
     }
     last = res.status === 400 || res.status === 422 ? 'ElevenLabs could not read that file. Send a normal voice note, not a video or a document.' : explain(res.status, 'ElevenLabs')

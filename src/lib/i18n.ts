@@ -238,6 +238,17 @@ export function actionSentence(a: Action, h: Helper, lang: Lang): string {
           kn: 'ಇವತ್ತಿನಿಂದ Unisay ಮೂಲಕ ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮೆಸೇಜ್ ಬರುತ್ತೆ, ಓದಿ ಕೇಳಿಸುತ್ತೆ. ಯಾವಾಗ ಬೇಕಾದರೂ ಮಾತಾಡಿ ಉತ್ತರ ಕೊಡಬಹುದು. ಬೇಡ ಅಂದ್ರೆ ಹೇಳಿ.',
         }[lang]
       }
+      if (a.noteKey === 'thanks') {
+        return {
+          en: 'Thank you for your work. It means a lot to us.',
+          hi: 'आपके काम के लिए धन्यवाद। हमें बहुत अच्छा लगा।',
+          bn: 'আপনার কাজের জন্য ধন্যবাদ। আমাদের খুব ভালো লেগেছে।',
+          or: 'ଆପଣଙ୍କ କାମ ପାଇଁ ଧନ୍ୟବାଦ। ଆମକୁ ବହୁତ ଭଲ ଲାଗିଲା।',
+          ta: 'உங்க வேலைக்கு நன்றி. எங்களுக்கு ரொம்ப சந்தோஷம்.',
+          te: 'మీ పనికి ధన్యవాదాలు. మాకు చాలా సంతోషం.',
+          kn: 'ನಿಮ್ಮ ಕೆಲಸಕ್ಕೆ ಧನ್ಯವಾದಗಳು. ನಮಗೆ ತುಂಬಾ ಸಂತೋಷ.',
+        }[lang]
+      }
       if (a.noteKey === 'only_iron') {
         const x = a.item ? localItem(a.item, lang) : 'these clothes'
         return {

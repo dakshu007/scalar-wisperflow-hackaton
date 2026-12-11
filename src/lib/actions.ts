@@ -5,6 +5,7 @@ import { iso, today } from './dates'
 import { billSentence } from './i18n'
 import { computeBill } from './ledger'
 import { notify } from './native'
+import { settleUnderstood } from './understood'
 
 function entriesFor(helperId: string, actions: Action[], source: LedgerEntry['source']): LedgerEntry[] {
   const out: LedgerEntry[] = []
@@ -63,6 +64,8 @@ export function addReply(msg: Omit<Message, 'id' | 'createdAt' | 'from' | 'kind'
   setState((st) => ({ ...st, messages: [...st.messages, m] }))
   const name = getState().helpers.find((h) => h.id === m.helperId)?.name ?? 'A helper'
   void notify(`${name} replied`, m.translated === 'none' ? 'Voice reply - tap to listen.' : m.en)
+  // Sent, heard, understood: does this reply show she understood the note?
+  void settleUnderstood(m)
   return m
 }
 

@@ -3,7 +3,7 @@
  * aloud in their language. The note is carried inside the link (after the #),
  * so it works with no account, no app and no server.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ICheck, IMic, IPause as Pause, IPlay as Play, ISpeaker, IWhatsApp } from '../app/ui/Icons'
 import { Orb } from '../app/ui/Orb'
@@ -12,31 +12,22 @@ import { LANGS, UI, langStyle } from '../lib/i18n'
 import { decodeNote, waUrl } from '../lib/whatsapp'
 import { stopPlayback } from '../lib/voice'
 import { voiceState } from '../lib/speech'
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type SR = any
-const dictation = (): (new () => SR) | undefined => {
-  const w = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR }
-  return w.SpeechRecognition || w.webkitSpeechRecognition
-}
+import { useDictation } from './useDictation'
 
 export default function Listen() {
   const [hash, setHash] = useState(() => location.hash)
   const note = useMemo(() => decodeNote(hash), [hash])
   const { playing, toggle } = usePlayer()
   const [played, setPlayed] = useState(false)
-  // Her spoken answer, as words: it reaches the employer as text they can read (and Unisay can translate).
-  const [words, setWords] = useState('')
-  const [hearing, setHearing] = useState(false)
-  const [noDictation, setNoDictation] = useState(false)
   const [silent, setSilent] = useState(false)
-  const rec = useRef<SR | null>(null)
   const back = usePlayer()
+  // Her spoken answer, as words: it reaches the employer as text they can read (and Unisay can translate).
+  const { works: speakReply, hearing, words, toggle: hear } = useDictation(note ? LANGS[note.l].bcp : 'en-IN')
 
   useEffect(() => {
     const on = () => setHash(location.hash)
     window.addEventListener('hashchange', on)
-    return () => { window.removeEventListener('hashchange', on); stopPlayback(); try { rec.current?.abort() } catch { /* not listening */ } }
+    return () => { window.removeEventListener('hashchange', on); stopPlayback() }
   }, [])
   useEffect(() => { document.title = note?.n ? `Unisay - a note for ${note.n}` : 'Unisay' }, [note])
 
@@ -51,46 +42,6 @@ export default function Listen() {
   }
 
   const ui = UI[note.l]
-  const Recognition = dictation()
-  const hear = () => {
-    if (rec.current) { try { rec.current.stop() } catch { /* already stopped */ } return }
-    if (!Recognition) return
-    stopPlayback()
-    const r = new Recognition()
-    let alive = false
-    // Some browsers have the recogniser but it never starts: after a while the button goes back to a WhatsApp voice note.
-    const watchdog = window.setTimeout(() => {
-      if (alive || rec.current !== r) return
-      try { r.abort() } catch { /* never started */ }
-      rec.current = null
-      setHearing(false)
-      setNoDictation(true)
-    }, 10_000)
-    const over = () => { window.clearTimeout(watchdog); if (rec.current === r) { rec.current = null; setHearing(false) } }
-    r.lang = LANGS[note.l].bcp
-    r.interimResults = true
-    r.continuous = false
-    r.onstart = r.onaudiostart = () => { alive = true }
-    r.onresult = (e: SR) => {
-      alive = true
-      let t = ''
-      for (let i = 0; i < e.results.length; i++) t += `${e.results[i][0].transcript} `
-      setWords(t.trim().slice(0, 600))
-    }
-    // No microphone, or the phone cannot hear this language: the button goes back to a WhatsApp voice note.
-    r.onerror = (e: SR) => { alive = true; if (e.error !== 'no-speech' && e.error !== 'aborted') setNoDictation(true) }
-    r.onend = over
-    try {
-      rec.current = r
-      r.start()
-      setWords('')
-      setHearing(true)
-    } catch {
-      over()
-      setNoDictation(true)
-    }
-  }
-  const speakReply = Boolean(Recognition) && !noDictation
   const amount = note.k === 'bill' ? note.t.match(/₹([\d,]+)/g)?.pop() : undefined
   return (
     <main className="u-listen" lang={note.l}>

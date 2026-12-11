@@ -17,8 +17,9 @@ import type { Helper, State } from './types'
 import { computeBill } from './ledger'
 import { parseOffline } from './parser'
 import { addDays, findDates, fromIso, iso, today } from './dates'
+import { festivalLine, festivalsSoon, festivalSentence } from './festivals'
 
-export interface Answer { kind: 'bill' | 'day' | 'shopping' | 'heard' | 'said' | 'leave' | 'advance' | 'brief' | 'help'; text: string }
+export interface Answer { kind: 'bill' | 'day' | 'shopping' | 'heard' | 'said' | 'leave' | 'advance' | 'brief' | 'festival' | 'help'; text: string }
 
 const QUESTION_START = /^(?:how much|how many|how is|how's|what|what's|whats|who|who's|whose|which|when|did|has|have|is|are|does|do i|do we|show me|tell me|kitna|kitne|evvalavu|evlo|eshtu)\b/i
 const POLITE_REQUEST = /^(?:can|could|will|would|please|pls|kindly)\b/i
@@ -32,6 +33,8 @@ const LEAVE_COUNT = /\bhow many\b.*\b(?:days?|leaves?|holidays?|offs?)\b|\b(?:le
 const ADVANCE_Q = /\badvances?\b/i
 // "What is happening at home today?", "Today at home", "Give me today's brief", "Indraikku veetla enna nadakkudhu?"
 const BRIEF = /\b(?:(?:today'?s|morning|daily|my|quick) brief(?:ing)?|brief me|today at home|what(?:'s| is) (?:happening|going on|up|new)\b.*\b(?:today|home|house)|what (?:do|should) i (?:need to )?know|anything (?:i should|to) know|how is (?:the|my) (?:home|house)|veet+la enna (?:nadakk?u\w*|irukku)|ghar (?:me|mein) (?:aaj )?kya (?:ho raha|chal raha)|maneyalli enu (?:nadeyu\w*|aagu\w*))\b/i
+// "Which festivals are coming?", "When is Pongal?", "Any festival this month?"
+const FESTIVAL_Q = /\b(?:festivals?|pandigai|tyoh?aar?|habba|panduga|parab|utsav|pongal|sankranti|diwali|deepavali|durga puja|holi|ugadi|christmas|dussehra|rath yatra)\b/i
 const EVERYONE_Q = /\b(?:everyone|everybody|all|anyone|anybody|my (?:last )?(?:message|note)s?)\b/i
 
 const rupees = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
@@ -108,6 +111,21 @@ export function homeBrief(s: State): string {
   if (buy.length) parts.push(`To buy: ${list(buy.slice(0, 5))}${buy.length > 5 ? ` and ${buy.length - 5} more` : ''}.`)
   const total = s.helpers.reduce((a, h) => a + computeBill(h, s.ledger, now.getFullYear(), now.getMonth(), true).total, 0)
   parts.push(`Month-end bills will be about ${rupees(total)}.`)
+  // Festival sense: whose big day is coming, early enough to talk about leave.
+  const fest = festivalLine(s, 35, now)
+  if (fest) parts.push(fest)
+  return parts.join(' ')
+}
+
+/** The 7 am notification, written ahead for the morning of `day`: that day, the next, the shopping, a festival in the coming week. */
+export function morningBrief(s: State, day: Date): string {
+  const parts = [`Today: ${dayLine(iso(day), s)}.`]
+  const next = dayLine(iso(addDays(day, 1)), s)
+  if (next !== 'everyone is coming as usual') parts.push(`Tomorrow: ${next}.`)
+  const buy = s.shopping.filter((i) => !i.done).map((i) => i.name)
+  if (buy.length) parts.push(`To buy: ${list(buy.slice(0, 5))}${buy.length > 5 ? ` and ${buy.length - 5} more` : ''}.`)
+  const fest = festivalLine(s, 7, day)
+  if (fest) parts.push(fest)
   return parts.join(' ')
 }
 
@@ -118,6 +136,11 @@ export function answerQuestion(text: string, s: State): Answer | null {
   const now = today()
 
   if (BRIEF.test(text) && !who.length) return { kind: 'brief', text: homeBrief(s) }
+
+  if (FESTIVAL_Q.test(text) && !who.length) {
+    const soon = festivalsSoon(helpers, 120, now)
+    return { kind: 'festival', text: soon.length ? soon.slice(0, 4).map(festivalSentence).join(' ') : 'No festival for this home in the next four months that I know of.' }
+  }
 
   if (SHOP.test(text)) {
     const items = s.shopping.filter((i) => !i.done).map((i) => i.name)

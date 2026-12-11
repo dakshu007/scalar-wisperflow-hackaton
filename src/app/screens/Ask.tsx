@@ -16,8 +16,9 @@ import { useFlow } from '../flow/Flow'
 import { useShell } from '../shell/Shell'
 import { Avatar, PlayButton, useToast } from '../ui/kit'
 import { Orb } from '../ui/Orb'
-import { IBasket, ICheck, IMic, IPhone, ISend, ISpark, IStop, ITalk, ITrash } from '../ui/Icons'
+import { IBasket, ICamera, ICheck, IMic, IPhone, ISend, ISpark, IStop, ITalk, ITrash } from '../ui/Icons'
 import { useTr } from '../../lib/uiText'
+import { photoForClaude, type Photo } from '../../lib/photo'
 
 /** The language to read an answer in, from the script it is written in. */
 export function scriptLang(text: string): Lang {
@@ -144,6 +145,9 @@ export default function Ask() {
   const tl = useTr()
   const voice = useVoice({ lang })
   const [text, setText] = useState('')
+  // A photo of a circular, a bill or a handwritten list, read by Claude with the next question.
+  const [photo, setPhoto] = useState<Photo | null>(null)
+  const canSee = connected && ai.brain?.provider === 'claude'
   const end = useRef<HTMLDivElement>(null)
 
   // Opening the tab lands on the newest answer; new words scroll into view as they arrive.
@@ -162,11 +166,13 @@ export default function Ask() {
 
   const send = async (q: string, aloud = false) => {
     const said = q.trim()
-    if (!said || live.busy) return
+    const pic = photo
+    if ((!said && !pic) || live.busy) return
     setText('')
+    setPhoto(null)
     stopPlayback()
     haptic('light')
-    const answer = await ask(said)
+    const answer = await ask(said, pic ?? undefined)
     // A spoken question gets a spoken answer.
     if (aloud && answer && !answer.failed && here.current) void play(spoken(answer.text), scriptLang(answer.text))
   }
@@ -231,19 +237,37 @@ export default function Ask() {
       </div>
 
       <div className="u-composer-wrap">
+        {photo && (
+          <p className="u-ask-photo">
+            <img src={`data:${photo.type};base64,${photo.data}`} alt="The photo you picked" />
+            <span>Photo ready. Send it, or add a few words first.</span>
+            <button type="button" className="u-chip" onClick={() => setPhoto(null)}>Remove</button>
+          </p>
+        )}
         <form className="u-composer" onSubmit={(e) => { e.preventDefault(); void send(text) }}>
+          {canSee && !live.busy && (
+            <label className="u-icon-btn u-ask-attach" aria-label="Add a photo">
+              <ICamera size={22} />
+              <input type="file" accept="image/*" hidden onChange={(e) => {
+                const file = e.target.files?.[0]
+                e.target.value = ''
+                if (!file) return
+                photoForClaude(file).then((p) => { setPhoto(p); haptic('light') }).catch((err: Error) => toast(err.message || 'That photo could not be opened.'))
+              }} />
+            </label>
+          )}
           <textarea
             rows={1}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(text) } }}
-            placeholder={voice.listening ? (voice.interim || tl('listening')) : live.busy ? 'Thinking…' : 'Ask anything…'}
+            placeholder={voice.listening ? (voice.interim || tl('listening')) : live.busy ? 'Thinking…' : photo ? 'Add a few words, or just send' : 'Ask anything…'}
             aria-label="Ask Unisay"
-            style={{ paddingLeft: 14 }}
+            style={{ paddingLeft: canSee && !live.busy ? 4 : 14 }}
           />
           {live.busy ? (
             <button type="button" className="u-send" aria-label="Stop" onClick={() => { haptic('light'); stopAsking() }}><IStop size={20} /></button>
-          ) : text.trim() ? (
+          ) : text.trim() || photo ? (
             <button className="u-send" aria-label="Send question"><ISend size={23} /></button>
           ) : recognitionSupported() ? (
             <button type="button" className={`u-talk${voice.listening ? ' on' : ''}`} onClick={() => void talk()} aria-label={voice.listening ? 'Stop listening' : 'Ask by voice'}>

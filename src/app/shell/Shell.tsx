@@ -20,6 +20,8 @@ import { SettingsSheet } from '../sheets/SettingsSheet'
 import { PhonesSheet } from '../sheets/PhonesSheet'
 import { IncomingSheet } from '../sheets/IncomingSheet'
 import { watchShares } from '../../lib/inbox'
+import { watchMornings } from '../../lib/reminders'
+import { subscribeState } from '../../lib/store'
 import { Welcome } from '../onboarding/Welcome'
 import { Tips } from '../onboarding/Tips'
 
@@ -117,7 +119,7 @@ export function Shell() {
   const [sheet, setSheet] = useState<SheetName>(null)
   const { pathname } = useLocation()
   useBackRules()
-  useEffect(() => { watchShares() }, [])
+  useEffect(() => { watchShares(); watchMornings(subscribeState) }, [])
   const unheard = useStore((s) => s.messages.filter((m) => m.from === 'helper' && !m.heard).length)
   const close = () => setSheet(null)
   return (

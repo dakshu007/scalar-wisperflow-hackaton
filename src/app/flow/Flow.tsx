@@ -15,6 +15,7 @@ import { brainLabel } from '../../lib/brain'
 import { chime, useVoice } from '../../lib/speech'
 import { sendDrafts, undoSend } from '../../lib/actions'
 import { factToRemember, readsAsInstruction, remember } from '../../lib/memory'
+import { clockText, reminderTime, scheduleReminder } from '../../lib/reminders'
 import { haptic } from '../../lib/native'
 import { play, recordVoices, stopPlayback } from '../../lib/voice'
 import { useToast } from '../ui/kit'
@@ -65,6 +66,8 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const manualAdd = useRef<(() => void) | null>(null)
   const busy = useRef(false)
   const afterSend = useRef<(() => void) | null>(null)
+  /** "Remind Sunita at 5 pm ...": the time the phone should say "send it now". */
+  const [remindAt, setRemindAt] = useState<Date | null>(null)
 
   const understand = useCallback(async (text: string, as?: Mode) => {
     let clean = text.trim()
@@ -76,7 +79,20 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     const how1 = as ?? mode.current
     mode.current = 'auto' // "add people" applies to the one thing said right after asking for it
     afterSend.current = null
+    setRemindAt(null)
     try {
+    // "Remind Sunita at 5 pm to switch on the motor": the note is made now, the phone rings at 5.
+    const rem = how1 === 'people' ? null : reminderTime(clean)
+    if (rem?.self) {
+      const ok = await scheduleReminder(rem.at, 'Unisay reminder', rem.rest)
+      setPhase('idle')
+      setOverlay(false)
+      haptic(ok ? 'success' : 'light')
+      toast(ok ? `I will remind you at ${clockText(rem.at)}: ${rem.rest}` : 'Reminders at a set time work in the Android app, with notifications allowed.', { ms: 5200 })
+      if (ok) void play(`Okay. I will remind you at ${clockText(rem.at)}.`, 'en')
+      return
+    }
+    if (rem) { clean = rem.rest; setRemindAt(rem.at) }
     // "Remember that Sunita is vegetarian": a fact about the home, kept on this phone. Nobody is messaged.
     const fact = how1 === 'people' ? null : factToRemember(clean)
     // "Don't forget that Lakshmi has leave on Friday" is said like a fact, but Lakshmi must be told: it goes on as a note.
@@ -211,17 +227,26 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       ms: 10000,
       action: { label: 'Undo', run: () => { undoSend(ids); toast('Unsent. Nothing was recorded.') } },
     })
+    if (remindAt) {
+      const at = remindAt
+      const who = names.join(', ')
+      void scheduleReminder(at, `Time to send ${who}'s note`, drafts.map((d) => d.en).join(' ')).then((ok) => {
+        toast(ok ? `Ready. I will remind you at ${clockText(at)} to send it on WhatsApp.` : `Ready for ${who}. A reminder at ${clockText(at)} needs the Android app with notifications allowed.`, { ms: 6000 })
+      })
+      setRemindAt(null)
+    }
     setDrafts([])
     setClar([])
     afterSend.current?.()
     afterSend.current = null
-  }, [drafts, said, helpers, toast])
+  }, [drafts, said, helpers, toast, remindAt])
 
   const reviewNotes = useCallback((notes: Draft[], about: string, onSent?: () => void) => {
     const known = notes.filter((d) => getState().helpers.some((h) => h.id === d.helperId))
     if (!known.length || busy.current) return
     setSaid(about)
     setVia(null)
+    setRemindAt(null)
     setDrafts(known)
     setClar([])
     afterSend.current = onSent ?? null
@@ -292,7 +317,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       />
       <ReviewSheet
         open={review}
-        said={said}
+        said={remindAt ? `${said} (I will remind you at ${clockText(remindAt)} to send it)` : said}
         via={via}
         drafts={drafts}
         setDrafts={setDrafts}
