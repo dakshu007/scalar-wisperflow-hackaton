@@ -104,12 +104,12 @@ const claudeSays = (words) => sse([
   }
 
   // 3. The employer's app.
-  const app = async ({ brain, voice, size = [390, 800] } = {}) => {
+  const app = async ({ brain, voice, size = [390, 800], prefs = {}, heard, sttStatus = 200 } = {}) => {
     const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, permissions: ['microphone'] });
-    await ctx.addInitScript(([b, v]) => { try {
-      if (!localStorage.getItem('unisay:prefs')) localStorage.setItem('unisay:prefs', JSON.stringify({ onboarded: true, tipsSeen: true, haptics: false }));
+    await ctx.addInitScript(([b, v, extra]) => { try {
+      if (!localStorage.getItem('unisay:prefs')) localStorage.setItem('unisay:prefs', JSON.stringify({ onboarded: true, tipsSeen: true, haptics: false, ...extra }));
       if ((b || v) && !localStorage.getItem('unisay:ai')) localStorage.setItem('unisay:ai', JSON.stringify({ ...(b ? { brain: { provider: 'claude', key: 'sk-ant-fake-for-tests', model: 'claude-opus-5-5' } } : {}), ...(v ? { voice: { key: 'fake-voice-key-for-tests', voiceId: 'v1', voiceName: 'Jessica' } } : {}) }));
-    } catch {} }, [brain, voice]);
+    } catch {} }, [brain, voice, prefs]);
     const claude = [];
     await ctx.route('https://api.anthropic.com/**', async (route) => {
       const body = JSON.parse(route.request().postData() || '{}');
@@ -121,7 +121,8 @@ const claudeSays = (words) => sse([
     await ctx.route('https://api.elevenlabs.io/**', async (route) => {
       if (!/\/v1\/speech-to-text/.test(route.request().url())) return route.fulfill({ status: 404, body: '{}' });
       stt.push(1);
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ language_code: 'ori', language_probability: 0.97, text: 'ମୁଁ ରୋଷେଇ କରେ', words: [] }) });
+      if (sttStatus !== 200) return route.fulfill({ status: sttStatus, contentType: 'application/json', body: '{}' });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(heard ? { language_code: 'eng', text: heard, words: [] } : { language_code: 'ori', language_probability: 0.97, text: 'ମୁଁ ରୋଷେଇ କରେ', words: [] }) });
     });
     await ctx.route('https://api.mymemory.translated.net/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ responseStatus: 200, responseData: { translatedText: 'শুক্রবার ছুটি নাও' } }) }));
     const page = await ctx.newPage();
@@ -286,6 +287,68 @@ const claudeSays = (words) => sse([
     await tab('People'); await page.getByLabel('Quick actions').click(); await page.getByRole('menuitem', { name: 'Add a person' }).click();
     await page.waitForSelector('select');
     check('her voice: with no voice key the button is not offered', await page.locator('.u-hear-lang').count() === 0);
+    await ctx.close();
+  }
+
+  // The stronger listener: with both keys and the switch on, Talk records and ElevenLabs reads the words.
+  {
+    const { ctx, page, errors, stt, state } = await app({ brain: true, voice: true, prefs: { strongEars: true }, heard: 'Sunita, make 6 extra rotis tomorrow' });
+    await page.getByRole('button', { name: 'Talk to your home' }).click();
+    await page.waitForTimeout(1800);
+    check('ears: while recording, the panel says the microphone is on', /Listening/.test(await page.locator('.u-talk-chip').innerText()));
+    await page.getByLabel('Finish speaking').click();
+    await page.waitForSelector('.u-review-card', { timeout: 25000 });
+    const card = (await page.locator('.u-review-card').first().innerText()).replace(/\s+/g, ' ');
+    check('ears: what ElevenLabs heard becomes the usual card to review', /Sunita/.test(card) && /6 extra rotis/i.test(card) && stt.length === 1, `${card.slice(0, 90)} calls=${stt.length}`);
+    check('ears: nothing is sent before the tap', (await state()).messages.filter((m) => m.from === 'employer' && m.translated !== 'preset' && /rotis/.test(m.en)).length === 0);
+    check('ears: no script errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // The reader does not answer: the person is told, and the next try is the browser's own recogniser (no second call).
+  {
+    const { ctx, page, stt } = await app({ brain: true, voice: true, prefs: { strongEars: true }, sttStatus: 500 });
+    await page.getByRole('button', { name: 'Talk to your home' }).click();
+    await page.waitForTimeout(1500);
+    await page.getByLabel('Finish speaking').click();
+    await page.waitForFunction(() => /stronger listener did not answer/.test(document.body.innerText), null, { timeout: 20000 });
+    check('ears: a reader that fails says so in plain words', stt.length >= 1);
+    const before = stt.length;
+    await page.getByRole('button', { name: /again|retry/i }).first().click().catch(() => {});
+    await page.waitForTimeout(2500);
+    check('ears: after one failure the phone listens by itself again', stt.length === before, `calls ${before} -> ${stt.length}`);
+    await ctx.close();
+  }
+  // Off by default: with both keys and no switch, Talk does not record for ElevenLabs.
+  {
+    const { ctx, page, stt } = await app({ brain: true, voice: true });
+    await page.getByRole('button', { name: 'Talk to your home' }).click();
+    await page.waitForTimeout(2500);
+    await page.getByLabel('Finish speaking').click().catch(() => {});
+    await page.waitForTimeout(1500);
+    check('ears: off by default, nothing goes to ElevenLabs when you talk', stt.length === 0, `calls=${stt.length}`);
+    await ctx.close();
+  }
+  // "My use so far": the home's own numbers, answered and never sent.
+  {
+    const { ctx, page, state } = await app();
+    const say = async (text) => { await page.getByLabel('Message your household').fill(text); await page.getByLabel('Review and send').click(); };
+    await say('How many notes have I sent?');
+    await page.waitForSelector('.u-answer', { timeout: 8000 });
+    const a = (await page.locator('.u-answer').innerText()).replace(/\s+/g, ' ');
+    check('use: "How many notes have I sent?" is answered from the records', /Nothing sent yet|notes? to/.test(a), a.slice(0, 120));
+    check('use: the question itself is not sent to anyone', (await state()).messages.every((m) => !/How many notes/.test(m.en)));
+    await ctx.close();
+  }
+
+  // Settings: one switch per row, each with its own words (two switches once shared the Notifications row).
+  {
+    const { ctx, page } = await app({ brain: true, voice: true });
+    await page.getByLabel(/menu/i).first().click(); await page.waitForTimeout(400);
+    await page.getByText('Settings', { exact: true }).first().click(); await page.waitForTimeout(600);
+    const rows = await page.locator('.u-item').evaluateAll((els) => els.map((e) => ({ n: e.querySelectorAll('[role=switch]').length, t: e.innerText.replace(/\s+/g, ' ').slice(0, 40) })));
+    const crowded = rows.filter((r) => r.n > 1);
+    check('settings: no row holds two switches', rows.some((r) => r.n === 1) && crowded.length === 0, crowded.map((r) => r.t).join(' | '));
+    check('settings: the 7 am summary has its own row', rows.some((r) => r.n === 1 && /Today at home/.test(r.t)) && rows.some((r) => r.n === 1 && /When a helper replies/.test(r.t)));
     await ctx.close();
   }
 

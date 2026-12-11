@@ -1,5 +1,5 @@
 /** Settings: profile, AI, speaking language, appearance, feel and data. */
-import { Bell, Copy, Moon, RotateCcw, ShieldCheck, Upload, Vibrate } from 'lucide-react'
+import { Bell, Copy, Moon, RotateCcw, ShieldCheck, Sunrise, Upload, Vibrate } from 'lucide-react'
 import { makeBackup, restoreBackup } from '../../lib/backup'
 import { loadDemo, resetState, setState, useStore } from '../../lib/store'
 import type { Settings } from '../../lib/types'
@@ -10,12 +10,16 @@ import { waNumber } from '../../lib/whatsapp'
 import { Segmented, Sheet, Switch, useToast } from '../ui/kit'
 import { ConnectRows } from './ConnectAI'
 import { forgetFact } from '../../lib/memory'
+import { useAI } from '../../lib/brain'
+import { strongEarsPossible } from '../../lib/ears'
 import { ITrash } from '../ui/Icons'
 
 export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const settings = useStore((s) => s.settings)
   const helpers = useStore((s) => s.helpers.length)
   const prefs = usePrefs()
+  useAI() // the switch below appears as soon as both keys are connected
+  const canHearBetter = strongEarsPossible() && !prefs.localOnly
   const toast = useToast()
   const set = (patch: Partial<Settings>) => setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }))
 
@@ -88,6 +92,13 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
             <Switch label="Show words while I speak" checked={prefs.liveWords} onChange={(v) => setPrefs({ liveWords: v })} />
           </div>
         )}
+        {canHearBetter && (
+          <div className="u-item" style={{ cursor: 'default' }}>
+            <span style={{ width: 22, textAlign: 'center', fontWeight: 600, fontSize: 18 }}>))</span>
+            <span style={{ flex: 1 }}>Stronger listening<small>For noisy rooms. Your voice goes to ElevenLabs to be read, instead of the phone reading it. Words appear after you stop speaking.</small></span>
+            <Switch label="Stronger listening" checked={prefs.strongEars} onChange={(v) => { setPrefs({ strongEars: v }); if (v) toast('On. Tap Talk and speak: the words appear when you stop. If it does not answer once, the phone listens by itself again.', { ms: 5200 }) }} />
+          </div>
+        )}
         <div className="u-item" style={{ cursor: 'default' }}>
           <Vibrate size={22} />
           <span style={{ flex: 1 }}>Haptics<small>A gentle tap on every touch</small></span>
@@ -96,17 +107,21 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         <div className="u-item" style={{ cursor: 'default' }}>
           <Bell size={22} />
           <span style={{ flex: 1 }}>Notifications<small>When a helper replies</small></span>
-          <Switch label="Today at home, every morning at 7" checked={prefs.morning} onChange={async (v) => {
-            setPrefs({ morning: v })
-            if (!v) return
-            if (!isNative) { toast('The morning notification works in the Android app. Here, ask "What is happening at home today?"'); return }
-            if (!(await ensureNotificationPermission())) toast('Allow notifications for Unisay in Android settings.')
-          }} />
           <Switch label="Notifications" checked={prefs.notifications} onChange={async (v) => {
             setPrefs({ notifications: v })
             if (v && isNative && !(await ensureNotificationPermission())) {
               toast('Allow notifications for Unisay in Android settings.')
             }
+          }} />
+        </div>
+        <div className="u-item" style={{ cursor: 'default' }}>
+          <Sunrise size={22} />
+          <span style={{ flex: 1 }}>Today at home<small>A summary every morning at 7</small></span>
+          <Switch label="Today at home, every morning at 7" checked={prefs.morning} onChange={async (v) => {
+            setPrefs({ morning: v })
+            if (!v) return
+            if (!isNative) { toast('The morning notification works in the Android app. Here, ask "What is happening at home today?"'); return }
+            if (!(await ensureNotificationPermission())) toast('Allow notifications for Unisay in Android settings.')
           }} />
         </div>
       </div>

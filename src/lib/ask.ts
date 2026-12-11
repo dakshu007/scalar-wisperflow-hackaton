@@ -19,7 +19,7 @@ import { parseOffline } from './parser'
 import { addDays, findDates, fromIso, iso, today } from './dates'
 import { festivalAsked, festivalLine, festivalsSoon, festivalSentence } from './festivals'
 
-export interface Answer { kind: 'bill' | 'day' | 'shopping' | 'heard' | 'said' | 'leave' | 'advance' | 'brief' | 'festival' | 'help'; text: string }
+export interface Answer { kind: 'bill' | 'day' | 'shopping' | 'heard' | 'said' | 'leave' | 'advance' | 'brief' | 'festival' | 'use' | 'help'; text: string }
 
 const QUESTION_START = /^(?:how much|how many|how is|how's|what|what's|whats|who|who's|whose|which|when|did|has|have|is|are|does|do i|do we|show me|tell me|kitna|kitne|evvalavu|evlo|eshtu)\b/i
 const POLITE_REQUEST = /^(?:can|could|will|would|please|pls|kindly)\b/i
@@ -34,6 +34,8 @@ const ADVANCE_Q = /\badvances?\b/i
 // "What is happening at home today?", "Today at home", "Give me today's brief", "Indraikku veetla enna nadakkudhu?"
 const BRIEF = /\b(?:(?:today'?s|morning|daily|my|quick) brief(?:ing)?|brief me|today at home|what(?:'s| is) (?:happening|going on|up|new)\b.*\b(?:today|home|house)|what (?:do|should) i (?:need to )?know|anything (?:i should|to) know|how is (?:the|my) (?:home|house)|veet+la enna (?:nadakk?u\w*|irukku)|ghar (?:me|mein) (?:aaj )?kya (?:ho raha|chal raha)|maneyalli enu (?:nadeyu\w*|aagu\w*))\b/i
 // "Which festivals are coming?", "When is Pongal?", "Any festival this month?"
+/** "How many notes have I sent?", "My use so far": the home's own numbers, for a trial week. */
+const USE = /\b(?:(?:my|our) (?:use|usage|numbers|stats) so far|how (?:much|often|many times) (?:have|did) (?:i|we) used? unisay|how many (?:notes|messages) (?:have|did) (?:i|we) sen[dt]|(?:unisay|pilot|usage|trial) (?:numbers|stats|report)|how is unisay (?:doing|working))\b/i
 const FESTIVAL_LIST = /\b(?:festivals?|pandigai|tyoh?aar?|habba|panduga|parab|utsav)\b/i
 const FESTIVAL_Q = /\b(?:festivals?|pandigai|tyoh?aar?|habba|panduga|parab|utsav|pongal|sankranti|diwali|deepavali|durga puja|holi|ugadi|christmas|dussehra|rath yatra)\b/i
 const EVERYONE_Q = /\b(?:everyone|everybody|all|anyone|anybody|my (?:last )?(?:message|note)s?)\b/i
@@ -67,6 +69,7 @@ export function isQuestion(text: string, helpers: Helper[]): boolean {
   if (BILL.test(t) && BILL_Q.test(t)) return true
   // "Today at home" is for Unisay; "give the cook a brief about dinner" is for the cook.
   if (BRIEF.test(t) && !named(t, helpers).length) return true
+  if (USE.test(t) && !named(t, helpers).length) return true
   return QUESTION_START.test(t) || (/\?\s*$/.test(t) && !helpers.some((h) => new RegExp(`^${h.name.replace(/[^\p{L}\s]/gu, '')}\\b`, 'iu').test(t)))
 }
 
@@ -137,6 +140,7 @@ export function answerQuestion(text: string, s: State): Answer | null {
   const now = today()
 
   if (BRIEF.test(text) && !who.length) return { kind: 'brief', text: homeBrief(s) }
+  if (USE.test(text) && !who.length) return { kind: 'use', text: useSoFar(s) }
 
   // "Which festivals are coming?" asks for the calendar. A festival word inside a bill, shopping or leave question does not.
   if (FESTIVAL_LIST.test(text) && !who.length && !/\b(?:owe|pay|paid|bills?|salary|list|buy|leave|hear|heard|listen(?:ed)?|milk|paper)\b/i.test(text)) {
@@ -266,4 +270,33 @@ export function answerQuestion(text: string, s: State): Answer | null {
   }
 
   return { kind: 'help', text: 'I can answer questions about bills, who is on leave, the shopping list, and who heard your notes. To send a message, start with a name, like "Sunita, make 6 extra rotis tomorrow".' }
+}
+
+const DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+
+/**
+ * The home's own numbers: what was really sent, heard and answered. For a trial week ("a pilot"),
+ * so what is said about use comes from the records and not from memory. The sample home's ready-made
+ * messages and the month-end bills are not counted.
+ */
+export function useSoFar(s: State): string {
+  const notes = s.messages.filter((m) => m.from === 'employer' && m.kind !== 'bill' && m.translated !== 'preset').sort((a, b) => a.createdAt - b.createdAt)
+  if (!notes.length) return 'Nothing sent yet. Say a note, like "Sunita, make 6 extra rotis tomorrow", and ask me again.'
+  const first = new Date(notes[0].createdAt)
+  const days = new Set(notes.map((m) => iso(new Date(m.createdAt)))).size
+  const people = new Set(notes.map((m) => m.helperId)).size
+  const langs = new Set(notes.map((m) => m.nativeLang)).size
+  const heard = notes.filter((m) => m.heard).length
+  const wa = notes.filter((m) => m.wa).length
+  const replies = s.messages.filter((m) => m.from === 'helper' && m.translated !== 'preset' && m.createdAt >= notes[0].createdAt).length
+  const understood = notes.filter((m) => m.understood === 'yes').length
+  const parts = [
+    `Since ${DAY3[first.getDay()]} ${first.getDate()} ${MON3[first.getMonth()]}, on ${count(days, 'day')}: ${count(notes.length, 'note')} to ${count(people, 'person', 'people')} in ${count(langs, 'language')}.`,
+    `${heard} ${heard === 1 ? 'was' : 'were'} played by the person it was for, ${wa} went out on WhatsApp.`,
+    `${count(replies, 'reply', 'replies')} came back${understood ? `, and ${count(understood, 'note')} ${understood === 1 ? 'was' : 'were'} marked understood` : ''}.`,
+    `The ledger holds ${count(s.ledger.length, 'entry', 'entries')}.`,
+  ]
+  return parts.join(' ')
 }

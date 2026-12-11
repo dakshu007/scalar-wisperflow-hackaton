@@ -4,10 +4,10 @@ import { useSyncExternalStore } from 'react'
 export type ThemeChoice = 'system' | 'light' | 'dark'
 export type AppLang = 'en' | 'ta' | 'hi'
 /** localOnly: nothing leaves the phone (no AI, no online translation, no online voices). appLang: the words on the main buttons. */
-export interface Prefs { theme: ThemeChoice; haptics: boolean; notifications: boolean; easy: boolean; onboarded: boolean; tipsSeen: boolean; waAudio: boolean; liveWords: boolean; localOnly: boolean; appLang: AppLang; /** "Today at home" as a notification at 7 am (Android app). */ morning: boolean }
+export interface Prefs { theme: ThemeChoice; haptics: boolean; notifications: boolean; easy: boolean; onboarded: boolean; tipsSeen: boolean; waAudio: boolean; liveWords: boolean; localOnly: boolean; appLang: AppLang; /** "Today at home" as a notification at 7 am (Android app). */ morning: boolean; /** Hear the employer with ElevenLabs instead of the phone's own recogniser (noisy rooms). Needs both keys. */ strongEars: boolean }
 
 const STORE = 'unisay:prefs'
-const DEFAULTS: Prefs = { theme: 'system', haptics: true, notifications: true, easy: false, onboarded: false, tipsSeen: false, waAudio: true, liveWords: true, localOnly: false, appLang: 'en', morning: false }
+const DEFAULTS: Prefs = { theme: 'system', haptics: true, notifications: true, easy: false, onboarded: false, tipsSeen: false, waAudio: true, liveWords: true, localOnly: false, appLang: 'en', morning: false, strongEars: false }
 let prefs: Prefs = read()
 const listeners = new Set<() => void>()
 

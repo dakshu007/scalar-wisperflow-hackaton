@@ -6,7 +6,7 @@ Read this first. It is the full context for continuing work on this repo in a ne
 
 1. Read this whole file once. Then read `docs/ROAST.md` (what was wrong, what was fixed, what is still open).
 2. `git checkout claude/trusting-franklin-odomdo && git pull`, then `npm install`.
-3. `npm run test:parser` must print **342/342 passed**. If not, stop and find out why before changing anything.
+3. `npm run test:parser` must print **349/349 passed**. If not, stop and find out why before changing anything.
 4. Ask the owner what they saw on their phone for the "only the phone can prove" checks (section "Open: things only the owner can test"). That is the most likely next task.
 5. Before every push: run the checks in "Verify before you push". Every push rebuilds the APK and redeploys the website the judges will use.
 
@@ -25,12 +25,13 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 - 10 Dec, evening (Fable 5.2 session, the owner asked for custom jobs, an AI chat, one two-sided feature, smoother tabs, centred pictures and a full test): **custom jobs with an emoji** (`src/lib/jobs.ts`, `JobPicker`), the **Ask tab** (chat with Unisay: `src/lib/assistant.ts`, `src/app/screens/Ask.tsx`, streaming `chatClaude` in `brain.ts`), the **pay slip a helper keeps** (`src/lib/slip.ts`, `/p/#...`), **"Remember that ..."** (`src/lib/memory.ts`), smoother tab switching (CSS instead of framer-motion for the pill and the page change), `docs/WHY-VOICE-APPS-FAIL.md` + `docs/research/voice-apps-brief.md`, and `docs/ROAST.md` 6e (what was added, the bugs testing found, the bugs a second code review found and their fixes, what is still weak). Tests went 186 -> 250.
 - **That evening's work is live.** The owner said yes on 10 Dec, so `claude/friendly-fermi-71fjug` was fast-forwarded into `claude/trusting-franklin-odomdo` (APK + website rebuilt). Both branches hold the same commits. Last added that night: **"Today at home"** (`homeBrief` in `src/lib/ask.ts`: "What is happening at home today?" gives who is off today and tomorrow, replies, notes not yet on WhatsApp, shopping, month-end bills; first starter in the Ask tab).
 - **10 Dec, night** (same session; the owner asked "fix all the point" after a judge's-eye re-analysis, `docs/ROAST.md` 6f): the helper's side. **Hindi-voice fallback** (`toDevanagari` in `src/lib/translit.ts`, used by `speak`): a phone with no Odia / Bengali / Telugu / Kannada / Tamil voice reads the same words in Devanagari with its Hindi voice. **Spoken reply on the listen page** (mic -> her words -> hear back -> WhatsApp as text). **Her voice note into Unisay**: `transcribe` in `brain.ts` (ElevenLabs speech-to-text), `receiveVoiceReply` in `reply.ts`, "Add voice note" in the person sheet, and an **Android share target** (hold the message in WhatsApp -> Share -> Unisay -> tap the person: `handleOnNewIntent` in `UnisayNative.java`, `src/lib/inbox.ts`, `IncomingSheet`). Tests 250 -> 259, new check `scripts/qa/voice-reply.cjs` (27). None of it was run on a real phone or with a real key.
-- **11 Dec** (same session; the owner asked "what else can make this unique" and then "build everything and push"): fourteen features that go past one note, `docs/ROAST.md` 6g. **Her door** (`/d`, `src/lib/door.ts`, `src/pages/Door.tsx`: a link she keeps, she speaks first by voice or six picture buttons), **thank you** (`noteKey: 'thanks'`, button + by voice), **sent, heard, understood** (`src/lib/understood.ts`), **festival sense** (`src/lib/festivals.ts`), **one word a day** (`src/lib/words.ts`), **the shop's number** on the shopping list, **Today at home at 7 am** and **timed reminders** (`src/lib/reminders.ts`), **her passbook** (`src/lib/passbook.ts`, on the slip page), **talk together** (`src/lib/talk.ts`, `TalkPanel`), **photo to notes** in the Ask tab (`src/lib/photo.ts`), **house guide** (`houseGuide` in `memory.ts`), **month end for everyone** on the Ledger, **language from her voice** (`src/lib/hearLang.ts`). An independent review then found 14 bugs in it (reminders eating days, a festival word taking over bill questions, false "understood" marks, the passbook adding another person's pay, private facts in the house guide); all are fixed with tests, listed in 6g. Tests 259 -> 342, new check `scripts/qa/more.cjs` (59). The stage script did not change. None of it was run on a real phone or with a real key.
+- **11 Dec** (same session; the owner asked "what else can make this unique" and then "build everything and push"): fourteen features that go past one note, `docs/ROAST.md` 6g. **Her door** (`/d`, `src/lib/door.ts`, `src/pages/Door.tsx`: a link she keeps, she speaks first by voice or six picture buttons), **thank you** (`noteKey: 'thanks'`, button + by voice), **sent, heard, understood** (`src/lib/understood.ts`), **festival sense** (`src/lib/festivals.ts`), **one word a day** (`src/lib/words.ts`), **the shop's number** on the shopping list, **Today at home at 7 am** and **timed reminders** (`src/lib/reminders.ts`), **her passbook** (`src/lib/passbook.ts`, on the slip page), **talk together** (`src/lib/talk.ts`, `TalkPanel`), **photo to notes** in the Ask tab (`src/lib/photo.ts`), **house guide** (`houseGuide` in `memory.ts`), **month end for everyone** on the Ledger, **language from her voice** (`src/lib/hearLang.ts`). An independent review then found 14 bugs in it (reminders eating days, a festival word taking over bill questions, false "understood" marks, the passbook adding another person's pay, private facts in the house guide); all are fixed with tests, listed in 6g. Tests 259 -> 349, new check `scripts/qa/more.cjs` (70). The stage script did not change. None of it was run on a real phone or with a real key.
+- **11 Dec, later** (the owner asked "can we fix these issues" about the four things the voice-app analysis left unsolved; `docs/ROAST.md` 6h). Two could be helped in code: **Stronger listening** (`src/lib/ears.ts`, pref `strongEars`, off by default, needs both keys: record, then ElevenLabs reads the words instead of the phone's recogniser; one failure turns it off until the app is reopened) and **"How many notes have I sent?"** (`useSoFar` in `ask.ts`: the home's own numbers for a trial). Two cannot without a server and stay "next": a phone call for helpers with no smartphone, automatic WhatsApp sending. The Android manifest now asks for `MODIFY_AUDIO_SETTINGS` (recording inside the WebView needs it; "language from her voice" would likely have failed without it). Never run with a real key or in a noisy room. The owner then spotted two switches in the Settings "Notifications" row: the 7 am summary now has its own row ("Today at home"), and `more.cjs` fails if a Settings row holds two switches.
 - The latest APK (built from the live branch head) and the website are live; both GitHub Actions runs passed.
-- All automated checks pass: 342/342 tests, the 11 Dec features in a browser against fake services (59 checks), the helper's side against a fake phone and a fake ElevenLabs (27 checks), the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (26 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
+- All automated checks pass: 349/349 tests, the 11 Dec features in a browser against fake services (70 checks), the helper's side against a fake phone and a fake ElevenLabs (27 checks), the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (26 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
 - **Next: the owner continues in a Claude Fable 5.2 session on another account** (cloud or local folder). Same repo, same branch. Only one session should push at a time.
 - The owner has the finale preparation guide (`docs/finale/Unisay-Finale-Preparation-Guide.pdf`) and is practising with it.
-- **Waiting on the owner:** results of the phone checks (now sixteen rows in "Open"), three real-user quotes, a Kannada speaker reading the Kannada notes. See "Open".
+- **Waiting on the owner:** results of the phone checks (now seventeen rows in "Open"), three real-user quotes, a Kannada speaker reading the Kannada notes. See "Open".
 
 ## Links
 
@@ -80,7 +81,7 @@ npm run dev            # http://localhost:5173 (Chrome or Edge for speech)
 npm run build          # tsc + vite build
 npm run build:pages    # Pages build under /scalar-wisperflow-hackaton/
 npm run build:android  # build + cap sync android (then Android Studio)
-npm run test:parser    # offline regression test, must pass (342/342)
+npm run test:parser    # offline regression test, must pass (349/349)
 docker compose up --build   # keyless app on http://localhost:8080
 ```
 
@@ -138,7 +139,7 @@ src/lib/store.ts, seed.ts    state, sample household (demoState), loadDemo/reset
 src/lib/notice.ts            thinking past the sentence: noticeForgotten (family away + a helper not mentioned -> offer leave / pause),
                              impactOf (people, languages, ₹ off the bills, extras, advances), draftFromNotice
 src/lib/ask.ts               Ask your home: isQuestion / answerQuestion (bills, who is on leave, shopping list, who heard a note,
-                             "Today at home" = homeBrief);
+                             "Today at home" = homeBrief, "How many notes have I sent?" = useSoFar);
                              a question is answered from the records and never sent. Runs before AI and before the parser.
 src/lib/assistant.ts         Ask tab: the chat store (`unisay:chat`, newest 60), what Claude is told (SYSTEM + homeSnapshot), tools
                              draft_notes / add_shopping / remember, the tool loop, plain-text history across turns, answers on this phone
@@ -175,9 +176,12 @@ src/lib/talk.ts              talk together: interpret (Claude, else the free ser
 src/lib/photo.ts             photo to notes: photoForClaude (made small on the phone, JPEG), PHOTO_ASK; `ask(text, photo)` in assistant.ts sends
                              it with that one question and never stores it
 src/lib/hearLang.ts          language from her voice: recordClip (6 s), hearLanguage (ElevenLabs transcript: its script, then its language code)
+src/lib/ears.ts              the stronger listener: strongEars (when it is used), Loudness (pure: when the speaker has finished, in a quiet or
+                             a noisy room), listenStrong (record -> hearWords in brain.ts). useVoice in speech.ts calls it first; never for
+                             `record: true` (the helper-phone view). Also the only listener on a browser with no speech recognition.
 src/lib/uiText.ts            app language (en / ta / hi) for the main buttons: useTr, sendTo, greetingIn
 src/lib/actions.ts           sendDrafts / undoSend / applyChip / sendBill (same bill twice is not re-sent) / markWhatsApp
-scripts/test-parser.mjs      regression test (esbuild bundle, 342 cases, clock fixed to the finale day): instructions, dates, amounts,
+scripts/test-parser.mjs      regression test (esbuild bundle, 349 cases, clock fixed to the finale day): instructions, dates, amounts,
                              add-people (custom jobs too), intent, roast and judge-pass cases, NOTICE (forgotten helpers + receipt),
                              ASK (questions), MEMORY, CHAT (cards the chat proposes), SLIP, MORE (the 11 Dec features), and the demo line on all 7 weekdays
 scripts/check-submission.py  end-to-end check used by the Pages workflow against the Docker build (must pass or the site does not deploy)
@@ -191,7 +195,7 @@ docs/finale/                 demo kit (kit.html -> PDF), preparation guide (guid
 ## Verify before you push
 
 ```bash
-npm run test:parser                                   # 342/342 passed
+npm run test:parser                                   # 349/349 passed
 npm run build && git checkout -- tsconfig.tsbuildinfo # type-check + build
 npx vite preview --port 4173 &                        # serve the build for the browser checks
 python3 scripts/check-submission.py http://localhost:4173/app /opt/pw-browsers/chromium-1243/chrome-linux64/chrome
@@ -202,7 +206,7 @@ node scripts/qa/layout-stage.cjs      # the whole stage demo at 5 projector size
 node scripts/qa/chat.cjs              # the Ask tab against a fake Claude: "chat: all 26 ok"
 node scripts/qa/voice-reply.cjs       # the helper's side (no voice on her phone, spoken reply, voice note, shared reply): "voice-reply: all 27 ok"
 node scripts/qa/more.cjs              # the 11 Dec features (her door, passbook, person sheet, talk together, understood, reminders,
-                                      # shop, month end, photo, her voice): "more: all 59 ok"
+                                      # shop, month end, photo, her voice, the stronger listener, the use numbers): "more: all 70 ok"
 node scripts/qa/layout-app.cjs        # 203 app screens: "0 findings" (ONLY=320x568 for one size, about 1 minute each)
 node scripts/qa/layout-landing.cjs    # landing page at 5 sizes
 node scripts/qa/live-words.mjs        # Android live listening logic against a fake plugin: 7 lines "ok"
@@ -268,6 +272,7 @@ None of these could be run in a cloud session. Ask the owner for the result befo
 | **Talk together on the phone** (two recognisers, one after the other) | `TalkPanel.tsx`, `useVoice` | Her side hears nothing: type instead. |
 | **A photo with the real Claude key** | `ask(text, photo)` in `assistant.ts` (image block: base64 JPEG) | Read out the error; the console shows the API message. |
 | **Language from her voice** with the real voice key | `hearLanguage` in `hearLang.ts` (uses the transcript's script first, then `language_code`) | Wrong language: pick it from the list (always possible). |
+| **Stronger listening** in a noisy room with the real keys | `listenStrong` / `Loudness` in `src/lib/ears.ts`, `hearWords` in `brain.ts` (12 s wait); needs `getUserMedia` inside the Android WebView (`MODIFY_AUDIO_SETTINGS` added to the manifest, never run on a phone) | Worse than the phone, or "the stronger listener did not answer": switch it off (Settings). It is off by default; keep it off on stage unless the owner heard it be clearly better. |
 | **Wording written on 11 Dec** (AI-written): door sentences, thank-you note, passbook labels, the 14 daily words | `DOOR_SAYS` / `DOOR_UI` in `door.ts`, `thanks` in `i18n.ts`, `PASS_UI` in `passbook.ts`, `WORDS` in `words.ts` | The owner can read the Tamil; a speaker for the rest. |
 | **Pay slip wording** in Bengali, Odia, Telugu, Kannada, Hindi, Tamil (AI-written) | `SLIP_UI` in `src/lib/slip.ts` | Replace with a speaker's words. The owner can read the Tamil. |
 
@@ -286,6 +291,8 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 - The pay slip is a record both sides agree on, not a bank document: never say a lender accepts it.
 - The Ask chat needs the AI key and the internet for planning and web answers; with no key it only answers questions about the home.
 - "Helpers carry Unisay to their other homes" is the plan, not a result.
+- Hearing is still the phone's own by default. "Stronger listening" (ElevenLabs reads the recording) is a switch, untested with a real key: do not claim it works unless the owner tried it.
+- The use numbers ("How many notes have I sent?") are one home's numbers. Say "my own home", never "our users".
 - A timed reminder rings the employer's phone; it does not send by itself (no server, WhatsApp cannot hold a message).
 - "Understood" is a reading of her reply (an okay, or a mismatch to check), not proof.
 - Her passbook is kept by her phone's browser: clearing it clears the passbook. The slips on WhatsApp are the real record.
@@ -304,7 +311,9 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 - 10 Dec, thinking past the sentence: Unisay noticed, the money receipt, Ask your home, judge pass (118 -> 186 tests), new opening line "Wispr Flow removed typing. Unisay removes the work after you speak."
 - 8 Dec, final pass: the real WhatsApp mark as the icon; layout audit over 161 app screens, the landing page and the stage at five projector sizes, all clean; the stage scales to the room it measures; the finale preparation guide PDF; QA scripts saved in `scripts/qa/`.
 
-- 11 Dec: fourteen features past one note (her door, thank you, understood, festivals, a word a day, the shop, 7 am brief, reminders, passbook, talk together, photo to notes, house guide, month end, language from her voice; 259 -> 342 tests).
+- 11 Dec, later: stronger listening for noisy rooms (a switch), the home's own use numbers, one missing Android audio permission (342 -> 349 tests).
+
+- 11 Dec: fourteen features past one note (her door, thank you, understood, festivals, a word a day, the shop, 7 am brief, reminders, passbook, talk together, photo to notes, house guide, month end, language from her voice; 259 -> 349 tests).
 
 - 10 Dec, night: the helper's side (Hindi-voice fallback, spoken reply on the listen page, her voice note into Unisay, Android share target; 250 -> 259 tests).
 

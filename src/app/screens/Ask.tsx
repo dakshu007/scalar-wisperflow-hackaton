@@ -184,6 +184,7 @@ export default function Ask() {
     const r = await voice.start()
     if (r.error === 'mic-denied' || r.error === 'not-allowed') return toast('Unisay needs the microphone. Allow it in settings, or type instead.')
     if (r.error === 'no-recognition') return toast('Speech recognition isn’t available here. Type your question instead.')
+    if (r.error === 'strong-failed') return toast('The stronger listener did not answer. Tap the mic again: this time the phone listens by itself.')
     if (r.transcript.trim()) void send(r.transcript, true)
     else toast('I couldn’t hear that. Try again, a little closer to the phone.')
   }

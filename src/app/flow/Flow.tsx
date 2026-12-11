@@ -196,6 +196,11 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       setError('Speech recognition isn’t available here. Type your note instead.')
       return
     }
+    if (r.error === 'strong-failed') {
+      setPhase('error')
+      setError('The stronger listener did not answer. Tap the mic again: this time the phone listens by itself.')
+      return
+    }
     if (!r.transcript.trim()) {
       setPhase('error')
       setError(HEARING_TROUBLE)

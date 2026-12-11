@@ -6,6 +6,7 @@ import { SpeechRecognition } from '@capacitor-community/speech-recognition'
 import { TextToSpeech } from '@capacitor-community/text-to-speech'
 import { getPrefs } from './prefs'
 import { toDevanagari } from './translit'
+import { listenStrong, strongEars } from './ears'
 
 const android = Capacitor.getPlatform() === 'android'
 
@@ -173,6 +174,8 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
   const native = useRef<AbortController>()
   const nativeReady = useRef(false)
   const nativeControl = useRef<{ finish?: () => void }>({})
+  const strong = useRef<AbortController>()
+  const strongControl = useRef<{ finish?: () => void }>({})
 
   const cleanupAudio = () => {
     cancelAnimationFrame(raf.current)
@@ -208,6 +211,33 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
   }, [])
 
   const start = useCallback(async (): Promise<ListenResult> => {
+    // The stronger listener (Settings), or the only listener on a browser with no speech recognition: record, then read.
+    if (!opts.record && strongEars(recognitionSupported())) {
+      const empty = { transcript: '', durationMs: 0 }
+      if (strong.current || native.current || resolver.current) return empty
+      const controller = new AbortController()
+      strong.current = controller
+      setInterim('')
+      setListening(true)
+      const hist: number[] = Array(24).fill(0.05)
+      try {
+        const r = await listenStrong({
+          signal: controller.signal,
+          control: strongControl.current,
+          onLevel: (rms) => { hist.push(Math.max(0.06, rms)); hist.shift(); setLevel(rms); setLevels([...hist]) },
+          onReading: () => { setLevel(0); setLevels(Array(24).fill(0.08)); setInterim('Reading what you said...') },
+        })
+        return controller.signal.aborted ? empty : r
+      } finally {
+        if (strong.current === controller) {
+          strong.current = undefined
+          setListening(false)
+          setInterim('')
+          setLevel(0)
+          setLevels(Array(24).fill(0.05))
+        }
+      }
+    }
     if (android) {
       const empty = { transcript: '', durationMs: 0 }
       if (native.current) return empty
@@ -321,6 +351,7 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
   }, [opts.lang, opts.record, finish])
 
   const stop = useCallback(() => {
+    if (strong.current) { strongControl.current.finish?.(); return }
     if (android) {
       if (nativeControl.current.finish) nativeControl.current.finish()
       else if (nativeReady.current) void SpeechRecognition.stop().catch(() => {})
@@ -339,6 +370,8 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
   }, [finish])
 
   const cancel = useCallback(() => {
+    strong.current?.abort()
+    strong.current = undefined
     native.current?.abort()
     native.current = undefined
     nativeReady.current = false

@@ -344,6 +344,33 @@ The review ran the old and new code side by side. It found nothing that breaks t
 | 12 | A festival name is a date only with "on" ("on Christmas") or "day". "Sunita, Pongal ku leave" still needs the date said. | The review sheet shows the day before anything is sent. |
 | 13 | Two voices in Talk together use two listeners; two taps at the very same moment could start both. | Not seen in testing; tap one side at a time. |
 
+## 6h. 11 December, later: "can we fix what is still not solved?"
+
+Four things were still not solved after the voice-app analysis. An honest answer for each:
+
+| Not solved | Can code fix it now? | What was done |
+|---|---|---|
+| **The hearing is the phone's own, and it makes mistakes in noise.** | Partly. | **Stronger listening** (Settings, off by default, needs both keys): Unisay records what you say and ElevenLabs turns it into words, instead of the phone's recogniser. Words appear after you stop, not while you speak. If it fails once, the phone listens by itself again until the app is reopened. On a browser with no speech recognition at all, the same recorder is used with no switch (before, that browser could only type). |
+| **No pilot.** | No, only real homes can. | **"How many notes have I sent?"** (or "My use so far") gives your own home's true numbers: notes, people, languages, how many were played, how many went out on WhatsApp, replies, understood. Use Unisay at home for the two days left and say those numbers on stage. |
+| **The helper needs a smartphone with WhatsApp.** | No. | A phone call that plays the note needs a calling service (Exotel or Twilio), a server and telecom approval in India. An Android app cannot play sound into a phone call. It stays the next step. |
+| **One tap per helper to send.** | No. | Sending by itself needs the WhatsApp Business API, a server and Meta's approval of each message type. It stays the next step. |
+
+**Found by the owner on the phone:** in Settings, the "Notifications" row showed two switches side by side with one label. The 7 am summary switch had been put in the same row as "When a helper replies". **Fixed:** "Today at home - a summary every morning at 7" is its own row now, and a browser check fails if any Settings row holds two switches.
+
+Also fixed while doing this: the Android app did not ask for one audio permission that recording inside the app needs. Without it, "language from her voice" would most likely have failed on the phone. It is added now (it shows no question to the user).
+
+**Tested how:** 7 unit tests (the end-of-speech rule in a quiet room, a noisy room, silence, a pause between sentences; the use numbers) and 11 browser checks with a fake microphone and a fake ElevenLabs (the card appears, nothing is sent before the tap, a failure says so, off by default sends nothing to ElevenLabs).
+
+**Still weak here (honest)**
+
+| # | Weakness | Status |
+|---|---|---|
+| 1 | Stronger listening was **never run with a real key or in a real noisy room**. It may be better, the same, or worse than the phone. | **Owner:** section 7, point 17. Keep it off on stage unless you heard it be clearly better. |
+| 2 | ElevenLabs may write Tamil or Hindi words in their own script. Claude reads that well; the offline reader reads it less well. | That is why the switch needs the AI key too. |
+| 3 | No live words while speaking in this mode, and a wait of a second or two after you stop. | The price of the stronger reader. The switch says so. |
+| 4 | Your voice leaves the phone in this mode. | It is off by default, the switch says it, and "Keep everything on this phone" hides it. |
+| 5 | The use numbers are one home's numbers, yours. That is a trial, not a pilot. | Say "my own home, three days", never "our users". |
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".
@@ -364,6 +391,9 @@ The review ran the old and new code side by side. It found nothing that breaks t
 14. **Talk together (new).** People - a person - "Talk together". Tap your side, speak; tap her side, speak in her language. Does each side show and say the other language?
 15. **A photo (new).** Ask tab - camera button - photograph any printed notice. Does Claude say what it means and offer notes?
 16. **Language from her voice (new).** Add a person - "Not sure? Let them say a few words" - speak Tamil for a few seconds. Does it pick Tamil?
+
+17. **Stronger listening (new, off by default).** Settings - "Stronger listening" on. Play music or a video nearby. Tap Talk, say the demo line, tap the round button when you finish. Words should appear a second or two later, then the cards. If it is not clearly better than before, turn it off and leave it off for the stage.
+18. **Your own numbers (new).** Use Unisay at home today and tomorrow with a real helper. Then type or say "How many notes have I sent?" and write down the answer for the stage.
 
 ## 8. Stage rules that came out of the roast
 

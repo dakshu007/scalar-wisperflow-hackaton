@@ -308,13 +308,27 @@ export async function transcribe(audio: Blob, lang?: Lang): Promise<string> {
   return (await scribe(audio, lang)).text
 }
 
-
 /** The file ending for a clip: a browser recording is "audio/webm;codecs=opus", which is WebM, not Ogg. */
 export const audioExt = (type: string) => (/webm/.test(type) ? 'webm' : /ogg|opus/.test(type) ? 'ogg' : /mp4|m4a|aac/.test(type) ? 'm4a' : /mpeg|mp3/.test(type) ? 'mp3' : /wav/.test(type) ? 'wav' : /amr/.test(type) ? 'amr' : 'ogg')
 /** The words of a short clip and the language ElevenLabs heard in it (its code, like "ben" or "bn"), for "find the language from her voice". */
 export const transcribeWithLanguage = (audio: Blob) => scribe(audio)
 
-async function scribe(audio: Blob, lang?: Lang): Promise<{ text: string; code?: string }> {
+/**
+ * What the employer just said, for the stronger listener: the words, or '' when nothing was said.
+ * A short wait only: someone is standing there. Throws when ElevenLabs could not be reached or refused.
+ */
+export async function hearWords(audio: Blob, timeoutMs: number): Promise<string> {
+  try {
+    return (await scribe(audio, undefined, timeoutMs)).text
+  } catch (e) {
+    if (e instanceof Error && e.message === NO_WORDS) return ''
+    throw e
+  }
+}
+
+const NO_WORDS = 'No words were heard in that voice note.'
+
+async function scribe(audio: Blob, lang?: Lang, timeoutMs = 45_000): Promise<{ text: string; code?: string }> {
   const v = config.voice
   if (getPrefs().localOnly) throw new Error('"Keep everything on this phone" is on, so the voice note was not sent anywhere. Turn it off in Settings to read voice notes.')
   if (!v?.key) throw new Error('Reading a voice note needs the voice key (Settings - Connect AI).')
@@ -330,13 +344,13 @@ async function scribe(audio: Blob, lang?: Lang): Promise<{ text: string; code?: 
     form.append('tag_audio_events', 'false')
     if (t.lang) form.append('language_code', t.lang)
     // No content-type header here: the browser writes the multipart boundary itself.
-    const res = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', body: form, headers: { 'xi-api-key': v.key }, signal: AbortSignal.timeout(45_000) })
+    const res = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', body: form, headers: { 'xi-api-key': v.key }, signal: AbortSignal.timeout(timeoutMs) })
     if (res.ok) {
       const j = await res.json().catch(() => null) as { text?: unknown; language_code?: unknown; transcripts?: { text?: unknown; language_code?: unknown }[] } | null
       const text = typeof j?.text === 'string' ? j.text : typeof j?.transcripts?.[0]?.text === 'string' ? (j.transcripts[0].text as string) : ''
       const code = typeof j?.language_code === 'string' ? j.language_code : typeof j?.transcripts?.[0]?.language_code === 'string' ? (j.transcripts[0].language_code as string) : undefined
       if (text.trim()) return { text: text.trim(), code }
-      throw new Error('No words were heard in that voice note.')
+      throw new Error(NO_WORDS)
     }
     last = res.status === 400 || res.status === 422 ? 'ElevenLabs could not read that file. Send a normal voice note, not a video or a document.' : explain(res.status, 'ElevenLabs')
     // Only a refused request (wrong model or language) is worth another shape; a bad key or a busy service is not.

@@ -402,8 +402,9 @@ export { houseGuide } from ${JSON.stringify(resolve(root, 'src/lib/memory.ts'))}
 export { plainAgreement, talkScript } from ${JSON.stringify(resolve(root, 'src/lib/talk.ts'))}
 export { langFromCode, langFromScript } from ${JSON.stringify(resolve(root, 'src/lib/hearLang.ts'))}
 export { audioExt } from ${JSON.stringify(resolve(root, 'src/lib/brain.ts'))}
+export { Loudness } from ${JSON.stringify(resolve(root, 'src/lib/ears.ts'))}
 export { fitSize } from ${JSON.stringify(resolve(root, 'src/lib/photo.ts'))}
-export { morningBrief, homeBrief } from ${JSON.stringify(resolve(root, 'src/lib/ask.ts'))}
+export { morningBrief, homeBrief, useSoFar } from ${JSON.stringify(resolve(root, 'src/lib/ask.ts'))}
 `)
 
 try {
@@ -688,6 +689,24 @@ try {
     MORE.push(['thanks', '"Say thanks to everyone" is the thank-you note for each person', (() => { const k = keysOf('Say thanks to everyone'); return k.length === helpers.length && k.every((x) => x.endsWith(':thanks')) })()])
     MORE.push(['thanks', '"Tell Sunita to thank Lakshmi" does not thank Sunita', !keysOf('Tell Sunita to thank Lakshmi').includes('sunita:thanks')])
     MORE.push(['hear', 'a Chrome recording is named for what it is', X.audioExt('audio/webm;codecs=opus') === 'webm' && X.audioExt('audio/ogg; codecs=opus') === 'ogg' && X.audioExt('') === 'ogg'])
+    // 11 Dec, later: the two weak points that code can still help with (a pilot's numbers, hearing in a noisy room).
+    const d9 = new Date(2026, 11, 9, 9).getTime(); const d11 = new Date(2026, 11, 11, 9).getTime()
+    const used = { ...st, ledger: [{}, {}, {}], messages: [
+      { id: 'p', from: 'employer', helperId: 'sunita', createdAt: d9 - 5000, en: 'sample', native: '', nativeLang: 'bn', translated: 'preset', heard: true },
+      { id: 'a', from: 'employer', helperId: 'sunita', createdAt: d9, en: 'x', native: 'x', nativeLang: 'bn', heard: true, wa: d9, understood: 'yes' },
+      { id: 'b', from: 'employer', helperId: 'ramesh', createdAt: d9 + 1, en: 'x', native: 'x', nativeLang: 'hi', heard: true },
+      { id: 'c', from: 'employer', helperId: 'sunita', createdAt: d11, en: 'x', native: 'x', nativeLang: 'bn' },
+      { id: 'd', from: 'employer', helperId: 'sunita', createdAt: d11 + 1, en: 'bill', native: 'x', nativeLang: 'bn', kind: 'bill' },
+      { id: 'e', from: 'helper', helperId: 'sunita', createdAt: d11 + 2, en: 'ok', native: 'ok', nativeLang: 'bn', kind: 'reply' },
+    ] }
+    MORE.push(['use', 'the numbers of real use: notes, people, languages, heard, WhatsApp, replies, understood', (() => { const t = X.useSoFar(used); return /^Since Wed 9 Dec, on 2 days: 3 notes to 2 people in 2 languages\./.test(t) && /2 were played/.test(t) && /1 went out on WhatsApp/.test(t) && /1 reply came back/.test(t) && /1 note was marked understood/.test(t) && /3 entries/.test(t) })()])
+    MORE.push(['use', 'the sample home\'s ready-made messages and the bills are not counted', !/4 notes|5 notes/.test(X.useSoFar(used)) && /Nothing sent yet/.test(X.useSoFar({ ...used, messages: used.messages.slice(0, 1) }))])
+    MORE.push(['use', '"How many notes have I sent?" and "My use so far" are answered, not sent', answerQuestion('How many notes have I sent?', used)?.kind === 'use' && answerQuestion('My use so far', used)?.kind === 'use' && answerQuestion('Show the pilot numbers', used)?.kind === 'use' && parseOffline('Sunita, use the big pan so far as you can', helpers).drafts.length === 1 && answerQuestion('Sunita, use the big pan', used) === null])
+    const run = (levels) => { const m = new X.Loudness(); let out = null; let ms = 0; for (const [rms, forMs] of levels) { for (let t = 0; t < forMs && !out; t += 50) { ms += 50; out = m.add(rms, ms) } } return [out, ms, m.spoke] }
+    MORE.push(['ears', 'a quiet room: speech, then about two seconds of quiet, ends it', (() => { const [why, ms, spoke] = run([[0.02, 500], [0.5, 3000], [0.02, 5000]]); return why === 'done' && spoke && ms >= 5600 && ms <= 5900 })()])
+    MORE.push(['ears', 'a noisy room is still a steady room: speech above the noise is heard, and its end is found', (() => { const [why, ms, spoke] = run([[0.25, 1000], [0.8, 3000], [0.25, 6000]]); return why === 'done' && spoke && ms <= 6600 })()])
+    MORE.push(['ears', 'nothing said: gives up after 8 seconds; a steady hum alone is not speech', (() => { const a = run([[0.02, 20000]]); const b = run([[0.3, 20000]]); return a[0] === 'nothing' && a[1] === 8000 && b[0] === 'nothing' && !b[2] })()])
+    MORE.push(['ears', 'a short pause between two sentences does not end it; 30 seconds is the limit', (() => { const [why, ms] = run([[0.02, 400], [0.5, 2000], [0.02, 1500], [0.5, 2000], [0.02, 4000]]); const cap = run([[0.02, 300], ...Array.from({ length: 40 }, () => [[0.6, 1000], [0.02, 500]]).flat()]); return why === 'done' && ms >= 8000 && cap[0] === 'cap' && cap[1] === 30000 })()])
   }
   for (const [tag, name, ok] of MORE) {
     if (!ok) failed++

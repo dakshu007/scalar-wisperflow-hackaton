@@ -245,7 +245,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
   </table>
   <div class="card warm"><h4>If you find something wrong</h4>Write down the exact sentence and what the card said, and send it to me. A wrong card found on Wednesday is a fix. A wrong card found on Sunday is a problem.</div>
 
-  <h3>Fourteen things only your phone can prove</h3>
+  <h3>Fifteen things only your phone can prove</h3>
   <p>These could not be tested without a real phone and real keys. Please check them first, and tell me the result.</p>
   <table>
     <tr><th style="width:44mm">Check</th><th>How</th><th style="width:58mm">If it is wrong</th></tr>
@@ -263,6 +263,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
     <tr><td><b>Talk together</b> (new)</td><td>People, a person, "Talk together". Tap "You speak", say a sentence. Tap her side and speak in her language (or ask someone).</td><td>Her side does not hear her language: that phone cannot. Type instead.</td></tr>
     <tr><td><b>A photo in the Ask tab</b> (new)</td><td>Ask tab, tap the camera, take a photo of any notice or bill, send.</td><td>"Could not reach Claude" or an error: read me the words on screen.</td></tr>
     <tr><td><b>Language from her voice</b> (new)</td><td>People, +, "Add a person", tap "Not sure? Let them say a few words", speak Tamil for 6 seconds.</td><td>It should say "That sounded like Tamil". Tell me if it picks the wrong one.</td></tr>
+    <tr><td><b>Stronger listening</b> (new, off by default)</td><td>Settings, "Stronger listening" on. Play music or a video nearby. Tap Talk, say the demo line, tap the round button when you finish.</td><td>The words should appear a second or two after you stop, then the cards. If the words are worse than before, or it says the stronger listener did not answer, turn the switch off and tell me. Leave it off for the stage unless it is clearly better.</td></tr>
   </table>
 </section>
 
@@ -301,7 +302,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
     <tr><td>Adding people by voice</td><td><code>src/lib/people.ts</code></td></tr>
     <tr><td>WhatsApp and the listen link</td><td><code>src/lib/whatsapp.ts</code> and <code>src/pages/Listen.tsx</code></td></tr>
     <tr><td>The bill</td><td><code>src/lib/ledger.ts</code></td></tr>
-    <tr><td>The tests</td><td><code>scripts/test-parser.mjs</code>: 342 checks, run with <code>npm run test:parser</code></td></tr>
+    <tr><td>The tests</td><td><code>scripts/test-parser.mjs</code>: 349 checks, run with <code>npm run test:parser</code></td></tr>
   </table>
 </section>
 
@@ -404,10 +405,10 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
   <div class="qa"><div class="q">22. What works offline, and what needs the internet?</div><div class="a">Offline: everyday sentences, the checked notes in 7 languages, the device voice, the ledger. Internet is needed for Claude on free sentences, the natural ElevenLabs voices, and of course WhatsApp.</div></div>
   <div class="qa"><div class="q">23. Which AI model, and why?</div><div class="a">Claude Opus 5.5, because it is the best at mixed Indian languages and at translating into Bengali, Odia and Telugu. It runs with low effort and fast mode so it answers quickly. Settings can switch to a smaller, faster model.</div></div>
   <div class="qa"><div class="q">24. What happens if the AI is slow or down?</div><div class="a">After 15 seconds the phone answers by itself, and the app says so on screen. It is designed so that the AI is an upgrade, not a dependency.</div></div>
-  <div class="qa"><div class="q">25. How accurate is it? How did you test it? <span class="tag hard">Hard</span></div><div class="a">I don't have an accuracy number from real homes yet, and I won't invent one. What I have: 342 automated checks that must pass before every release, and a review this week that ran about 240 sentences through the offline reader and found real mistakes, which I fixed and added as tests. The honest list is in the repo, in <code>docs/ROAST.md</code>.</div></div>
+  <div class="qa"><div class="q">25. How accurate is it? How did you test it? <span class="tag hard">Hard</span></div><div class="a">I don't have an accuracy number from real homes yet, and I won't invent one. What I have: 349 automated checks that must pass before every release, and a review this week that ran about 240 sentences through the offline reader and found real mistakes, which I fixed and added as tests. The honest list is in the repo, in <code>docs/ROAST.md</code>.</div></div>
   <div class="qa"><div class="q">26. Is the offline reader just rules? Does that scale? <span class="tag hard">Hard</span></div><div class="a">Yes, it is rules, on purpose. For the ten things a home says every day, rules are instant, free, work offline and are predictable. The AI covers everything else. Each new language adds words to the rules and sentences to the templates, and the tests protect what already works.</div></div>
   <div class="qa"><div class="q">27. Are the translations correct?</div><div class="a">The everyday notes use fixed sentences checked in each language, not machine translation, so they are the same every time. Free notes are translated by Claude.</div><div class="tip">Honest note for you: the Kannada sentences were added this week and have not been read by a Kannada speaker yet. Get them checked before Sunday. If asked, say so.</div></div>
-  <div class="qa"><div class="q">28. How do you handle speech recognition mistakes?</div><div class="a">The app never trusts the recogniser blindly. Speech arrives without punctuation, so the reader works from each name forward. Common spellings count as the same person, so "Laxmi" is Lakshmi. A near miss asks "Did you mean ...?". And you always see the card before it goes.</div></div>
+  <div class="qa"><div class="q">28. How do you handle speech recognition mistakes?</div><div class="a">The app never trusts the recogniser blindly. Speech arrives without punctuation, so the reader works from each name forward. Common spellings count as the same person, so "Laxmi" is Lakshmi. A near miss asks "Did you mean ...?". And you always see the card before it goes. For a noisy room there is a switch, Stronger listening: ElevenLabs reads my voice instead of the phone's own recogniser. <i>(Say the last part only if you tried it with your keys and it worked.)</i></div></div>
   <div class="qa"><div class="q">29. Where is my data stored?</div><div class="a">On the phone, in the app's own storage. There is no account and no Unisay server.</div></div>
   <div class="qa"><div class="q">30. Why no backend?</div><div class="a">For a first version it means no cost per user, nothing to hack, and it works offline. The price is that there is no backup and no sharing between family members yet. Those are the first things a server will add.</div></div>
   <div class="qa"><div class="q">31. What is in the WhatsApp link? Is it safe?</div><div class="a">The note itself, packed into the part of the link after the # sign. That part is never sent to a server by the browser, so nobody stores it. The page shows it as plain text only.</div></div>
@@ -438,7 +439,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
   <h3>F. The hackathon, and you</h3>
   <div class="qa"><div class="q">51. How is this "voice-first"?</div><div class="a">Voice is the way in on both sides. I add people by speaking, instruct by speaking and can confirm by speaking. The helper hears, and replies by voice. Typing exists only as a backup. You can use the whole app without reading a word.</div></div>
   <div class="qa"><div class="q">52. How does this relate to Wispr Flow?</div><div class="a">It is built for the same idea: speaking is faster and more natural than typing. Any dictation tool, Wispr Flow included, can speak straight into Unisay's text box and get the same result.</div><div class="tip">Do not claim a built-in integration. There isn't one.</div></div>
-  <div class="qa"><div class="q">53. What did you build for this round? <span class="tag you">You</span></div><div class="a">Since the prototype round: real WhatsApp delivery with a listen page, adding people by voice, Kannada, the "understood by" line, a much stronger offline reader with 342 tests, and the live stage.</div><div class="tip">Add what you want to stress: <span class="fill"></span></div></div>
+  <div class="qa"><div class="q">53. What did you build for this round? <span class="tag you">You</span></div><div class="a">Since the prototype round: real WhatsApp delivery with a listen page, adding people by voice, Kannada, the "understood by" line, a much stronger offline reader with 349 tests, and the live stage.</div><div class="tip">Add what you want to stress: <span class="fill"></span></div></div>
   <div class="qa"><div class="q">54. Why are you the right person to build this? <span class="tag you">You</span></div><div class="a"><span class="fill" style="min-width:150mm"></span><br><span class="fill" style="min-width:150mm"></span></div><div class="tip">Two sentences. Your own home, your own language mix, why it bothers you.</div></div>
   <div class="qa"><div class="q">55. What would you do with three more months?</div><div class="a">Run the 50-home pilot. Add automatic WhatsApp sending so replies come back inside Unisay. Add family sharing and backup. Add a call-in line for basic phones.</div></div>
   <div class="qa"><div class="q">56. Is the code open? Can I run it?</div><div class="a">Yes. It is public on GitHub, and one command, <code>docker compose up</code>, starts it with no keys at all.</div></div>
@@ -479,7 +480,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
     <tr><td><b>The stage helper phones are a view, not real phones</b></td><td>"They show her side so you can see everyone at once. The real path is WhatsApp, which I showed on my phone."</td></tr>
     <tr><td><b>Replies come back on WhatsApp, not inside Unisay</b></td><td>"Her reply lands in my WhatsApp. I share it into Unisay in two taps, text or voice note. Fully automatic is the same Business API step."</td></tr>
     <tr><td><b>The Hindi voice reading Odia is a fallback</b></td><td>"If her phone has no Odia voice, a Hindi voice reads her words with a Hindi accent. The attached recording is the proper path."</td></tr>
-    <tr><td><b>No real-home pilot yet</b></td><td>"I have tests and a few people I showed it to this week. The 50-home pilot is what I do next."</td></tr>
+    <tr><td><b>No real-home pilot yet</b></td><td>"I have tests, and my own home's numbers from this week." Then say the numbers Unisay gives when you ask it "How many notes have I sent?". "The 50-home pilot is what I do next."</td></tr>
     <tr><td><b>The pay slip is not a bank document</b></td><td>"No lender has agreed to accept it. It is a record both sides agree on. That is the first step."</td></tr>
     <tr><td><b>The chat needs the AI key and the internet</b></td><td>"Planning and web answers use Claude. Questions about my own home still work on the phone with no internet."</td></tr>
     <tr><td><b>A reminder rings my phone, it does not send</b></td><td>"At 5 pm my phone tells me to send it. One tap. Automatic sending needs the Business API."</td></tr>
@@ -580,7 +581,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
       <div class="kv small" style="grid-template-columns:24mm 1fr">
         <b>1 sentence</b><span>4 people, 4 languages, ₹204 off</span>
         <b>7</b><span>languages a helper can hear</span>
-        <b>342</b><span>automated checks before every release</span>
+        <b>349</b><span>automated checks before every release</span>
         <b>15 s</b><span>then the phone answers without AI</span>
         <b>10 s</b><span>undo after Send</span>
         <b>0</b><span>servers, accounts, words to read</span>
