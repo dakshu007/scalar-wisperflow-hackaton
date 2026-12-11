@@ -1,0 +1,201 @@
+{
+ "voice": {
+  "service": "ElevenLabs",
+  "voice_id": "cgSgspJ2msm6clMCkdW9",
+  "name": "Jessica - Playful, Bright, Warm (a ready-made ElevenLabs voice; the app's own default voice)"
+ },
+ "model": "eleven_v4",
+ "made": "2026-12-11",
+ "note": "One clip per scene, one take each. \"at\" is the film time in seconds where the line starts. A \"cut\" takes one sentence out of a longer clip so it can land on its picture. \"Whisper Flow\" is spelled that way so the voice says it right; on screen it is Wispr Flow. \"sent\" is the exact text given to the voice for each clip: the word in square brackets is a tone tag (a light touch of feeling), it is not spoken.",
+ "lines": [
+  {
+   "id": "1",
+   "at": 0.8,
+   "file": "01.mp3",
+   "text": "One home. Five people help run it, in five languages."
+  },
+  {
+   "id": "2",
+   "at": 6.4,
+   "file": "02.mp3",
+   "text": "Today, every small change means another call. And month end becomes an argument."
+  },
+  {
+   "id": "3",
+   "at": 13.6,
+   "file": "03.mp3",
+   "text": "Whisper Flow removed typing. Unisay removes the work after you speak."
+  },
+  {
+   "id": "4",
+   "at": 19.9,
+   "file": "04.mp3",
+   "text": "You are away, Friday to Sunday. So say it once, the way you really talk."
+  },
+  {
+   "id": "5a",
+   "at": 28.6,
+   "file": "05.mp3",
+   "text": "Unisay turns it into four notes.",
+   "cut": [
+    0,
+    2.53
+   ]
+  },
+  {
+   "id": "5b",
+   "at": 31.2,
+   "file": "05.mp3",
+   "text": "Ramesh, in Hindi.",
+   "cut": [
+    2.53,
+    4.41
+   ]
+  },
+  {
+   "id": "5c",
+   "at": 33.25,
+   "file": "05.mp3",
+   "text": "Manoj, in Telugu.",
+   "cut": [
+    4.41,
+    6.34
+   ]
+  },
+  {
+   "id": "5d",
+   "at": 35.3,
+   "file": "05.mp3",
+   "text": "Sunita, in Bengali.",
+   "cut": [
+    6.34,
+    8.48
+   ]
+  },
+  {
+   "id": "5e",
+   "at": 37.4,
+   "file": "05.mp3",
+   "text": "Raju, in Odia.",
+   "cut": [
+    8.48,
+    null
+   ]
+  },
+  {
+   "id": "6",
+   "at": 39.9,
+   "file": "06.mp3",
+   "text": "Then it thinks one step further. Lakshmi was not mentioned, so it suggests paid leave for her too."
+  },
+  {
+   "id": "7",
+   "at": 50.5,
+   "file": "07.mp3",
+   "text": "A tap opens each note in WhatsApp. You press send."
+  },
+  {
+   "id": "8",
+   "at": 56.3,
+   "file": "08.mp3",
+   "text": "Sunita does not have to read. She hears it, in Bengali."
+  },
+  {
+   "id": "9",
+   "at": 63.3,
+   "file": "09.mp3",
+   "text": "She replies in her own words, on WhatsApp. You share it into Unisay."
+  },
+  {
+   "id": "10a",
+   "at": 71.3,
+   "file": "10.mp3",
+   "text": "You approve.",
+   "cut": [
+    0,
+    1.13
+   ]
+  },
+  {
+   "id": "10b",
+   "at": 72.9,
+   "file": "10.mp3",
+   "text": "The advance goes into the books.",
+   "cut": [
+    1.13,
+    3.02
+   ]
+  },
+  {
+   "id": "10c",
+   "at": 75.9,
+   "file": "10.mp3",
+   "text": "Both sides hear the same bill.",
+   "cut": [
+    3.02,
+    null
+   ]
+  },
+  {
+   "id": "11",
+   "at": 79.7,
+   "file": "11.mp3",
+   "text": "Ask, and it answers. Five thousand five hundred rupees."
+  },
+  {
+   "id": "12",
+   "at": 85.9,
+   "file": "12.mp3",
+   "text": "A pay slip she keeps. Her door lets her speak first."
+  },
+  {
+   "id": "13a",
+   "at": 92.1,
+   "file": "13.mp3",
+   "text": "Household tracker apps keep the employer's books. None we found lets the helper hear or reply in her language.",
+   "cut": [
+    0,
+    6.99
+   ]
+  },
+  {
+   "id": "13b",
+   "at": 100.0,
+   "file": "13.mp3",
+   "text": "Unisay is the conversation. The books follow.",
+   "cut": [
+    6.99,
+    null
+   ]
+  },
+  {
+   "id": "14",
+   "at": 103.75,
+   "file": "14.mp3",
+   "text": "Three hundred and fifty-eight automated tests. Notes in seven languages. Real screens, public code."
+  },
+  {
+   "id": "15",
+   "at": 111.9,
+   "file": "15.mp3",
+   "text": "Scan, and try it yourself. Speak once. Run the home."
+  }
+ ],
+ "sent": {
+  "01.mp3": "[warmly] One home. Five people help run it, in five languages.",
+  "02.mp3": "[tired] Today, every small change means another call. And month end becomes an argument.",
+  "03.mp3": "[confident] Whisper Flow removed typing. Unisay removes the work after you speak.",
+  "04.mp3": "[warmly] You are away, Friday to Sunday. So say it once, the way you really talk.",
+  "05.mp3": "[calm] Unisay turns it into four notes. Ramesh, in Hindi. Manoj, in Telugu. Sunita, in Bengali. Raju, in Odia.",
+  "06.mp3": "[curious] Then it thinks one step further. [warmly] Lakshmi was not mentioned, so it suggests paid leave for her too.",
+  "07.mp3": "[calm] A tap opens each note in WhatsApp. You press send.",
+  "08.mp3": "[softly] Sunita does not have to read. She hears it, in Bengali.",
+  "09.mp3": "[warmly] She replies in her own words, on WhatsApp. You share it into Unisay.",
+  "10.mp3": "[calm] You approve. The advance goes into the books. [warmly] Both sides hear the same bill.",
+  "11.mp3": "[happy] Ask, and it answers. Five thousand five hundred rupees.",
+  "12.mp3": "[warmly] A pay slip she keeps. Her door lets her speak first.",
+  "13.mp3": "[serious] Household tracker apps keep the employer's books. None we found lets the helper hear or reply in her language. [warmly] Unisay is the conversation. The books follow.",
+  "14.mp3": "[confident] Three hundred and fifty-eight automated tests. Notes in seven languages. Real screens, public code.",
+  "15.mp3": "[warmly] Scan, and try it yourself. [confident] Speak once. Run the home."
+ }
+}

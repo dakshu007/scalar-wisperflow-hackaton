@@ -528,10 +528,10 @@ The owner said two things: the app is for all of India, not one city, and the fi
 
 **The film** (`video/`, `public/demo/Unisay-Film.mp4`)
 
-- 117.8 seconds, 15 scenes, no voice-over: the words on screen carry it. Three storyboards were written from three angles (the story, the demo, a judge's doubts), a fourth reader picked the spine and took the best moments of the other two.
+- 117.8 seconds, 15 scenes. The words on screen carry it; a voice-over was added later the same night (see "The voice-over" below). Three storyboards were written from three angles (the story, the demo, a judge's doubts), a fourth reader picked the spine and took the best moments of the other two.
 - It is a web page, not a screen recording: every frame is drawn from the time alone (`FILM.seek(t)`), so it renders frame by frame at any size and speed. The phone screens inside it are real captures of the app; the notes, numbers and the helper's reply are the app's own (a reviewer ran the demo line in the built app on 7 Dec and on 13 Dec and compared them character by character).
 - The master is 3840 x 2160 at 120 frames a second (14,136 frames); the website carries a 1920 x 1080, 60 frames a second copy made from the same frames.
-- The music is made by `video/music.py` on this machine (no samples, no outside service). It is measured (loudness, peaks, clicks, bar lines on the scene changes), not heard.
+- The music is made by `video/music.py` on this machine (no samples, no outside service). It is measured (loudness, peaks, clicks, bar lines on the scene changes), not heard. When the voice-over was added the owner asked for a mild tune: the struck sounds (mallet, chime, kick, shaker) were set further back and the music now sits 10 dB lower, and 8 dB lower again while the voice speaks.
 
 | What the two reviewers found in the film | Now |
 |---|---|
@@ -569,7 +569,13 @@ The owner said two things: the app is for all of India, not one city, and the fi
 
 **All of India.** No city is named anywhere now: "Start with one apartment community. Then city by city, across India." (deck slide 11, kit "What's next?", guide question 43). The targets on that slide are labelled "Pilot targets, not results".
 
-**Not proven by any of this:** nobody watched the film play in real time or heard its music; whether the finale laptop and projector can play 4K at 120 frames a second is unknown (most show 60: use the 1080p copy); the QR codes were read by a decoder program, not by a phone camera; the landing page was not opened on a real phone or in Safari; the wording in Indian languages on every captured screen is still the app's own, AI-written.
+**The voice-over** (added last, the owner asked: "using ElevenLabs give the voice over to it", "let the tune be mild", and then "change the audio to Jessica and add emotions, not more, clean and neat").
+
+- 15 short lines, one per scene, 200 words, about 84 seconds of speech. Two writers, an editor and a skeptic wrote them; the skeptic changed four lines that sounded automatic or unclear ("it offers her paid leave" became "it suggests paid leave for her", "Each note opens in WhatsApp" became "A tap opens each note in WhatsApp", "You approve." was added before the advance goes into the books). The voice says nothing the screen does not show, and nothing from the list of honest limits.
+- Spoken by **Jessica**, a ready-made ElevenLabs voice (the same one the app uses for its notes), model `eleven_v4`, one take per line, through the owner's own ElevenLabs account. Each line has one or two tone tags (warm, calm, confident, soft; "tired" for the problem line, "happy" for the answer) so it has a little feeling and no more. A first set in another voice was made an hour earlier and replaced when the owner asked for Jessica. The clips are in `video/voice/` so the sound can be made again without paying again.
+- `video/voice.py` cuts each clip to its spoken part, sets one loudness, puts it at its time (the four names in scene 5 each land after their card, "Unisay is the conversation" lands with the words on screen), lowers the music under it and sets the whole to -16 LUFS. No frame was drawn again: the new sound was put on the finished 4K 120 and 1080p 60 files.
+
+**Not proven by any of this:** nobody watched the film play in real time or heard its voice or its music (the mix is measured, not heard: a wrong way of saying "Unisay" or a name can only be caught by ear); whether the finale laptop and projector can play 4K at 120 frames a second is unknown (most show 60: use the 1080p copy); the QR codes were read by a decoder program, not by a phone camera; the landing page was not opened on a real phone or in Safari; the wording in Indian languages on every captured screen is still the app's own, AI-written.
 
 ## 7. What only you can check
 
@@ -595,7 +601,7 @@ The owner said two things: the app is for all of India, not one city, and the fi
 17. **Stronger listening (new, off by default).** Settings - "Stronger listening" on. Play music or a video nearby. Tap Talk, say the demo line, tap the round button when you finish. Words should appear a second or two later, then the cards. If it is not clearly better than before, turn it off and leave it off for the stage.
 18. **Your own numbers (new).** Use Unisay at home today and tomorrow with a real helper. Then type or say "How many notes have I sent?" and write down the answer for the stage.
 
-19. **The film (new).** Open the website on the finale laptop and play the film with sound. Is the music pleasant, not too loud, not dull? Does it play smoothly? Then try the 4K file from Claude on the same laptop: if it stutters, use the website copy on stage.
+19. **The film (new).** Open the website on the finale laptop and play the film with sound. Does the voice say "Unisay" and the names the way you do? Is the voice clear over the music, and is the music mild enough? Does it play smoothly? Then try the 4K file from Claude on the same laptop: if it stutters, use the website copy on stage.
 20. **The two QR codes (new).** Scan the last slide of the deck (it should open the website) and the last frame of the film (it should open the web app) with your phone camera.
 21. **The landing page on your phone (new).** Open the website on your phone, tap a sentence under "Try it here", tap play on a card. Tell Claude anything that looks wrong.
 

@@ -1,7 +1,7 @@
 # Unisay - the finale film (final storyboard)
 
-**Length 117.8 s. 15 scenes, no gaps. 3840 x 2160, 120 fps (14,136 frames). Music bed, no voice-over.**
-The on-screen text carries the whole story. A voice-over can be added later without changing a frame.
+**Length 117.8 s. 15 scenes, no gaps. 3840 x 2160, 120 fps (14,136 frames). Music bed and, since 11 Dec, a voice-over.**
+The on-screen text carries the whole story. The voice-over was added later without changing a frame: its lines and times are in `voice/script.json` (see `voice/README.md`).
 
 This file is for the build team. It was brought up to date on 11 Dec after two independent reviews of the built film (see "After the review" below). For exact times, `timeline.json` is written from the film itself and is always right; where a "Motion" note below differs from it by a few tenths of a second, the timeline wins. The older files in this folder (`SCRIPT.md`, `composer.html`, `record.cjs`) belong to the Round 2 demo video: leave them as they are.
 
@@ -272,7 +272,7 @@ Lines 1 and 2 stay on the left until the end of the scene, smaller and dimmed to
 - **Chapter rail.** Top-left from scene 4 to scene 12: tiny orb, title, a thin progress line that always moves. A new chapter title first shows large (about 2 s), then docks into the rail and stays readable there.
 - **Phones.** One phone frame design for all phones (thin near-black bezel, 9 percent corner radius, soft shadow). Screens are real captures of the built app, taken at 4x device scale so they stay sharp when the camera pushes in.
 - **Motion.** Calm and continuous. Every scene has a slow camera push or drift, a breathing orb or a travelling wave, so nothing is still for more than about a second: that is what makes 120 fps visible. Spring easing on every entrance (overshoot 4 to 6 percent). No hard cuts: each scene hands one object to the next (voice line to threads, threads to phone, sentence to cards, cards to notes, play button to mic, the ₹500 into the bill, tiles into the orb, loop to dots, dots to orb). Light motion blur only on fast moves (thread dots, counters, card flights). Taps are a finger-size ring that expands and fades; no cursor.
-- **Sound.** One soft music bed made on this machine (no downloads, no outside services), with gentle accents on the taps, the card landings and the ₹5,500. No voice-over. It must still read perfectly with the sound off.
+- **Sound.** One soft music bed made on this machine (no downloads, no outside services), with gentle accents on the taps, the card landings and the ₹5,500. A calm voice-over was added on 11 Dec (15 short lines, `voice/script.json`); the music sits well under it. It must still read perfectly with the sound off.
 - **Dashes.** Plain hyphen only, in every text, comment and file name.
 
 ## Capture notes (checked on 11 Dec against the code)

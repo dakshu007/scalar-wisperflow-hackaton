@@ -214,7 +214,7 @@ flowchart LR
 | 🌐 **Website** | https://dakshu007.github.io/scalar-wisperflow-hackaton/ |
 | 💻 **Web app** | https://dakshu007.github.io/scalar-wisperflow-hackaton/app (iPhone: Share, then Add to Home Screen) |
 | 🎤 **Live stage** | https://dakshu007.github.io/scalar-wisperflow-hackaton/stage |
-| 🎬 **The film** | [Unisay in 2 minutes](https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/Unisay-Film.mp4) (1080p, 60 frames a second; a 4K 120 master is rendered from `video/`, see `video/README.md`) |
+| 🎬 **The film** | [Unisay in 2 minutes](https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/Unisay-Film.mp4) (1080p, 60 frames a second, with a voice-over; a 4K 120 master is rendered from `video/`, see `video/README.md`) |
 | 🎥 **Narrated demo** | https://youtu.be/7w3tCbQ9ejs, plus a 32-second [what's new clip](https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/whats-new.mp4) |
 | 📊 **Pitch deck** | [Unisay-Pitch-Deck.pdf](https://dakshu007.github.io/scalar-wisperflow-hackaton/Unisay-Pitch-Deck.pdf) |
 

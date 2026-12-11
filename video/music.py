@@ -856,7 +856,9 @@ def compose():
     log('accents:', used)
 
 
-GAIN = dict(pad=0.090, shim=0.055, sub=0.160, pluck=0.400, chime=0.250, hum=0.145, kick=0.300, perc=0.058, air=0.022)
+# The mild balance (11 Dec, when the voice-over was added): the struck sounds sit further back so the bed stays under a
+# narrator. Before: pluck 0.400, chime 0.250, kick 0.300, perc 0.058, sub 0.160, shim 0.055.
+GAIN = dict(pad=0.090, shim=0.048, sub=0.125, pluck=0.250, chime=0.170, hum=0.145, kick=0.130, perc=0.026, air=0.022)
 SEND = dict(pad=0.32, shim=0.55, sub=0.0, pluck=0.34, chime=0.60, hum=0.55, kick=0.0, perc=0.16, air=0.45)
 WET = 1.5
 

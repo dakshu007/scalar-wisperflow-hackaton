@@ -1,0 +1,222 @@
+{
+ "duration": 117.8,
+ "voice": {
+  "service": "ElevenLabs",
+  "voice_id": "cgSgspJ2msm6clMCkdW9",
+  "name": "Jessica - Playful, Bright, Warm (a ready-made ElevenLabs voice; the app's own default voice)"
+ },
+ "model": "eleven_v4",
+ "music_db": -10.0,
+ "duck_db": -8.0,
+ "limiter_used": true,
+ "measured": {
+  "lufs": -16.3,
+  "true_peak_dbtp": -2.9,
+  "m4a_lufs": -16.3,
+  "m4a_true_peak_dbtp": -2.9,
+  "voice_rms_db": -22.6,
+  "music_under_voice_rms_db": -35.9,
+  "music_between_lines_rms_db": -28.9,
+  "seconds_spoken": 84.4
+ },
+ "clips": [
+  {
+   "id": "1",
+   "at": 0.8,
+   "end": 4.859,
+   "seconds": 4.059,
+   "tempo": 1.0,
+   "rms_db": -23.27,
+   "text": "One home. Five people help run it, in five languages."
+  },
+  {
+   "id": "2",
+   "at": 6.4,
+   "end": 12.767,
+   "seconds": 6.367,
+   "tempo": 1.0,
+   "rms_db": -24.93,
+   "text": "Today, every small change means another call. And month end becomes an argument."
+  },
+  {
+   "id": "3",
+   "at": 13.6,
+   "end": 18.886,
+   "seconds": 5.286,
+   "tempo": 1.0,
+   "rms_db": -23.21,
+   "text": "Whisper Flow removed typing. Unisay removes the work after you speak."
+  },
+  {
+   "id": "4",
+   "at": 19.9,
+   "end": 25.316,
+   "seconds": 5.416,
+   "tempo": 1.0,
+   "rms_db": -23.4,
+   "text": "You are away, Friday to Sunday. So say it once, the way you really talk."
+  },
+  {
+   "id": "5a",
+   "at": 28.599,
+   "end": 30.98,
+   "seconds": 2.381,
+   "tempo": 1.0,
+   "rms_db": -23.87,
+   "text": "Unisay turns it into four notes."
+  },
+  {
+   "id": "5b",
+   "at": 31.2,
+   "end": 32.798,
+   "seconds": 1.598,
+   "tempo": 1.0,
+   "rms_db": -23.03,
+   "text": "Ramesh, in Hindi."
+  },
+  {
+   "id": "5c",
+   "at": 33.25,
+   "end": 34.866,
+   "seconds": 1.616,
+   "tempo": 1.0,
+   "rms_db": -22.13,
+   "text": "Manoj, in Telugu."
+  },
+  {
+   "id": "5d",
+   "at": 35.3,
+   "end": 37.172,
+   "seconds": 1.872,
+   "tempo": 1.0,
+   "rms_db": -21.97,
+   "text": "Sunita, in Bengali."
+  },
+  {
+   "id": "5e",
+   "at": 37.4,
+   "end": 39.045,
+   "seconds": 1.645,
+   "tempo": 1.0,
+   "rms_db": -22.88,
+   "text": "Raju, in Odia."
+  },
+  {
+   "id": "6",
+   "at": 39.9,
+   "end": 46.32,
+   "seconds": 6.42,
+   "tempo": 1.0,
+   "rms_db": -23.66,
+   "text": "Then it thinks one step further. Lakshmi was not mentioned, so it suggests paid leave for her too."
+  },
+  {
+   "id": "7",
+   "at": 50.5,
+   "end": 54.374,
+   "seconds": 3.874,
+   "tempo": 1.0,
+   "rms_db": -24.11,
+   "text": "A tap opens each note in WhatsApp. You press send."
+  },
+  {
+   "id": "8",
+   "at": 56.3,
+   "end": 60.832,
+   "seconds": 4.532,
+   "tempo": 1.0,
+   "rms_db": -25.79,
+   "text": "Sunita does not have to read. She hears it, in Bengali."
+  },
+  {
+   "id": "9",
+   "at": 63.3,
+   "end": 68.008,
+   "seconds": 4.708,
+   "tempo": 1.0,
+   "rms_db": -22.45,
+   "text": "She replies in her own words, on WhatsApp. You share it into Unisay."
+  },
+  {
+   "id": "10a",
+   "at": 71.3,
+   "end": 72.297,
+   "seconds": 0.998,
+   "tempo": 1.0,
+   "rms_db": -22.17,
+   "text": "You approve."
+  },
+  {
+   "id": "10b",
+   "at": 72.9,
+   "end": 74.613,
+   "seconds": 1.713,
+   "tempo": 1.0,
+   "rms_db": -22.94,
+   "text": "The advance goes into the books."
+  },
+  {
+   "id": "10c",
+   "at": 75.9,
+   "end": 78.039,
+   "seconds": 2.139,
+   "tempo": 1.0,
+   "rms_db": -22.83,
+   "text": "Both sides hear the same bill."
+  },
+  {
+   "id": "11",
+   "at": 79.7,
+   "end": 83.889,
+   "seconds": 4.189,
+   "tempo": 1.0,
+   "rms_db": -22.53,
+   "text": "Ask, and it answers. Five thousand five hundred rupees."
+  },
+  {
+   "id": "12",
+   "at": 85.9,
+   "end": 89.879,
+   "seconds": 3.979,
+   "tempo": 1.0,
+   "rms_db": -25.12,
+   "text": "A pay slip she keeps. Her door lets her speak first."
+  },
+  {
+   "id": "13a",
+   "at": 92.1,
+   "end": 98.938,
+   "seconds": 6.838,
+   "tempo": 1.0,
+   "rms_db": -24.11,
+   "text": "Household tracker apps keep the employer's books. None we found lets the helper hear or reply in her language."
+  },
+  {
+   "id": "13b",
+   "at": 100.0,
+   "end": 103.31,
+   "seconds": 3.31,
+   "tempo": 1.0,
+   "rms_db": -23.09,
+   "text": "Unisay is the conversation. The books follow."
+  },
+  {
+   "id": "14",
+   "at": 103.75,
+   "end": 110.839,
+   "seconds": 7.089,
+   "tempo": 1.0,
+   "rms_db": -22.38,
+   "text": "Three hundred and fifty-eight automated tests. Notes in seven languages. Real screens, public code."
+  },
+  {
+   "id": "15",
+   "at": 111.9,
+   "end": 116.259,
+   "seconds": 4.359,
+   "tempo": 1.0,
+   "rms_db": -21.94,
+   "text": "Scan, and try it yourself. Speak once. Run the home."
+  }
+ ]
+}

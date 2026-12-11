@@ -1,11 +1,12 @@
 # The Unisay film
 
 A 117.8 second product film, drawn by a web page and rendered frame by frame to video.
-No voice-over: the words on screen carry the story. The music bed (`music.wav`, `music.m4a`) is made on this machine by `music.py`, cut to the film's own scene times, and added at render time.
+The words on screen carry the story, so it still reads with the sound off. The sound is a voice-over (15 short lines, made with ElevenLabs, kept in `voice/`) over a mild music bed (`music.wav`, `music.m4a`, made on this machine by `music.py` and cut to the film's own scene times). `voice.py` mixes the two into `sound.wav` / `sound.m4a`, and that is added at render time.
 
 - Story, scene by scene: `STORYBOARD.md`
 - Scene times and the moments music can land on: `timeline.json`
-- The music: `music.py` (makes it), `music_check.py` (measures it: 47 checks), `music_map.json` (the notes it wrote)
+- The music: `music.py` (makes it), `music_check.py` (measures it), `music_map.json` (the notes it wrote)
+- The voice-over: `voice/script.json` (the lines and their times), `voice/*.mp3` (the clips), `voice.py` (places them, mixes them with the music, measures the result), `voice/README.md`
 - The page: `film.html` (+ `film.css`, `js/`)
 - Real app screens used inside the phone frames: `assets/film/` (made from `assets/shots/` by `prep.py`)
 
@@ -37,14 +38,14 @@ It needs `ffmpeg` and `ffprobe` on the PATH. Run it from the repo root.
 # quick look: 960 x 540, 30 fps, about 1 minute
 node video/render.cjs --draft
 
-# the master: 3840 x 2160, 120 fps, 14,136 frames, with the music
-node video/render.cjs --width 3840 --height 2160 --fps 120 --workers 3 --audio video/music.m4a --out video/out/Unisay-Film-4k120.mp4
+# the master: 3840 x 2160, 120 fps, 14,136 frames, with the voice-over and the music
+node video/render.cjs --width 3840 --height 2160 --fps 120 --workers 3 --audio video/sound.m4a --out video/out/Unisay-Film-4k120.mp4
 
 # the copy for the website and for laptops that cannot play 4K 120: 1920 x 1080, 60 fps
-node video/render.cjs --width 1920 --height 1080 --fps 60 --workers 3 --audio video/music.m4a --out video/out/Unisay-Film-1080p60.mp4
+node video/render.cjs --width 1920 --height 1080 --fps 60 --workers 3 --audio video/sound.m4a --out video/out/Unisay-Film-1080p60.mp4
 
 # a part of the film (the music is cut to the same stretch)
-node video/render.cjs --width 3840 --height 2160 --fps 120 --from 20 --to 23 --workers 3 --audio video/music.m4a --out video/out/part.mp4
+node video/render.cjs --width 3840 --height 2160 --fps 120 --from 20 --to 23 --workers 3 --audio video/sound.m4a --out video/out/part.mp4
 
 # one picture (the last frame is the poster)
 node video/render.cjs --still 117.8 --width 3840 --height 2160 --out video/out/poster.png
@@ -60,7 +61,7 @@ node video/render.cjs --still 117.8 --width 3840 --height 2160 --out video/out/p
 | `--crf` | quality (lower is better and bigger) | 16 (h264), 18 (hevc), 23 (draft) |
 | `--codec` | `h264` or `hevc` | h264 |
 | `--preset` | encoder speed preset | medium (veryfast for draft) |
-| `--audio <file>` | music to put under the film (any file ffmpeg can read; with `--from` it starts at the same moment; cut or padded with silence to the picture's length, AAC 256k) | none |
+| `--audio <file>` | sound to put under the film (`video/sound.m4a` is voice and music, `video/music.m4a` is the music alone; any file ffmpeg can read; with `--from` it starts at the same moment; cut or padded with silence to the picture's length, AAC 256k) | none |
 | `--still <seconds>` | write one PNG and stop | - |
 | `--jpeg <quality>` | send JPEG frames to ffmpeg instead of PNG (faster, slightly softer; 95 or more) | PNG |
 | `--draft` | 960 x 540, 30 fps, crf 23, veryfast | - |
@@ -109,6 +110,21 @@ node video/render.cjs --timeline
 python3 video/music.py          # about 1 minute: writes music.wav, music.m4a, music_map.json
 python3 video/music_check.py    # must end with "music check: all ok"; the music's length must equal the film's
 ```
+
+Then mix the sound again (the voice clips are placed by the times in `voice/script.json`, so move those too if a scene moved):
+
+```bash
+python3 video/voice.py --check  # only the table: where every line starts and ends
+python3 video/voice.py          # about 40 seconds: writes sound.wav, sound.m4a, voice/placed.json; must end with "sound: all ok"
+```
+
+To change only the sound of a film that is already rendered, no frame has to be drawn again:
+
+```bash
+ffmpeg -i video/out/Unisay-Film-4k120.mp4 -i video/sound.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k -movflags +faststart video/out/new.mp4
+```
+
+(Use `video/music.m4a` in place of `video/sound.wav` for a film with music and no voice.)
 
 `music.py` expects 15 scenes and keeps the tempo between 96 and 104 beats a minute; if a scene's length changes a lot, its beat count in `KNOTS` has to change too. The end card may be longer than its seven beats: the last chord rings out under the hold.
 
