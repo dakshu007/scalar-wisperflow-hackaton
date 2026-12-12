@@ -144,6 +144,8 @@ function scan() {
   for (const el of root.querySelectorAll('*')) {
     if (!vis(el) || el.disabled || el.closest('[disabled], [aria-disabled=true]')) continue;
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); if (!own) continue;
+    // An emoji is drawn in its own colours: the text colour does not apply to it.
+    if (/^[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u{1F1E6}-\u{1F1FF}\u200d\ufe0f\s]+$/u.test(el.textContent)) continue;
     const cs = getComputedStyle(el); const bg = rgb(cs.backgroundColor), fg = rgb(cs.color);
     if (!bg || !fg || bg.a < 0.9 || fg.a < 0.9 || cs.backgroundImage !== 'none') continue;
     const a = lum(bg), b = lum(fg); const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
