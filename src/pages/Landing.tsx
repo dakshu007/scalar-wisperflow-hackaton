@@ -5,7 +5,6 @@ import { useReducedMotion } from 'framer-motion'
 import { useTheme } from '../app/shell/Shell'
 import { Orb } from '../app/ui/Orb'
 import { ArtHome, ArtLedger, ArtPeople, ArtPhone } from '../app/ui/Art'
-import { Handwritten } from '../app/onboarding/Welcome'
 import { Avatar } from '../app/ui/kit'
 import { ICheck, IChevron, IKey, IMic, IPeople, IPhone, IPlay, IReceipt, ISpark, ISpeaker, ITalk, IWhatsApp } from '../app/ui/Icons'
 import { LANGS, langStyle } from '../lib/i18n'
@@ -22,7 +21,7 @@ const PROOF = [
   ['7', 'helper languages', 'Hindi, Kannada, Bengali, Odia, Tamil, Telugu, English'],
   ['1', 'sentence', 'for the whole household, in your own mix'],
   ['0', 'accounts', 'no sign-up, no backend of our own, starts with no key'],
-  ['358', 'automated checks', 'on the engine that reads your sentence'],
+  ['765', 'automated checks', 'on the engine that reads your sentence'],
 ] as const
 
 const COMPARE = [
@@ -352,7 +351,7 @@ export default function Landing() {
         <section className="lp-final" aria-label="Get Unisay">
           <Reveal className="lp-final-in">
             <Orb size={110} mode={still ? 'idle' : 'speaking'} />
-            <Handwritten text="Say it once." size={78} />
+            <p className="u-wordmark" style={{ fontSize: 56, marginTop: 10 }}>Say it once.</p>
             <p className="lp-lead">Everyone at home understands.</p>
             <Ctas desk={desk} place="up" />
           </Reveal>

@@ -99,14 +99,14 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   const c1 = calls[1].body;
   check('request: streaming, cached system with the home in it, 3 tools + web search', c1.stream === true && c1.system[0].cache_control && /Sunita/.test(c1.system[0].text) && c1.tools.length === 4 && c1.tools[3].type === 'web_search_20260318' && c1.tools[0].eager_input_streaming === true && !('thinking' in c1) && !('temperature' in c1));
 
-  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2')));
+  const before = (await page.waitForTimeout(150), await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2'))));
   a = await send('10 guests are coming for lunch on Saturday. Plan it.');
   check('plan: notes card, shopping card, memory card', /Guests on Saturday · 2 notes ready/.test(a) && /Added to shopping Paneer 1 kg/.test(a) && /Remembered Guests come for lunch/.test(a), a.slice(0, 140));
   const loop = calls[calls.length - 1].body.messages;
   const echoed = loop[loop.length - 2];
   check('tool loop: the assistant turn goes back unchanged (thinking + signature + 3 tool calls), then 3 results', echoed.role === 'assistant' && echoed.content[0].type === 'thinking' && echoed.content[0].signature === 'SIG123' && echoed.content.filter((b) => b.type === 'tool_use').length === 3 && loop[loop.length - 1].content.length === 3 && loop[loop.length - 1].content.every((b) => b.type === 'tool_result'));
   check('earlier turns go back as plain text only', loop.slice(0, -2).every((m) => typeof m.content === 'string') && loop[0].role === 'user');
-  let st = await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2')));
+  let st = (await page.waitForTimeout(150), await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2'))));
   check('nothing is sent by the chat itself', st.messages.length === before.messages.length);
   check('shopping and memory were saved', st.shopping.some((x) => x.name === 'Paneer 1 kg') && (st.settings.memory || []).includes('Guests come for lunch on Saturday'));
   await page.screenshot({ path: OUT + 'chat-plan.png', fullPage: true });
@@ -115,7 +115,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   await sendBtn.waitFor({ timeout: 8000 }); await page.waitForTimeout(500);
   await page.screenshot({ path: OUT + 'chat-review.png' });
   await sendBtn.click(); await page.waitForTimeout(1200);
-  st = await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2')));
+  st = (await page.waitForTimeout(150), await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2'))));
   check('review sheet sends the 2 notes', st.messages.length === before.messages.length + 2, `${st.messages.length - before.messages.length} new`);
   check('card shows Sent', /Sent/.test(await page.locator('.u-ask-card').first().innerText()));
 
@@ -140,9 +140,9 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   check('a busy moment (529) is tried again once, and fast mode is not given up for the session', /I can help/.test(a) && calls[n - 1].body.speed === 'fast' && calls[n - 2].body.speed === 'fast', `last two: ${calls[n - 2].body.speed} ${calls[n - 1].body.speed}`);
   a = await send('This answer is cut off half way');
   check('an answer cut off half way is not shown as a finished one', /cut off/i.test(a) && !/Answered by Claude/.test(a), a.slice(0, 90));
-  st = await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2')));
+  st = (await page.waitForTimeout(150), await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2'))));
   a = await send('We have a party on Sunday, add what we need.');
-  const st2 = await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2')));
+  const st2 = (await page.waitForTimeout(150), await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2'))));
   check('the answer fails after a tool ran: what was done is still shown', /Added to shopping Curd 1 kg/.test(a) && /stopped half way/i.test(a) && st2.shopping.some((x) => x.name === 'Curd 1 kg'), a.slice(0, 120));
   await page.getByLabel('Ask Unisay').fill('Give me a slow one'); await page.getByLabel('Send question').click();
   await page.waitForTimeout(400);

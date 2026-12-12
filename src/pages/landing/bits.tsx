@@ -9,7 +9,7 @@ export const YOUTUBE = 'https://youtu.be/7w3tCbQ9ejs'
 /** Everything is served under the Pages sub-path, so every asset URL starts here. */
 export const base = import.meta.env.BASE_URL
 
-const FONT = '500 20px "Google Sans Variable"'
+const FONT = '500 20px "Figtree Variable"'
 const FONT_WORDS = 'Speak once. Run the home.'
 
 /**

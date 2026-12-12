@@ -77,8 +77,18 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 
 - React 18 + Vite 5 + TypeScript, Tailwind 4.1.11 (only on a few legacy pages), framer-motion, `qrcode`, `lucide-react` (a few icons; most icons are our own in `src/app/ui/Icons.tsx`).
 - Capacitor 7 Android app, package `app.unisay`. Plugins: `@capacitor/app`, local notifications, `@capacitor-community/speech-recognition`, `@capacitor-community/text-to-speech`. Custom native plugin `UnisayNative` (haptics, status-bar colours, WhatsApp share with a voice file) in `android/app/src/main/java/app/unisay/UnisayNative.java`.
-- Fonts bundled from `@fontsource-variable/*` (Google Sans + Noto Sans for Devanagari, Bengali, Oriya, Tamil, Telugu, Kannada) so every script renders offline.
-- No backend, no accounts. State is in `localStorage` (`unisay:v2`), synced across tabs and iframes with BroadcastChannel (that is how the stage page keeps 4 phones in sync). AI keys in `unisay:ai`, preferences in `unisay:prefs`; both also sync through the `storage` event.
+- Fonts bundled from `@fontsource-variable/*` (Figtree + Noto Sans for Devanagari, Bengali, Oriya, Tamil, Telugu, Kannada) so every script renders offline.
+- No backend, no accounts. State is in `localStorage` (`unisay:v2`), synced across tabs and iframes with BroadcastChannel (that is how the stage page keeps 4 phones in sync). On the phone the save follows about 30 ms after a change, once for a burst (`saveSoon` in `store.ts`: the screen changes first, the multi-MB write no longer blocks a tap); inside the stage iframes, and when the page is hidden or closed, it saves at once. AI keys in `unisay:ai`, preferences in `unisay:prefs`; both also sync through the `storage` event.
+
+## Design (since 12 Dec)
+
+The owner asked that the app stop looking like Claude's Duet app while keeping its easy feel. Unisay's own look:
+- **Colours** (tokens at the top of `src/app/app.css`): peacock green for the house (`--accent` #0f7a6c, deep ink #0e2e2a for main buttons), marigold for speaking (`--marigold` #f2a33a: the Talk button, the live mic, the mark), on a cool paper ground (#eff3f0). Dark mode is green-black (#0b1513).
+- **The mark** (`src/app/ui/Orb.tsx`, the name Orb is kept): a marigold speech bubble with five voice bars that move when Unisay listens, thinks or speaks. The same mark is the favicon, the web app icons (`public/icon-*.png`), the Android launcher, splash and notification icons (`android/app/src/main/res/drawable/`), the stage and the deck.
+- **Type**: Figtree (already bundled) for Latin, Noto Sans for the Indian scripts. Titles 650, buttons 600. The name is set in type (`.u-wordmark`), no handwriting.
+- **Shapes**: soft squares (radius 14 to 24), not circles and pills. One solid tab bar, no glass.
+- **No blur anywhere** (`backdrop-filter` is off: it cost frames on Android), and the page no longer shrinks behind a sheet.
+- The "v6" block at the end of `app.css` holds the shape rules. The film (`video/`, `public/demo/Unisay-Film.mp4`) and the older guide pictures still show the earlier look.
 
 ## Commands
 
@@ -123,7 +133,7 @@ src/app/screens/             Home (chat, insights, composer, examples), People, 
                              TalkPanel (talk together; its styles are `.u-together` / `.u-talk-*`, `.u-talk` alone is the Ask mic button)
 src/app/sheets/              SettingsSheet, ConnectAI (key status, Claude model picker), ShoppingSheet, PhonesSheet, IncomingSheet (a reply shared
                              into Unisay from WhatsApp: "Who is this reply from?")
-src/app/onboarding/          Welcome tour (handwritten "Super!"), Tips
+src/app/onboarding/          Welcome tour (the name as a bold wordmark, `.u-wordmark`), Tips
 src/app/ui/                  Art (line illustrations), Orb, Icons (incl. the real WhatsApp mark, filled), kit (toasts, play, Avatar,
                              Sheet), WhatsApp (per-note button + "Send on WhatsApp" batch stepper), JobPicker (built-in jobs, saved
                              custom jobs, "Custom job..." with a name and an emoji)
@@ -331,7 +341,7 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 
 ## Done so far (high level)
 
-- Full Duet-style Android app: glass tab bar with hold-and-slide, haptics, dark/light, periwinkle palette, line-art illustrations, welcome tour + tips, Easy mode, back-gesture rules, insights summary, clear chat roles.
+- Full Android app: tab bar with hold-and-slide, haptics, dark/light, its own look since 12 Dec (peacock green and marigold, see "Design"), line-art illustrations, welcome tour + tips, Easy mode, back-gesture rules, insights summary, clear chat roles.
 - Offline parser for Tanglish/Hinglish/Kanglish; landing page, README, pitch deck, demo video, Docker one-command run, submission check in CI; live stage, QR to APK, demo kit.
 - 8 Dec, WhatsApp delivery: number per person, per-note button, batch stepper, listen page `/n`, Android voice-file share; "Understood by ..." line; Opus 5.5 with low effort and fast mode.
 - 8 Dec, roast (see `docs/ROAST.md`): add people by voice; Kannada as a helper language; replies from the listen page; saved voice clips; live words on Android; honest status line; parser rewrite (29 -> 118 tests) after an independent review ran about 240 sentences through it; bill fixes; strict "say yes to send"; checked AI answers; double tap sends once; Approve button never hidden on stage.

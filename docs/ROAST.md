@@ -637,6 +637,30 @@ Still wrong after the reviews (offline reader only; with a key Claude reads the 
 
 **Money and moat (deck slide 10, guide 40, 48, 49, kit, README, landing).** Sourced on 12 Dec, each page opened: 2.95 crore registered as domestic and household workers on e-Shram (Rajya Sabha Starred Question 276, 13 Aug 2026; self-registered, rural included); 5.2 million domestic workers, 3.8 million urban (PLFS 2017-18, WIEGO brief 24); 41% of 9,636 homes in Bengaluru and Chennai pay for help (ILO and IIHS 2022); median ₹5,000 a month from one home in Bengaluru, a part-time helper needs about 4 homes to reach the minimum wage, 67% of Bengaluru homes hire a helper already working nearby (ILO and IIHS 2022, "Deficits in decent work"); StaffAround ₹99 and ₹199 a month (its own site). Our own arithmetic, labelled so: at least ₹1,900 crore a month paid to city domestic workers; 1 lakh homes at ₹99 is about ₹12 crore a year (a scenario). The ₹99 Plus plan is planned, not built. The film was not rendered again: it still counts up to 358 checks (true when it was made).
 
+## 6n. 12 December: "it looks like Duet" - Unisay's own look, and the stutters
+
+The owner wants the Best UX award and said two things: the app has slight hangs and stutters, and it looks like a copy of Claude's Duet app (they like Duet's feel and want people to feel the same, but in a design of our own, easy to use, small changes).
+
+**What looked like Duet:** a cream page, a periwinkle circle crossed by a hand-drawn line as the logo, black pill buttons, round glass buttons at the top, a frosted glass tab bar, the page shrinking behind every sheet, and handwritten words ("Unisay", "Super!").
+
+**What changed (the feel and every flow stay the same):**
+- Colours: peacock green for the house, marigold for speaking, a cool paper ground; dark mode is green-black. Tokens in `src/app/app.css`.
+- A new mark: a marigold speech bubble with five voice bars that move when Unisay listens, thinks or speaks (`src/app/ui/Orb.tsx`). It is also the favicon, the web app icons, the Android launcher, splash and notification icons, and the mark on the stage and the deck.
+- Figtree instead of Google Sans, firmer titles; the name set in type, no handwriting (welcome tour and the landing page's last section).
+- Soft squares (radius 14 to 24) instead of circles and pills; one solid tab bar with the chosen tab in green.
+- The one bold thing is speaking: the Talk and Ask buttons and the live mic are marigold.
+- The empty Ledger now has a "Say who helps at home" button (it had no way forward).
+- The stage page and the landing page use the same colours; the deck was restyled and its screen pictures taken again from the new app.
+
+**The stutters - likely causes found and removed (not measured on a real phone):**
+- Every change saved the whole household, voice clips included (a few MB), as one string before the screen could change. Now the screen changes first and the save follows about 30 ms later, once for a burst of changes; it saves at once when the page is hidden or closed, and at once inside the stage's iframes (four phones share one record there) (`saveSoon` in `src/lib/store.ts`).
+- Glass blur (`backdrop-filter`) behind the tab bar, toasts and scrims is expensive on Android WebView, more so over a scrolling list: removed everywhere.
+- The whole page used to shrink and round its corners behind every sheet (a full-screen transform on each open): removed; the drawer only slides.
+
+**Checked:** 765/765 tests, the submission check, the stage demo and both stage layouts (₹5,500 on the finale day), bad day, chat, the helper's side, the 11 Dec features, the landing page, the layout audit over every app screen, the deck (0 layout problems), all after the change. Pictures of every main screen in light and dark were read by eye.
+
+**Not checked:** smoothness on a real Android phone (the owner's eyes are the test), the new launcher icon on a real home screen (it is built by CI, never seen on a phone). The film and the guide's pictures still show the earlier look.
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".

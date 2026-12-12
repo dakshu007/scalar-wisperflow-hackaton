@@ -152,7 +152,7 @@ const fakePhone = ({ voices, recognition }) => {
     await page.locator('.u-voicenote input').setInputFiles(note);
     await page.waitForFunction(() => /The gas is finished/.test(document.body.innerText));
     check('voice note: sent to ElevenLabs speech-to-text with the key, the newest model and her language', stt.length === 1 && stt[0].key === 'fake-voice-key-for-tests' && stt[0].model === 'scribe_v3' && stt[0].lang === 'bn' && stt[0].file && /multipart\/form-data; boundary=/.test(stt[0].type), JSON.stringify(stt[0]));
-    const st = await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2')));
+    const st = (await page.waitForTimeout(150), await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2'))));
     const m = st.messages[st.messages.length - 1];
     check('voice note: stored as her reply, in her words and in English, with her own voice kept', m.from === 'helper' && m.helperId === 'sunita' && /গ্যাস/.test(m.native) && /gas is finished/.test(m.en) && /^data:audio\/ogg;base64,/.test(m.audio || ''), `${m.en} | ${(m.audio || '').slice(0, 28)}`);
     check('voice note: one-tap actions are offered (advance ₹500)', (m.chips || []).some((c) => c.kind === 'advance' && c.amount === 500), JSON.stringify(m.chips));
@@ -194,14 +194,14 @@ const fakePhone = ({ voices, recognition }) => {
     await page.screenshot({ path: OUT + 'shared-reply.png' });
     await page.locator('[aria-label="A reply shared from WhatsApp"] .u-item', { hasText: 'Lakshmi' }).click();
     await page.waitForFunction(() => !document.querySelector('[aria-label="A reply shared from WhatsApp"]'));
-    let st = await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2')));
+    let st = (await page.waitForTimeout(150), await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2'))));
     let m = st.messages[st.messages.length - 1];
     check('shared text: filed as that person\'s reply', m.from === 'helper' && m.helperId === 'lakshmi' && m.native === 'gas khatam ho gaya', `${m.helperId}: ${m.en}`);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('unisay:share', { detail: { audio: new Blob(['OggS fake'], { type: 'audio/ogg' }) } })));
     await page.waitForSelector('[aria-label="A reply shared from WhatsApp"]');
     await page.locator('[aria-label="A reply shared from WhatsApp"] .u-item', { hasText: 'Sunita' }).click();
     await page.waitForFunction(() => !document.querySelector('[aria-label="A reply shared from WhatsApp"]'));
-    st = await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2')));
+    st = (await page.waitForTimeout(150), await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2'))));
     m = st.messages[st.messages.length - 1];
     check('shared voice note: turned into words and English for the person picked', stt.length === 1 && stt[0].lang === 'bn' && m.helperId === 'sunita' && /gas is finished/.test(m.en));
     check('shared reply: no script errors', errors.length === 0, errors.join(' | '));
@@ -217,7 +217,7 @@ const fakePhone = ({ voices, recognition }) => {
     await page.waitForFunction(() => /second reply/.test(document.querySelector('.u-incoming')?.textContent || ''));
     await page.locator('[aria-label="A reply shared from WhatsApp"] .u-item', { hasText: 'Manoj' }).click();
     await page.waitForFunction(() => !document.querySelector('[aria-label="A reply shared from WhatsApp"]'));
-    const st = await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2')));
+    const st = (await page.waitForTimeout(150), await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2'))));
     const [a, b] = st.messages.slice(-2);
     check('two shared replies: each is asked about in turn and filed once', /first reply/.test(first) && a.helperId === 'raju' && a.native === 'first reply' && b.helperId === 'manoj' && b.native === 'second reply');
     await ctx.close();

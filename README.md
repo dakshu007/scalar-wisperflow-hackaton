@@ -112,7 +112,7 @@ A **thank-you** in her language in one tap (or say "Thank Sunita"). **Festival s
 
 | Screen | What it does |
 |---|---|
-| **First launch** | A five-step welcome tour with a handwritten "Super!" finish, your name, optional Easy mode, then three in-app tips. The household starts empty with "Add your first person" (or "Try a sample household"). |
+| **First launch** | A five-step welcome tour that ends with "You're all set", your name, optional Easy mode, then three in-app tips. The household starts empty with "Add your first person" (or "Try a sample household"). |
 | **Home** | Month at a glance (total, already paid, still to give) with **Summarise insights**, then a conversation with your household. Clear **You**, **Unisay** and helper bubbles. Helper replies arrive translated, with one-tap actions: add to shopping list, approve an advance, approve leave, log clothes, update a rate. 10-second undo. Questions ("Who is on leave this week?") are answered out loud. |
 | **Review** | One card per person in their language, read back aloud, with the receipt (people, languages, ₹ off the bills) and **Unisay noticed**: a helper you forgot while away, a cook not told about guests, a new salary or price to apply, leave to take off the ledger. |
 | **People** | Everyone who helps at home: job, language, WhatsApp number, pay rule, UPI, today's status, this month so far. Add people by voice or with a form. **Introduce Unisay** sends a consent note in their language; **Got a reply on WhatsApp?** brings a reply into the chat. |

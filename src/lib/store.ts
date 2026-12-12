@@ -44,11 +44,34 @@ function persist() {
   notSaved()
 }
 
+/* Saving writes the whole household (voice clips included, which can be a few MB) as one string. Doing that inside
+   every tap made the phone hang before the screen could change. So the screen changes first, and the save follows
+   a moment later, once for a burst of changes. It is also done at once when the page is hidden or closed. */
+let saveTimer: ReturnType<typeof setTimeout> | null = null
+function flush() {
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null }
+  const before = state
+  persist()
+  if (state !== before) emit() // old clips were dropped to make room
+  channel?.postMessage('sync')
+}
+/* Inside the stage (an iframe) every phone saves at once, as before: four phones share one record and must not
+   overwrite each other's change. Only the app on its own (the phone) waits the moment. */
+const embedded = (() => { try { return typeof window !== 'undefined' && window.top !== window } catch { return true } })()
+function saveSoon() {
+  if (embedded) return flush()
+  if (saveTimer) return
+  saveTimer = setTimeout(flush, 30)
+}
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  window.addEventListener('pagehide', () => { if (saveTimer) flush() })
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer) flush() })
+}
+
 export function setState(fn: (s: State) => State) {
   state = fn(state)
-  persist()
   emit()
-  channel?.postMessage('sync')
+  saveSoon()
 }
 
 export function getState() {
@@ -63,9 +86,8 @@ export const onHouseholdReset = (fn: () => void) => { resetHooks.add(fn) }
 export function resetState() {
   state = { ...seedState(), settings: state.settings }
   resetHooks.forEach((fn) => fn())
-  persist()
   emit()
-  channel?.postMessage('sync')
+  flush()
 }
 
 /** Replace the household with the sample one, keeping your name. */
@@ -73,13 +95,13 @@ export function loadDemo() {
   const demo = demoState()
   state = { ...demo, settings: { ...demo.settings, employerName: state.settings.employerName || demo.settings.employerName } }
   resetHooks.forEach((fn) => fn())
-  persist()
   emit()
-  channel?.postMessage('sync')
+  flush()
 }
 
 // Keep every open tab / iframe (employer + helper phones) in sync.
 const reload = () => {
+  if (saveTimer) flush() // our own change first, so it is not lost
   state = load()
   emit()
 }

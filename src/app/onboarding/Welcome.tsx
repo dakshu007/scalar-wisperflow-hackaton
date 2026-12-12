@@ -83,7 +83,7 @@ export function Welcome() {
             <>
               <div className="u-welcome-orb"><Orb size={200} mode="speaking" /></div>
               <p className="u-eyebrow" style={{ textAlign: 'center' }}>Welcome to</p>
-              <Handwritten text="Unisay" size={96} />
+              <h1 className="u-wordmark">Unisay</h1>
               <p className="u-welcome-lead">Speak once. Run the home.<br />Your helpers hear you in their own language.</p>
             </>
           )}
@@ -114,8 +114,7 @@ export function Welcome() {
           {step === last && (
             <>
               <div className="u-welcome-orb"><Orb size={150} mode="speaking" /></div>
-              <Handwritten text="Super!" size={104} />
-              <h2 className="u-welcome-title" style={{ marginTop: 0 }}>You’re all set{name.trim() ? `, ${name.trim()}` : ''}.</h2>
+              <h2 className="u-welcome-title" style={{ marginTop: 6 }}>You’re all set{name.trim() ? `, ${name.trim()}` : ''}.</h2>
               <p className="u-welcome-lead">Add the people who help at home, then tap Talk.</p>
             </>
           )}

@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <title>Unisay - Pitch deck</title>
 <!-- Render: node scripts/deck.cjs  (pictures and the demo notes come from the real app: node deck/capture.cjs) -->
-<link rel="stylesheet" href="../node_modules/@fontsource-variable/google-sans/index.css" />
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/figtree/wght.css" />
 <link rel="stylesheet" href="../node_modules/@fontsource-variable/noto-sans-devanagari/index.css" />
 <link rel="stylesheet" href="../node_modules/@fontsource-variable/noto-sans-bengali/index.css" />
 <link rel="stylesheet" href="../node_modules/@fontsource-variable/noto-sans-telugu/index.css" />
@@ -15,20 +15,20 @@
   /* One 1280 x 720 slide per page. No filters and no shadows: some PDF viewers draw them as grey boxes. */
   @page { size: 1280px 720px; margin: 0; }
   :root {
-    --bg: #f4f3ef; --surface: #fff; --hero: #ededfb; --text: #1b1b1a; --text-2: #4a4a46; --muted: #5e5d58;
-    --accent: #5a60d8; --accent-soft: #ecedfc; --accent-text: #3f44b5; --warm: #e5775c; --warm-soft: #fbe6dd; --warm-ink: #9a3f26;
+    --bg: #eff3f0; --surface: #fff; --hero: #e1f0eb; --text: #102624; --text-2: #3d504c; --muted: #56665f;
+    --accent: #0f7a6c; --accent-soft: #dcefea; --accent-text: #0a5c52; --warm: #e3801c; --warm-soft: #fcead2; --warm-ink: #8a4a06;
     --wa: #1fa855; --wa-soft: #dcf5e6; --wa-text: #0e6b39; --gold-soft: #fbefc9;
-    --line: #e3e2dc; --illus: #6a6fe0; --illus-2: #e5775c; --orb: #8c90f2; --bezel: #17171a;
+    --line: #dbe3df; --illus: #0f7a6c; --illus-2: #e3801c; --orb: #f2a33a; --bezel: #0e2e2a;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: #f4f3ef; }
-  body { font-family: "Google Sans Variable", "Noto Sans Devanagari Variable", "Noto Sans Bengali Variable", "Noto Sans Telugu Variable", "Noto Sans Tamil Variable", "Noto Sans Oriya Variable", sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+  html, body { margin: 0; background: #eff3f0; }
+  body { font-family: "Figtree Variable", "Noto Sans Devanagari Variable", "Noto Sans Bengali Variable", "Noto Sans Telugu Variable", "Noto Sans Tamil Variable", "Noto Sans Oriya Variable", sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
   p, h1, h2, h3 { margin: 0; }
   b { font-weight: 500; color: var(--text); }
 
   /* ---- the slide and its grid: 72 px side margins, 56 px top, a quiet footer ---- */
   .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; background: var(--bg); padding: 56px 72px 66px; page-break-after: always; break-after: page; display: flex; flex-direction: column; }
-  .slide.dark { background: #111110; color: #f2f1ec; --text: #f2f1ec; --text-2: #cfcec8; --muted: #94938c; --surface: #1d1d1b; --line: #2f2f2c; --hero: #1d1e33; --illus: #a3a8ff; --illus-2: #f2a185; --accent-text: #bcc0ff; --accent-soft: #24264a; --bezel: #2c2e5c; }
+  .slide.dark { background: #0b1513; color: #eaf3f0; --text: #eaf3f0; --text-2: #c2d1cd; --muted: #8c9e99; --surface: #14211f; --line: #22332f; --hero: #12302b; --illus: #5fd7c0; --illus-2: #f4ad48; --accent-text: #f6bc63; --accent-soft: #143b35; --bezel: #164a43; }
   .kicker { font-size: 20px; font-weight: 500; color: var(--muted); letter-spacing: .01em; display: flex; align-items: center; gap: 12px; height: 34px; flex-shrink: 0; }
   .kicker .n { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 17px; font-weight: 600; }
   h1 { font-size: 98px; line-height: .98; font-weight: 500; letter-spacing: -.038em; }
@@ -36,7 +36,7 @@
   h3 { font-size: 23px; line-height: 1.2; font-weight: 500; letter-spacing: -.01em; }
   .lead { font-size: 22px; line-height: 1.42; color: var(--text-2); margin-top: 14px; }
   .body { font-size: 20px; line-height: 1.42; color: var(--text-2); }
-  .hand { font-family: "Caveat", cursive; font-weight: 700; color: var(--accent); }
+  .hand { font-family: inherit; font-weight: 750; letter-spacing: -.045em; color: var(--accent); }
   .foot { position: absolute; left: 72px; right: 72px; bottom: 24px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--muted); }
   .mark { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
   .mark svg { width: 26px; height: 26px; color: var(--text); }
@@ -63,7 +63,7 @@
   svg.fan .seen { stroke: var(--accent); stroke-dasharray: 7 7; }
 
   /* 1 title */
-  .title .glow { position: absolute; right: -150px; top: -70px; width: 860px; height: 860px; border-radius: 50%; background: radial-gradient(circle, #2f3170 0%, #1f2047 34%, #141427 58%, #111110 72%); }
+  .title .glow { position: absolute; right: -150px; top: -70px; width: 860px; height: 860px; border-radius: 50%; background: radial-gradient(circle, #1d5a51 0%, #143f39 34%, #0f2622 58%, #0b1513 72%); }
   .title .stage-line { font-size: 27px; line-height: 1.3; font-weight: 500; color: var(--accent-text); margin-top: 26px; max-width: 610px; }
   /* 2 problem */
   .who { display: flex; align-items: center; gap: 14px; height: 64px; width: 370px; padding: 0 14px 0 10px; border-radius: 32px; background: var(--surface); border: 1px solid var(--line); }
@@ -117,7 +117,7 @@
 <section class="slide dark title">
   <div class="glow" data-bleed></div>
   <div style="position:relative; display:flex; justify-content:space-between; align-items:center">
-    <span class="mark" style="font-size:25px; gap:10px"><svg style="width:44px;height:44px" viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg> Unisay</span>
+    <span class="mark" style="font-size:25px; gap:10px"><svg style="width:44px;height:44px" viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg> Unisay</span>
     <span class="pill">Voice-First India · Grand Finale</span>
   </div>
   <div style="position:relative; margin-top:50px; max-width:640px">
@@ -157,7 +157,7 @@
       <div class="pain"><i>3</i><p><b>Month end is an argument.</b> Leave, extras and advances live in memory. She has no record, so she usually loses.</p></div>
     </div>
   </div>
-  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>2</span></div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg>Unisay</span><span>2</span></div>
 </section>
 
 <!-- 3. Solution -->
@@ -179,7 +179,7 @@
       <div class="note seen" data-to="seen"><span class="av" style="background:#FFD1C2">L</span><div class="txt"><p class="native">{{note:lakshmi.native}}</p><p class="en"><span style="color:var(--accent-text); font-weight:500">Not in your sentence. Unisay noticed and asked you.</span><i>{{note:lakshmi.job}} · {{note:lakshmi.hears}}</i></p></div></div>
     </div>
   </div>
-  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>3</span></div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg>Unisay</span><span>3</span></div>
 </section>
 
 <!-- 4. Thinks past the sentence -->
@@ -200,7 +200,7 @@
       <div class="phone" style="--w:236px; margin-top:44px"><img src="shots/ask.jpg" alt=""></div>
     </div>
   </div>
-  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>4</span></div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg>Unisay</span><span>4</span></div>
 </section>
 
 <!-- 5. You stay in charge -->
@@ -219,7 +219,7 @@
     </div>
     <div class="phone" style="--w:258px; margin-top:4px"><img src="shots/review-cards.jpg" alt="" style="height:calc(var(--w) * 1.988); object-fit:cover; object-position:bottom"></div>
   </div>
-  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>5</span></div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg>Unisay</span><span>5</span></div>
 </section>
 
 <!-- 6. The helper's side -->
@@ -232,7 +232,7 @@
     <div><div class="phone" style="--w:188px; margin:0 auto"><img src="shots/s-slip.jpg" alt=""></div><h3 style="margin-top:12px">3 · She gets a pay slip</h3><p class="cap">Read aloud to her. She can say it is wrong.</p></div>
     <div><div class="phone" style="--w:188px; margin:0 auto"><img src="shots/s-door.jpg" alt=""></div><h3 style="margin-top:12px">4 · She can speak first</h3><p class="cap">A link she keeps: a mic, or six picture buttons.</p></div>
   </div>
-  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>6</span></div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg>Unisay</span><span>6</span></div>
 </section>
 
 <!-- 7. Why it is different -->
@@ -264,7 +264,7 @@
     </div>
   </div>
   <p class="hand" style="font-size:54px; line-height:1; margin-top:40px">A tracker counts her days. Unisay talks with her.</p>
-  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>7</span></div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg>Unisay</span><span>7</span></div>
 </section>
 
 <!-- 8. It is real -->
@@ -273,7 +273,7 @@
   <h2>It is real: built, running and checked.</h2>
   <div style="display:flex; gap:44px; margin-top:24px; align-items:flex-start">
     <div style="flex-shrink:0">
-      <img src="shots/stage.jpg" alt="" style="display:block; width:776px; height:391px; border-radius:24px; border:1px solid #33345c">
+      <img src="shots/stage.jpg" alt="" style="display:block; width:776px; height:391px; border-radius:24px; border:1px solid #22403b">
       <p style="font-size:19px; line-height:1.35; color:var(--text-2); margin-top:14px; max-width:776px">The live stage after one sentence: your phone and four helper views in one browser, each in its own language. On real phones the note arrives on WhatsApp.</p>
     </div>
     <div style="display:grid; gap:12px; padding-top:0">
@@ -283,7 +283,7 @@
       <div><p class="big" style="color:var(--accent-text)">0</p><p class="body" style="margin-top:4px">keys needed: everyday sentences work offline</p></div>
     </div>
   </div>
-  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>8</span></div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg>Unisay</span><span>8</span></div>
 </section>
 
 <!-- 9. Who it is for -->
@@ -300,7 +300,7 @@
     <div class="card soft" style="padding:24px 28px"><p class="big" style="font-size:50px; padding-top:26px">41%</p><p style="font-size:20px; line-height:1.34; color:var(--text-2); margin-top:10px">of 9,636 homes surveyed in Bengaluru and Chennai pay for help at home (ILO and IIHS, 2022).</p></div>
     <div class="card soft" style="padding:24px 28px"><p class="big" style="font-size:50px; letter-spacing:-.03em; padding-top:26px">All of India</p><p style="font-size:20px; line-height:1.34; color:var(--text-2); margin-top:10px">The same gap in every city where a home and its helpers speak different languages.</p></div>
   </div>
-  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>9</span></div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg>Unisay</span><span>9</span></div>
 </section>
 
 <!-- 10. Who pays, how big, why it lasts -->
@@ -328,7 +328,7 @@
       <p style="font-size:18px; line-height:1.32; margin-top:10px"><b>Mixed speech, offline.</b> Tanglish, Hinglish and Kanglish read on the phone, no key.</p>
     </div>
   </div>
-  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>10</span></div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg>Unisay</span><span>10</span></div>
 </section>
 
 <!-- 11. What it depends on -->
@@ -343,7 +343,7 @@
     <div class="dep row"><b>The voice</b><span>The phone's own voice. Optional ElevenLabs.</span><span class="safe">Falls back to the phone's voice, then a Hindi voice.</span></div>
     <div class="dep row"><b>Running it</b><span>Android app and website, built on GitHub. No backend.</span><span class="safe">No server cost per user. The home's records stay on the phone.</span></div>
   </div>
-  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>11</span></div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg>Unisay</span><span>11</span></div>
 </section>
 
 <!-- 12. Launch plan -->
@@ -363,7 +363,7 @@
     <div><p style="font-size:38px; line-height:1.1; font-weight:500; letter-spacing:-.025em">½</p><p style="font-size:19px; line-height:1.28; color:var(--text-2); margin-top:4px; text-wrap:balance">the salary-day disputes, as reported by both sides</p></div>
     <div><p style="font-size:38px; line-height:1.1; font-weight:500; letter-spacing:-.025em">3 min</p><p style="font-size:19px; line-height:1.28; color:var(--text-2); margin-top:4px; text-wrap:balance">of daily coordination, down from about 15 (our estimate)</p></div>
   </div>
-  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>12</span></div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg>Unisay</span><span>12</span></div>
 </section>
 
 <!-- 13. The main risk -->
@@ -384,7 +384,7 @@
     </div>
     <div class="phone" style="--w:248px; margin-top:6px"><img src="shots/ledger.jpg" alt=""></div>
   </div>
-  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>13</span></div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg>Unisay</span><span>13</span></div>
 </section>
 
 <!-- 13. Honest limits and what is next -->
@@ -400,7 +400,7 @@
     <div class="dep row" style="grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr); min-height:70px"><span style="font-size:21px">Everything lives on one phone.</span><span class="arrow" style="font-size:24px; color:var(--muted)">→</span><span class="safe" style="font-size:21px">Family sharing.</span></div>
     <div class="dep row" style="grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr); min-height:70px"><span style="font-size:21px">No pilot with real homes yet. Her pages are tested in a browser, not yet in a helper's hands. Some wording still needs a native speaker.</span><span class="arrow" style="font-size:24px; color:var(--muted)">→</span><span class="safe" style="font-size:21px">The first pilot: one apartment community.</span></div>
   </div>
-  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>Unisay</span><span>14</span></div>
+  <div class="foot"><span class="mark"><svg viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg>Unisay</span><span>14</span></div>
 </section>
 
 <!-- 14. Close -->
@@ -408,7 +408,7 @@
   <div class="glow" data-bleed style="right:auto; left:-210px; top:-110px"></div>
   <div style="position:relative; display:flex; gap:64px; align-items:center; margin-top:58px">
     <div style="flex:1; min-width:0">
-      <p style="display:flex; align-items:center; gap:6px"><svg style="width:128px; height:128px; margin-left:-8px; color:#f2f1ec" viewBox="0 0 100 100"><circle cx="50" cy="50" r="23" fill="#8c90f2"/><path d="M6 51 Q 14 47 22 51 T 38 50 T 54 51 T 70 49 T 86 51 L94 50" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg><span class="hand" style="font-size:150px; line-height:1; color:#f6f5f0">Unisay</span></p>
+      <p style="display:flex; align-items:center; gap:6px"><svg style="width:128px; height:128px; margin-left:-8px; color:#eaf3f0" viewBox="0 0 100 100"><path d="M34,24 H66 A14,14 0 0 1 80,38 V56 A14,14 0 0 1 66,70 H47 L31,81 L35,70 H34 A14,14 0 0 1 20,56 V38 A14,14 0 0 1 34,24 Z" fill="#f2a33a"/><path d="M35,43.5 V50.5 M42.5,40.5 V53.5 M50,37.5 V56.5 M57.5,40.5 V53.5 M65,43.5 V50.5" fill="none" stroke="#0e2e2a" stroke-width="4.6" stroke-linecap="round"/></svg><span class="hand" style="font-size:150px; line-height:1; color:#eaf3f0">Unisay</span></p>
       <p style="font-size:58px; line-height:1.06; font-weight:500; letter-spacing:-.03em; margin-top:14px">Speak once. Run the home.</p>
       <p class="stage-line" style="margin-top:18px; max-width:none">Wispr Flow removed typing.<br>Unisay removes the work after you speak.</p>
     </div>
@@ -418,10 +418,10 @@
       <p style="font-size:17px; color:var(--muted); margin-top:2px">No sign-up. No keys.</p>
     </div>
   </div>
-  <div style="position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:22px; row-gap:8px; margin-top:38px; padding-top:24px; border-top:1px solid #33345c; font-size:19px; line-height:1.3; color:var(--text-2)">
+  <div style="position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:22px; row-gap:8px; margin-top:38px; padding-top:24px; border-top:1px solid #22403b; font-size:19px; line-height:1.3; color:var(--text-2)">
     <b>Website and web app</b><span><a href="https://dakshu007.github.io/scalar-wisperflow-hackaton/">dakshu007.github.io/scalar-wisperflow-hackaton</a></span>
     <b>Android app</b><span><a href="https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk">github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk</a></span>
-    <b>Source</b><span><a href="https://github.com/dakshu007/scalar-wisperflow-hackaton">github.com/dakshu007/scalar-wisperflow-hackaton</a> · <span style="color:#bcc0ff">docker compose up</span> starts it with no keys</span>
+    <b>Source</b><span><a href="https://github.com/dakshu007/scalar-wisperflow-hackaton">github.com/dakshu007/scalar-wisperflow-hackaton</a> · <span style="color:#f6bc63">docker compose up</span> starts it with no keys</span>
   </div>
   <div class="foot"><span>Dakshesh B · Tamil Nadu</span><span>Voice-First India · Grand Finale · 13 December 2026</span></div>
 </section>

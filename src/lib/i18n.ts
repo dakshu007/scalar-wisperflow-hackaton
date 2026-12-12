@@ -328,5 +328,5 @@ export function billSentence(h: Helper, lang: Lang, work: number, advance: numbe
 }
 
 export function langStyle(lang: Lang): CSSProperties {
-  return LANGS[lang].font ? { fontFamily: `'Google Sans Variable', ${LANGS[lang].font}, var(--font, sans-serif)` } : {}
+  return LANGS[lang].font ? { fontFamily: `'Figtree Variable', ${LANGS[lang].font}, var(--font, sans-serif)` } : {}
 }

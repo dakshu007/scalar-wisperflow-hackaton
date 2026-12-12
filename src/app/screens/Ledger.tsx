@@ -16,6 +16,7 @@ import { makeSlip, slipLink, slipWaHref } from '../../lib/slip'
 import { getState } from '../../lib/store'
 import { ArtLedger } from '../ui/Art'
 import { Avatar, usePlayer, useToast } from '../ui/kit'
+import { useFlow } from '../flow/Flow'
 
 function Cell({ c, h }: { c: DayCell; h: Helper }) {
   const cls = ['u-day-cell']
@@ -45,6 +46,7 @@ export default function Ledger() {
   const [qr, setQr] = useState('')
   const toast = useToast()
   const player = usePlayer()
+  const { talk } = useFlow()
   const h = helpers.find((x) => x.id === sel) ?? helpers[0]
   const t = useMemo(() => today(), [])
   const bill = useMemo(() => (h ? computeBill(h, ledger, t.getFullYear(), t.getMonth(), true) : null), [h, ledger, t])
@@ -64,7 +66,9 @@ export default function Ledger() {
     return (
       <main className="u-screen" style={{ textAlign: 'center' }}>
         <ArtLedger style={{ width: '80%', height: 'auto', marginTop: 40 }} />
-        <h2 style={{ fontWeight: 500 }}>Add people to start a ledger</h2>
+        <h2 style={{ fontWeight: 600 }}>Add people to start a ledger</h2>
+        <p className="u-muted" style={{ margin: '0 auto 18px', maxWidth: 320 }}>Every leave, extra and advance you say is written here, for both of you to hear.</p>
+        <button className="u-btn primary" onClick={() => talk('people')}><Mic size={20} /> Say who helps at home</button>
       </main>
     )
   }

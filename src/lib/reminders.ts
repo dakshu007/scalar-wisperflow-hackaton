@@ -99,7 +99,7 @@ export async function scheduleReminder(at: Date, title: string, body: string): P
   if (!isNative) return false
   try {
     if (!(await ensureNotificationPermission())) return false
-    await LocalNotifications.schedule({ notifications: [{ id: newId(), title, body, largeBody: body, schedule: { at, allowWhileIdle: true }, smallIcon: 'ic_stat_unisay', iconColor: '#5A60D8' }] })
+    await LocalNotifications.schedule({ notifications: [{ id: newId(), title, body, largeBody: body, schedule: { at, allowWhileIdle: true }, smallIcon: 'ic_stat_unisay', iconColor: '#0F7A6C' }] })
     return true
   } catch {
     return false
@@ -126,7 +126,7 @@ export async function planMornings(): Promise<boolean> {
       if (at.getTime() <= now.getTime()) at.setDate(at.getDate() + 1)
       at.setDate(at.getDate() + i)
       const body = morningBrief(getState(), at)
-      return { id, title: 'Today at home', body, largeBody: body, schedule: { at, allowWhileIdle: true }, smallIcon: 'ic_stat_unisay', iconColor: '#5A60D8' }
+      return { id, title: 'Today at home', body, largeBody: body, schedule: { at, allowWhileIdle: true }, smallIcon: 'ic_stat_unisay', iconColor: '#0F7A6C' }
     })
     await LocalNotifications.schedule({ notifications })
     return true

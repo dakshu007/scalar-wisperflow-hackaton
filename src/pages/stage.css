@@ -1,24 +1,24 @@
 /* Live stage: projector friendly, dark, in the Unisay look. */
 /* Same font stack as the app (fonts are loaded by app.css). */
 .st {
-  --st-font: "Google Sans Variable", "Noto Sans Devanagari Variable", "Noto Sans Bengali Variable", "Noto Sans Oriya Variable", "Noto Sans Tamil Variable", "Noto Sans Telugu Variable", "Noto Sans Kannada Variable", system-ui, sans-serif;
+  --st-font: "Figtree Variable", "Noto Sans Devanagari Variable", "Noto Sans Bengali Variable", "Noto Sans Oriya Variable", "Noto Sans Tamil Variable", "Noto Sans Telugu Variable", "Noto Sans Kannada Variable", system-ui, sans-serif;
   position: relative; min-height: 100vh; overflow: hidden;
-  background: radial-gradient(1200px 700px at 50% 108%, #23264f 0%, rgba(35, 38, 79, 0) 70%), #111110;
-  color: #f2f1ec; font-family: var(--st-font);
+  background: radial-gradient(1200px 700px at 50% 108%, #12403a 0%, rgba(18, 64, 58, 0) 70%), #0b1513;
+  color: #eaf3f0; font-family: var(--st-font);
 }
 .st a { color: inherit; text-decoration: none; }
 
 .st-head { display: flex; align-items: center; gap: 18px; max-width: 1720px; margin: 0 auto; padding: 18px 24px 0; }
 .st-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 500; letter-spacing: -0.01em; }
-.st-tag { color: #94938c; font-size: 16px; }
+.st-tag { color: #8c9e99; font-size: 16px; }
 .st-reset {
   margin-left: auto; height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer;
   border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.04);
-  color: #cfcec8; font: 500 14px var(--st-font); transition: background .2s, color .2s;
+  color: #c2d1cd; font: 500 14px var(--st-font); transition: background .2s, color .2s;
 }
 .st-pre { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
 .st-pre + .st-reset { margin-left: 0; }
-.st-pre span { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 13px; color: #cfcec8; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); white-space: nowrap; }
+.st-pre span { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 13px; color: #c2d1cd; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); white-space: nowrap; }
 .st-pre i { width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; }
 .st-pre .warn { color: #f6c9b8; border-color: rgba(229, 119, 92, 0.45); background: rgba(229, 119, 92, 0.12); }
 .st-pre .warn i { background: #e5775c; }
@@ -26,29 +26,29 @@
 .st-reset.armed { background: #e5775c; border-color: #e5775c; color: #fff; }
 
 .st-title { margin: 14px 0 0; text-align: center; font-size: clamp(40px, 4.4vw, 68px); line-height: 1.05; font-weight: 500; letter-spacing: -0.035em; }
-.st-title em { font-style: normal; color: #a8adff; }
+.st-title em { font-style: normal; color: #f4ad48; }
 /* The same height with or without the live pills, so the phones never jump when a note is sent. */
-.st-sub { margin: 10px 0 0; min-height: 34px; display: flex; align-items: center; justify-content: center; text-align: center; color: #94938c; font-size: 18px; }
+.st-sub { margin: 10px 0 0; min-height: 34px; display: flex; align-items: center; justify-content: center; text-align: center; color: #8c9e99; font-size: 18px; }
 
 /* Live line: what the last sentence did, updating as helpers listen and reply. */
-.st-live { flex-wrap: nowrap; gap: 8px 10px; color: #cfcec8; font-size: 16px; overflow: hidden; }
+.st-live { flex-wrap: nowrap; gap: 8px 10px; color: #c2d1cd; font-size: 16px; overflow: hidden; }
 .st-live span { white-space: nowrap; flex-shrink: 0; }
 .st-live span { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 17px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); animation: st-pop 0.45s cubic-bezier(.2, .9, .3, 1.3) both; }
 .st-live span:nth-child(2) { animation-delay: 0.08s; }
 .st-live b { color: #fff; font-weight: 600; }
-.st-live i { width: 8px; height: 8px; border-radius: 50%; background: #a8adff; box-shadow: 0 0 0 4px rgba(168, 173, 255, 0.22); }
-.st-live .on { background: rgba(168, 173, 255, 0.16); border-color: rgba(168, 173, 255, 0.4); color: #e3e5ff; }
+.st-live i { width: 8px; height: 8px; border-radius: 50%; background: #f4ad48; box-shadow: 0 0 0 4px rgba(244, 173, 72, 0.22); }
+.st-live .on { background: rgba(244, 173, 72, 0.16); border-color: rgba(244, 173, 72, 0.4); color: #ffe6c2; }
 .st-live .wa { background: rgba(61, 220, 132, 0.14); border-color: rgba(61, 220, 132, 0.4); color: #c9f5dc; }
 @keyframes st-pop { from { opacity: 0; transform: translateY(6px) scale(0.94); } }
 
 /* A note just landed on this phone. */
 .st-phone { position: relative; }
 .st-phone.landed .st-frame { animation: st-land 2.6s ease-out both; }
-.st-new { position: absolute; top: -16px; left: 50%; z-index: 3; padding: 5px 14px; border-radius: 14px; background: #a8adff; color: #16183d; font-size: 14px; font-weight: 600; white-space: nowrap; animation: st-new 2.6s ease-out both; }
+.st-new { position: absolute; top: -16px; left: 50%; z-index: 3; padding: 5px 14px; border-radius: 14px; background: #f4ad48; color: #2a1803; font-size: 14px; font-weight: 600; white-space: nowrap; animation: st-new 2.6s ease-out both; }
 @keyframes st-land {
-  0% { box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 0 0 0 rgba(168, 173, 255, 0.9); }
-  25% { box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 0 0 5px rgba(168, 173, 255, 0.85), 0 0 60px 6px rgba(168, 173, 255, 0.45); }
-  100% { box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 0 0 rgba(168, 173, 255, 0); }
+  0% { box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 0 0 0 rgba(244, 173, 72, 0.9); }
+  25% { box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 0 0 5px rgba(244, 173, 72, 0.85), 0 0 60px 6px rgba(244, 173, 72, 0.45); }
+  100% { box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 0 0 rgba(244, 173, 72, 0); }
 }
 @keyframes st-new { 0% { opacity: 0; transform: translate(-50%, 10px) scale(0.9); } 12%, 75% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -6px) scale(0.96); } }
 @media (prefers-reduced-motion: reduce) { .st-live span, .st-phone.landed .st-frame, .st-new { animation: none; } }
@@ -58,27 +58,27 @@
 .st-helpers { display: flex; align-items: flex-end; gap: 26px; }
 
 .st-phone { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; flex-shrink: 0; }
-.st-frame { padding: 10px; border-radius: 46px; background: #2a2a2e; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
-.st-phone.main .st-frame { background: #34355a; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 0 0 3px rgba(168, 173, 255, 0.35); }
-.st-screen { position: relative; overflow: hidden; border-radius: 36px; background: #f4f3ef; }
+.st-frame { padding: 10px; border-radius: 46px; background: #1d2a28; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.st-phone.main .st-frame { background: #164a43; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 0 0 3px rgba(244, 173, 72, 0.35); }
+.st-screen { position: relative; overflow: hidden; border-radius: 36px; background: #eff3f0; }
 .st-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
 .st-phone figcaption { text-align: center; line-height: 1.3; }
 .st-phone figcaption b { display: block; font-size: 19px; font-weight: 500; }
-.st-phone figcaption span { display: block; margin-top: 2px; font-size: 14px; color: #94938c; }
-.st-phone.main figcaption b { color: #a8adff; }
+.st-phone figcaption span { display: block; margin-top: 2px; font-size: 14px; color: #8c9e99; }
+.st-phone.main figcaption b { color: #f4ad48; }
 
 .st-qr {
   position: absolute; right: 24px; top: 74px; z-index: 5; display: flex; align-items: center; gap: 12px;
-  padding: 10px 16px 10px 10px; border-radius: 20px; background: #1d1d1b; border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 10px 16px 10px 10px; border-radius: 20px; background: #14211f; border: 1px solid rgba(255, 255, 255, 0.09);
 }
 .st-qr img { width: 72px; height: 72px; border-radius: 10px; display: block; }
 .st-qr b { display: block; font-size: 16px; font-weight: 500; }
-.st-qr span { display: block; margin-top: 2px; font-size: 13px; color: #94938c; max-width: 130px; }
+.st-qr span { display: block; margin-top: 2px; font-size: 13px; color: #8c9e99; max-width: 130px; }
 
 .st-mobile { max-width: 440px; margin: 0 auto; padding: 28px 20px 60px; display: grid; gap: 10px; }
-.st-mobile p { margin: 0 0 6px; color: #cfcec8; text-align: center; line-height: 1.5; }
+.st-mobile p { margin: 0 0 6px; color: #c2d1cd; text-align: center; line-height: 1.5; }
 .st-link { display: block; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.14); }
-.st-link.primary { background: #a8adff; border-color: #a8adff; color: #16183d !important; text-align: center; font-weight: 500; }
+.st-link.primary { background: #f4ad48; border-color: #f4ad48; color: #2a1803 !important; text-align: center; font-weight: 500; }
 
 @media (min-width: 1024px) {
   .st-stage { display: flex; }
