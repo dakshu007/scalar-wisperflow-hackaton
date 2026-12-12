@@ -1,4 +1,4 @@
-/** Small shared pieces of the landing page: links, scroll reveal, section heading, phone frame. */
+/** Small shared pieces of the landing page: links, scroll reveal, phone frame, the app download. */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import QRCode from 'qrcode'
@@ -33,18 +33,6 @@ export function useFontIn(): boolean {
     return () => { live = false; window.clearTimeout(t) }
   }, [ready])
   return ready
-}
-
-export function useDark() {
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
-  useEffect(() => {
-    const read = () => setDark(document.documentElement.dataset.theme === 'dark')
-    read()
-    const o = new MutationObserver(read)
-    o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-    return () => o.disconnect()
-  }, [])
-  return dark
 }
 
 /*
@@ -127,25 +115,11 @@ export function Reveal({ children, className, delay = 0, y = 22 }: { children: R
   )
 }
 
-/** `split`: on a wide screen the heading sits on the left and its sentence on the right. */
-export function Head({ eyebrow, title, sub, center, split, id }: { eyebrow: string; title: ReactNode; sub?: ReactNode; center?: boolean; split?: boolean; id?: string }) {
-  return (
-    <Reveal className={`lp-head${center ? ' center' : ''}${split ? ' split' : ''}`}>
-      <div>
-        <p className="lp-eyebrow">{eyebrow}</p>
-        <h2 className="lp-h2" id={id}>{title}</h2>
-      </div>
-      {sub && <p className="lp-sub">{sub}</p>}
-    </Reveal>
-  )
-}
-
-/** A real screenshot of the app in a phone frame; it follows the light or dark theme. */
+/** A real screenshot of the app in a phone frame. The landing page is always light, so is the picture. */
 export function Phone({ shot, alt, tilt = 0 }: { shot: string; alt: string; tilt?: number }) {
-  const dark = useDark()
   return (
     <div className="lp-phone" style={tilt ? { transform: `rotate(${tilt}deg)` } : undefined}>
-      <img src={`${base}landing/shots/${dark ? 'dark' : 'light'}-${shot}.webp`} alt={alt} loading="lazy" decoding="async" width={520} height={960} />
+      <img src={`${base}landing/shots/light-${shot}.webp`} alt={alt} loading="lazy" decoding="async" width={520} height={960} />
     </div>
   )
 }

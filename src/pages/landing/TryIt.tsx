@@ -12,7 +12,7 @@ import { jobLabel } from '../../lib/jobs'
 import { rupees, type Notice } from '../../lib/notice'
 import { speak, stopSpeaking, voiceState } from '../../lib/speech'
 import { Avatar } from '../../app/ui/kit'
-import { IAsk, ICheck, IMic, IPlay, IReceipt, ISend, ISpark, IStop } from '../../app/ui/Icons'
+import { ICheck, IMic, IPlay, ISend, ISpark, IStop } from '../../app/ui/Icons'
 import { accept, sampleHome, understand, type Outcome } from './engine'
 import { APK, Arrow } from './bits'
 
@@ -42,7 +42,7 @@ const EXAMPLES = [
 /** Long enough for a whole household in one breath; the count shows near the end. */
 const MAX = 600
 
-const hears = (h: Helper) => `${jobLabel(h)} · hears ${LANGS[h.lang].name}`
+const hears = (h: Helper) => `${jobLabel(h)}, hears ${LANGS[h.lang].name}`
 /** The same words the app puts on the button: "Add paid leave", "Tell Sunita". */
 const offerLabel = (n: Notice) => (n.kind === 'forgot' ? `Add ${n.offer}` : n.offer.charAt(0).toUpperCase() + n.offer.slice(1))
 
@@ -71,10 +71,10 @@ function useReader() {
     const state = voiceState(lang)
     const name = LANGS[lang].name
     if (state === 'none') {
-      setNote(`This browser has no voice that can read ${name}. The Android app reads every note aloud with a natural voice.`)
+      setNote(`This browser has no ${name} voice. The Android app reads every note aloud.`)
       return
     }
-    setNote(state === 'hindi' ? `This device has no ${name} voice, so its Hindi voice is reading the same words. The app does the same on a phone like this.` : '')
+    setNote(state === 'hindi' ? `No ${name} voice here, so the Hindi voice reads it. The app does the same.` : '')
     setPlaying(id)
     speak(text, lang, { onEnd: () => setPlaying((p) => (p === id ? null : p)) })
     // Some browsers never say that the voice has finished: the button must not stay on "stop".
@@ -155,7 +155,7 @@ export function TryIt() {
             {home.helpers.map((h) => (
               <li key={h.id}>
                 <Avatar helper={h} size={38} />
-                <span><b>{h.name}</b><small>{jobLabel(h)} · {LANGS[h.lang].name}</small></span>
+                <span><b>{h.name}</b><small>{jobLabel(h)}, {LANGS[h.lang].name}</small></span>
               </li>
             ))}
           </ul>
@@ -184,7 +184,7 @@ export function TryIt() {
             {text.length >= MAX - 100 && <p className="lp-try-count" role="status">{text.length} / {MAX}</p>}
             <button type="submit" className="u-btn accent" disabled={!text.trim()}><ISend size={20} /> Show what happens</button>
           </div>
-          <p className="lp-try-fine" id="lp-say-fine">This page uses the offline reader only: no key, no network, nothing saved or sent. In the Android app, Claude reads every sentence when the phone is online.</p>
+          <p className="lp-try-fine" id="lp-say-fine">Offline engine. Nothing saved or sent.</p>
         </form>
 
         <div className="lp-try-out" ref={result} aria-live="polite">
@@ -198,11 +198,11 @@ export function TryIt() {
             <motion.div key={run} className="lp-try-result" {...(still ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.15 } })}>
               {out.kind === 'notes' && (
                 <>
-                  <p className="lp-who"><span className="lp-who-dot" /><b>Unisay</b> {out.cards.length > 1 ? `wrote ${out.cards.length} notes, each in its own language` : out.cards.length ? `wrote 1 note${out.cards[0].draft.native ? `, in ${LANGS[out.cards[0].helper.lang].name}` : ''}` : out.asks.length ? 'has a question first' : 'noticed something'}</p>
+                  <p className="lp-who"><span className="lp-who-dot" /><b>Unisay</b> {out.cards.length > 1 ? `wrote ${out.cards.length} notes` : out.cards.length ? 'wrote 1 note' : out.asks.length ? 'has a question first' : 'noticed something'}</p>
                   <Receipt o={out} />
                   {out.asks.map((a, i) => (
                     <motion.p key={a.id} className="lp-askcard" {...rise(i)}>
-                      <b>Unisay would ask:</b> {a.text} <span>In the app you answer with one tap before anything goes.</span>
+                      <b>Unisay asks:</b> {a.text}
                     </motion.p>
                   ))}
                   <div className="lp-cards">
@@ -210,7 +210,7 @@ export function TryIt() {
                       <motion.article key={h.id} className="lp-card" {...rise(i)}>
                         <header>
                           <Avatar helper={h} size={44} />
-                          <div className="who"><b>{h.name}</b><span>{hears(h)}{added ? ' · added by you' : ''}</span></div>
+                          <div className="who"><b>{h.name}</b><span>{hears(h)}{added ? ', added by you' : ''}</span></div>
                           <SayButton
                             on={reader.playing === h.id}
                             label={`Play ${h.name}'s note in ${LANGS[d.native ? h.lang : 'en'].name}`}
@@ -222,7 +222,7 @@ export function TryIt() {
                           : <p className="native plain">{d.en}</p>}
                         {d.native
                           ? <p className="en">{d.en}</p>
-                          : <p className="en">A free note like this has no checked wording. With a key, or the free translation service, the app writes it in {LANGS[h.lang].name} before you approve it.</p>}
+                          : <p className="en">Online, the app writes this in {LANGS[h.lang].name}.</p>}
                       </motion.article>
                     ))}
                   </div>
@@ -235,29 +235,29 @@ export function TryIt() {
                           <p>{n.text}</p>
                           {n.action
                             ? <button type="button" className="u-btn primary" onClick={() => { setOut(accept(out, n.id, home)) }} aria-label={`${offerLabel(n)} for ${h.name}`}>{offerLabel(n)}</button>
-                            : <span className="lp-noticed-offer">One tap in the app: {n.offer}</span>}
+                            : <span className="lp-noticed-offer">In the app: {n.offer}</span>}
                         </div>
                       ))}
                     </motion.section>
                   )}
-                  {out.remindAt && <p className="lp-try-fine">In the app your phone also rings at {out.remindAt}, so you send it at the right time.</p>}
+                  {out.remindAt && <p className="lp-try-fine">Your phone also rings at {out.remindAt}.</p>}
                 </>
               )}
 
               {out.kind === 'answer' && (
                 <>
-                  <p className="lp-who"><span className="lp-who-dot" /><b>Unisay</b> answers from the home's records</p>
+                  <p className="lp-who"><span className="lp-who-dot" /><b>Unisay</b> answers from your records</p>
                   <motion.div className="lp-answer" {...rise(0)}>
                     <p>{out.text}</p>
                     <SayButton on={reader.playing === 'answer'} label="Play the answer" onClick={() => reader.read('answer', out.text, 'en')} />
                   </motion.div>
-                  <p className="lp-try-fine"><ICheck size={15} /> A question is answered to you. It is never sent to a helper as a note.</p>
+                  <p className="lp-try-fine"><ICheck size={15} /> Answered to you. Never sent.</p>
                 </>
               )}
 
               {out.kind === 'people' && (
                 <>
-                  <p className="lp-who"><span className="lp-who-dot" /><b>Unisay</b> hears a new person, not an instruction</p>
+                  <p className="lp-who"><span className="lp-who-dot" /><b>Unisay</b> hears a new person</p>
                   <div className="lp-cards">
                     {out.people.map((p, i) => (
                       <motion.article key={p.name + i} className="lp-card" {...rise(i)}>
@@ -265,10 +265,10 @@ export function TryIt() {
                           <span className="lp-newav" aria-hidden>{p.name[0]?.toUpperCase()}</span>
                           <div className="who">
                             <b>{p.name}</b>
-                            <span>{jobLabel(p)} · {p.lang ? `hears ${LANGS[p.lang].name}` : 'language: the app asks'}{p.paySaid ? ` · ${p.pay.kind === 'monthly' ? `${rupees(p.pay.amount)} a month` : p.pay.kind === 'perUnit' ? `${rupees(p.pay.unitPrice)} each` : `${rupees(p.pay.rate)} a piece`}` : ''}</span>
+                            <span>{jobLabel(p)}, {p.lang ? `hears ${LANGS[p.lang].name}` : 'language: the app asks'}{p.paySaid ? `, ${p.pay.kind === 'monthly' ? `${rupees(p.pay.amount)} a month` : p.pay.kind === 'perUnit' ? `${rupees(p.pay.unitPrice)} each` : `${rupees(p.pay.rate)} a piece`}` : ''}</span>
                           </div>
                         </header>
-                        <p className="en">In the app this opens "Add people" with the details filled in. People are added by voice too.</p>
+                        <p className="en">In the app this fills in Add people.</p>
                       </motion.article>
                     ))}
                   </div>
@@ -277,59 +277,40 @@ export function TryIt() {
 
               {out.kind === 'fact' && (
                 <>
-                  <p className="lp-who"><span className="lp-who-dot" /><b>Unisay</b> would remember this about your home</p>
+                  <p className="lp-who"><span className="lp-who-dot" /><b>Unisay</b> would remember this</p>
                   <motion.div className="lp-answer" {...rise(0)}><p>{out.text}</p></motion.div>
-                  <p className="lp-try-fine"><ICheck size={15} /> A fact is kept on the phone. Nobody is messaged.</p>
+                  <p className="lp-try-fine"><ICheck size={15} /> Kept on the phone. Nobody is messaged.</p>
                 </>
               )}
 
               {out.kind === 'reminder' && (
                 <>
-                  <p className="lp-who"><span className="lp-who-dot" /><b>Unisay</b> hears a reminder for you</p>
+                  <p className="lp-who"><span className="lp-who-dot" /><b>Unisay</b> hears a reminder</p>
                   <motion.div className="lp-answer" {...rise(0)}><p>{out.text}</p></motion.div>
-                  <p className="lp-try-fine">Timed reminders ring in the Android app. Nobody is messaged.</p>
+                  <p className="lp-try-fine">It rings in the Android app. Nobody is messaged.</p>
                 </>
               )}
 
               {out.kind === 'none' && (
                 <motion.div className="lp-none" {...rise(0)}>
-                  <p><b>The offline reader could not tell who this is for.</b></p>
-                  <p>It knows this sample home: Sunita the cook, Ramesh the milkman, Raju the press-wala, Lakshmi the house help and Manoj for the newspaper. Name one of them, say "no milk tomorrow", or tap one of the examples.</p>
-                  <p>In the app, Claude reads the sentences the offline reader cannot.</p>
+                  <p><b>Not sure who this is for.</b></p>
+                  <p>Name Sunita, Ramesh, Raju, Lakshmi or Manoj, or pick an example. In the app, Claude reads what the offline engine cannot.</p>
                 </motion.div>
               )}
 
               {reader.note && <p className="lp-voice-note" role="status">{reader.note}</p>}
               {out.kind !== 'none' && (
-                <p className="lp-try-meta">Understood on this page in {out.ms} ms · offline · nothing sent</p>
+                <p className="lp-try-meta">Understood in {out.ms} ms, offline</p>
               )}
             </motion.div>
           </AnimatePresence>
 
           <div className="lp-try-next">
-            <p>This is a sample home. In the app you add your own people by voice, check each note, and send with one tap per helper on WhatsApp.</p>
-            <div>
-              <Link className="u-btn primary" to="/app"><IMic size={19} /> Speak it in the web app</Link>
-              <a className="lp-textlink" href={APK}>Get the Android app <Arrow /></a>
-            </div>
+            <Link className="u-btn primary" to="/app"><IMic size={19} /> Speak it in the web app</Link>
+            <a className="lp-textlink" href={APK}>Get the Android app <Arrow /></a>
           </div>
         </div>
       </div>
-
-      <ul className="lp-three" aria-label="Three things Unisay does after it has read the sentence">
-        <li>
-          <span className="lp-ic"><ISpark size={20} /></span>
-          <p><b>It notices who you forgot</b>Away for the weekend but named four of five helpers? Unisay asks, and one tap adds the note.</p>
-        </li>
-        <li>
-          <span className="lp-ic"><IReceipt size={20} /></span>
-          <p><b>It shows the money receipt</b>Before you send: how many people, how many languages, and how many rupees come off the month's bills.</p>
-        </li>
-        <li>
-          <span className="lp-ic"><IAsk size={20} /></span>
-          <p><b>A question is answered, not sent</b>"How much do I owe Sunita?" is answered from your own records, out loud. Nobody gets it as a note.</p>
-        </li>
-      </ul>
     </div>
   )
 }
