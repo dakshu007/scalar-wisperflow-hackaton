@@ -1,0 +1,1550 @@
+[
+ {
+  "say": "Lakshmi has fever, she won't come today",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "leave"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "notLike": {
+   "lakshmi": [
+    "tomorrow"
+   ]
+  },
+  "dates": {
+   "lakshmi": [
+    "2026-12-13"
+   ]
+  },
+  "type": {
+   "lakshmi": "leave"
+  },
+  "why": "sick today"
+ },
+ {
+  "say": "Sunita kal nahi aayegi, unki beti ki shaadi hai, paid leave",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "paid leave"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "dates": {
+   "sunita": [
+    "2026-12-14"
+   ]
+  },
+  "type": {
+   "sunita": "leave"
+  },
+  "why": "paid leave tomorrow"
+ },
+ {
+  "say": "Ramesh no milk from wednesday to friday",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "no milk"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "dates": {
+   "ramesh": [
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18"
+   ]
+  },
+  "type": {
+   "ramesh": "pause"
+  },
+  "why": "weekday range"
+ },
+ {
+  "say": "Manoj paper mat dalna sunday ko",
+  "kind": "note",
+  "expect": {
+   "manoj": [
+    "no newspaper"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "lakshmi"
+  ],
+  "dates": {
+   "manoj": [
+    "2026-12-20"
+   ]
+  },
+  "type": {
+   "manoj": "pause"
+  },
+  "why": "Hinglish Sunday pause"
+ },
+ {
+  "say": "give Lakshmi 2500 advance for diwali shopping",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "₹2500 advance"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "type": {
+   "lakshmi": "advance"
+  },
+  "amount": {
+   "lakshmi": 2500
+  },
+  "why": "festival word does not change the advance"
+ },
+ {
+  "say": "presswala ko aaj 30 kapde diye",
+  "kind": "note",
+  "expect": {
+   "raju": [
+    "30 clothes"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "lakshmi",
+   "manoj"
+  ],
+  "dates": {
+   "raju": [
+    "2026-12-13"
+   ]
+  },
+  "type": {
+   "raju": "count"
+  },
+  "why": "count today"
+ },
+ {
+  "say": "Sunita, make 8 extra phulkas tonight, guests",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "8",
+    "extra"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "dates": {
+   "sunita": [
+    "2026-12-13"
+   ]
+  },
+  "type": {
+   "sunita": "extra"
+  },
+  "why": "phulka = roti, tonight = today"
+ },
+ {
+  "say": "Lakshmi, please iron my saree too today",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "saree"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "type": {
+   "lakshmi": "note"
+  },
+  "why": "iron in Lakshmi's chore is not for Raju"
+ },
+ {
+  "say": "milk 2 packets extra kal aur parso",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "2 extra"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "dates": {
+   "ramesh": [
+    "2026-12-14",
+    "2026-12-15"
+   ]
+  },
+  "type": {
+   "ramesh": "extra"
+  },
+  "why": "extra on two days"
+ },
+ {
+  "say": "both the cook and the maid can take off on the 1st january",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "leave"
+   ],
+   "lakshmi": [
+    "leave"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "dates": {
+   "sunita": [
+    "2027-01-01"
+   ],
+   "lakshmi": [
+    "2027-01-01"
+   ]
+  },
+  "type": {
+   "sunita": "leave",
+   "lakshmi": "leave"
+  },
+  "why": "New Year day off for both"
+ },
+ {
+  "say": "Ramesh bhai doodh ka rate kitna badha diya, 32 nahi chalega",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "32"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "notLike": {
+   "ramesh": [
+    "no milk"
+   ]
+  },
+  "why": "rate complaint, \"nahi\" is not \"no milk\""
+ },
+ {
+  "say": "Manoj please also give Sunday Times every week",
+  "kind": "note",
+  "expect": {
+   "manoj": [
+    "sunday times"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "lakshmi"
+  ],
+  "notLike": {
+   "manoj": [
+    "no newspaper"
+   ]
+  },
+  "type": {
+   "manoj": "note"
+  },
+  "why": "add a paper"
+ },
+ {
+  "say": "sunita akka naalaiku rendu extra chapathi pannunga",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "2 extra",
+    "roti"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "dates": {
+   "sunita": [
+    "2026-12-14"
+   ]
+  },
+  "type": {
+   "sunita": "extra"
+  },
+  "why": "Tanglish extra rotis tomorrow"
+ },
+ {
+  "say": "Lakshmi, you can leave early today at 3",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "early"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "notLike": {
+   "lakshmi": [
+    "paid leave",
+    "leave noted"
+   ]
+  },
+  "type": {
+   "lakshmi": "note"
+  },
+  "why": "\"leave early\" is going home early, not a day off"
+ },
+ {
+  "say": "Raju don't come on christmas",
+  "kind": "note",
+  "expect": {
+   "raju": [
+    "friday"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "lakshmi",
+   "manoj"
+  ],
+  "dates": {
+   "raju": [
+    "2026-12-25"
+   ]
+  },
+  "type": {
+   "raju": "pause"
+  },
+  "why": "press-wala pause on 25 Dec (card names the day)"
+ },
+ {
+  "say": "no milk no paper on the 26th and 27th, we are in coorg",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "no milk"
+   ],
+   "manoj": [
+    "no newspaper"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "raju",
+   "lakshmi"
+  ],
+  "dates": {
+   "ramesh": [
+    "2026-12-26",
+    "2026-12-27"
+   ],
+   "manoj": [
+    "2026-12-26",
+    "2026-12-27"
+   ]
+  },
+  "type": {
+   "ramesh": "pause",
+   "manoj": "pause"
+  },
+  "why": "two dated days"
+ },
+ {
+  "say": "Sunita 1000 advance and Lakshmi 500 advance",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "₹1000 advance"
+   ],
+   "lakshmi": [
+    "₹500 advance"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "notLike": {
+   "sunita": [
+    "₹500"
+   ],
+   "lakshmi": [
+    "₹1000"
+   ]
+  },
+  "type": {
+   "sunita": "advance",
+   "lakshmi": "advance"
+  },
+  "amount": {
+   "sunita": 1000,
+   "lakshmi": 500
+  },
+  "why": "two different amounts"
+ },
+ {
+  "say": "tell the maid to clean the fridge and the kitchen chimney tomorrow",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "fridge",
+    "chimney"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "type": {
+   "lakshmi": "note"
+  },
+  "why": "role word, chore note"
+ },
+ {
+  "say": "Lakshmi aaj nahi aayi",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "leave"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "notLike": {
+   "lakshmi": [
+    "tomorrow"
+   ]
+  },
+  "dates": {
+   "lakshmi": [
+    "2026-12-13"
+   ]
+  },
+  "type": {
+   "lakshmi": "leave"
+  },
+  "why": "did not come today = leave today"
+ },
+ {
+  "say": "Ramesh only one packet tomorrow",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "tomorrow"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "notLike": {
+   "ramesh": [
+    "no milk",
+    "extra"
+   ]
+  },
+  "why": "one packet instead of two: not \"no milk\", not extra"
+ },
+ {
+  "say": "Sunita ko bolo kal sambar aur rice banana, aur Lakshmi ko bolo balcony saaf karna",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "sambar"
+   ],
+   "lakshmi": [
+    "balcony"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "notLike": {
+   "sunita": [
+    "balcony"
+   ],
+   "lakshmi": [
+    "sambar"
+   ]
+  },
+  "why": "two people, two notes"
+ },
+ {
+  "say": "this weekend we are in goa, no milk no paper, sunita and lakshmi paid leave",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "no milk"
+   ],
+   "manoj": [
+    "no newspaper"
+   ],
+   "sunita": [
+    "paid leave"
+   ],
+   "lakshmi": [
+    "paid leave"
+   ]
+  },
+  "notFor": [
+   "raju"
+  ],
+  "dates": {
+   "ramesh": [
+    "2026-12-19",
+    "2026-12-20"
+   ],
+   "manoj": [
+    "2026-12-19",
+    "2026-12-20"
+   ],
+   "sunita": [
+    "2026-12-19",
+    "2026-12-20"
+   ],
+   "lakshmi": [
+    "2026-12-19",
+    "2026-12-20"
+   ]
+  },
+  "why": "four helpers, weekend"
+ },
+ {
+  "say": "Raju 5 shirts and 3 pants given today",
+  "kind": "note",
+  "expect": {
+   "raju": [
+    "8"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "lakshmi",
+   "manoj"
+  ],
+  "dates": {
+   "raju": [
+    "2026-12-13"
+   ]
+  },
+  "type": {
+   "raju": "count"
+  },
+  "why": "5 + 3 = 8 clothes today"
+ },
+ {
+  "say": "paperwala ko 200 advance de diya",
+  "kind": "note",
+  "expect": {
+   "manoj": [
+    "₹200 advance"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "lakshmi"
+  ],
+  "type": {
+   "manoj": "advance"
+  },
+  "amount": {
+   "manoj": 200
+  },
+  "why": "role word paper-wala"
+ },
+ {
+  "say": "Sunita is sick, she will not come tomorrow and tuesday",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "leave"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "dates": {
+   "sunita": [
+    "2026-12-14",
+    "2026-12-15"
+   ]
+  },
+  "type": {
+   "sunita": "leave"
+  },
+  "why": "sick = leave on the days said"
+ },
+ {
+  "say": "Lakshmi ge shanivara raje kodi",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "leave"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "dates": {
+   "lakshmi": [
+    "2026-12-19"
+   ]
+  },
+  "type": {
+   "lakshmi": "leave"
+  },
+  "why": "Kanglish Saturday leave"
+ },
+ {
+  "say": "naadidu haalu eradu packet jaasti beku",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "2 extra"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "dates": {
+   "ramesh": [
+    "2026-12-15"
+   ]
+  },
+  "type": {
+   "ramesh": "extra"
+  },
+  "why": "Kannada: day after tomorrow 2 extra"
+ },
+ {
+  "say": "Sunita aaj aap jaldi chale jaana, 4 baje",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "4"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "notLike": {
+   "sunita": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "type": {
+   "sunita": "note"
+  },
+  "why": "go home early today"
+ },
+ {
+  "say": "Raju iron only the bedsheets this time",
+  "kind": "note",
+  "expect": {
+   "raju": [
+    "bedsheets"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "lakshmi",
+   "manoj"
+  ],
+  "type": {
+   "raju": "note"
+  },
+  "why": "only-iron"
+ },
+ {
+  "say": "Lakshmi was absent on 10th and 11th, mark unpaid",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "unpaid"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "dates": {
+   "lakshmi": [
+    "2026-12-10",
+    "2026-12-11"
+   ]
+  },
+  "type": {
+   "lakshmi": "leave"
+  },
+  "why": "past absence, unpaid"
+ },
+ {
+  "say": "please ask sunita to buy coriander and curry leaves on the way",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "coriander",
+    "curry leaves"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "type": {
+   "sunita": "note"
+  },
+  "why": "errand note"
+ },
+ {
+  "say": "milkman ko bolo monday se 6 baje se pehle aana",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "6"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "notLike": {
+   "ramesh": [
+    "no milk"
+   ]
+  },
+  "type": {
+   "ramesh": "note"
+  },
+  "why": "come before 6"
+ },
+ {
+  "say": "Manoj, the paper was wet today, put it in a cover",
+  "kind": "note",
+  "expect": {
+   "manoj": [
+    "cover"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "lakshmi"
+  ],
+  "notLike": {
+   "manoj": [
+    "no newspaper"
+   ]
+  },
+  "type": {
+   "manoj": "note"
+  },
+  "why": "complaint note"
+ },
+ {
+  "say": "Sunita and Raju don't come on Friday",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "no need to come"
+   ],
+   "raju": [
+    "friday"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "lakshmi",
+   "manoj"
+  ],
+  "dates": {
+   "sunita": [
+    "2026-12-18"
+   ],
+   "raju": [
+    "2026-12-18"
+   ]
+  },
+  "type": {
+   "sunita": "pause",
+   "raju": "pause"
+  },
+  "why": "shared pause on Friday"
+ },
+ {
+  "say": "We're going to Chennai on Thursday for 4 days, stop milk",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "no milk"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "dates": {
+   "ramesh": [
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-19",
+    "2026-12-20"
+   ]
+  },
+  "type": {
+   "ramesh": "pause"
+  },
+  "why": "Thursday + 4 days (others only offered)"
+ },
+ {
+  "say": "Lakshmi, aaj bathroom bhi clean karna please",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "bathroom"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "type": {
+   "lakshmi": "note"
+  },
+  "why": "chore note"
+ },
+ {
+  "say": "sunita no sugar in my tea from tomorrow",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "sugar"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "notLike": {
+   "sunita": [
+    "no need to come"
+   ]
+  },
+  "type": {
+   "sunita": "note"
+  },
+  "why": "\"no\" about sugar"
+ },
+ {
+  "say": "Ramesh 400 advance de dena",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "₹400 advance"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "type": {
+   "ramesh": "advance"
+  },
+  "amount": {
+   "ramesh": 400
+  },
+  "why": "Hinglish advance"
+ },
+ {
+  "say": "Tell everyone happy new year from our family",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "happy new year"
+   ],
+   "ramesh": [
+    "happy new year"
+   ],
+   "raju": [
+    "happy new year"
+   ],
+   "lakshmi": [
+    "happy new year"
+   ],
+   "manoj": [
+    "happy new year"
+   ]
+  },
+  "notFor": [],
+  "why": "everyone gets the greeting"
+ },
+ {
+  "say": "Lakshmi leave on 28 29 30",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "leave"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "dates": {
+   "lakshmi": [
+    "2026-12-28",
+    "2026-12-29",
+    "2026-12-30"
+   ]
+  },
+  "type": {
+   "lakshmi": "leave"
+  },
+  "why": "list of dates"
+ },
+ {
+  "say": "Raju come tomorrow evening to collect clothes",
+  "kind": "note",
+  "expect": {
+   "raju": [
+    "evening"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "lakshmi",
+   "manoj"
+  ],
+  "notLike": {
+   "raju": [
+    "clothes given"
+   ]
+  },
+  "type": {
+   "raju": "note"
+  },
+  "why": "pickup note, not a count"
+ },
+ {
+  "say": "no paper till 1st january",
+  "kind": "note",
+  "expect": {
+   "manoj": [
+    "no newspaper"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "lakshmi"
+  ],
+  "dates": {
+   "manoj": [
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-25",
+    "2026-12-26",
+    "2026-12-27",
+    "2026-12-28",
+    "2026-12-29",
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01"
+   ]
+  },
+  "type": {
+   "manoj": "pause"
+  },
+  "why": "from tomorrow to 1 Jan"
+ },
+ {
+  "say": "Sunita, kal ki chutti cancel, please aa jaana",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "cancel"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "notLike": {
+   "sunita": [
+    "you have paid leave",
+    "leave noted"
+   ]
+  },
+  "why": "cancelled leave: never a new leave"
+ },
+ {
+  "say": "Lakshmi and Sunita, from monday both come at 8 am sharp",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "8"
+   ],
+   "sunita": [
+    "8"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "notLike": {
+   "lakshmi": [
+    "extra"
+   ],
+   "sunita": [
+    "extra"
+   ]
+  },
+  "why": "shared note"
+ },
+ {
+  "say": "milk 3 packet extra on sunday for my daughter's birthday",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "3 extra"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "dates": {
+   "ramesh": [
+    "2026-12-20"
+   ]
+  },
+  "type": {
+   "ramesh": "extra"
+  },
+  "why": "extra on Sunday 20"
+ },
+ {
+  "say": "Manoj se bolo Hindi paper band karo, sirf English wala do",
+  "kind": "note",
+  "expect": {
+   "manoj": [
+    "english"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "lakshmi"
+  ],
+  "notLike": {
+   "manoj": [
+    "no newspaper needed"
+   ]
+  },
+  "why": "switch papers, not stop"
+ },
+ {
+  "say": "sunita, guests left, from tomorrow normal cooking only for 2",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "normal"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "notLike": {
+   "sunita": [
+    "extra",
+    "no need to come"
+   ]
+  },
+  "why": "back to normal note"
+ },
+ {
+  "say": "Raju ko 300 advance chahiye tha, de diya",
+  "kind": "note",
+  "expect": {
+   "raju": [
+    "₹300 advance"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "lakshmi",
+   "manoj"
+  ],
+  "type": {
+   "raju": "advance"
+  },
+  "amount": {
+   "raju": 300
+  },
+  "why": "advance given"
+ },
+ {
+  "say": "lakshmi tuesday and thursday leave",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "leave"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "raju",
+   "manoj"
+  ],
+  "dates": {
+   "lakshmi": [
+    "2026-12-15",
+    "2026-12-17"
+   ]
+  },
+  "type": {
+   "lakshmi": "leave"
+  },
+  "why": "two separate weekdays"
+ },
+ {
+  "say": "Ramesh doodh kal se band, hum ek hafte ke liye bahar ja rahe hain",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "no milk"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "dates": {
+   "ramesh": [
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-19",
+    "2026-12-20"
+   ]
+  },
+  "type": {
+   "ramesh": "pause"
+  },
+  "why": "one week from tomorrow"
+ },
+ {
+  "say": "Sunita please pack lunch for my husband tomorrow at 8",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "lunch"
+   ]
+  },
+  "notFor": [
+   "ramesh",
+   "raju",
+   "lakshmi",
+   "manoj"
+  ],
+  "notLike": {
+   "sunita": [
+    "extra"
+   ]
+  },
+  "type": {
+   "sunita": "note"
+  },
+  "why": "note; 8 is a time"
+ },
+ {
+  "say": "Raju, last week you lost one of my shirts, please check",
+  "kind": "note",
+  "expect": {
+   "raju": [
+    "shirt"
+   ]
+  },
+  "notFor": [
+   "sunita",
+   "ramesh",
+   "lakshmi",
+   "manoj"
+  ],
+  "notLike": {
+   "raju": [
+    "clothes given"
+   ]
+  },
+  "type": {
+   "raju": "note"
+  },
+  "why": "complaint note"
+ },
+ {
+  "say": "how much should i pay the cook this month",
+  "kind": "ask",
+  "answerHas": [
+   "Sunita",
+   "6,000"
+  ],
+  "why": "role word cook"
+ },
+ {
+  "say": "Lakshmi ki salary kitni banegi",
+  "kind": "ask",
+  "answerHas": [
+   "Lakshmi",
+   "4,055"
+  ],
+  "why": "Hinglish \"kitni\""
+ },
+ {
+  "say": "total bills this month?",
+  "kind": "ask",
+  "answerHas": [
+   "12,463"
+  ],
+  "why": "everyone"
+ },
+ {
+  "say": "who is not coming tomorrow",
+  "kind": "ask",
+  "answerHas": [
+   "everyone"
+  ],
+  "why": "nobody off on 14 Dec"
+ },
+ {
+  "say": "Is Manoj delivering paper on Saturday?",
+  "kind": "ask",
+  "answerHas": [
+   "Manoj",
+   "coming"
+  ],
+  "why": "status on 19 Dec"
+ },
+ {
+  "say": "what's pending on the shopping list",
+  "kind": "ask",
+  "answerHas": [
+   "Coriander"
+  ],
+  "why": "shopping"
+ },
+ {
+  "say": "did Sunita listen to the note",
+  "kind": "ask",
+  "answerHas": [
+   "Sunita"
+  ],
+  "why": "heard status"
+ },
+ {
+  "say": "How many days was Lakshmi absent this month",
+  "kind": "ask",
+  "answerHas": [
+   "Lakshmi",
+   "1 day"
+  ],
+  "why": "one unpaid day"
+ },
+ {
+  "say": "how much do I owe the press wala",
+  "kind": "ask",
+  "answerHas": [
+   "Raju",
+   "360"
+  ],
+  "why": "role word press wala"
+ },
+ {
+  "say": "When is Diwali next year?",
+  "kind": "ask",
+  "answerHas": [
+   "Diwali"
+  ],
+  "why": "festival"
+ },
+ {
+  "say": "Evlo advance kuduthirukken Lakshmi ku",
+  "kind": "ask",
+  "answerHas": [
+   "300"
+  ],
+  "why": "Tanglish advance question"
+ },
+ {
+  "say": "what's my monthly total for helpers",
+  "kind": "ask",
+  "answerHas": [
+   "12,463"
+  ],
+  "why": "all bills"
+ },
+ {
+  "say": "Prakash is our new driver, telugu, salary 17000",
+  "kind": "add",
+  "add": [
+   {
+    "name": "Prakash",
+    "role": "driver",
+    "lang": "te",
+    "pay": 17000
+   }
+  ],
+  "why": "plain intro"
+ },
+ {
+  "say": "add cook Kavitha, she speaks Hindi, 6500 monthly",
+  "kind": "add",
+  "add": [
+   {
+    "name": "Kavitha",
+    "role": "cook",
+    "lang": "hi",
+    "pay": 6500
+   }
+  ],
+  "why": "add + role + name"
+ },
+ {
+  "say": "Our new house help is Rani from Odisha, she speaks Odia, 5000",
+  "kind": "add",
+  "add": [
+   {
+    "name": "Rani",
+    "role": "maid",
+    "lang": "or",
+    "pay": 5000
+   }
+  ],
+  "why": "role first"
+ },
+ {
+  "say": "Basavaraj is the gardener, kannada, comes twice a week, 1500",
+  "kind": "add",
+  "add": [
+   {
+    "name": "Basavaraj",
+    "role": "other",
+    "lang": "kn",
+    "pay": 1500
+   }
+  ],
+  "why": "custom job"
+ },
+ {
+  "say": "Selvi akka is the new cook, Tamil, twelve thousand",
+  "kind": "add",
+  "add": [
+   {
+    "name": "Selvi",
+    "role": "cook",
+    "lang": "ta",
+    "pay": 12000
+   }
+  ],
+  "why": "spoken amount"
+ },
+ {
+  "say": "add milkman Narayan, Kannada",
+  "kind": "add",
+  "add": [
+   {
+    "name": "Narayan",
+    "role": "milkman",
+    "lang": "kn",
+    "pay": null
+   }
+  ],
+  "why": "no pay said"
+ },
+ {
+  "say": "Imran is our driver, he speaks Hindi, 20000 salary, number 98450 12345",
+  "kind": "add",
+  "add": [
+   {
+    "name": "Imran",
+    "role": "driver",
+    "lang": "hi",
+    "pay": 20000
+   }
+  ],
+  "why": "with a phone number (not the pay)"
+ },
+ {
+  "say": "Sarojini is the cleaning lady, Bengali, 4500",
+  "kind": "add",
+  "add": [
+   {
+    "name": "Sarojini",
+    "role": "maid",
+    "lang": "bn",
+    "pay": 4500
+   }
+  ],
+  "why": "cleaning lady = maid"
+ },
+ {
+  "say": "good morning",
+  "kind": "none",
+  "why": "greeting"
+ },
+ {
+  "say": "what is the capital of Karnataka",
+  "kind": "none",
+  "why": "unrelated question"
+ },
+ {
+  "say": "set an alarm for 6 am",
+  "kind": "none",
+  "why": "phone request"
+ },
+ {
+  "say": "the plumber is coming at 11",
+  "kind": "none",
+  "why": "no plumber at home, nobody to tell"
+ },
+ {
+  "say": "blah blah nothing",
+  "kind": "none",
+  "why": "nonsense"
+ },
+ {
+  "say": "tell the security guard to let the delivery guy in",
+  "kind": "none",
+  "why": "no guard in this home"
+ },
+ {
+  "say": "I am tired today",
+  "kind": "none",
+  "why": "chit-chat"
+ },
+ {
+  "say": "Electrician don't come tomorrow",
+  "kind": "none",
+  "why": "no electrician in this home"
+ }
+]

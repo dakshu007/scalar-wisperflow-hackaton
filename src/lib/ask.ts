@@ -19,18 +19,19 @@ import { parseOffline } from './parser'
 import { addDays, findDates, fromIso, iso, today } from './dates'
 import { festivalAsked, festivalLine, festivalsSoon, festivalSentence } from './festivals'
 
-export interface Answer { kind: 'bill' | 'day' | 'shopping' | 'heard' | 'said' | 'leave' | 'advance' | 'brief' | 'festival' | 'use' | 'help'; text: string }
+export interface Answer { kind: 'bill' | 'day' | 'shopping' | 'heard' | 'said' | 'leave' | 'advance' | 'worked' | 'brief' | 'festival' | 'use' | 'help'; text: string }
 
 const QUESTION_START = /^(?:how much|how many|how is|how's|what|what's|whats|who|who's|whose|which|when|did|has|have|is|are|does|do i|do we|show me|tell me|kitna|kitne|evvalavu|evlo|eshtu)\b/i
 const POLITE_REQUEST = /^(?:can|could|will|would|please|pls|kindly)\b/i
 const BILL = /\b(?:bill|bills|owe|owed|hisaab|hisab|kanakku|lekka|total|salary|payment|pay|due|give|kudu\w*|kodu\w*|kodabeku|kodbeku|dena|deni|dene)\b/i
-const BILL_Q = /\b(?:how much|kitna|kitne|evvalavu|evlo|eshtu)\b/i
-const DAY_Q = /\b(?:on leave|leave|off|coming|come|absent|holiday|paused|working|not coming)\b/i
+const BILL_Q = /\b(?:how much|kitna|kitne|kitni|evvalavu|evlo|eshtu)\b/i
+const DAY_Q = /\b(?:on leave|leave|off|coming|come|absent|holiday|paused|working|not coming|deliver(?:ing|s|y)?)\b/i
 const SHOP = /\b(?:shopping|to buy|buy list|grocer(?:y|ies)|what(?:'s| is) (?:finished|over|empty))\b/i
 const HEARD = /\b(?:hear|heard|listen(?:ed)?|play(?:ed)?|get|got|receive[d]?|see|seen)\b/i
-const SAID = /\bwhat did i (?:tell|say|send|ask|write)\b|\b(?:last|previous) (?:message|note) (?:to|for)\b/i
+const SAID = /\bwhat did i (?:last |just )?(?:tell|say|send|ask|write)\b|\b(?:last|previous) (?:message|note) (?:to|for)\b/i
 const LEAVE_COUNT = /\bhow many\b.*\b(?:days?|leaves?|holidays?|offs?)\b|\b(?:leave|leaves|holidays?)\b.*\bhow many\b/i
 const ADVANCE_Q = /\badvances?\b/i
+const WORKED_Q = /\bhow many days\b.*\b(?:work(?:ed|s)?|came|come|attend(?:ed)?|deliver(?:ed)?)\b|\bkitne din\b.*\b(?:kaam|aayi|aaya|aai)\b|\bevlo naal\b.*\b(?:vandhaanga|vandhanga|velai)\b/i
 // "What is happening at home today?", "Today at home", "Give me today's brief", "Indraikku veetla enna nadakkudhu?"
 const BRIEF = /\b(?:(?:today'?s|morning|daily|my|quick) brief(?:ing)?|brief me|today at home|what(?:'s| is) (?:happening|going on|up|new)\b.*\b(?:today|home|house)|what (?:do|should) i (?:need to )?know|anything (?:i should|to) know|how is (?:the|my) (?:home|house)|veet+la enna (?:nadakk?u\w*|irukku)|ghar (?:me|mein) (?:aaj )?kya (?:ho raha|chal raha)|maneyalli enu (?:nadeyu\w*|aagu\w*))\b/i
 // "Which festivals are coming?", "When is Pongal?", "Any festival this month?"
@@ -64,9 +65,17 @@ export function isQuestion(text: string, helpers: Helper[]): boolean {
   // "Are you coming tomorrow, Sunita?" asks a helper something: it is a message for her.
   const nameIn = helpers.some((h) => new RegExp(`\\b${h.name.replace(/[^\p{L}\s]/gu, '')}\\b`, 'iu').test(t))
   if (nameIn && /\b(?:you|your|aap|aapka|aapki|tum|tumhara|nee|neenga|ungal|unga|neevu|ninna|nimma)\b/i.test(t)) return false
+  // "How many days was Lakshmi absent this month": a count is always asked of Unisay.
+  // After a comma, an instruction or the number itself ("How many clothes Raju, I gave 20 today", "How many rotis, Sunita, make 10")
+  // makes it a message; "How much money for 10 clothes" is still a question.
+  if (/^(?:how many|how much)\b/i.test(t)) {
+    const after = t.split(',').slice(1).join(',')
+    if (after && (/\d/.test(after) || /\b(?:make|cook|bring|send|give|gave|buy|get|come|clean|wash|iron|add|keep|take)\b/i.test(after))) return false
+    return true
+  }
   // "What a day, no milk tomorrow" gives an instruction: never swallow it as a question.
   if (!/\?\s*$/.test(t) && parseOffline(t, helpers).drafts.some((d) => d.actions.some((a) => a.type !== 'note'))) return false
-  if (BILL.test(t) && BILL_Q.test(t)) return true
+  if ((BILL.test(t) || ADVANCE_Q.test(t)) && BILL_Q.test(t)) return true
   // "Today at home" is for Unisay; "give the cook a brief about dinner" is for the cook.
   if (BRIEF.test(t) && !named(t, helpers).length) return true
   if (USE.test(t) && !named(t, helpers).length) return true
@@ -140,6 +149,10 @@ export function answerQuestion(text: string, s: State): Answer | null {
   const now = today()
 
   if (BRIEF.test(text) && !who.length) return { kind: 'brief', text: homeBrief(s) }
+  // "How much did I pay Raju last month": only this month's book is kept, so say so instead of giving December.
+  if (/\b(?:last|previous|past)\s+month\b|\bpichle\s+mahine\b|\bpona\s+maasam\b|\bkalena\s+tingalu\b/i.test(text) && BILL.test(text)) {
+    return { kind: 'bill', text: `Unisay keeps the book for ${now.toLocaleString('en-IN', { month: 'long' })} only, so last month's amounts are not here. Ask "How much do I owe${who[0] ? ` ${who[0].name}` : ''} this month?"` }
+  }
   if (USE.test(text) && !who.length) return { kind: 'use', text: useSoFar(s) }
 
   // "Which festivals are coming?" asks for the calendar. A festival word inside a bill, shopping or leave question does not.
@@ -197,12 +210,29 @@ export function answerQuestion(text: string, s: State): Answer | null {
   }
 
   // "How much advance did I give Lakshmi?"
-  if (ADVANCE_Q.test(text) && BILL_Q.test(text)) {
+  if (ADVANCE_Q.test(text) && (BILL_Q.test(text) || /\b(?:any|pending|outstanding|who|anyone|anybody|taken|liya|liye)\b/i.test(text))) {
     const ps = who.length ? who : helpers
     const month = MONTHS[now.getMonth()]
     const parts = ps.map((h) => ({ h, b: computeBill(h, s.ledger, now.getFullYear(), now.getMonth(), true) })).filter((x) => who.length || x.b.advance)
     if (!parts.length) return { kind: 'advance', text: `No advances in ${month}.` }
     return { kind: 'advance', text: `Advances in ${month}: ${list(parts.map(({ h, b }) => `${h.name} ${rupees(b.advance)}`))}.` }
+  }
+
+  // "How many days did Raju work this month?": counted from the calendar, up to today.
+  if (WORKED_Q.test(text) && !/\b(?:leave|leaves|holiday|holidays|off|absent|chutti)\b/i.test(text)) {
+    const ps = who.length ? who : helpers
+    if (!ps.length) return { kind: 'worked', text: 'You have no one at home yet. Add people first.' }
+    const month = MONTHS[now.getMonth()]
+    const lines = ps.map((h) => {
+      const b = computeBill(h, s.ledger, now.getFullYear(), now.getMonth(), false)
+      const past = b.cells.filter((c) => c.status !== 'future')
+      const at = past.filter((c) => c.status === 'present').length
+      const off = past.length - at
+      if (h.pay.kind === 'perItem') return `${h.name} is paid by the piece: ${b.work} ${h.pay.unit} in ${month} so far.`
+      const verb = h.pay.kind === 'perUnit' ? 'delivered on' : 'worked'
+      return `${h.name} ${verb} ${at} of the ${past.length} days in ${month} so far${off ? ` (${off} ${off === 1 ? 'day' : 'days'} off)` : ''}.`
+    })
+    return { kind: 'worked', text: lines.join(' ') }
   }
 
   // "How many days did Sunita take leave this month?"

@@ -12,9 +12,9 @@ import { NATIVE_WORD, toLatin } from './translit'
 import { customJobWords } from './jobs'
 
 const ROLE_WORDS: Record<Role, RegExp> = {
-  milkman: /\b(milk|milkman|doodh|dudh|doodhwala|paal|paalkaran|pal|haalu|halu)\b|பால்|दूध|ಹಾಲು/gi,
-  paper: /\b(paper|papers|newspaper|news paper|akhbar|pepar|paperboy)\b|பேப்பர்|अखबार/gi,
-  press: /\b(press|presswala|press-wala|iron|ironing|istri|isthiri|dhobi|clothes|kapde|kapda|thuni|uniforms?)\b|இஸ்திரி|प्रेस/gi,
+  milkman: /\b(milk|milkman|doodh|dudh|doodhwala|doodhwale|doodh ?wala|milk ?wala|milk ?wale|paal|paalkaran|paalkaaran|pal|haalu|halu)\b|பால்|दूध|ಹಾಲು/gi,
+  paper: /\b(paper|papers|newspaper|news paper|akhbar|akhbar ?wala|pepar|paperboy|paper ?wala|paper ?wale|paper ?boy|paper ?man)\b|பேப்பர்|अखबार/gi,
+  press: /\b(press|presswala|press-wala|press ?wale|iron|ironing|istri|istri ?wala|isthiri|dhobi|clothes|kapde|kapda|thuni|uniforms?)\b|இஸ்திரி|प्रेस/gi,
   cook: /\b(cook|cooking|khana|samayal|roti|rotis|chapati|chapathi|dinner|lunch|breakfast|tiffin|sabzi)\b|சமையல்|खाना/gi,
   maid: /\b(maid|bai|jhadu|pocha|cleaning|vessels|bartan|paathiram|house ?help|house ?keep(?:er|ing))\b/gi,
   driver: /\b(driver|car|gaadi|vandi|pick ?up|drop)\b/gi,
@@ -23,22 +23,96 @@ const ROLE_WORDS: Record<Role, RegExp> = {
 /** The words that mean this person's job: the built-in ones, or the name of a job the family made up ("gardener"). */
 const roleSrc = (h: Helper) => (h.job?.label.trim() ? `\\b(?:${customJobWords(h.job)})\\b` : ROLE_WORDS[h.role].source)
 
-const NEG = /\b(no|not|don'?t|dont|stop|cancel|band|bandh|mat|nahi|nahin|vendam|venda|vendaam|venam|vaenam|venaam|skip|off|illa|vaa?ndaam|bedaa?|bedi|bara?bed[ia]|vaddu|oddu)\b|வேண்டாம்|मत|नहीं|ಬೇಡ/i
-const LEAVE_WORD = /\b(leave|chutti|chhutti|holiday|liv|leev|off day|day off|lev|raje|selavu|sick|unwell|fever|bimaar|beemar|biimaar|not feeling well|udambu sari ?(?:illa|yilla))\b|லீவு|छुट्टी|ರಜೆ/i
+const NEG = /\b(no|not|don'?t|dont|doesn'?t|does not|stop|cancel|band|bandh|mat|nahi|nahin|vendam|venda|vendaam|venam|vaenam|venaam|skip|illa|vaa?ndaam|bedaa?|bedi|bara?bed[ia]|vaddu|oddu)\b|வேண்டாம்|मत|नहीं|ಬೇಡ/i
+const LEAVE_WORD = /\b(leave|chutti|chhutti|holiday|liv|leev|off day|day off|lev|raje|selavu|sick|unwell|fever|jwara|jvara|kaichal|kaaichal|bukhar|bukhaar|bimaar|beemar|biimaar|not feeling well|udambu sari ?(?:illa|yilla))\b|லீவு|छुट्टी|ರಜೆ/i
+// "Lakshmi didn't come today", "Sunita won't come tomorrow", "Lakshmi can take Saturday off": a day off, said another way.
+// "Don't charge for it", "cut it from the bill": a missed delivery to take off the bill.
+const NO_CHARGE = /\bbill\s+(?:se|la|le|il|alli|mein|me)?\s*(?:kaat|kam|kammi|kurai|minus|cut)\w*|\b(?:remove|minus|deduct)\s+(?:it\s+)?from\s+(?:the\s+)?bill\b|\b(?:don'?t|do not|dont|no|not)\s+(?:charge|count|bill)\b|\b(?:cut|minus|deduct|reduce|kaat|kaatna|kam)\b[^.]*\b(?:bill|pay|paisa|paise|amount)\b|\b(?:from|off)\s+the\s+bill\b/i
+// Said with a subject: it counts only when that subject is the helper ("the vendor won't come" is not her leave).
+const ABSENT_SAID = /\b(?:did ?n'?t|did not|has ?n'?t|has not|have ?n'?t|have not|won'?t|will not|wo not|can'?t|cannot|can not|could ?n'?t|could not|is ?n'?t|is not|was ?n'?t|was not)\s+(?:be\s+)?(?:come|coming|turn(?:ed)? up|show(?:ed)? up|able to come|delivered|deliver)\b|\b(?:nahi|nahin)\s+(?:aayi|aaya|aayegi|aayega|aa payegi|aa payega|aa rahi|aa raha)\b|\bvarala\b|\bvara(?:la|ma)?(?:tt?aa?ng?a|tta)\w*|\bbaralilla\b|\bbarlilla\b|\bbaro(?:ll|d?il)l?a\b|\bbaralla\b|\bbartilla\b|\babsent\b|\b(?:(?:is|are|will be)\s+)?off\b(?=\s+(?:today|tomorrow|this|next|from|for|till|until|on\s+(?:the\s+)?\d|on\s+(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b|\s*[,.;!]|\s*$)/gi
+// Said as a day off: "take Saturday off", "take the day off on Friday".
+const ABSENT_DAY = /\b(?:take|takes|taking|took)\s+(?:the\s+|a\s+)?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today|day|days|\w+\s+days?)\s+off\b|\b(?:take|takes|taking|took)\s+(?:the\s+day\s+)?off\s+(?=on\b|tomorrow\b|today\b|this\b|next\b|from\b|for\b)/i
+// "X is sick", "X is on leave", "I'm on leave": a state said about someone; it is hers only when X is her.
+const STATE = /(?:\b(?:is|was|are|am|were|has|had|have|got)|['’](?:s|m|re))\s+(?:been\s+|got\s+|having\s+|a\s+)?(?:on\s+)?(?:leave|sick|unwell|absent|ill|not well|fever|off)\b/gi
+// Words that can sit between her name and "won't come": days, fillers, "was", "is".
+const ABSENT_SKIP = new Set(['today', 'tomorrow', 'yesterday', 'tonight', 'aaj', 'kal', 'parso', 'naale', 'naalaiku', 'nalaiku', 'naalaikku', 'inniki', 'inniku', 'innaiku', 'innaikku', 'indru', 'ivattu', 'nenne', 'nethu', 'netru', 'also', 'too', 'please', 'again', 'still', 'even', 'just', 'probably', 'maybe', 'said', 'says', 'that', 'on', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'morning', 'evening', 'is', 'was', 'were', 'are', 'has', 'had', 'been', 'be', 'will', 'would', 'probably'])
+const ABSENT_WHO = new Set(['she', 'he', 'you', 'they', 'u', 'nee', 'neenga', 'aap', 'tum', 'avanga', 'aval', 'avan'])
+const HONOR_AFTER = '(?:\\s+(?:akka|didi|amma|bai|baiji|ji|anna|bhaiya|bhai|garu|avaru|aunty|auntie|chechi|thambi))?'
+/** Is the person said just before `at` this helper? "Lakshmi won't come" yes; "the vendor won't come", "Sunita, amma naalaiku varala", "I'm on leave" no. */
+function subjectIsHer(t: string, at: number, helper?: Helper): boolean {
+  // Only this part of the sentence: "Sunita, Lakshmi won't come" is about Lakshmi.
+  let before = t.slice(0, at).toLowerCase().split(/[.;!?।]/).pop() ?? ''
+  for (;;) {
+    const w = /([\p{L}']+)[\s]*$/u.exec(before)
+    if (!w || !ABSENT_SKIP.has(w[1])) break
+    before = before.slice(0, w.index)
+  }
+  if (!before.trim() || /^[\s,]*$/.test(before)) return true
+  const last = (/([\p{L}']+)[\s]*$/u.exec(before)?.[1] ?? '').replace(/['’]s$/, '')
+  if (/^(?:i|i'm|we|me|my|our)$/.test(last)) return false
+  if (ABSENT_WHO.has(last)) return true
+  if (helper) {
+    const name = nameRegex(helper.name, '')
+    if (name && new RegExp(`${name.source}${HONOR_AFTER}[\\s,]*$`, 'i').test(before)) return true
+    // "The milkman didn't come" is him; "the milk didn't come" is a complaint about the milk ...
+    // ... unless the day is to come off the bill: "milk didn't come yesterday, so don't charge".
+    const role = new RegExp(roleSrc(helper), 'i')
+    if (role.test(last) && (/(?:wala|wale|wali|walli|man|boy|kaaran|kaari|bai|maid|cook|driver)$/.test(last) || NO_CHARGE.test(t))) return true
+    return false
+  }
+  // No helper known yet: only "the vendor", "my mother" are someone else.
+  const words = before.match(/[\p{L}']+/gu) ?? []
+  return !/^(?:the|my|our|a|an|his|her|their|your|this|that|i|we)$/.test(words[words.length - 2] ?? '')
+}
+/** Is she the one not coming? "Lakshmi won't come tomorrow" yes; "the vegetable vendor won't come", "milk didn't come" no. */
+function absentFor(t: string, helper?: Helper) {
+  if (ABSENT_DAY.test(t)) return true
+  for (const m of t.matchAll(ABSENT_SAID)) {
+    // "Can't come tomorrow? Then come Tuesday": a question back, not a day off.
+    if (/^[^,.;!]*\?/.test(t.slice(m.index! + m[0].length))) continue
+    if (subjectIsHer(t, m.index!, helper)) return true
+  }
+  return false
+}
+// Said about a person, not to them: "Lakshmi won't come", "Lakshmi is absent", "Raju is off tomorrow".
+const STATEMENT = /^[\s,]*(?:(?:akka|didi|anna|bhaiya|amma|ji)\s+)?(?:is|was|isn'?t|wasn'?t|won'?t|will not|can'?t|cannot|couldn'?t|didn'?t|did not|has|had|doesn'?t|does not|nahi|absent|off|sick)\b/i
+/** The sentence with what is said about other people or things blanked out. */
+function aboutHer(t: string, helper: Helper) {
+  let out = ownLeaveWords(t, helper).replace(/\b(?:is|are|was|isn'?t|aren'?t|wasn'?t)\s+(?:not\s+)?working\b/gi, (x) => ' '.repeat(x.length))
+  for (const m of t.matchAll(ABSENT_SAID)) if (!subjectIsHer(t, m.index!, helper)) out = out.slice(0, m.index) + ' '.repeat(m[0].length) + out.slice(m.index! + m[0].length)
+  return out
+}
+/** Leave words with the states said about other people taken out: "the cook next door is on leave", "Sunita's son is sick". */
+function ownLeaveWords(t: string, helper?: Helper) {
+  let out = t
+  for (const m of t.matchAll(STATE)) if (!subjectIsHer(t, m.index!, helper)) out = out.slice(0, m.index) + ' '.repeat(m[0].length) + out.slice(m.index! + m[0].length)
+  return out
+}
+// Said after the day: "did not come", "absent". No day said means today, not tomorrow.
+const PAST_ABSENT = /\b(?:did ?n'?t|did not|has ?n'?t|has not|have ?n'?t|have not)\s+(?:come|turn(?:ed)? up|show(?:ed)? up)\b|\babsent\b|\b(?:nahi|nahin)\s+(?:aayi|aaya)\b|\bvarala\b|\bbaralilla\b|\bbarlilla\b/i
+// "Pay Raju 300 for the ironing", "Give Sunita 200 rupees for vegetables": money handed over, never a quantity of anything.
+const RUPEE = /₹|\brs\.?(?=\s*\d)|\b\d[\d,]*\s*(?:rs|rupees?|rupaye|rupay|roobai|rubai)\b/i
+const PAY_VERB = /\b(?:pay|paying)\b/i
 // "leave the keys with the watchman", "leave it outside": the English verb, not a day off.
-const LEAVE_VERB = /\bleave\s+(?:it|them|everything|(?:the|a|an|my|our|your|his|her|some)\s+(?!day\b|days\b|whole\b|next\b|coming\b|week\b|\d))/gi
+const LEAVE_VERB = /\b(?:before|after|when|once|until|till|as|then)\s+(?:you|she|he|they|u)\s+leave\b|\bleave\s+(?=(?:early|late|by|at|after|before|now|soon|on time)\b)|\bleave\s+(?:it|them|everything|(?:the|a|an|my|our|your|his|her|some)\s+(?!day\b|days\b|whole\b|next\b|coming\b|week\b|\d))/gi
 // "don't give leave", "cancel her leave", "chutti mat dena": saying no to leave must never grant it.
 const NEG_LEAVE = /\b(?:don'?t|dont|do not|no|not|cancel|mat|nahi|venam|vendam|venda|beda)\b\W+(?:[\w']+\W+){0,2}?(?:leave|chutti|chhutti|raje)\b|\b(?:leave|chutti|chhutti|raje)\b\W+(?:[\w']+\W+)?(?:mat|nahi|nahin|venam|vendam|venda|beda|cancel(?:led)?)\b(?:\s+(?:nu|dena|do|de|kudu\w*|kodu\w*|kodbedi|milegi|hai|denge)\b|\W*$|\s*[,.;])/i
 // Pay words that belong to the leave said just before them.
-const NO_CUT = /\b(?:no|without|not?)\s+(?:salary\s+|pay\s+)?cut\b|\bcut\s+(?:illa|nahi|mat|venam|vendam|beda)\b|\bpaise?\s+(?:nahi|mat)\s+kat\w*|\bsambalam\s+(?:pidikka|cut)\s*(?:vendam|venam|venda|maatom)\b|\b(?:with|full)\s+pay\b|(?<!un)\bpaid\b/i
+const NO_CUT = /\b(?:no|without|not?)\s+(?:salary\s+|pay\s+)?cut\b|\b(?:don'?t|dont|do not|never)\s+cut\b|\bcut\s+(?:illa|nahi|mat|venam|vendam|beda)\b|\bpaise?\s+(?:nahi|mat)\s+kat\w*|\bsambalam\s+(?:pidikka|cut)\s*(?:vendam|venam|venda|maatom)\b|\b(?:with|full)\s+pay\b|(?<!un)\bpaid\b/i
 const UNPAID = /\bunpaid\b|\bwithout pay\b|\bloss of pay\b|\blop\b|\bcut\s+(?:the\s+|her\s+|his\s+)?(?:salary|pay)\b|\b(?:salary|pay)\s+cut\b|\bcut pannu\w*|\bpaise?\s+kat\w*|\bkatenge\b|\bkaa?tna\b/i
 const EXTRA = /\b(extra|more|zyada|jyada|adhigama|innoru|kooda|additional|jaa?sti|hechchu|ekkuva)\b|அதிகமா|ज़्यादा|ಜಾಸ್ತಿ/i
 const ADVANCE = /\b(advance|adv|udhaar|udhar|kadan)\b|அட்வான்ஸ்|एडवांस/i
 const ONLY = /\b(only|mattum|sirf|bas|matram|maatram|mathra|matra)\b|மட்டும்|सिर्फ़|ಮಾತ್ರ/i
 const GIVEN = /\b(gave|given|kuduthen|kuduthom|diye|diya|handed)\b/i
-const AWAY = /out of town|ooru la irukka maatom|bahar|not home|veetla illa|away/i
+const AWAY = /out of town|ooru la irukka maatom|bahar|not home|veetla illa|away|\bon (?:a )?(?:vacation|holiday trip)\b/i
 // Coming to work, as opposed to cooking or cleaning something.
-const COME = /\b(come|coming|comes|aana|aao|aaiye|vara|varanum|vaanga|varadheenga|baa|banni|bara?bed[ia]|baruvudu|work|duty|kaam|velai|kelasa)\b/i
+const COME = /\b(come|coming|comes|aana|aao|aaiye|vara|varanum|vaanga|varadheenga|baa|banni|bara?bed[ia]|baruvudu|work|duty|kaam|velai|kelasa|deliver|delivery|deliveries)\b/i
+// "No paper anymore": stopped for good, which is not a day-by-day pause. Said as a note.
+const FOR_GOOD = /\b(?:anymore|any more|from now on|permanently|for good|forever|inimel|inime|ab se nahi|ab nahi)\b/i
+// Hours of work are not a quantity: "2 ghante extra kaam" is not "2 extra packets".
+const HOURS = /\b\d+(?:\.\d+)?\s*(?:extra\s+|more\s+)?(?:hours?|hrs?|ghante|ghanta|gante|mani neram|minutes?|mins?)\b/gi
+// Common slips when typing fast.
+const TYPOS: [RegExp, string][] = [[/\b(?:tomorow|tommorow|tommorrow|tomorroe|tmrw|tmrow|tmr)\b/gi, 'tomorrow'], [/\b(?:todya|tday)\b/gi, 'today'], [/\bcme\b/gi, 'come'], [/\bwont\b/gi, "won't"], [/\bdidnt\b/gi, "didn't"], [/\bcant\b/gi, "can't"]]
 // Clock times, phone numbers and head-counts are numbers, but never a quantity or an amount.
 const TIME = /\b(?:at|by|around)\s+\d{1,2}(?::\d{2})?\s*(?:am|pm|o'?clock|baje|mani|manikku)?\b|\b\d{1,2}(?::\d{2})?\s*(?:am|pm|o'?clock|baje|mani|manikku|gante|ganta)\b/gi
 const PHONE = /(?:\+?91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b/g
@@ -168,7 +242,7 @@ export interface ParseResult {
   clarifications: Clarification[]
 }
 
-const isLeave = (t: string) => LEAVE_WORD.test(t.replace(LEAVE_VERB, ' '))
+const isLeave = (t: string, helper?: Helper) => LEAVE_WORD.test(ownLeaveWords(t, helper).replace(LEAVE_VERB, ' ')) || absentFor(t, helper)
 /** Does this stretch say what to do? */
 const instructionIn = (t: string) => isLeave(t) || ADVANCE.test(t) || EXTRA.test(t) || ONLY.test(t) || GIVEN.test(t) || NEG.test(t) || AWAY.test(t)
 const uniq = (xs: string[]) => [...new Set(xs)].sort()
@@ -194,24 +268,54 @@ function separators(text: string): Span[] {
 function countable(t: string) {
   let out = t
   for (const d of findDates(t)) out = out.replace(d.text, ' ')
-  return out.replace(DURATION_RE, ' ').replace(PHONE, ' ').replace(TIME, ' ').replace(HEADS, ' ')
+  // "bol do", "de do": a Hindi verb, not the number two.
+  return out.replace(/\b(?:bol|de|kar|bata|le|rakh|dila|bhej|dikha)\s+do\b/gi, ' ').replace(DURATION_RE, ' ').replace(PHONE, ' ').replace(TIME, ' ').replace(HEADS, ' ').replace(HOURS, ' ')
 }
 
 /** "No" that means "don't come / don't deliver", not "no onion in the sabzi". */
-function isPause(t: string, helper: Helper) {
-  if (AWAY.test(t)) return true
+function isPause(said: string, helper: Helper) {
+  // What is said about someone else ("Kumar anna is not coming", "the mixie is not working") is not about her day.
+  const t = aboutHer(said, helper)
+  // "Water the plants while we are away": a job to do while the family is away is not a day off.
+  if (AWAY.test(t)) return NEG.test(t) || !/\b(?:water|feed|clean|collect|check|lock|open|come|switch|keep|take care|look after|sweep|mop)\b/i.test(t)
   if (!NEG.test(t)) return false
-  if (COME.test(t)) return true
+  // "Cancel the stop, milk from tomorrow as usual": starting again, not stopping.
+  if (/\b(?:as usual|resume|restart|start again|cancel the stop|like before)\b/i.test(t)) return false
+  if (helper.role === 'cook' && NO_COOKING.test(t) && !FOR_GOOD.test(t)) return true
+  // "The mixie is not working": a machine, not her work.
+  // "Don't come for dinner, only lunch": one meal, not the day.
+  if (COME.test(t) && !/\bcome\s+for\s+(?:breakfast|lunch|dinner|tiffin)\b/i.test(t)) return true
   const delivers = helper.role === 'milkman' || helper.role === 'paper'
-  if (delivers && new RegExp(roleSrc(helper), 'i').test(t)) return true
+  if (FOR_GOOD.test(t)) return false
+  if (delivers && new RegExp(roleSrc(helper), 'i').test(t)) {
+    // "Don't throw the paper in the balcony" is about where, not "no paper".
+    const name = nameRegex(helper.name)
+    let rest = (name ? t.toLowerCase().replace(name, ' ') : t.toLowerCase())
+    for (const d of findDates(rest)) rest = rest.replace(d.text.toLowerCase(), ' ')
+    return saysStop(rest, helper) || !HANDLING.test(rest)
+  }
   // "Sunita tomorrow vendam": nothing else is said, so it is about coming.
+  // "No lunch", "don't cook rice", "no curd": one meal or one thing, not the whole day.
+  if (/\b(?:breakfast|lunch|dinner|tiffin|rice|roti|rotis|chapati|chapatis|curry|dal|sabzi|food|curd|dahi|tea|coffee|snacks?|ghee|butter|paneer)\b/i.test(t)) return false
   const name = nameRegex(helper.name)
   let rest = (name ? t.toLowerCase().replace(name, ' ') : t.toLowerCase())
   for (const d of findDates(rest)) rest = rest.replace(d.text.toLowerCase(), ' ')
   const words = rest.replace(DURATION_RE, ' ').replace(new RegExp(NEG.source, 'gi'), ' ').replace(new RegExp(roleSrc(helper), 'gi'), ' ').match(/[a-z']+/g) ?? []
-  return words.filter((w) => !FILLER.has(w)).length <= 1
+  // One word left may only be the work itself ("Lakshmi no duty tomorrow"), never a thing to do ("don't use it").
+  const left = words.filter((w) => !FILLER.has(w))
+  return left.length === 0 || (!delivers && left.length === 1 && /^(?:work|duty|kaam|velai|kelasa|job|service|necessary|required)$/.test(left[0]))
 }
 
+// How or where it is delivered, not whether: "don't throw the paper in the balcony", "don't leave milk outside".
+const COMPLAINT = /\b(?:rate|price|cost|chalega|badha\w*|quality|watery|paani|patla|sour|khatta)\b/i
+const HANDLING = new RegExp(`\\b(?:throw|throwing|put|keep|drop|place|leave|wet|torn|fold|outside|inside|balcony|gate|door|bag|late|early|ring|bell|bill)\\b|${COMPLAINT.source}`, 'i')
+/** "No milk tomorrow", "stop milk", "paper vendam": a clear stop of the delivery, whatever else is said around it. */
+function saysStop(t: string, helper: Helper) {
+  const role = `(?:${roleSrc(helper)})`
+  return new RegExp(`\\b(?:no|stop|skip|cancel|band|bandh)\\s+(?:the\\s+)?(?:[a-z]+\\s+)?${role}|${role}\\s+(?:[a-z]+\\s+)?(?:vendam|venda|vendaam|venam|band|bandh|mat|beda|bedaa|stop|skip|cancel|vaddu)\\b`, 'i').test(t)
+}
+// "Khana mat banana", "don't cook today", "no lunch today": the cook is not needed that day.
+const NO_COOKING = /\b(?:khana|cooking|samayal|samaiyal)\s+(?:mat|nahi|nahin|vendam|venam|beda)\b|\b(?:don'?t|do not|no need to)\s+cook\b(?=\s*(?:today|tomorrow|tonight|on\b|this\b|next\b|from\b|for\s+(?:\d|two|three|a\s)|till\b|until\b|[,.;!]|$))|\bno\s+cooking\b(?!\s*(?:only|just|but))/i
 const THANKS = /\b(?:thank\s*(?:you|u)|thanks|thank|nandri|dhanyavaa?d|dhanyawaa?d|shukriya|dhanyavada(?:galu|lu)?)\b/gi
 const THANKS_FILLER = new Set(['say', 'tell', 'big', 'so', 'much', 'very', 'sollu', 'bol', 'bolna', 'kehna', 'keh', 'helu', 'cheppu', 'cheppandi', 'and', 'her', 'him', 'them', 'my', 'our', 'everyone', 'everybody', 'all', 'ellarukum', 'sabko'])
 
@@ -226,6 +330,33 @@ function isThanks(u: string, helper: Helper) {
   return (rest.match(/[a-z']+/g) ?? []).filter((w) => !FILLER.has(w) && !THANKS_FILLER.has(w)).length === 0
 }
 
+/** A free note in her own words: "Tell Lakshmi to", "the maid to", "Sunita akka ku" go from the front (the card starts with her name). */
+function noteText(u: string, helper: Helper) {
+  const name = nameRegex(helper.name, 'i')?.source ?? '(?!)'
+  const who = `(?:${name}|(?:the|my|our)?\\s*(?:${roleSrc(helper)}))`
+  const honor = `(?:\\s+(?:akka|didi|anna|bhaiya|amma|ji)\\b)?`
+  const text = u
+    .replace(/^[\s,.;-]+|[\s,.;-]+$/g, '')
+    // "..., so sweep the kitchen": the joining word in front goes.
+    .replace(/^(?:so|and|but|then|aur|also)\s+/i, '')
+    // "make paneer tomorrow and": the joining word before the next person's part goes.
+    .replace(/(?:[\s,]+(?:and|aur|so|but|then|plus))+[\s,.;-]*$/i, '')
+    // "..., Sunita also": once her name is gone, a lone "also" after a comma goes too.
+    .replace(new RegExp(`,\\s*(?:${name})?\\s*(?:also|too|bhi)\\s*[.!]*$`, 'i'), '')
+    // "Sunita's salary is now 7000": said to her, so "your salary".
+    .replace(new RegExp(`^(?:please\\s+)?${name}'s\\b`, 'i'), 'your')
+    // "Can Lakshmi come early?": asked to her, so "can you come early?".
+    .replace(new RegExp(`^(?:please\\s+)?(can|could|will|would)\\s+${who}${honor}\\b`, 'i'), (_, v: string) => `${v} you`)
+    .replace(new RegExp(`^(?:please\\s+)?(?:(?:tell|ask|remind|request|inform)\\s+)?${who}(?:'s)?${honor}(?:\\s+(?:ko|ku|kku|ge|kitta|se)\\b)?(?:\\s+(?:bol\\s+do|bolo|bol|bata\\s+do|batao|sollunga|sollu|heli|helu)\\b)?(?:\\s+(?:to|that)\\b)?[\\s,.:;-]*`, 'i'), '')
+    // "Lakshmi needs to clean the balcony": the card is to her, so "please clean the balcony".
+    .replace(/^(?:needs to|need to|has to|have to)\s+/i, 'please ')
+    .replace(new RegExp(`\\b${name}'s\\b`, 'gi'), 'your')
+    // "my mother is coming, Sunita cook without onion": her name inside the note is already on the card.
+    .replace(new RegExp(`([,.;]\\s*)${name}${honor}(?:\\s*,)?\\s+`, 'gi'), '$1')
+    .trim()
+  return text
+}
+
 interface Context { before?: string[]; after?: string[]; durBefore?: number }
 interface Outcome { actions: Action[]; conf: number; ask: Clarification[] }
 
@@ -235,7 +366,8 @@ function readUnit(u: string, helper: Helper, m: Mention, ctx: Context, first: bo
   let dates = found.length ? uniq(found.flatMap((d) => d.dates)) : ctx.before ?? ctx.after
   const dur = findDuration(u) ?? (first ? ctx.durBefore : undefined)
   if (dur) dates = expandDuration(dates?.[0] ?? iso(addDays(today(), 1)), dur)
-  const dateList = dates ?? [iso(addDays(today(), 1))]
+  // "Lakshmi didn't come" with no day: today.
+  const dateList = dates ?? [iso(PAST_ABSENT.test(u) && absentFor(u, helper) ? today() : addDays(today(), 1))]
   const guessed = !dates
   const nums = countable(u)
   const num = findNumber(nums)
@@ -243,31 +375,48 @@ function readUnit(u: string, helper: Helper, m: Mention, ctx: Context, first: bo
   const ask: Clarification[] = []
   let conf = m.how === 'name' ? 0.95 : m.how === 'role' ? 0.88 : 0.6
   const note = (c: number) => {
-    // The card already starts with the helper's name: drop "Tell Lakshmi to", "the maid to", "Sunita akka ku" from the front.
-    const name = nameRegex(helper.name, 'i')?.source ?? '(?!)'
-    const who = `(?:${name}|(?:the|my|our)?\\s*(?:${roleSrc(helper)}))`
-    const text = u
-      .replace(/^[\s,.;-]+|[\s,.;-]+$/g, '')
-      .replace(new RegExp(`^(?:please\\s+)?(?:(?:tell|ask)\\s+)?${who}(?:'s)?(?:\\s+(?:akka|didi|anna|bhaiya|amma|ji)\\b)?(?:\\s+(?:ko|ku|kku|ge|kitta|se)\\b)?(?:\\s+(?:to|that)\\b)?[\\s,.:;-]*`, 'i'), '')
-      .trim()
+    const text = noteText(u, helper)
     if (text) actions.push({ type: 'note', dates: [], noteText: text })
     conf = Math.min(conf, c)
   }
 
+  const UNIT_AFTER = /\d\s*(?:extra\s+|more\s+)?(?:packets?|rotis?|chapatis?|clothes|litres?|liters?|kgs?|kilos?|grams?|gms?|g|ml|dozen|bottles?|cans?|pieces?|papers?|shirts?|people|guests)\b/i
+  const money = Boolean(num) && !ADVANCE.test(u) && !UNIT_AFTER.test(nums) && (RUPEE.test(u) || PAY_VERB.test(u) || (num! >= 50 && /\b(?:give|giving|add)\b/i.test(u) && !/\d\s*(?:extra|more)\s+[a-z]/i.test(nums.replace(/\b(?:extra|more)\s+(?:for|to|as)\b/gi, ' '))))
   if (ADVANCE.test(u)) {
     if (num && num >= 50 && num <= 200000) actions.push({ type: 'advance', dates: [iso(today())], amount: num })
     else ask.push({ id: uid(), kind: 'amount', helperId: helper.id, text: `How much advance for ${helper.name}?`, dates: [iso(today())] })
-  } else if (isLeave(u)) {
-    if (NEG_LEAVE.test(u)) note(0.6)
-    else {
+  } else if (money && num) {
+    // "2 sarees 100 rupees each": the amount is the number said with rupees, not the first number.
+    const said$ = /(?:₹\s*|\brs\.?\s*)(\d[\d,]*)|\b(\d[\d,]*)\s*(?:rupees?|rupaye|rupay|rs)\b/i.exec(u)
+    const amt = said$ ? Number((said$[1] ?? said$[2]).replace(/,/g, '')) : num
+    // "Pay Raju 300 for the extra ironing": a payment, told to her as one; the amount is never read as clothes or packets.
+    // A plain "pay Raju 300 for X" is said as a payment; anything more ("make a cake, I will give 500 for it") keeps her words, with the amount in rupees.
+    const plain = new RegExp(`^\\W*(?:please\\s+)?(?:pay|give)\\s+(?:\\w+\\s+){0,2}?(?:₹|rs\\.?\\s*)?\\d[\\d,]*\\s*(?:rupees?|rs)?\\s*(?:(?:for|towards)\\b.*)?$`, 'i').test(u.trim())
+    const why = /\b(?:for|towards)\b\s+(.+)$/i.exec(u.replace(/[\s,.;!?-]+$/, ''))
+    const what = why ? ` for ${why[1].replace(RUPEE, '').replace(/\s+(?:de\s*do|dena|kudu\w*|kodu\w*|please)\b.*$/i, '').trim()}` : ''
+    const toPay = /\badd\b.*\b(?:pay|salary)\b/i.test(u)
+    const said = noteText(u, helper).replace(/(?:₹\s*|rs\.?\s*)?\b(\d[\d,]*)(?:\s*(?:rupees?|rupaye|rupay|rs)\b)?(?!\s*(?:hours?|hrs?|am|pm|days?)\b)/gi, (x, d: string) => (Number(d.replace(/,/g, '')) === amt ? `₹${amt}` : x))
+    // "Add 100 to her salary from January": the month it starts is part of the promise.
+    const since = /\b(?:from|starting(?:\s+from)?)\s+([^,.;!?]+?)\s*[.!]*$/i.exec(u.trim())
+    actions.push({ type: 'note', dates: [], noteText: toPay ? `I am adding ₹${amt} to your pay${since ? ` from ${since[1]}` : ''}.` : plain || !said ? `I am ${PAY_VERB.test(u) ? 'paying' : 'giving'} you ₹${amt}${what}.` : said })
+    conf = Math.min(conf, 0.8)
+  } else if (isLeave(u, helper)) {
+    // "Cancel Sunita's leave tomorrow": the ready-made "your leave is cancelled, please come as usual".
+    if (NEG_LEAVE.test(u) && /^\W*(?:please\s+)?cancel\b/i.test(u) && found.length) actions.push({ type: 'note', dates: dateList, noteKey: 'leave_cancelled' })
+    else if (NEG_LEAVE.test(u)) note(0.6)
+    else if (absentFor(u, helper) && !LEAVE_WORD.test(ownLeaveWords(u, helper).replace(LEAVE_VERB, ' ')) && helper.pay.kind !== 'monthly') {
+      // "Ramesh won't come tomorrow": no delivery that day.
+      actions.push({ type: 'pause', dates: dateList })
+    } else {
       actions.push({ type: 'leave', dates: dateList, paid: NO_CUT.test(u) ? true : !UNPAID.test(u) })
       if (guessed) conf = Math.min(conf, 0.75)
     }
-  } else if (helper.role === 'press' && ONLY.test(u)) {
+  } else if (helper.role === 'press' && ONLY.test(u) && !/\bdry[\s-]?clean/i.test(u)) {
     actions.push({ type: 'note', dates: [], noteKey: 'only_iron', item: onlyIronItem(u, helper) })
   } else if (helper.role === 'press' && num && (GIVEN.test(u) || /clothes|kapde|thuni|batte/i.test(u))) {
-    actions.push({ type: 'count', dates: found.length ? dateList : [iso(today())], qty: num })
-  } else if (EXTRA.test(u) && num) {
+    const kinds = [...nums.matchAll(/(\d+)\s*(?:shirts?|pants?|trousers?|sarees?|saris?|kurtas?|dress(?:es)?|clothes|kapde|kapda|pieces?|uniforms?|bed ?sheets?|towels?|t-?shirts?)\b/gi)]
+    actions.push({ type: 'count', dates: found.length ? dateList : [iso(today())], qty: kinds.length > 1 ? kinds.reduce((a, k) => a + Number(k[1]), 0) : num })
+  } else if (EXTRA.test(u) && num && !/\d\s*(?:kgs?|kilos?|grams?|gms?|g)\b/i.test(nums)) {
     actions.push({ type: 'extra', dates: dateList, qty: num, item: /roti|chapat/i.test(u) ? 'roti' : undefined })
     if (guessed) conf = Math.min(conf, 0.8)
   } else if (isPause(u, helper)) {
@@ -281,6 +430,10 @@ function readUnit(u: string, helper: Helper, m: Mention, ctx: Context, first: bo
 
 /** Everything said about one helper in one stretch: split into clauses when more than one thing is asked. */
 function readSegment(seg: string, helper: Helper, m: Mention, ctx: Context): Outcome {
+  // "Doodh ka rate kitna badha diya, 32 nahi chalega": a complaint about the price is one note, never "no milk".
+  if ((helper.role === 'milkman' || helper.role === 'paper') && COMPLAINT.test(seg) && !saysStop(seg, helper)) return readUnit(seg, helper, m, ctx, true)
+  // "Milk didn't come yesterday, so don't charge": one thing, the missed day.
+  if ((helper.role === 'milkman' || helper.role === 'paper') && NO_CHARGE.test(seg) && absentFor(seg, helper)) return readUnit(seg, helper, m, ctx, true)
   const seps = separators(seg)
   const parts: string[] = []
   let at = 0
@@ -292,22 +445,46 @@ function readSegment(seg: string, helper: Helper, m: Mention, ctx: Context): Out
   const units: string[] = []
   let lead = ''
   for (const p of parts.map((x) => x.trim()).filter(Boolean)) {
-    const payWords = (NO_CUT.test(p) || UNPAID.test(p)) && !isLeave(p) && !ADVANCE.test(p)
-    if (units.length && (payWords || !instructionIn(p))) units[units.length - 1] += ` ${p}`
+    const payWords = (NO_CUT.test(p) || UNPAID.test(p)) && !isLeave(p, helper) && !ADVANCE.test(p)
+    // "naalaiku vara vendam, next week vaanga": "come next week" is its own line, not more days off.
+    if (units.length && COME.test(p) && !NEG.test(p) && !isLeave(p, helper) && findDates(p).length) units.push(p)
+    else if (units.length && (payWords || !instructionIn(p))) units[units.length - 1] += ` ${p}`
     else if (instructionIn(p)) {
-      units.push(`${lead} ${p}`.trim())
+      // "Please make paneer butter masala tomorrow, 2 extra rotis also": the dish is its own line, not lost in the rotis.
+      if (lead && (wantsSomething(lead, helper) || (COME.test(lead) && !NEG.test(lead) && findDates(lead).length > 0))) {
+        units.push(lead)
+        units.push(p)
+      } else units.push(`${lead} ${p}`.trim())
       lead = ''
     } else lead = `${lead} ${p}`.trim()
   }
   // One thing asked (or nothing we recognise): read the stretch as it was said.
   if (units.length <= 1) return readUnit(seg, helper, m, ctx, true)
   const out: Outcome = { actions: [], conf: 1, ask: [] }
+  // "No need to come on Christmas, take a holiday": a part with no day of its own keeps the day said before it
+  // (or, with none before it, the day said after it: "the cook is sick so no lunch today").
+  const days = units.map((u) => { const f = findDates(u); return f.length ? uniq(f.flatMap((d) => d.dates)) : undefined })
+  // Only between parts of the same kind: "2 extra packets, no milk on Friday" keeps the extra for tomorrow.
+  const off = units.map((u) => isLeave(u, helper) || NEG.test(u) || AWAY.test(u))
+  // A part that says nothing but a day ("cook today, Sunita no need to come") is only the day: shared, never a note of its own.
+  const bare = units.map((u) => !instructionIn(u) && !saysSomething(u.toLowerCase().replace(nameRegex(helper.name) ?? /$^/, ' ').replace(new RegExp(roleSrc(helper), 'gi'), ' ')))
+  let said: number | undefined
   units.forEach((u, i) => {
-    const r = readUnit(u, helper, m, ctx, i === 0)
+    const own = days[i]
+    const from = said ?? days.findIndex((d, j) => j > i && Boolean(d))
+    const near = from !== undefined && from >= 0 && (off[from] === off[i] || bare[from]) ? days[from] : undefined
+    const r = readUnit(u, helper, m, near && !own && !findDuration(u) ? { ...ctx, before: near } : ctx, i === 0)
+    if (own) said = i
+    if (bare[i] && own && r.actions.every((a) => a.type === 'note')) return
     out.actions.push(...r.actions)
     out.ask.push(...r.ask)
     out.conf = Math.min(out.conf, r.conf)
   })
+  // "Hindi paper band karo, sirf English wala do": a change of what comes, not a stop.
+  if ((helper.role === 'paper' || helper.role === 'milkman') && ONLY.test(seg) && out.actions.some((a) => a.type === 'pause') && !AWAY.test(seg)) {
+    const text = noteText(seg, helper)
+    if (text) return { actions: [{ type: 'note', dates: [], noteText: text }], conf: Math.min(out.conf, 0.7), ask: out.ask }
+  }
   // "We are away next week so take leave": the leave is for the days away, not a separate "tomorrow".
   const pause = out.actions.find((a) => a.type === 'pause')
   const leave = out.actions.find((a) => a.type === 'leave')
@@ -331,8 +508,38 @@ function dropTakenBack(text: string) {
   return t
 }
 
+/** A stretch before an instruction that asks for something itself ("make paneer tomorrow"), not just a name, a day or "guests are coming". */
+function wantsSomething(t: string, helper: Helper) {
+  const name = nameRegex(helper.name)
+  let rest = name ? t.toLowerCase().replace(name, ' ') : t.toLowerCase()
+  for (const d of findDates(rest)) rest = rest.replace(d.text.toLowerCase(), ' ')
+  return /\b(?:make|cook|prepare|clean|wash|mop|iron|bring|buy|get|keep|put|cut|fold|banao|banana|pannunga|seyyunga|maadi)\b/i.test(rest) && saysSomething(rest)
+}
+const QUIET = new Set([...FILLER, ...STOP, 'too', 'also', 'bhi', 'um', 'kum', 'both', 'as', 'well', 'same', 'aur', 'and', 'ka', 'ke', 'la', 'kitta', 'kku', 'for', 'with', 'her', 'him', 'them'])
+/** Words after a name that ask something of her (not just "too", "akka ku", a date or a full stop). */
+function saysSomething(t: string) {
+  let rest = t.toLowerCase()
+  for (const d of findDates(rest)) rest = rest.replace(d.text.toLowerCase(), ' ')
+  return (rest.replace(DURATION_RE, ' ').match(/[a-z']{2,}/g) ?? []).some((w) => !QUIET.has(w))
+}
+
+/** The same thing said twice in one breath ("sick today so she will not come") is one card line, and a "don't come" on a day off is already said by the leave. */
+function tidy(actions: Action[]): Action[] {
+  const seen = new Set<string>()
+  const leaveDays = new Set(actions.filter((a) => a.type === 'leave').flatMap((a) => a.dates))
+  return actions.filter((a) => {
+    if (a.type === 'pause' && a.dates.length && a.dates.every((d) => leaveDays.has(d))) return false
+    // "Sunita is sick, she won't come for 3 days": the shorter leave inside the longer one is the same leave.
+    if (a.type === 'leave' && actions.some((b) => b !== a && b.type === 'leave' && b.paid === a.paid && b.dates.length > a.dates.length && a.dates.every((d) => b.dates.includes(d)))) return false
+    const key = JSON.stringify({ ...a, dates: [...a.dates].sort() })
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 export function parseOffline(transcript: string, helpers: Helper[]): ParseResult {
-  const text = dropTakenBack(transcript.replace(/\s+/g, ' ').trim())
+  const text = dropTakenBack(TYPOS.reduce((t, [re, w]) => t.replace(re, w), transcript.replace(/\s+/g, ' ').trim()))
   const allDates = findDates(text)
   const seps = separators(text)
   const byHelper = new Map<string, { actions: Action[]; confidence: number }>()
@@ -409,14 +616,18 @@ export function parseOffline(transcript: string, helpers: Helper[]): ParseResult
       // and speech recognition often drops full stops. So read forward from the name first,
       // and only reach back to the words before it ("two days leave for Sunita") when nothing follows.
       const lead = text.slice(b.sStart, m.start)
-      if (!instructionIn(text.slice(m.start, b.limit))) {
+      const fwd = text.slice(m.start, b.limit).toLowerCase().replace(nameRegex(helper.name) ?? /$^/, ' ')
+      // "Sunita make paneer and Lakshmi mop the floor": Lakshmi's own words follow her name, so Sunita's part stays Sunita's.
+      if (!instructionIn(text.slice(m.start, b.limit)) && b.prevEnd > b.sStart && saysSomething(fwd)) start = Math.max(b.back, b.prevEnd)
+      else if (!instructionIn(text.slice(m.start, b.limit))) {
         start = b.prevEnd
         // ... but never across "but": that belongs to the person before.
         const contrast = [...text.slice(b.prevEnd, m.start).matchAll(CONTRAST)].pop()
         if (contrast) start = b.prevEnd + contrast.index! + contrast[0].length
       }
       // "Cancel Sunita's leave", "Don't let Sunita ...": a "no" that opens the sentence belongs to the name after it.
-      else if (b.prevEnd === b.sStart && NEG.test(lead) && lead.trim().split(/\s+/).length <= 4) start = b.sStart
+      // "Pay Raju 300 for ...": the word that says it is money comes before the name too.
+      else if (b.prevEnd === b.sStart && (NEG.test(lead) || /^\W*(?:please\s+)?(?:pay|give)\b/i.test(lead)) && lead.trim().split(/\s+/).length <= 4) start = b.sStart
     }
     const seg = text.slice(start, end)
     const before = allDates.filter((d) => d.index < start)
@@ -424,16 +635,43 @@ export function parseOffline(transcript: string, helpers: Helper[]): ParseResult
     // "On Friday for three days, stop milk": the length said right after the day goes with it.
     const last = before[before.length - 1]
     const durAfterDay = last ? DUR_AFTER_DAY.exec(text.slice(last.index + last.text.length, last.index + last.text.length + 30)) : null
+    // "on the 26th and 27th": days listed together count together.
+    const run = (list: typeof allDates, from: number, step: 1 | -1) => {
+      const out = [list[from]]
+      for (let k = from + step; k >= 0 && k < list.length; k += step) {
+        const [a, z] = step === 1 ? [out[out.length - 1], list[k]] : [list[k], out[out.length - 1]]
+        if (!/^\s*(?:,|and|aur|&|um)?\s*$/i.test(text.slice(a.index + a.text.length, z.index))) break
+        out.push(list[k])
+      }
+      return uniq(out.flatMap((d) => d.dates))
+    }
     const ctx: Context = {
-      before: last ? last.dates : undefined,
-      after: after.length ? after[0].dates : undefined,
+      before: last ? run(before, before.length - 1, -1) : undefined,
+      after: after.length ? run(after, 0, 1) : undefined,
       durBefore: findDuration(text.slice(b.back, start)) ?? (durAfterDay ? findDuration(durAfterDay[0]) : undefined),
     }
     const r = readSegment(seg, helper, m, ctx)
     // "Sunita and Lakshmi both leave tomorrow": Sunita shares what is said to Lakshmi.
     const shares = Boolean(b.next) && CONNECT.test(text.slice(m.end, b.next!.start)) && !r.ask.length && r.actions.every((a) => a.type === 'note' && !a.noteKey)
-    return { m, helper, seg, start, end, r, shares }
+    return { m, helper, seg, start, end, r, shares, ctx }
   })
+  // "Sunita, Lakshmi won't come tomorrow, please do the dishes": Sunita is spoken to, Lakshmi is spoken about.
+  // Lakshmi keeps her own first part; what follows it is for Sunita.
+  for (let i = 0; i < results.length - 1; i++) {
+    const cur = results[i]
+    const next = results[i + 1]
+    if (cur.r.actions.length || cur.r.ask.length || cur.helper.id === next.helper.id || !sameSentence(cur.m.start, next.m.start)) continue
+    if (!/^[\s,]*$/.test(text.slice(cur.m.end, next.m.start)) || !STATEMENT.test(text.slice(next.m.end))) continue
+    const from = next.m.end - next.start
+    const cut = separators(next.seg).find((sp) => sp.start >= from)
+    if (!cut) continue
+    const own = next.seg.slice(0, cut.start)
+    const rest = next.seg.slice(cut.end)
+    if (!saysSomething(rest)) continue
+    next.r = readSegment(own, next.helper, next.m, next.ctx)
+    cur.r = readSegment(rest, cur.helper, cur.m, {})
+    cur.shares = false
+  }
   for (let i = results.length - 2; i >= 0; i--) {
     const cur = results[i]
     const next = results[i + 1]
@@ -446,6 +684,16 @@ export function parseOffline(transcript: string, helpers: Helper[]): ParseResult
       conf: Math.min(cur.m.how === 'fuzzy' ? 0.6 : 0.9, next.r.conf),
       ask: next.r.ask.map((q) => (q.kind === 'amount' ? { ...q, id: uid(), helperId: cur.helper.id, text: `How much advance for ${cur.helper.name}?` } : q)).filter((q) => q.kind === 'amount'),
     }
+  }
+
+  // "Lakshmi please come early tomorrow, Sunita also": "also" alone gives her what the person before was told.
+  for (let i = 1; i < results.length; i++) {
+    const cur = results[i]
+    const prev = results[i - 1]
+    if (cur.r.actions.length || cur.r.ask.length || !prev.r.actions.length || cur.helper.id === prev.helper.id || !sameSentence(prev.m.start, cur.m.start)) continue
+    const own = text.slice(cur.m.start, cur.end).toLowerCase().replace(nameRegex(cur.helper.name) ?? /$^/, ' ')
+    if (!/\b(?:also|too|bhi|kooda|koodave|um|as well|same)\b/.test(own) || saysSomething(own)) continue
+    cur.r = { actions: prev.r.actions.map((a) => ({ ...a, dates: [...a.dates] })), conf: Math.min(prev.r.conf, 0.85), ask: [] }
   }
 
   // "Resume milk and paper": no instruction we have wording for, so both hear the whole clause as a note.
@@ -487,6 +735,7 @@ export function parseOffline(transcript: string, helpers: Helper[]): ParseResult
     }
   }
 
+  for (const v of byHelper.values()) v.actions = tidy(v.actions)
   const drafts: Draft[] = [...byHelper.entries()].map(([helperId, v]) => {
     const h = helpers.find((x) => x.id === helperId)!
     const templ = v.actions.every(canTemplate)

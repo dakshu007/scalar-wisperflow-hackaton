@@ -313,7 +313,7 @@ export default function Landing() {
               <div>
                 <h3>What is proven</h3>
                 <ul className="lp-ticks">
-                  <li><ICheck size={18} /> 358 automated checks pass on the engine that reads your sentence</li>
+                  <li><ICheck size={18} /> 765 automated checks pass on the engine that reads your sentence, 280 of them unrehearsed sentences</li>
                   <li><ICheck size={18} /> Everyday sentences are understood offline, on the phone</li>
                   <li><ICheck size={18} /> No account and no backend of our own: it starts with no key</li>
                   <li><ICheck size={18} /> 7 helper languages, each written in its own script</li>
@@ -331,7 +331,7 @@ export default function Landing() {
               </div>
               <div>
                 <h3>Why it matters</h3>
-                <p className="lp-band-stat"><b>4.75 million</b> domestic workers in India (NSSO 2004-05, official survey). Unisay is for every home where the family and the helper do not share a language.</p>
+                <p className="lp-band-stat"><b>2.95 crore</b> people registered as domestic and household workers in India (e-Shram, Ministry of Labour, 2026). Unisay is for every home where the family and the helper do not share a language.</p>
               </div>
             </Reveal>
           </div>

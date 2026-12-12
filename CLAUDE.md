@@ -6,7 +6,7 @@ Read this first. It is the full context for continuing work on this repo in a ne
 
 1. Read this whole file once. Then read `docs/ROAST.md` (what was wrong, what was fixed, what is still open).
 2. `git checkout claude/trusting-franklin-odomdo && git pull`, then `npm install`.
-3. `npm run test:parser` must print **358/358 passed**. If not, stop and find out why before changing anything.
+3. `npm run test:parser` must print **765/765 passed**. If not, stop and find out why before changing anything.
 4. Ask the owner what they saw on their phone for the "only the phone can prove" checks (section "Open: things only the owner can test"). That is the most likely next task.
 5. Before every push: run the checks in "Verify before you push". Every push rebuilds the APK and redeploys the website the judges will use.
 
@@ -33,7 +33,8 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 - **11 Dec, night, last** (the owner said: "I am doing it overall for India", so no pilot city, and asked for a 2-minute film, a landing page worthy of a finale and a better deck; `docs/ROAST.md` 6l). **The film**: `video/` is a web page that draws 117.8 seconds of motion graphics (15 scenes) from the real app screens, rendered frame by frame (`node video/render.cjs`, see `video/README.md`); the website copy is `public/demo/Unisay-Film.mp4` (1080p, 60 frames a second) with its poster, the 4K 120 master is rendered to `video/out/` (git-ignored, too big for the repo) and was sent to the owner. No voice-over; the music bed is made by `video/music.py` (numpy, measured, never heard by a person). **Landing page**: rebuilt (`src/pages/Landing.tsx`, `landing.css`, `src/pages/landing/`): the film first, a live "Try it here" block that runs the real offline engine on a sample home and saves nothing, a "why it is different" table, the helper's side, a judges strip. **Deck**: 14 slides, real screens from `deck/capture.cjs` in `deck/shots/`, a QR to the website on the last slide; `scripts/deck.cjs` now fails on any layout problem. **The plan is city-neutral everywhere** (deck, kit, guide question 43): one apartment community first, then city by city across India. Each piece was built, reviewed by a fresh reviewer and fixed. The film's QR opens the web app, the deck's QR opens the website (both read with a decoder program, not with a phone camera). Nobody watched the film play in real time or heard its music. `index.html` now carries link-preview tags (`public/og.jpg`).
 - **11 Dec, night, the film's sound** (the owner asked: "using the eleven labs give the voice over to it", "let the tune in the video be mild", then "change the audio to jessica and add emotions, not more, clean and neat"). The film now has a **voice-over**: 15 short lines (`video/voice/script.json`, written by two writers, an editor and a skeptic against the honest limits), spoken by **Jessica** (ElevenLabs voice id `cgSgspJ2msm6clMCkdW9`, the app's own default voice; model `eleven_v4`; one take each with one or two light tone tags such as `[warmly]` or `[calm]`, the exact text sent is under `sent` in `script.json`; made through the owner's ElevenLabs connector in the cloud session; clips in `video/voice/`; a first set in another voice was replaced). **The music is milder** (`GAIN` in `video/music.py`: the struck sounds further back) and is set 10 dB down, 8 dB more under the voice (in the finished film, after the last loudness step: about 7 dB lower between lines and about 15 dB lower under the voice than the music alone; about 13 dB under the voice itself). `video/voice.py` places the clips, mixes and measures (`sound.wav` git-ignored, `sound.m4a` committed, "sound: all ok"). No frame was drawn again: the new sound was put on the 4K 120 master, the 1080p 60 copy (both sent to the owner again) and `public/demo/Unisay-Film.mp4` with `ffmpeg -c:v copy`. Measured, not heard. To download the clips the session needed the host `elevenlabsusercontent.com`: the owner approved a personal cloud environment named `scalar-wisperflow-hackaton` with that one host added.
 - The latest APK (built from the live branch head) and the website are live; both GitHub Actions runs passed.
-- All automated checks pass: 358/358 tests, the stage on a bad day (14 checks), the 11 Dec features in a browser against fake services (73 checks), the helper's side against a fake phone and a fake ElevenLabs (27 checks), the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (26 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
+- **12 Dec** (the owner sent the judging rubric and said "pass every criterion"; `docs/ROAST.md` 6m). **Off-script sentences**: three sets written by testers who never saw the engine (120 + 80 + 80, in `scripts/offscript/`, run by `npm run test:parser`). Honest unseen score on the last set, scored once: old engine 60/80, new 70/80; then all fixed. Fixes in `parser.ts`, `dates.ts`, `people.ts`, `ask.ts`: "this weekend" on a Sunday is the coming weekend, a weekday equal to today is next week's, a clause with no day keeps the day said next to it, didn't/won't come, "absent" and "X is off" are leave only when said about the helper herself (`subjectIsHer` in `parser.ts`), money is never a quantity ("Pay Raju 300 for ..." is a payment note), two people in one sentence keep their own parts, notes speak to her ("can you", "your"), "cancel her leave" uses the ready-made note, handling and price complaints are not "no milk", "21 tarikh", "on 28 29 30", "till 1st January", "New Year day", more add-people forms, and a new answer "How many days did X work?". **Deck slide 10** (money and moat, sourced numbers: e-Shram 2.95 crore registered, PLFS 2017-18, ILO and IIHS 2022, StaffAround prices; 15 slides now), slide 9's market numbers, guide questions 25, 40, 48, 49, kit, README, landing updated. The film was not rendered again (it still shows 358 checks). Two reviewers then attacked the new rules (about 350 and 300 sentences; `scripts/offscript/review.json` holds 58 of them); about 14 of the last 300 still come out wrong or clumsy, listed in 6m. Tests 358 -> 765.
+- All automated checks pass: 765/765 tests, the stage on a bad day (14 checks), the 11 Dec features in a browser against fake services (73 checks), the helper's side against a fake phone and a fake ElevenLabs (27 checks), the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (26 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
 - **Next: the owner continues in a Claude Fable 5.2 session on another account** (cloud or local folder). Same repo, same branch. Only one session should push at a time.
 - The owner has the finale preparation guide (`docs/finale/Unisay-Finale-Preparation-Guide.pdf`) and is practising with it.
 - **Waiting on the owner:** results of the phone checks (now nineteen rows in "Open"), three real-user quotes, a Kannada speaker reading the Kannada notes. (The pilot city question is answered: all of India, no city named.) See "Open".
@@ -53,7 +54,7 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 | Android APK (rebuilt on every push) | https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk |
 | **The film (2 minutes, with a voice-over)** | https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/Unisay-Film.mp4 (`public/demo/Unisay-Film.mp4`, 1080p 60; source `video/film.html`, render `node video/render.cjs`, the 4K 120 command is in `video/README.md`) |
 | Narrated demo video (Round 2) | https://youtu.be/7w3tCbQ9ejs (also `public/demo/Unisay-Demo.mp4`) |
-| Pitch deck (14 slides) | `public/Unisay-Pitch-Deck.pdf` (source `deck/deck.html`, render `node scripts/deck.cjs`: it reads `deck/shots/` and stops on any layout problem; new screen pictures: `node deck/capture.cjs` with the build served on port 4173) |
+| Pitch deck (15 slides) | `public/Unisay-Pitch-Deck.pdf` (source `deck/deck.html`, render `node scripts/deck.cjs`: it reads `deck/shots/` and stops on any layout problem; new screen pictures: `node deck/capture.cjs` with the build served on port 4173) |
 | Finale demo kit (6 pages, for stage) | `docs/finale/Unisay-Finale-Demo-Kit.pdf` (source `docs/finale/kit.html`, render `node scripts/qa/render-kit.cjs`) |
 | **Finale preparation guide (27 pages, for the owner)** | `docs/finale/Unisay-Finale-Preparation-Guide.pdf` (source `docs/finale/guide.html`, pictures `docs/finale/guide/`, render `python3 scripts/qa/render-guide.py`): how it works, practice plan, demo script, 78 judge questions with answers, honest limits, day-by-day plan, cheat sheet |
 | The roast (every weakness found, and its status) | `docs/ROAST.md` |
@@ -87,7 +88,7 @@ npm run dev            # http://localhost:5173 (Chrome or Edge for speech)
 npm run build          # tsc + vite build
 npm run build:pages    # Pages build under /scalar-wisperflow-hackaton/
 npm run build:android  # build + cap sync android (then Android Studio)
-npm run test:parser    # offline regression test, must pass (358/358)
+npm run test:parser    # offline regression test, must pass (765/765)
 docker compose up --build   # keyless app on http://localhost:8080
 ```
 
@@ -192,7 +193,7 @@ src/lib/ears.ts              the stronger listener: strongEars (when it is used)
                              `record: true` (the helper-phone view). Also the only listener on a browser with no speech recognition.
 src/lib/uiText.ts            app language (en / ta / hi) for the main buttons: useTr, sendTo, greetingIn
 src/lib/actions.ts           sendDrafts / undoSend / applyChip / sendBill (same bill twice is not re-sent) / markWhatsApp
-scripts/test-parser.mjs      regression test (esbuild bundle, 358 cases, clock fixed to the finale day): instructions, dates, amounts,
+scripts/test-parser.mjs      regression test (esbuild bundle, 765 cases, clock fixed to the finale day; 280 of them are the off-script sets in scripts/offscript/): instructions, dates, amounts,
                              add-people (custom jobs too), intent, roast and judge-pass cases, NOTICE (forgotten helpers + receipt),
                              ASK (questions), MEMORY, CHAT (cards the chat proposes), SLIP, MORE (the 11 Dec features), and the demo line on all 7 weekdays
 scripts/check-submission.py  end-to-end check used by the Pages workflow against the Docker build (must pass or the site does not deploy)
@@ -212,7 +213,7 @@ deck/                        deck.html, arts.json, capture.cjs, shots/ (pictures
 ## Verify before you push
 
 ```bash
-npm run test:parser                                   # 358/358 passed
+npm run test:parser                                   # 765/765 passed
 npm run build && git checkout -- tsconfig.tsbuildinfo # type-check + build
 npx vite preview --port 4173 &                        # serve the build for the browser checks
 python3 scripts/check-submission.py http://localhost:4173/app /opt/pw-browsers/chromium-1243/chrome-linux64/chrome
@@ -338,6 +339,8 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 - 8 Dec, final pass: the real WhatsApp mark as the icon; layout audit over 161 app screens, the landing page and the stage at five projector sizes, all clean; the stage scales to the room it measures; the finale preparation guide PDF; QA scripts saved in `scripts/qa/`.
 
 - 11 Dec, night, last: the 2-minute film (4K 120 master, 1080p 60 on the website), the rebuilt landing page with a live try-it block, the 14-slide deck, the city-neutral plan.
+
+- 12 Dec: off-script sentences (three blind sets, 280 sentences, all now tests), the money and moat slide with sourced numbers (358 -> 765 tests).
 
 - 11 Dec, late: an independent review before the finale and a review of its fixes (the ₹5,500 finale-day fix, the bad-day check; 349 -> 358 tests).
 

@@ -1,0 +1,905 @@
+[
+ {
+  "say": "How many clothes Raju, I gave 20 today",
+  "kind": "note",
+  "expect": {
+   "raju": [
+    "20"
+   ]
+  },
+  "why": "a number said is the answer, not a question"
+ },
+ {
+  "say": "How many days leave Sunita, 2 days from Friday",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "leave"
+   ]
+  },
+  "dates": {
+   "sunita": [
+    "2026-12-18",
+    "2026-12-19"
+   ]
+  },
+  "why": "leave said with its length"
+ },
+ {
+  "say": "How many days did Lakshmi come this month?",
+  "kind": "ask",
+  "answerHas": [
+   "Lakshmi"
+  ],
+  "why": "a real question"
+ },
+ {
+  "say": "Sunita, the paperwala didn't come, please check with the watchman",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "watchman"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "leave",
+    "no need to come"
+   ],
+   "manoj": [
+    "no newspaper needed"
+   ]
+  },
+  "why": "the paperwala's absence is not Sunita's leave"
+ },
+ {
+  "say": "Lakshmi, can't come tomorrow? Then come Tuesday",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "tomorrow"
+   ]
+  },
+  "notLike": {
+   "lakshmi": [
+    "paid leave"
+   ]
+  },
+  "why": "a question back, not a day off"
+ },
+ {
+  "say": "Sunita and Lakshmi, take Friday off",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "Friday"
+   ],
+   "lakshmi": [
+    "Friday"
+   ]
+  },
+  "why": "a day off for both"
+ },
+ {
+  "say": "Lakshmi naale baralla",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "leave tomorrow"
+   ]
+  },
+  "why": "Kannada: she won't come tomorrow"
+ },
+ {
+  "say": "Manoj, paper vendam naalaiku, door la vechidunga bill",
+  "kind": "note",
+  "expect": {
+   "manoj": [
+    "no newspaper needed tomorrow"
+   ]
+  },
+  "why": "a clear stop next to a bill word"
+ },
+ {
+  "say": "Ramesh, milk price is fine, but no milk tomorrow",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "no milk needed tomorrow"
+   ]
+  },
+  "why": "price words do not cancel the stop"
+ },
+ {
+  "say": "Ramesh, we are on a trip, 2 extra packets when we come back",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "2 extra"
+   ]
+  },
+  "notLike": {
+   "ramesh": [
+    "no milk needed"
+   ]
+  },
+  "why": "a trip with no day is not a stop"
+ },
+ {
+  "say": "Sunita had asked for leave on the 2nd, give it",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "leave"
+   ]
+  },
+  "dates": {
+   "sunita": [
+    "2027-01-02"
+   ]
+  },
+  "why": "the coming 2nd"
+ },
+ {
+  "say": "Raju, the button is off on the blue shirt",
+  "kind": "note",
+  "expect": {
+   "raju": [
+    "button"
+   ]
+  },
+  "notLike": {
+   "raju": [
+    "no clothes"
+   ]
+  },
+  "why": "a button, not a day off"
+ },
+ {
+  "say": "Sunita, AC off panni vechidunga",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "AC off"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "leave"
+   ]
+  },
+  "why": "switch the AC off"
+ },
+ {
+  "say": "Lakshmi, motor off pannunga 10 mani ku",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "motor off"
+   ]
+  },
+  "notLike": {
+   "lakshmi": [
+    "leave"
+   ]
+  },
+  "why": "switch the motor off"
+ },
+ {
+  "say": "Lakshmi, the tap is turned off, use the bucket",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "bucket"
+   ]
+  },
+  "notLike": {
+   "lakshmi": [
+    "leave"
+   ]
+  },
+  "why": "the tap, not her"
+ },
+ {
+  "say": "Raju, the delivery guy didn't come, so keep the parcel",
+  "kind": "note",
+  "expect": {
+   "raju": [
+    "parcel"
+   ]
+  },
+  "notLike": {
+   "raju": [
+    "no clothes"
+   ]
+  },
+  "why": "someone else did not come"
+ },
+ {
+  "say": "Manoj, the Sunday magazine didn't come",
+  "kind": "note",
+  "expect": {
+   "manoj": [
+    "magazine"
+   ]
+  },
+  "notLike": {
+   "manoj": [
+    "not needed",
+    "no newspaper needed"
+   ]
+  },
+  "why": "a complaint, not a stop"
+ },
+ {
+  "say": "Ramesh, no milk on Friday, 1 extra packet",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "No milk needed on Friday",
+    "1 extra milk tomorrow"
+   ]
+  },
+  "why": "the extra does not take Friday"
+ },
+ {
+  "say": "Ramesh, today Sunday, no milk",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "no milk needed today"
+   ]
+  },
+  "dates": {
+   "ramesh": [
+    "2026-12-13"
+   ]
+  },
+  "why": "today is Sunday"
+ },
+ {
+  "say": "Sunita, no dinner tomorrow, we are eating out",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "dinner"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "no need to come"
+   ]
+  },
+  "why": "she may still make lunch"
+ },
+ {
+  "say": "Lakshmi didn't come yesterday",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "leave"
+   ]
+  },
+  "dates": {
+   "lakshmi": [
+    "2026-12-12"
+   ]
+  },
+  "why": "her own absence is still read"
+ },
+ {
+  "say": "Sunita can't come on Friday",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "leave on Friday"
+   ]
+  },
+  "why": "her own absence is still read"
+ },
+ {
+  "say": "Ramesh, on 25 2 packets extra",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "2 extra milk on Friday 25"
+   ]
+  },
+  "why": "the day, then the count"
+ },
+ {
+  "say": "Sunita on 25 10 extra rotis",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "10 extra rotis on Friday 25"
+   ]
+  },
+  "why": "the day, then the count"
+ },
+ {
+  "say": "Ramesh no milk on 25 26",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "Friday 25 and Saturday 26"
+   ]
+  },
+  "why": "two days listed"
+ },
+ {
+  "say": "Ramesh, milk didn't come yesterday, so don't charge",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "no milk"
+   ]
+  },
+  "dates": {
+   "ramesh": [
+    "2026-12-12"
+   ]
+  },
+  "why": "a missed delivery is off the bill, not tomorrow"
+ },
+ {
+  "say": "Lakshmi please come early tomorrow, Sunita also",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "come early"
+   ],
+   "sunita": [
+    "come early"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    ", also"
+   ]
+  },
+  "why": "also means the same note"
+ },
+ {
+  "say": "Sunita, Lakshmi won't come tomorrow, please do the dishes",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "dishes"
+   ],
+   "lakshmi": [
+    "leave tomorrow"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "leave",
+    "no need to come"
+   ],
+   "lakshmi": [
+    "dishes"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Lakshmi, Sunita can't come tomorrow, make tea for Appa",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "tea for Appa"
+   ],
+   "sunita": [
+    "leave tomorrow"
+   ]
+  },
+  "notLike": {
+   "lakshmi": [
+    "leave",
+    "no need to come"
+   ],
+   "sunita": [
+    "tea"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita, I'm on leave tomorrow, make lunch at 1",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "lunch at 1"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "paid leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita, switch the lights off before you leave",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "lights off"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "paid leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Lakshmi, come at 7 tomorrow and take Tuesday off",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "come at 7 tomorrow",
+    "leave on Tuesday"
+   ]
+  },
+  "notLike": {
+   "lakshmi": [
+    "leave tomorrow",
+    "tomorrow and Tuesday"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Lakshmi, water the plants daily while we are away",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "water the plants"
+   ]
+  },
+  "notLike": {
+   "lakshmi": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Lakshmi, the kids are off school on Friday, come at 10",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "come at 10"
+   ]
+  },
+  "notLike": {
+   "lakshmi": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Lakshmi, the kids are absent from school tomorrow, so come early",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "come early"
+   ]
+  },
+  "notLike": {
+   "lakshmi": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Lakshmi, the maid upstairs is absent, can you help them today",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "help them"
+   ]
+  },
+  "notLike": {
+   "lakshmi": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Lakshmi, the security guard was absent last night",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "security guard"
+   ]
+  },
+  "notLike": {
+   "lakshmi": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Lakshmi, my daughter is on leave from college, she will be home",
+  "kind": "note",
+  "expect": {
+   "lakshmi": [
+    "daughter"
+   ]
+  },
+  "notLike": {
+   "lakshmi": [
+    "paid leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita, the cook next door is on leave, she may ask for help",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "next door"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "paid leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita, my husband is absent for dinner tonight, cook less",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "cook less"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita, Kumar anna is not coming for dinner",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "Kumar"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita, amma naalaiku varala, so samayal kammi",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "samayal kammi"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita, the dog is sick, don't give him rice",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "rice"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita's son is sick",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "son is sick"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita, the mixie is not working, don't use it",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "mixie"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita, only breakfast tomorrow, no lunch",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "breakfast"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita, don't cook rice tonight",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "rice"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita, no dinner tonight",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "dinner"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita, the party is off, cook only for 4",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "for 4"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "leave",
+    "no need to come"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Ramesh, cancel the stop, milk from tomorrow as usual",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "as usual"
+   ]
+  },
+  "notLike": {
+   "ramesh": [
+    "no milk needed"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Ramesh, no curd tomorrow",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "curd"
+   ]
+  },
+  "notLike": {
+   "ramesh": [
+    "no milk needed"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "How much money for 10 clothes",
+  "kind": "none",
+  "why": "a price question makes no record"
+ },
+ {
+  "say": "How much for 5 more packets Ramesh",
+  "kind": "none",
+  "why": "a price question makes no record"
+ },
+ {
+  "say": "How many rotis, Sunita, make 10",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "10"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Raju, 2 sarees 100 rupees each",
+  "kind": "note",
+  "expect": {
+   "raju": [
+    "2 sarees",
+    "₹100"
+   ]
+  },
+  "notLike": {
+   "raju": [
+    "₹2"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Ramesh, doodh kal nahi aayega toh bill se kaat do",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "no milk needed tomorrow"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Manoj, paper inniku varala, bill la kammi pannunga",
+  "kind": "note",
+  "expect": {
+   "manoj": [
+    "no newspaper needed today"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Ramesh, milk was not delivered on the 10th, remove from bill",
+  "kind": "note",
+  "expect": {
+   "ramesh": [
+    "no milk needed"
+   ]
+  },
+  "dates": {
+   "ramesh": [
+    "2026-12-10"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita doesn't need to come tomorrow, Lakshmi too",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "no need to come tomorrow"
+   ],
+   "lakshmi": [
+    "no need to come tomorrow"
+   ]
+  },
+  "why": "second review, 12 Dec"
+ },
+ {
+  "say": "Sunita, Lakshmi is absent today, so sweep the kitchen also",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "Sunita, sweep the kitchen"
+   ],
+   "lakshmi": [
+    "leave today"
+   ]
+  },
+  "why": "no 'so' at the start of a note"
+ },
+ {
+  "say": "Sunita is sick, she won't come for 3 days",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "paid leave from tomorrow to Wednesday"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "You have paid leave tomorrow"
+   ]
+  },
+  "why": "one leave line, not two"
+ },
+ {
+  "say": "Sunita, don't come for dinner, only lunch tomorrow",
+  "kind": "note",
+  "expect": {
+   "sunita": [
+    "lunch"
+   ]
+  },
+  "notLike": {
+   "sunita": [
+    "no need to come"
+   ]
+  },
+  "why": "one meal, not the day"
+ },
+ {
+  "say": "How much did I pay Raju last month",
+  "kind": "ask",
+  "answerHas": [
+   "last month"
+  ],
+  "why": "only this month is kept: say so"
+ },
+ {
+  "say": "Our gardener Murugan, Tamil, comes on Saturdays, 1500",
+  "kind": "add",
+  "add": [
+   {
+    "name": "Murugan",
+    "lang": "ta",
+    "pay": 1500
+   }
+  ],
+  "why": "an introduction"
+ }
+]

@@ -7,7 +7,7 @@
 import { build } from 'esbuild'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -162,6 +162,12 @@ const PEOPLE = [
   { say: 'Our nanny is Mary and she speaks English', people: ['Mary other en 5000 Nanny 👶'] },
   { say: 'Kiran is our tutor, English, 3000 a month. Mani is the gardener, Tamil.', people: ['Kiran other en 3000 Tutor 📚', 'Mani other ta 5000 Gardener 🌱'] },
   { say: 'Gopal is my helper, Hindi', people: ['Gopal other hi 5000'] },
+  // Off-script, 12 Dec.
+  { say: 'My new driver is Suresh, he speaks Kannada, salary 15000', people: ['Suresh driver kn 15000'] },
+  { say: 'Suresh, our new driver, speaks Kannada', people: ['Suresh driver kn 5000'] },
+  { say: 'My mother will cook today, she speaks Hindi', people: [] },
+  { say: "Rahul, our driver's son, is sick", people: [] },
+  { say: 'Ravi, the watchman, will collect the milk', people: [] },
 ]
 const INTENT = [
   ['Kamala is our new maid, she speaks Kannada', true],
@@ -177,6 +183,7 @@ const INTENT = [
   ['Add 500 advance for the maid', false],
   ['New guests, 6 people coming tomorrow, make extra rotis', false],
   ['Mom is the cook today so Sunita take leave', false],
+  ['My new driver is Suresh, he speaks Kannada, salary 15000', true],
 ]
 
 // ---- Found by the 10 Dec judge pass. Today is Sunday 13 Dec unless a case says otherwise. ----
@@ -217,6 +224,85 @@ JUDGE.push(
   { say: 'Raju, school uniform mattum iron pannunga', expect: { raju: ['iron only the school uniform'] }, nativeHas: { raju: ['ସ୍କୁଲ ୟୁନିଫର୍ମ'] } },
 )
 CASES.push(...JUDGE)
+
+// ---- Off-script, 12 Dec: sentences nobody rehearsed, the way a mentor would try the app. Today is Sunday 13 Dec. ----
+const ALL5 = (words) => Object.fromEntries(['sunita', 'lakshmi', 'raju', 'ramesh', 'manoj'].map((id) => [id, words]))
+CASES.push(
+  // "This weekend" said on a Sunday is the coming Saturday and Sunday, not today.
+  { say: 'We are going to Mysore this weekend, so no milk and no newspaper on Saturday and Sunday', expect: { ramesh: ['no milk needed', 'Saturday', 'Sunday'], manoj: ['no newspaper needed', 'Saturday', 'Sunday'] }, notLike: { ramesh: ['today'], manoj: ['today'] } },
+  { say: 'This weekend no milk', expect: { ramesh: ['no milk needed on Saturday and Sunday'] }, notLike: { ramesh: ['today'] } },
+  { on: '2026-12-09', say: 'This weekend no milk', expect: { ramesh: ['no milk needed', 'Saturday', 'Sunday'] }, notLike: { ramesh: ['today', '20'] } },
+  // A part of the sentence with no day of its own keeps the day already said.
+  { say: 'No need to come on Christmas, all of you take a holiday', expect: ALL5(['25']), notLike: ALL5(['tomorrow']) },
+  { say: 'Sunita is sick today so she will not come', expect: { sunita: ['paid leave today'] }, notLike: { sunita: ['tomorrow'] } },
+  { say: 'Sunita didi aaj khana mat banao, hum bahar ja rahe hain', expect: { sunita: ['today'] }, notLike: { sunita: ['tomorrow'] } },
+  // "Did not come" and "won't come" are leave on that day.
+  { say: "Lakshmi didn't come today", expect: { lakshmi: ['leave today'] }, notLike: { lakshmi: ['tomorrow', "didn't"] } },
+  { say: 'Lakshmi did not come yesterday', expect: { lakshmi: ['leave on Saturday 12'] }, notLike: { lakshmi: ['tomorrow'] } },
+  { say: "Sunita won't come tomorrow", expect: { sunita: ['leave tomorrow'] } },
+  { say: "Sunita please don't come tomorrow", expect: { sunita: ['no need to come tomorrow'] } },
+  { say: 'Lakshmi can take Saturday off', expect: { lakshmi: ['paid leave', 'Saturday'] } },
+  { say: "Cancel Sunita's leave tomorrow", expect: { sunita: ['cancelled', 'come as usual'] }, notLike: { sunita: ['you have paid leave', 'eave noted'] } },
+  // Money to pay is a payment, never "extra clothes".
+  { say: 'Pay Raju 300 for the extra ironing', expect: { raju: ['₹300', 'extra ironing'] }, notLike: { raju: ['extra clothes', 'clothes given', 'Pay Raju'] } },
+  { say: 'Give Sunita 200 rupees for the vegetables', expect: { sunita: ['₹200', 'vegetables'] }, notLike: { sunita: ['advance', 'extra'] } },
+  // Two people in one sentence: each gets only her own part.
+  { say: 'Sunita make paneer tomorrow and Lakshmi mop the floor twice', expect: { sunita: ['paneer'], lakshmi: ['mop the floor twice'] }, notLike: { sunita: ['mop', 'tomorrow and'], lakshmi: ['paneer'] } },
+  // The note speaks to her, not about her.
+  { say: 'Can Lakshmi come early tomorrow at 7 am', expect: { lakshmi: ['come early', '7 am'] }, notLike: { lakshmi: ['Lakshmi come', 'can Lakshmi'] } },
+  { say: 'Lakshmi needs to clean the balcony and the fans tomorrow', expect: { lakshmi: ['clean the balcony', 'fans'] }, notLike: { lakshmi: ['needs to'] } },
+  { say: 'Remind Lakshmi to water the plants', expect: { lakshmi: ['water the plants'] }, notLike: { lakshmi: ['emind', 'Lakshmi to'] } },
+  // A second review on 12 Dec: the new rules must fire only on the helper herself.
+  // "Off" is a day off only when it is hers: never a light, a tap, a button or sandals.
+  { say: 'Sunita, kitchen light off pannidunga', expect: { sunita: ['light off'] }, notLike: { sunita: ['leave', 'no need'] } },
+  { say: 'Lakshmi, bathroom tap off pannunga after washing', expect: { lakshmi: ['tap off'] }, notLike: { lakshmi: ['leave', 'no need'] } },
+  { say: 'Sunita, gas off karna mat bhoolna', expect: { sunita: ['gas off'] }, notLike: { sunita: ['leave', 'no need'] } },
+  { say: 'Sunita, water supply off tomorrow, store water today', expect: { sunita: ['store water'] }, notLike: { sunita: ['leave', 'no need'] } },
+  { say: 'Sunita, kids have school off tomorrow, make lunch for them', expect: { sunita: ['lunch'] }, notLike: { sunita: ['leave', 'no need'] } },
+  { say: 'Raju, the shirt button came off, please stitch it', expect: { raju: ['stitch'] }, notLike: { raju: ['no clothes'] } },
+  { say: 'Lakshmi, take off your sandals outside', expect: { lakshmi: ['sandals'] }, notLike: { lakshmi: ['leave', 'no need'] } },
+  { say: 'Sunita is off tomorrow', expect: { sunita: ['leave tomorrow'] } },
+  // "Won't come" about someone or something else is not her leave.
+  { say: "Sunita, the vegetable vendor won't come tomorrow, buy today", expect: { sunita: ['vendor'] }, notLike: { sunita: ['leave', 'no need'] } },
+  { say: "Sunita, the gas cylinder didn't come, use the induction stove", expect: { sunita: ['induction'] }, notLike: { sunita: ['leave', 'no need'] } },
+  { say: "Lakshmi, my mother can't come tomorrow so please stay a little longer", expect: { lakshmi: ['stay a little longer'] }, notLike: { lakshmi: ['leave', 'no need'] } },
+  { say: "Manoj, the paper didn't come today", expect: { manoj: ["didn't come"] }, notLike: { manoj: ['not needed', 'no newspaper needed'] } },
+  { say: "Ramesh milk didn't come today", expect: { ramesh: ["didn't come"] }, notLike: { ramesh: ['no milk needed'] } },
+  // "Don't cook" one thing is a cooking note, not a day off.
+  { say: "Sunita, don't cook with too much oil", expect: { sunita: ['oil'] }, notLike: { sunita: ['no need to come'] } },
+  { say: "Sunita, don't cook rice, make chapati tomorrow", expect: { sunita: ['chapati'] }, notLike: { sunita: ['no need to come'] } },
+  { say: 'Sunita no food for me tomorrow', expect: { sunita: ['food for me'] }, notLike: { sunita: ['no need to come'] } },
+  { say: 'Sunita, no dinner tomorrow, we are eating out', expect: { sunita: ['dinner'] }, notLike: { sunita: ['no need to come'] } },
+  { say: 'Sunita no cooking tomorrow', expect: { sunita: ['no need to come tomorrow'] } },
+  // "Travelling" alone does not send the helper home.
+  { say: 'Lakshmi, we are travelling tomorrow, come and collect the keys', expect: { lakshmi: ['keys'] }, notLike: { lakshmi: ['no need to come'] } },
+  { say: 'Sunita, my son is travelling to Delhi tomorrow, pack lunch for him', expect: { sunita: ['pack lunch'] }, notLike: { sunita: ['no need to come'] } },
+  // A part with no day of its own does not borrow a later part's day.
+  { say: 'Ramesh, 2 extra packets, no milk on Friday', expect: { ramesh: ['2 extra milk tomorrow', 'No milk needed on Friday'] } },
+  { say: 'Sunita, make 5 extra rotis, and take leave on Friday', expect: { sunita: ['rotis tomorrow', 'leave on Friday'] } },
+  // "Sunita also" after a note gives Sunita the same note.
+  { say: 'Lakshmi please come early tomorrow, Sunita also', expect: { lakshmi: ['come early'], sunita: ['come early'] } },
+  // Past words elsewhere do not move a coming day into the past.
+  { say: 'Lakshmi came late, leave on the 10th', expect: { lakshmi: ['leave on Sunday 10'] }, notLike: { lakshmi: ['Thursday'] } },
+  // "Today is Sunday" is today.
+  { say: 'Today is Sunday so no milk', expect: { ramesh: ['no milk needed today'] }, notLike: { ramesh: ['20'] } },
+  { say: "Lakshmi, it's Sunday, take the day off", expect: { lakshmi: ['leave today'] } },
+  // "How many" with a number said is an instruction, not a question.
+  { say: 'How many clothes Raju, I gave 20 today', expect: { raju: ['20'] } },
+  // A complaint next to a real "no milk" keeps the day off the bill.
+  { say: 'Ramesh, the milk quality is bad, no milk from tomorrow', expect: { ramesh: ['no milk needed'] } },
+  { say: 'Ramesh, stop milk tomorrow, price is too high', expect: { ramesh: ['no milk needed tomorrow'] } },
+  { say: 'Ramesh, no milk tomorrow, leave the bill at the door', expect: { ramesh: ['no milk needed tomorrow'] } },
+  { say: 'Manoj, no paper tomorrow, keep the bill ready', expect: { manoj: ['no newspaper needed tomorrow'] } },
+  { say: "Manoj, please don't throw the paper in the balcony", expect: { manoj: ['balcony'] }, notLike: { manoj: ['no newspaper needed'] } },
+  // Grams are not rupees, and the words after the amount keep their space.
+  { say: 'Sunita, add 100 grams more paneer', expect: { sunita: ['100 grams'] }, notLike: { sunita: ['₹'] } },
+  { say: 'Sunita, give 500 to the watchman', expect: { sunita: ['₹500 to the watchman'] } },
+  { say: 'Sunita, add 100 to her salary from January', expect: { sunita: ['₹100', 'from January'] } },
+  // Tidy words.
+  { say: 'Mom will cook today, Sunita no need to come', expect: { sunita: ['no need to come today'] }, notLike: { sunita: ['today No', 'today no need to come today'] } },
+  { say: 'Sunita, come today evening also', expect: { sunita: ['also'] } },
+)
 
 // Thinking past the sentence: who was forgotten while the family is away, and what the bills change by.
 // `notice` lists the helpers offered as a suggestion (in household order), with words the offer must have.
@@ -283,6 +369,9 @@ const ASK = [
   { say: 'How much advance did I give Lakshmi?', kind: 'advance', has: ['Lakshmi', '₹300'] },
   { say: 'Lakshmi ku evlo kudukanum?', kind: 'bill', has: ["Lakshmi's bill"] },
   { say: 'Is anyone on leave this week?', kind: 'day', has: [' to '] },
+  // Off-script, 12 Dec.
+  { say: 'How many days did Raju work this month?', kind: 'worked', has: ['Raju', 'December'] },
+  { say: 'How many days has Lakshmi worked this month?', kind: 'worked', has: ['Lakshmi', 'December'] },
   // Messages for a helper stay messages.
   { say: 'Sunita, what time will you come tomorrow?', kind: null },
   { say: 'Can you tell Ramesh no milk tomorrow?', kind: null },
@@ -384,7 +473,7 @@ export { parseOffline } from ${JSON.stringify(resolve(root, 'src/lib/parser.ts')
 export { parsePeopleOffline, looksLikeAddPeople } from ${JSON.stringify(resolve(root, 'src/lib/people.ts'))}
 export { demoState } from ${JSON.stringify(resolve(root, 'src/lib/seed.ts'))}
 export { noticeForgotten, noticeAll, impactOf } from ${JSON.stringify(resolve(root, 'src/lib/notice.ts'))}
-export { answerQuestion } from ${JSON.stringify(resolve(root, 'src/lib/ask.ts'))}
+export { answerQuestion, isQuestion } from ${JSON.stringify(resolve(root, 'src/lib/ask.ts'))}
 export { factToRemember, readsAsInstruction } from ${JSON.stringify(resolve(root, 'src/lib/memory.ts'))}
 export { draftsFromItems } from ${JSON.stringify(resolve(root, 'src/lib/ai.ts'))}
 export { makeSlip, encodeSlip, decodeSlip, slipWaText, SLIP_UI } from ${JSON.stringify(resolve(root, 'src/lib/slip.ts'))}
@@ -768,7 +857,43 @@ try {
     if (!ok) failed++
     console.log(ok ? `ok    [${tag}] ${name}` : `FAIL  [${tag}] ${name}`)
   }
-  const total = MORE.length + VOICE.length + CASES.length + PEOPLE.length + INTENT.length + NOTICE.length + ASK.length + MEMORY.length + MEMORY_SEND.length + CHAT.length + SLIP.length
+  // Off-script sets (12 Dec): 280 sentences written by people who had not seen the engine, the way a mentor would try it.
+  // Each is routed as the app routes it: a question is answered, an introduction adds people, anything else becomes cards.
+  setDay()
+  const OFF = ['set1', 'set2', 'set3', 'review'].flatMap((f) => JSON.parse(readFileSync(resolve(root, `scripts/offscript/${f}.json`), 'utf8')).map((c) => ({ ...c, set: f })))
+  for (const c of OFF) {
+    const p = []
+    const st = demoState()
+    const low = (x) => String(x).toLowerCase()
+    if (X.isQuestion(c.say, helpers)) {
+      const a = answerQuestion(c.say, st)
+      if (c.kind === 'ask') { for (const w of c.answerHas ?? []) if (!low(a?.text ?? '').includes(low(w))) p.push(`answer missing "${w}" in "${a?.text}"`); if (!a || a.kind === 'help') p.push('no answer') }
+      else if (c.kind !== 'none') p.push(`answered as a question, expected ${c.kind}`)
+    } else if (looksLikeAddPeople(c.say, helpers)) {
+      const ps = parsePeopleOffline(c.say)
+      if (c.kind !== 'add') p.push(`read as adding people, expected ${c.kind}`)
+      else {
+        if (ps.length !== c.add.length) p.push(`${ps.length} people, expected ${c.add.length}`)
+        c.add.forEach((w, i) => { const x = ps[i]; if (!x) return; if (low(x.name) !== low(w.name)) p.push(`name ${x.name}`); if (w.role && x.role !== w.role) p.push(`role ${x.role}`); if ((x.lang ?? null) !== (w.lang ?? null)) p.push(`lang ${x.lang}`); if (w.pay != null && !(x.pay.kind === 'monthly' && x.pay.amount === w.pay)) p.push(`pay ${JSON.stringify(x.pay)}`) })
+      }
+    } else {
+      const r = parseOffline(c.say, helpers)
+      const cards = Object.fromEntries(r.drafts.map((d) => [d.helperId, d]))
+      if (c.kind === 'ask' || c.kind === 'add') p.push(`made cards, expected ${c.kind}`)
+      else if (c.kind === 'none') { if (r.drafts.length) p.push(`made a card: ${r.drafts[0].en}`) }
+      else {
+        for (const [id, ws] of Object.entries(c.expect ?? {})) { const d = cards[id]; if (!d) { p.push(`${id}: no card`); continue } for (const w of ws) if (!low(d.en).includes(low(w))) p.push(`${id}: missing "${w}" in "${d.en}"`) }
+        for (const id of c.notFor ?? []) if (cards[id]) p.push(`${id}: unwanted card "${cards[id].en}"`)
+        for (const [id, ws] of Object.entries(c.notLike ?? {})) for (const w of ws) if (cards[id] && low(cards[id].en).includes(low(w))) p.push(`${id}: should not say "${w}"`)
+        for (const [id, ds] of Object.entries(c.dates ?? {})) { const d = cards[id]; if (!d) continue; const have = [...new Set(d.actions.filter((a) => a.type !== 'note' || a.dates.length).flatMap((a) => a.dates))].sort(); if (JSON.stringify(have) !== JSON.stringify([...ds].sort())) p.push(`${id}: days ${have.join(',')}, expected ${ds.join(',')}`) }
+        for (const [id, t] of Object.entries(c.type ?? {})) { const d = cards[id]; if (d && !d.actions.some((a) => a.type === t)) p.push(`${id}: no ${t}`) }
+        for (const [id, n] of Object.entries(c.amount ?? {})) { const d = cards[id]; if (d && !d.actions.some((a) => a.amount === n)) p.push(`${id}: amount not ${n}`) }
+      }
+    }
+    if (p.length) failed++
+    console.log(p.length ? `FAIL  [${c.set}] ${c.say}\n      ${p.join('\n      ')}` : `ok    [${c.set}] ${c.say}`)
+  }
+  const total = OFF.length + MORE.length + VOICE.length + CASES.length + PEOPLE.length + INTENT.length + NOTICE.length + ASK.length + MEMORY.length + MEMORY_SEND.length + CHAT.length + SLIP.length
   console.log(`\n${total - failed}/${total} passed`)
   process.exitCode = failed ? 1 : 0
 } finally {

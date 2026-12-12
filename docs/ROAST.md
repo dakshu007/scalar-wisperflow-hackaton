@@ -591,6 +591,52 @@ The owner said two things: the app is for all of India, not one city, and the fi
 
 **Not proven by any of this:** nobody watched the film play in real time or heard its voice or its music (the mix is measured, not heard: a wrong way of saying "Unisay" or a name can only be caught by ear); whether the finale laptop and projector can play 4K at 120 frames a second is unknown (most show 60: use the 1080p copy); the QR codes were read by a decoder program, not by a phone camera; the landing page was not opened on a real phone or in Safari; the wording in Indian languages on every captured screen is still the app's own, AI-written.
 
+## 6m. 12 December: "pass every criterion" - off-script sentences, and money and moat
+
+The owner sent the judging rubric (Round 1 by mentors: build depth 50%, live reliability 20%, voice-first flow 15%, user fit 15%; Round 2 by the jury: problem and market, competitive edge and moat, technical depth, risks, 25% each) and asked to pass all of it. Two gaps: mentors will try their own sentences (live reliability), and the deck had no money model or moat.
+
+**Off-script sentences.** 40 new sentences, then three sets written by testers who never saw the engine (120, 80 and 80, in English, Hinglish, Tanglish and Kanglish, with traps), all now in `scripts/offscript/` and run by `npm run test:parser`.
+
+| Set | Old engine | New engine, first run | Now |
+|---|---|---|---|
+| 40 sentences (12 Dec) | 22 right, 9 half, 9 wrong | - | all read sensibly (one Tanglish note stays in her words) |
+| Set 1 (120, used to tune) | 90 | 95 | 120 |
+| Set 2 (80, kept unseen until scored once) | 61 | 67 | 80 |
+| Set 3 (80, written after the fixes, scored once) | 60 | **70** | 80 |
+
+Set 3's 70 of 80 is the honest unseen number. All three sets were then fixed and kept as tests. These are the offline reader only; with an AI key Claude reads every sentence.
+
+What changed (`parser.ts`, `dates.ts`, `people.ts`, `ask.ts`):
+- "This weekend" said on a Sunday is the coming Saturday and Sunday (it was today only; the finale is a Sunday). A lone weekday that is today is next week's ("Sunday" on a Sunday); "this Sunday" stays today.
+- A part of the sentence with no day keeps the day said before or after it ("no need to come on Christmas, all of you take a holiday" was Christmas plus tomorrow). The same thing said twice is one line, and "don't come" on a day off is not repeated.
+- "Didn't come", "won't come", "absent", "baralla", "varala", "Sunita is off tomorrow", "take Saturday off" are leave, but only when said about the helper herself (see the review below); "didn't come" with no day is today. For a milkman or paper boy it is "no delivery". Like any leave, it is paid unless "unpaid" or "cut" is said.
+- Money: "Pay Raju 300 for the extra ironing" was "300 extra clothes"; now "I am paying you ₹300 for the extra ironing." "2 ghante extra kaam" was "2 extra packets" (hours and "bol do" are not quantities). "Add 300 rupees to her pay" says so.
+- Two people in one sentence keep their own parts ("Sunita make paneer and Lakshmi mop the floor"). Notes speak to her: "Can Lakshmi come early" is "can you come early", "Remind Lakshmi to", "Lakshmi needs to", "Sunita's salary" is "your salary", her name inside the note goes.
+- "Cancel Sunita's leave tomorrow" is the ready-made "your leave is cancelled, please come as usual".
+- Not a stop: "don't throw the paper in the balcony", "the rate went up, 32 won't do", "Hindi paper band karo, sirf English wala do", "No paper anymore" (said as a note), "dry clean only", "leave early today".
+- Dates: "21 tarikh", "on 28 29 30", "the 26th and 27th" together, "till 1st January", "from 26th, back on 2nd January", "Pongal ku", "New Year day", Tamil weekdays with "kizhamai", a past day ("was absent on the 10th") stays this month.
+- Role words "paperwala", "milk wala", "istriwala"; typos "tomorow", "cme", "wont".
+- New people: "My new driver is Suresh", "Suresh, our new driver", "We hired a nanny named Priya", "Add Anil, newspaper boy", "mera driver Mohan hai", "Naya doodhwala Suresh hai", "Anita will do our ironing", "Joseph will drive our car" (only with a language or a pay said).
+- Questions: "How many days did Raju work this month?" (new answer, from the calendar), "Any advance pending?", "Lakshmi ne kitna advance liya", "Sunita ki salary kitni", "what did I last tell Raju", "Is Manoj delivering on Saturday?". A sentence starting "How many" or "How much" is a question, unless an instruction or the number follows a comma ("How many clothes Raju, I gave 20 today").
+
+**Two reviews that tried to break it (12 Dec).** The new rules were then attacked twice by reviewers who had not written them.
+- First review, about 350 sentences, old engine against new: the new rules fired on things that are not the helper. "Kitchen light off pannidunga", "the vegetable vendor won't come", "my mother can't come tomorrow" became paid leave; "don't cook rice" and "we are travelling tomorrow" became "no need to come"; "2 extra packets, no milk on Friday" put the extra on Friday; "100 grams" became ₹100; "My mother will cook today" added Mother as a cook. All fixed: an absence counts only when its subject is the helper (`subjectIsHer` in `parser.ts`), a bare "off" is no longer a "no", "travelling" alone is not "away", a part takes a day only from a part of the same kind, a past word moves a day into the past only in its own part of the sentence, "today is Sunday" is today, grams are not rupees, family words are never names.
+- Second review, 300 new sentences on the fixed engine: 53 clearly wrong, mostly a state said about someone else ("the maid upstairs is absent", "Sunita's son is sick", "I'm on leave tomorrow", "Kumar anna is not coming") giving the helper leave, "Sunita, Lakshmi won't come tomorrow, please do the dishes" giving both leave, one meal ("no lunch", "don't cook rice") as "no need to come", "milk from tomorrow as usual" as a stop, and "How much money for 10 clothes" writing 10 clothes into the book. Fixed with tests; on the same 300, about 14 still come out wrong or clumsy (left on purpose, below).
+
+Tests 358 -> 765: the 280 sentences of the three sets, 58 sentences from the two reviews (`scripts/offscript/review.json`), and the rest as named cases.
+
+Still wrong after the reviews (offline reader only; with a key Claude reads the sentence):
+- "Lakshmi, Raju won't come on Friday, keep the clothes inside": "clothes" is Raju's job word, so Lakshmi still gets "no need to come on Friday".
+- "Raju, Sunita is off tomorrow so give the clothes to Lakshmi", "Ramesh, the paper boy is absent, can you drop the paper too", "Lakshmi, don't wash clothes today": the right people, clumsy words or an extra card.
+- "Milk didn't come today, Ramesh" reads "didn't come today, Ramesh" (the job word at the front is dropped).
+- "Ramesh kal doodh nahi aaya": "kal" is read as tomorrow even with a past verb.
+- "Raju is absent this week" is today only; "take 2 days off next week, any days" picks Monday and Tuesday.
+- "Saturday 3 packets, Sunday no milk", "give 2 packets today and 3 packets tomorrow", "nothing from 24 to 27": a count without "extra", or "nothing", is kept as a note, not written into the book.
+- "Sunita, 3 days leave, I will pay 6000 anyway": read as money, the leave is not recorded.
+- "How many people are coming? Sunita cook for 6": the question part wins and the instruction is lost.
+
+**Money and moat (deck slide 10, guide 40, 48, 49, kit, README, landing).** Sourced on 12 Dec, each page opened: 2.95 crore registered as domestic and household workers on e-Shram (Rajya Sabha Starred Question 276, 13 Aug 2026; self-registered, rural included); 5.2 million domestic workers, 3.8 million urban (PLFS 2017-18, WIEGO brief 24); 41% of 9,636 homes in Bengaluru and Chennai pay for help (ILO and IIHS 2022); median ₹5,000 a month from one home in Bengaluru, a part-time helper needs about 4 homes to reach the minimum wage, 67% of Bengaluru homes hire a helper already working nearby (ILO and IIHS 2022, "Deficits in decent work"); StaffAround ₹99 and ₹199 a month (its own site). Our own arithmetic, labelled so: at least ₹1,900 crore a month paid to city domestic workers; 1 lakh homes at ₹99 is about ₹12 crore a year (a scenario). The ₹99 Plus plan is planned, not built. The film was not rendered again: it still counts up to 358 checks (true when it was made).
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".
