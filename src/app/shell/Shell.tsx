@@ -30,7 +30,7 @@ type SheetName = 'drawer' | 'shopping' | 'settings' | 'phones' | null
 const ShellCtx = createContext<{ open: (s: SheetName) => void }>({ open: () => {} })
 export const useShell = () => useContext(ShellCtx)
 
-const BG = { light: '#F6F5FB', dark: '#0E0C18' }
+const BG = { light: '#F5F7FC', dark: '#0A0F1F' }
 
 /** Applies light/dark to the document and the Android system bars. */
 export function useTheme() {

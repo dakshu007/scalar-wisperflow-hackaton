@@ -196,7 +196,7 @@ export function GetApp({ className, children, desk, place = 'down' }: { classNam
   const id = useId()
   useEffect(() => {
     if (!open) return
-    if (!qr) void QRCode.toDataURL(APK, { margin: 1, width: 320, color: { dark: '#16183d', light: '#ffffff' } }).then(setQr, () => {})
+    if (!qr) void QRCode.toDataURL(APK, { margin: 1, width: 320, color: { dark: '#16283d', light: '#ffffff' } }).then(setQr, () => {})
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); wrap.current?.querySelector('button')?.focus() } }
     const out = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false) }
     document.addEventListener('keydown', key)

@@ -1,7 +1,7 @@
 /**
  * Floating glass tab bar. Tap a tab, or press and slide across the bar:
  * the pill follows your finger with a haptic tick per tab and you land on
- * the tab you release over. Beside it, the talk button: tap to talk, or hold to talk.
+ * the tab you release over. Beside it, the talk button: tap to talk, or hold to choose what to talk about.
  */
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -24,14 +24,21 @@ export function activeTab(pathname: string) {
   return i < 0 ? 0 : i
 }
 
-/** Pressed this long, a tap becomes a hold. */
-const HOLD_MS = 260
+/** Pressed this long, a tap becomes a hold (a slow tap still counts as a tap: letting go on the button talks). */
+const HOLD_MS = 340
+
+/** What is under the finger: a choice, the talk button itself ('auto', the same as a tap), or nothing. */
+function dropAt(x: number, y: number): Mode | null {
+  const el = document.elementFromPoint(x, y)
+  const choice = el?.closest('[data-drop]') as HTMLElement | null
+  if (choice) return (choice.dataset.drop as Mode) ?? null
+  return el?.closest('.u-voicebtn') ? 'auto' : null
+}
 
 /**
  * The talk button. Tap: Unisay listens and stops when you pause.
- * Hold: it listens while you hold and stops when you let go (pauses never end it).
- * While holding, two choices rise above it: slide onto "Add people" or "Ask Unisay" and let go,
- * and it keeps listening for that.
+ * Hold: three choices rise above it (Ask Unisay, Add people, Tell your helpers) and nothing listens yet.
+ * Slide onto one and let go: listening starts for that. Let go anywhere else: nothing happens.
  */
 function TalkButton() {
   const { talk, holdStart, holdEnd, holdHover, holding, phase } = useFlow()
@@ -39,15 +46,6 @@ function TalkButton() {
   const held = useRef(false)
   const over = useRef<Mode | null>(null)
   useEffect(() => () => clearTimeout(timer.current), [])
-  const end = (ok: boolean) => {
-    clearTimeout(timer.current)
-    if (!held.current) return false
-    held.current = false
-    const onto = ok ? over.current : null
-    over.current = null
-    holdEnd(onto)
-    return true
-  }
   return (
     <button
       type="button"
@@ -60,6 +58,8 @@ function TalkButton() {
         held.current = false
         over.current = null
         clearTimeout(timer.current)
+        // Already listening: a press stops it, it never opens the choices.
+        if (phase === 'listening') return
         timer.current = window.setTimeout(() => {
           held.current = true
           haptic('heavy')
@@ -68,21 +68,32 @@ function TalkButton() {
       }}
       onPointerMove={(e) => {
         if (!held.current) return
+        // Only a choice lights up; the button itself does not.
         const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drop]') as HTMLElement | null
-        const m = (el?.dataset.drop as Mode | undefined) ?? null
-        if (m !== over.current) {
-          over.current = m
-          holdHover(m)
-          if (m) haptic('tick')
+        const shown = (el?.dataset.drop as Mode | undefined) ?? null
+        if (shown !== over.current) {
+          over.current = shown
+          holdHover(shown)
+          if (shown) haptic('tick')
         }
       }}
-      onPointerUp={() => { if (!end(true)) talk() }}
-      onPointerCancel={() => { end(false) }}
+      onPointerUp={(e) => {
+        clearTimeout(timer.current)
+        if (!held.current) { talk(); return }
+        held.current = false
+        over.current = null
+        holdEnd(dropAt(e.clientX, e.clientY))
+      }}
+      onPointerCancel={() => {
+        clearTimeout(timer.current)
+        if (held.current) holdEnd(null)
+        held.current = false
+      }}
       onContextMenu={(e) => e.preventDefault()}
       // Keyboards and screen readers: Enter or Space taps it.
       onClick={(e) => { if (e.detail === 0) talk() }}
     >
-      <Orb size={52} mode={phase === 'listening' ? 'listening' : phase === 'thinking' ? 'thinking' : 'idle'} level={holding ? 0.35 : 0.2} fill="#fff" line="#5a2df0" bars="#f59e1b" draw={false} />
+      <Orb size={50} tile={false} mode={phase === 'listening' ? 'listening' : phase === 'thinking' ? 'thinking' : 'idle'} level={0.3} draw={false} />
     </button>
   )
 }

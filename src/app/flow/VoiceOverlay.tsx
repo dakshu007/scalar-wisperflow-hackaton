@@ -19,14 +19,13 @@ const HINTS = [
   '“Kal guests aa rahe hain, 6 roti extra.”',
 ]
 
-export function VoiceOverlay({ open: shown, phase, transcript, levels, error, onDone, onRetry, onClose, onType, people, ask, holding }: {
+export function VoiceOverlay({ open: shown, phase, transcript, levels, error, onDone, onRetry, onClose, onType, people, ask }: {
   open: boolean
   /** Naming who helps at home, not instructing them. */
   people?: boolean
   /** A question for the Ask tab. */
   ask?: boolean
   /** The talk button is still held: its own layer shows the listening, this panel waits. */
-  holding?: boolean
   phase: Phase
   transcript: string
   levels: number[]
@@ -36,7 +35,7 @@ export function VoiceOverlay({ open: shown, phase, transcript, levels, error, on
   onClose: () => void
   onType: (text: string) => void
 }) {
-  const open = shown && !holding
+  const open = shown
   const [typed, setTyped] = useState('')
   const typeBox = useFitHint<HTMLInputElement>('Type instead')
   useLayer('sheet', open)

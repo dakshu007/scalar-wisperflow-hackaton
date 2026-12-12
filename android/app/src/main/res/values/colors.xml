@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="app_bg">#F6F5FB</color>
-    <color name="brand">#6A3DF5</color>
-    <color name="icon_bg">#4F22DC</color>
+    <color name="app_bg">#F5F7FC</color>
+    <color name="brand">#4361EE</color>
+    <color name="icon_bg">#3A4FE0</color>
 </resources>

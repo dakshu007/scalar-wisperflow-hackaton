@@ -1,5 +1,6 @@
 /**
- * The talk button beside the tab bar, the menu, and text that cannot be selected (12 Dec, evening).
+ * The talk button beside the tab bar (tap to talk; hold to choose, the microphone starts only after letting go on a choice),
+ * the menu, and text that cannot be selected (12 Dec).
  * The browser's speech recogniser is replaced by a fake that "hears" window.__say, so this runs anywhere.
  *   node scripts/qa/hold.cjs            (the build served on http://localhost:4173)
  * Last line must be "hold: all N ok".
@@ -67,22 +68,51 @@ const check = (name, cond, extra = '') => {
   await p.keyboard.press('Escape'); await p.waitForTimeout(500)
   await p.getByLabel('Close').click().catch(() => {}); await p.waitForTimeout(500)
 
-  // 2. Hold: the choices rise; a pause and the browser stopping by itself do not end it; letting go does.
-  await say('Raju school uniform mattum iron pannunga', 1500)
+  // 2. Hold: only the three choices rise. The microphone does not start while the button is held.
+  await say('Raju school uniform mattum iron pannunga')
+  const before = await p.evaluate(() => window.__sr.starts)
   await press()
-  await p.waitForTimeout(450)
-  check('hold shows the two choices', (await p.locator('[data-drop]').count()) === 2)
-  check('hold does not open the panel', !(await p.locator('.u-talk-panel').isVisible()))
-  await p.waitForTimeout(4200)
-  const starts = await p.evaluate(() => window.__sr.starts)
-  check('held: the recogniser is started again after it stops', starts >= 2, `starts=${starts}`)
-  check('held: a pause does not end it', !(await p.getByRole('button', { name: /Send to \d/ }).isVisible()))
-  check('held: the words show', /iron/.test(await p.locator('.u-hold-text').innerText()))
+  await p.waitForTimeout(600)
+  check('hold shows the three choices', (await p.locator('[data-drop]').count()) === 3)
+  check('hold does not open the talk panel', !(await p.locator('.u-talk-panel').isVisible()))
+  await p.waitForTimeout(1500)
+  check('held: the microphone has not started', (await p.evaluate(() => window.__sr.starts)) === before)
+  // Let go on nothing (the top of the screen): nothing listens, the choices go away.
+  await p.mouse.move(195, 120, { steps: 6 })
   await p.mouse.up()
+  await p.waitForTimeout(700)
+  check('let go on nothing: the choices close', (await p.locator('[data-drop]').count()) === 0)
+  check('let go on nothing: still no microphone, no panel', (await p.evaluate(() => window.__sr.starts)) === before && !(await p.locator('.u-talk-panel').isVisible()))
+
+  // 2b. A slow tap (held, let go on the button itself) talks, like a tap.
+  await press()
+  await p.waitForTimeout(600)
+  await p.mouse.up()
+  await p.waitForTimeout(400)
+  check('slow tap: the talk panel opens', await p.locator('.u-talk-panel').isVisible())
+  const sendSlow = p.getByRole('button', { name: /Send to \d/ })
+  await sendSlow.waitFor({ timeout: 7000 }).catch(() => {})
+  check('slow tap: a pause ends it and the notes open', await sendSlow.isVisible())
+  await p.keyboard.press('Escape'); await p.waitForTimeout(400)
+  await p.getByLabel('Close').click().catch(() => {}); await p.waitForTimeout(500)
+
+  // 2c. Hold, slide onto "Tell your helpers", let go: then it listens, and the notes open after a pause.
+  await say('Raju school uniform mattum iron pannunga')
+  const before2 = await p.evaluate(() => window.__sr.starts)
+  await press()
+  await p.waitForTimeout(500)
+  const tell = await p.locator('[data-drop="auto"]').boundingBox()
+  await p.mouse.move(tell.x + tell.width / 2, tell.y + tell.height / 2, { steps: 6 })
+  await p.waitForTimeout(200)
+  check('sliding onto a choice does not start the microphone', (await p.evaluate(() => window.__sr.starts)) === before2)
+  check('the title says what letting go will do', /Let go to tell your helpers/.test(await p.locator('.u-hold-title').innerText()))
+  await p.mouse.up()
+  await p.waitForTimeout(400)
+  check('let go on Tell your helpers: now it listens', (await p.evaluate(() => window.__sr.starts)) === before2 + 1)
   const sendHold = p.getByRole('button', { name: /Send to \d/ })
-  await sendHold.waitFor({ timeout: 6000 }).catch(() => {})
-  check('let go: the notes open', await sendHold.isVisible())
-  check('let go: what was said is kept', /uniform/.test(await p.locator('.u-sheet').first().innerText().catch(() => '')))
+  await sendHold.waitFor({ timeout: 7000 }).catch(() => {})
+  check('the notes open', await sendHold.isVisible())
+  check('what was said is kept', /uniform/.test(await p.locator('.u-sheet').first().innerText().catch(() => '')))
   await p.keyboard.press('Escape'); await p.waitForTimeout(400)
   await p.getByLabel('Close').click().catch(() => {}); await p.waitForTimeout(500)
 
@@ -96,7 +126,7 @@ const check = (name, cond, extra = '') => {
   check('the choice under the finger lights up', await p.locator('[data-drop="people"].on').isVisible())
   await p.mouse.up()
   await p.waitForTimeout(400)
-  check('dropped on Add people: still listening, for people', /who helps at home/i.test(await p.locator('.u-talk-chip').innerText().catch(() => '')))
+  check('dropped on Add people: listening, for people', /who helps at home/i.test(await p.locator('.u-talk-chip').innerText().catch(() => '')))
   const add = p.getByRole('button', { name: /^Add/ }).last()
   await p.locator('.u-name-input').first().waitFor({ timeout: 9000 }).catch(() => {})
   check('a pause ends it and the add-people cards open', (await p.locator('.u-name-input').count()) > 0)

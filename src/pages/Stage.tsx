@@ -104,7 +104,7 @@ export default function Stage() {
   const timer = useRef<number>()
 
   useEffect(() => {
-    void QRCode.toDataURL(TRY, { margin: 1, width: 220, color: { dark: '#16183d', light: '#ffffff' } }).then(setQr)
+    void QRCode.toDataURL(TRY, { margin: 1, width: 220, color: { dark: '#16283d', light: '#ffffff' } }).then(setQr)
     // An empty household on the stage means nothing to show: start from the sample one.
     if (!helpers.length) loadDemo()
   }, [])

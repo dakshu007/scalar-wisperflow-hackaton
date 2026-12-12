@@ -39,14 +39,15 @@ const GAP: Record<Mode, number> = { auto: 2500, people: 4000, ask: 2500 }
 
 interface FlowApi {
   talk: (mode?: Mode) => void
-  /** Hold to talk: listening starts on the press and pauses never end it. */
+  /** Hold the talk button: the choices appear. Nothing listens yet. */
   holdStart: () => void
-  /** The finger came off: on a choice ('people' / 'ask') the listen goes on hands-free in that mode; elsewhere it ends now. */
+  /** The finger came off: on a choice, listening starts for that choice; on nothing, nothing happens. */
   holdEnd: (onto: Mode | null) => void
-  /** What the live listen is for, and whether the button is still held (for the button's own look). */
   /** While held: the choice under the finger, for its highlight. */
   holdHover: (m: Mode | null) => void
+  /** What the live listen is for. */
   listenMode: Mode
+  /** The talk button is held and the choices are showing (the microphone is off). */
   holding: boolean
   understand: (text: string, mode?: Mode) => Promise<void>
   /** Open the review sheet with notes prepared elsewhere (the Ask chat). Nothing is sent until Send is tapped. */
@@ -225,23 +226,21 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     }
   }, [helpers, toast])
 
-  const talk = useCallback(async (as: Mode = 'auto', hold = false) => {
+  const talk = useCallback(async (as: Mode = 'auto') => {
     if (vr.current.listening) {
-      if (!hold) vr.current.stop()
+      vr.current.stop()
       return
     }
     // A sentence is being understood (typed, or the last one spoken): a second listen now would only get in its way.
     if (busy.current) return
     mode.current = as
     setListenMode(as)
-    setHolding(hold)
     haptic('medium')
     setError('')
     setOverlay(true)
     setPhase('listening')
     const me = ++hearing.current
-    const r = await vr.current.start({ hold, gap: GAP[as] })
-    setHolding(false)
+    const r = await vr.current.start({ gap: GAP[as] })
     // Cancel or "Type instead" ended this listen: say nothing about it (no "I couldn't hear that" after Cancel).
     if (me !== hearing.current) return
     if (r.error === 'mic-denied' || r.error === 'not-allowed') {
@@ -283,17 +282,17 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     await understand(r.transcript)
   }, [understand, nav])
 
-  const holdStart = useCallback(() => { void talk('auto', true) }, [talk])
+  // Holding only shows the choices. The microphone starts after the finger comes off a choice, never before.
+  const holdStart = useCallback(() => {
+    if (vr.current.listening || busy.current) return
+    setHot(null)
+    setHolding(true)
+  }, [])
   const holdEnd = useCallback((onto: Mode | null) => {
     setHolding(false)
     setHot(null)
-    if (onto && onto !== 'auto') {
-      mode.current = onto
-      setListenMode(onto)
-      haptic('medium')
-      vr.current.release(false, GAP[onto])
-    } else vr.current.release(true)
-  }, [])
+    if (onto) void talk(onto)
+  }, [talk])
 
   const closeOverlay = useCallback(() => {
     mode.current = 'auto'
@@ -388,20 +387,19 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   return (
     <FlowCtx.Provider value={api}>
       {children}
-      <HoldLayer open={holding && overlay} hot={hot} levels={voice.levels} transcript={voice.interim} />
+      <HoldLayer open={holding} hot={hot} />
       <VoiceOverlay
         open={overlay}
         phase={phase}
         transcript={voice.interim || (phase === 'thinking' ? said : '')}
         levels={voice.levels}
         error={error}
-        onDone={() => { setHolding(false); voice.stop() }}
+        onDone={() => voice.stop()}
         onRetry={() => void talk(mode.current)}
         onClose={closeOverlay}
         onType={(text) => { hearing.current++; voice.cancel(); void understand(text) }}
         people={listenMode === 'people' || (listenMode === 'auto' && !helpers.length)}
         ask={listenMode === 'ask'}
-        holding={holding}
       />
       <AddPeopleSheet
         open={adding}

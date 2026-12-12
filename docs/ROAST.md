@@ -682,6 +682,21 @@ The owner sent a screen recording and a list.
 
 **Not checked:** hold to talk on a real Android phone (the plugin is started again after each of its own pauses while held; never run on a phone), the glass and its speed on the owner's phone, the new launcher icon on a real home screen. The film and the guide's pictures still show earlier looks.
 
+## 6p. 12 December, night: hold to choose, a cool blue, and the "U say" mark
+
+The owner tested the 6o build and reported three things.
+
+| What the owner saw | What changed |
+|---|---|
+| Holding the talk button opened the microphone before a choice was made | Holding now only shows three choices (Ask Unisay, Add people, Tell your helpers) and the microphone stays off. Letting go on a choice starts listening for that (it stops at a pause). Letting go on the button itself is a tap. Letting go anywhere else does nothing. A slow tap (held up to 340 ms) still counts as a tap. |
+| "Try a different colour, mild and cool" | A cool sky-to-blue-to-indigo gradient replaces the violet. Reason: in YouGov's 10-country survey (2015) blue was the favourite colour in every country (23% to 33%), and purple came second in one, so the indigo end keeps some of the violet. Text on blue was measured for contrast (white on #4361ee is 5.0). Buttons with words on them use a gradient without the light sky end, so the words stay readable. |
+| "No message logo" | The mark is now a bold U and two voice bars ("U say") on a rounded gradient tile. The bars are the voice meter. New icons everywhere: web, Android launcher, splash, notification, deck. |
+| (found while checking) Your own messages in dark mode were a bright light-blue block | A calmer deep blue with white text (contrast 5.8). |
+| (found while checking) The Ledger's bill card in dark mode was the same bright block | The same calm deep blue, white words, a white Play button. |
+| (found by the screen walk) The "+1" extra label on the Ledger: white on orange, hard to read (contrast 2.1) | Dark brown words on the orange (6.0 light, 8.3 dark), on the calendar and in its legend. |
+
+Tests: all checks in "Verify before you push" pass (765 sentences, 203 app screens, the screen walk in 5 set-ups after the two fixes above, stage, bad day, chat, helper side, the 11 Dec features). `hold.cjs` now has 27 checks: holding does not start the microphone, sliding onto a choice does not start it, letting go on nothing does nothing, a slow tap talks, each choice listens for its own thing. Seen in a browser with a fake microphone only, not on a phone.
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".

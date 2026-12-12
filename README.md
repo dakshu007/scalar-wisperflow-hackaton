@@ -57,7 +57,7 @@ Tap **Talk** and say it the way you talk at home, in English, Tamil, Hindi or a 
 
 > *"Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave. Raju, school uniform mattum iron pannunga."*
 
-Or use the violet button beside the tab bar: tap it and speak (it stops when you pause), or hold it, speak, and let go. While holding, slide up onto **Add people** or **Ask Unisay** to say who helps at home or to ask a question.
+Or use the blue Unisay button beside the tab bar: tap it and speak (it stops when you pause). Or hold it: three choices rise above it (**Ask Unisay**, **Add people**, **Tell your helpers**). Slide onto one and let go, and only then Unisay listens, for that. Nothing listens while you hold.
 
 ### ✂️ Split by person
 Unisay works out who needs to hear what, understands the dates and amounts, and shows one card per person, each in their own language and read back aloud.

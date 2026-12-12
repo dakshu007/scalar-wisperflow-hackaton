@@ -120,7 +120,7 @@ export default function Ledger() {
           <span className="u-row" style={{ gap: 6 }}><i className="u-day-cell leave" style={{ width: 14, height: 14, borderRadius: 4 }} /> Paid leave</span>
           <span className="u-row" style={{ gap: 6 }}><i className="u-day-cell unpaid" style={{ width: 14, height: 14, borderRadius: 4 }} /> Unpaid</span>
           <span className="u-row" style={{ gap: 6 }}><i className="u-day-cell paused" style={{ width: 14, height: 14, borderRadius: 4 }} /> Paused</span>
-          <span className="u-row" style={{ gap: 6 }}><b style={{ background: 'var(--warm)', color: '#fff', borderRadius: 6, padding: '0 4px', fontSize: 10 }}>+1</b> Extra</span>
+          <span className="u-row" style={{ gap: 6 }}><b style={{ background: 'var(--warm)', color: '#2a1803', borderRadius: 6, padding: '0 4px', fontSize: 10 }}>+1</b> Extra</span>
         </div>
       </div>
 
