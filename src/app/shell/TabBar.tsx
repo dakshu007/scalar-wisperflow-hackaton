@@ -37,7 +37,7 @@ function dropAt(x: number, y: number): Mode | null {
 
 /**
  * The talk button. Tap: Unisay listens and stops when you pause.
- * Hold: three choices rise above it (Ask Unisay, Add people, Tell your helpers) and nothing listens yet.
+ * Hold: three choices rise above it (Unisay AI, Add people, Tell your helpers) and nothing listens yet.
  * Slide onto one and let go: listening starts for that. Let go anywhere else: nothing happens.
  */
 function TalkButton() {

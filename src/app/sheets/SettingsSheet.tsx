@@ -13,6 +13,8 @@ import { forgetFact } from '../../lib/memory'
 import { useAI } from '../../lib/brain'
 import { strongEarsPossible } from '../../lib/ears'
 import { ITrash } from '../ui/Icons'
+import { FaceButton } from '../ui/Face'
+import { MyFace } from '../ui/MyFace'
 
 export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const settings = useStore((s) => s.settings)
@@ -25,10 +27,12 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
 
   return (
     <Sheet open={open} onClose={onClose} label="Settings" title="Settings" action={<button className="u-done" onClick={onClose}>Done</button>}>
-      <p className="u-group-label">You</p>
+      <p className="u-group-label">Your profile</p>
       <div className="u-list">
         <div className="u-item" style={{ cursor: 'default' }}>
-          <span className="u-avatar-btn" style={{ boxShadow: 'none', flexShrink: 0 }}>{(settings.employerName.trim()[0] ?? 'U').toUpperCase()}</span>
+          <FaceButton label={settings.photo ? 'Change your photo' : 'Add your photo'} onPhoto={(photo) => set({ photo })} badge={22}>
+            <MyFace size={52} />
+          </FaceButton>
           <div style={{ flex: 1, minWidth: 0 }}>
             <input
               aria-label="Your name"
@@ -37,7 +41,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
               placeholder="Your name"
               style={{ width: '100%', border: 0, outline: 'none', background: 'transparent', fontSize: 18, fontWeight: 500 }}
             />
-            <small>Household · {helpers} {helpers === 1 ? 'person' : 'people'}</small>
+            <small>Household · {helpers} {helpers === 1 ? 'person' : 'people'}{settings.photo && <> · <button type="button" className="u-link" onClick={() => { haptic('light'); set({ photo: undefined }) }}>Remove photo</button></>}</small>
           </div>
         </div>
         <label className="u-item" style={{ cursor: 'text' }}>

@@ -7,18 +7,19 @@ import { haptic } from '../../lib/native'
 import { play, stopPlayback } from '../../lib/voice'
 import { pushLayer } from '../../lib/back'
 import { Layer, useLayer } from '../../lib/layers'
+import { isFace } from '../../lib/photoPick'
 
 /* ---------------- Avatar ---------------- */
 
 const ROLE_ICON = { cook: ICook, maid: IBroom, milkman: IMilk, paper: IPaper, press: IIron, driver: ICar, other: IUser } as const
 
-/** A clean initial on a soft colour, with a small hand-drawn job badge. */
+/** A photo, or a clean initial on a soft colour, with a small hand-drawn job badge. */
 export function Avatar({ helper, size = 44, ring }: { helper: Helper; size?: number; ring?: 'ok' | 'off' }) {
   const Icon = ROLE_ICON[helper.role] ?? IUser
   const b = Math.max(18, Math.round(size * 0.42))
   return (
     <span className="u-av" style={{ width: size, height: size, background: helper.color, fontSize: size * 0.42 }} aria-hidden>
-      {helper.name[0]?.toUpperCase()}
+      {isFace(helper.photo) ? <img className="face" src={helper.photo} alt="" draggable={false} /> : helper.name[0]?.toUpperCase()}
       {/* On a very small avatar the job badge would cover the letter, so it is left out. */}
       {size >= 34 && (
         <span className={`role${ring === 'off' ? ' off' : ''}${helper.job?.emoji ? ' emoji' : ''}`} style={{ width: b, height: b, fontSize: Math.round(b * 0.62) }}>

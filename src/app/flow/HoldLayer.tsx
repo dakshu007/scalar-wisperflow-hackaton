@@ -11,7 +11,7 @@ import { Layer } from '../../lib/layers'
 
 /** Top to bottom: the one nearest the button (the most used) is last. */
 const CHOICES: { mode: Mode; title: string; go: string; sub: string; icon: typeof IAsk }[] = [
-  { mode: 'ask', title: 'Ask Unisay', go: 'ask Unisay', sub: 'A question, answered out loud', icon: IAsk },
+  { mode: 'ask', title: 'Unisay AI', go: 'ask Unisay AI', sub: 'A question, answered out loud', icon: IAsk },
   { mode: 'people', title: 'Add people', go: 'add people', sub: 'Who helps at home', icon: IPeople },
   { mode: 'auto', title: 'Tell your helpers', go: 'tell your helpers', sub: 'Notes in their language', icon: ISpeaker },
 ]

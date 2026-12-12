@@ -99,7 +99,7 @@ function statusOn(h: Helper, d: string, s: State) {
 }
 
 /** One day at home in a few words: "Sunita is on leave, no milk" or "everyone is coming as usual". */
-function dayLine(d: string, s: State): string {
+export function dayLine(d: string, s: State): string {
   const off = s.helpers.map((h) => ({ h, st: statusOn(h, d, s) })).filter((x) => x.st !== 'coming')
   if (!off.length) return 'everyone is coming as usual'
   return list(off.map(({ h, st }) => (st !== 'paused' ? `${h.name} is on ${st}` : h.role === 'milkman' ? 'no milk' : h.role === 'paper' ? 'no newspaper' : `${h.name} is not coming`)))

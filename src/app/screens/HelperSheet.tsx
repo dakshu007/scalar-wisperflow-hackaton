@@ -16,6 +16,7 @@ import { haptic } from '../../lib/native'
 import { HELPER_COLORS } from '../../lib/seed'
 import { defaultPay } from '../../lib/people'
 import { Avatar, PlayButton, Segmented, Sheet, useToast } from '../ui/kit'
+import { FaceButton } from '../ui/Face'
 import { useWhatsApp } from '../ui/WhatsApp'
 import { prettyPhone, waNumber, waUrl } from '../../lib/whatsapp'
 import { doorWaText } from '../../lib/door'
@@ -71,6 +72,16 @@ function HelperForm({ initial, onSave, onCancel }: { initial?: Helper; onSave: (
       }}
       style={{ display: 'grid', gap: 14 }}
     >
+      <div className="u-face-row">
+        <FaceButton label={h.photo ? 'Change the photo' : 'Add a photo'} onPhoto={(photo) => setH((x) => ({ ...x, photo }))} badge={22}>
+          <Avatar helper={{ ...h, name: h.name || '?' }} size={60} />
+        </FaceButton>
+        <div>
+          <b>{h.photo ? 'Photo added' : 'Add a photo'}</b>
+          <small>{h.photo ? 'Tap the picture to change it.' : 'Optional. Tap the circle to pick one from your phone.'}</small>
+        </div>
+        {h.photo && <button type="button" className="u-chip" onClick={() => { haptic('light'); setH((x) => ({ ...x, photo: undefined })) }}>Remove photo</button>}
+      </div>
       <label className="u-field">Name<input value={h.name} maxLength={30} onChange={(e) => setH({ ...h, name: e.target.value })} placeholder="e.g. Kamala" autoFocus={!initial} />
         {twin && <small className="u-hint bad">You already have a {h.name.trim()}. Add a second name, like “{h.name.trim()} Devi”, so Unisay can tell them apart.</small>}
       </label>
@@ -185,8 +196,10 @@ export function HelperSheet({ helper, adding, onClose }: { helper: Helper | null
         />
       ) : (
         <>
-          <div style={{ textAlign: 'center', marginTop: -6 }}>
-            <Avatar helper={live} size={88} ring={st?.tone === 'off' ? 'off' : 'ok'} />
+          <div style={{ textAlign: 'center', paddingTop: 6 }}>
+            <FaceButton label={live.photo ? `Change the photo of ${live.name}` : `Add a photo of ${live.name}`} onPhoto={(photo) => setState((s) => ({ ...s, helpers: s.helpers.map((x) => (x.id === live.id ? { ...x, photo } : x)) }))}>
+              <Avatar helper={live} size={88} ring={st?.tone === 'off' ? 'off' : 'ok'} />
+            </FaceButton>
             <h2 style={{ fontSize: 28, fontWeight: 500, margin: '12px 0 2px' }}>{live.name}</h2>
             <p className="u-muted" style={{ margin: 0 }}>{jobLabel(live)} · hears <span style={langStyle(live.lang)}>{LANGS[live.lang].native}</span></p>
             {/* Today's status and the WhatsApp number sit on one centred row, the same height. */}

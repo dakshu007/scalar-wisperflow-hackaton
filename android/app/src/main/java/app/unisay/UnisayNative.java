@@ -86,6 +86,19 @@ public class UnisayNative extends Plugin {
     @Override
     protected void handleOnNewIntent(Intent intent) {
         super.handleOnNewIntent(intent);
+        // A tap on a home screen widget: the web layer reads the answer aloud, or starts listening.
+        try {
+            String widget = intent == null ? null : intent.getStringExtra(Widgets.EXTRA);
+            if (widget != null
+                && (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0
+                && !intent.getBooleanExtra(TAKEN, false)) {
+                intent.putExtra(TAKEN, true);
+                JSObject w = new JSObject();
+                w.put("action", widget);
+                notifyListeners("widget", w, true);
+                return;
+            }
+        } catch (Throwable ignored) { }
         try {
             if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
             // Reopened from the recent-apps list: the old share must not arrive a second time.
@@ -187,7 +200,18 @@ public class UnisayNative extends Plugin {
             if (withAudio) {
                 File dir = new File(ctx.getCacheDir(), "notes");
                 if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("no cache folder");
-                File file = new File(dir, name.replaceAll("[^A-Za-z0-9._-]", "_"));
+                // Every send gets its own file: a later note to the same person must never overwrite a file
+                // WhatsApp may still be reading. Files older than two days are cleared.
+                try {
+                    File[] old = dir.listFiles();
+                    long cutoff = System.currentTimeMillis() - 2L * 24 * 60 * 60 * 1000;
+                    if (old != null) for (File f : old) if (f.lastModified() < cutoff) f.delete();
+                } catch (Exception ignored) { }
+                String safe = name.replaceAll("[^A-Za-z0-9._-]", "_");
+                int dot = safe.lastIndexOf('.');
+                String stamp = "-" + (System.currentTimeMillis() / 1000);
+                safe = dot > 0 ? safe.substring(0, dot) + stamp + safe.substring(dot) : safe + stamp + ".mp3";
+                File file = new File(dir, safe);
                 try (FileOutputStream out = new FileOutputStream(file)) {
                     out.write(Base64.decode(audio, Base64.DEFAULT));
                 }
@@ -211,6 +235,16 @@ public class UnisayNative extends Plugin {
         } catch (Exception e) {
             call.reject("Could not open WhatsApp", e);
         }
+    }
+
+    /** What the home screen widgets show: { today: { date, lines[] }, month: { title, total, lines[] } }. */
+    @PluginMethod
+    public void setWidgets(PluginCall call) {
+        try {
+            JSObject data = call.getData();
+            Widgets.save(getContext(), data == null ? "{}" : data.toString());
+        } catch (Throwable ignored) { }
+        call.resolve();
     }
 
     @PluginMethod

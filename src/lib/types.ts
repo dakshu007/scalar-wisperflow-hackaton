@@ -24,6 +24,8 @@ export interface Helper {
   upi?: string
   /** WhatsApp number as typed; a 10-digit Indian number gets +91 when a note is sent. */
   phone?: string
+  /** A small square photo (JPEG data URL), shown in place of the initial. */
+  photo?: string
 }
 
 export type LedgerType = 'leave' | 'pause' | 'extra' | 'count' | 'advance'
@@ -105,6 +107,8 @@ export interface Settings {
   employerName: string
   /** The employer's own WhatsApp number, so a helper can answer a note from the listen page. */
   phone?: string
+  /** Your own photo (small JPEG data URL), shown on the top bar and in Settings. */
+  photo?: string
   upiId: string
   recogLang: 'en-IN' | 'hi-IN' | 'ta-IN'
   /** Custom jobs made in this home, offered again the next time a person is added. */

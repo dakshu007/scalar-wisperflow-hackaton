@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widgets: the app's warm ground, ink and lavender. -->
+<resources>
+    <color name="widget_bg">#F4F3EF</color>
+    <color name="widget_card">#FFFFFF</color>
+    <color name="widget_ink">#18181B</color>
+    <color name="widget_muted">#6B6A64</color>
+    <color name="widget_accent">#3F44B5</color>
+    <color name="widget_orb">#8C90F2</color>
+    <string name="widget_today_label">Today at home</string>
+    <string name="widget_today_desc">Who is off today, replies and what is pending. Tap to hear it.</string>
+    <string name="widget_month_label">This month</string>
+    <string name="widget_month_desc">What you owe everyone this month. Tap to hear it.</string>
+    <string name="widget_talk_label">Talk to Unisay</string>
+    <string name="widget_talk_desc">One tap and Unisay is listening.</string>
+</resources>

@@ -16,6 +16,14 @@ interface UnisayNativePlugin {
   setChrome(options: { color: string; dark: boolean }): Promise<void>
   shareWhatsApp(options: { phone: string; text: string; audio?: string; name?: string }): Promise<{ audio: boolean }>
   addListener(event: 'share', handler: (data: Shared) => void): Promise<{ remove: () => Promise<void> }>
+  addListener(event: 'widget', handler: (data: { action?: string }) => void): Promise<{ remove: () => Promise<void> }>
+  setWidgets(options: WidgetPayload): Promise<void>
+}
+
+/** What the home screen widgets show (see widgets.ts and Widgets.java). */
+export interface WidgetPayload {
+  today: { date: string; lines: string[] }
+  month: { title: string; total: string; lines: string[] }
 }
 
 /** What another app shared into Unisay: plain text, or one audio file as base64. */
@@ -59,6 +67,20 @@ export function onShare(handler: (data: Shared) => void) {
   try {
     void Native.addListener('share', (data) => { try { handler(data ?? {}) } catch { /* a bad share must never break the app */ } }).catch(() => {})
   } catch { /* older build without the share bridge */ }
+}
+
+/** Android only: hands the home screen widgets what to show. Silent anywhere else and on an older build. */
+export function setWidgets(data: WidgetPayload) {
+  if (!isAndroid) return
+  try { void Native.setWidgets(data).catch(() => {}) } catch { /* an older build has no widgets */ }
+}
+
+/** Android only: a home screen widget was tapped ("today", "month" or "talk"). Kept by the native side until heard. */
+export function onWidget(handler: (action: string) => void) {
+  if (!isAndroid) return
+  try {
+    void Native.addListener('widget', (data) => { try { if (data?.action) handler(data.action) } catch { /* never break the app */ } }).catch(() => {})
+  } catch { /* older build */ }
 }
 
 let notifyId = 1000

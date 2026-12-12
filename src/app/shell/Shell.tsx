@@ -21,10 +21,13 @@ import { PhonesSheet } from '../sheets/PhonesSheet'
 import { IncomingSheet } from '../sheets/IncomingSheet'
 import { watchShares } from '../../lib/inbox'
 import { watchMornings } from '../../lib/reminders'
-import { subscribeState } from '../../lib/store'
+import { getState, subscribeState } from '../../lib/store'
 import { Welcome } from '../onboarding/Welcome'
 import { Tips } from '../onboarding/Tips'
 import { useLite } from '../../lib/lite'
+import { MyFace } from '../ui/MyFace'
+import { WIDGET_ASK, watchWidgets } from '../../lib/widgets'
+import { onWidget } from '../../lib/native'
 
 type SheetName = 'drawer' | 'shopping' | 'settings' | 'phones' | null
 const ShellCtx = createContext<{ open: (s: SheetName) => void }>({ open: () => {} })
@@ -53,7 +56,6 @@ export function useTheme() {
 }
 
 function TopBar({ onMenu, onProfile }: { onMenu: () => void; onProfile: () => void }) {
-  const name = useStore((s) => s.settings.employerName)
   const { talk, phase } = useFlow()
   return (
     <header className="u-top">
@@ -63,7 +65,7 @@ function TopBar({ onMenu, onProfile }: { onMenu: () => void; onProfile: () => vo
         <Orb size={58} mode={phase === 'thinking' ? 'thinking' : 'idle'} />
       </button>
       <button type="button" className="u-avatar-btn" aria-label="Settings" onClick={() => { haptic('light'); onProfile() }}>
-        {(name.trim()[0] ?? 'U').toUpperCase()}
+        <MyFace size={52} bare />
       </button>
     </header>
   )
@@ -121,7 +123,7 @@ export function Shell() {
   const [sheet, setSheet] = useState<SheetName>(null)
   const { pathname } = useLocation()
   useBackRules()
-  useEffect(() => { watchShares(); watchMornings(subscribeState) }, [])
+  useEffect(() => { watchShares(); watchMornings(subscribeState); watchWidgets(getState, subscribeState) }, [])
   // The store could not save a change (this browser's storage is full): say it once, not on every change.
   const toast = useToast()
   const warned = useRef(0)
@@ -148,9 +150,28 @@ export function Shell() {
         <PhonesSheet open={sheet === 'phones'} onClose={close} />
         <IncomingSheet />
         <Tips />
+        <WidgetTaps />
       </FlowProvider>
     </ShellCtx.Provider>
   )
+}
+
+/** A tap on a home screen widget (Android): read today or the month aloud in the Ask tab, or start listening. */
+function WidgetTaps() {
+  const { talk } = useFlow()
+  const nav = useNavigate()
+  const talkRef = useRef(talk)
+  talkRef.current = talk
+  useEffect(() => {
+    onWidget((action) => {
+      // A moment for the app to settle after it was opened from the home screen.
+      setTimeout(() => {
+        if (action === 'talk') talkRef.current()
+        else if (action === 'today' || action === 'month') nav('/app/ask', { state: { ask: WIDGET_ASK[action], at: Date.now() } })
+      }, 600)
+    })
+  }, [nav])
+  return null
 }
 
 /** When a field is focused, keep it in view once the keyboard has opened. */
@@ -161,15 +182,31 @@ function useKeepFocusVisible() {
       if (!el.matches?.('input, textarea')) return
       setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 320)
     }
+    // A phone browser that lays the keyboard over the page (instead of making the page shorter) leaves
+    // a sheet at the bottom behind the keyboard. --kb is how much of the page the keyboard covers;
+    // sheets sit above it (app.css). Where the page itself gets shorter, this stays 0.
+    const vv = window.visualViewport
+    const root = document.documentElement
+    const measure = () => {
+      if (!vv) return
+      // Zoomed in with two fingers: the view is smaller on purpose, not because of a keyboard.
+      if (vv.scale > 1.01) { root.style.setProperty('--kb', '0px'); return }
+      const covered = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)))
+      root.style.setProperty('--kb', covered > 80 ? `${covered}px` : '0px')
+    }
     const onResize = () => {
+      measure()
       const el = document.activeElement as HTMLElement | null
-      if (el?.matches?.('input, textarea')) el.scrollIntoView({ block: 'center' })
+      if (el?.matches?.('input, textarea')) setTimeout(() => el.scrollIntoView({ block: 'center' }), 60)
     }
     document.addEventListener('focusin', onFocus)
-    window.visualViewport?.addEventListener('resize', onResize)
+    vv?.addEventListener('resize', onResize)
+    vv?.addEventListener('scroll', measure)
     return () => {
       document.removeEventListener('focusin', onFocus)
-      window.visualViewport?.removeEventListener('resize', onResize)
+      vv?.removeEventListener('resize', onResize)
+      vv?.removeEventListener('scroll', measure)
+      root.style.removeProperty('--kb')
     }
   }, [])
 }

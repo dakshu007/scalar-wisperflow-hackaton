@@ -479,6 +479,8 @@ export { draftsFromItems } from ${JSON.stringify(resolve(root, 'src/lib/ai.ts'))
 export { makeSlip, encodeSlip, decodeSlip, slipWaText, SLIP_UI } from ${JSON.stringify(resolve(root, 'src/lib/slip.ts'))}
 export { homeSnapshot } from ${JSON.stringify(resolve(root, 'src/lib/assistant.ts'))}
 export { toDevanagari } from ${JSON.stringify(resolve(root, 'src/lib/translit.ts'))}
+export { forSpeech } from ${JSON.stringify(resolve(root, 'src/lib/sayNumbers.ts'))}
+export { widgetData, WIDGET_ASK } from ${JSON.stringify(resolve(root, 'src/lib/widgets.ts'))}
 export { asAudio } from ${JSON.stringify(resolve(root, 'src/lib/reply.ts'))}
 export { composeMessage } from ${JSON.stringify(resolve(root, 'src/lib/i18n.ts'))}
 export { encodeDoor, decodeDoor, DOOR_SAYS, DOOR_UI, doorMessage, doorWaText } from ${JSON.stringify(resolve(root, 'src/lib/door.ts'))}
@@ -661,6 +663,16 @@ try {
       SLIP.push(['a bill that changed back is sent again: her newest bill always shows the numbers in the ledger', !third.again && !fourth.again && bills.length === 3 && bills.at(-1).en === fourth.message.en && /6,?000/.test(bills.at(-1).en) && !/advance/.test(bills.at(-1).en)])
       setDay()
     }
+    // Home screen widgets (13 Dec eve): the same numbers as the Ledger, short lines, a question each tap asks.
+    {
+      const st = demoState()
+      const w = X.widgetData(st, new Date(2026, 11, 13, 10))
+      const sum = st.helpers.reduce((a, h) => a + X.computeBill(h, st.ledger, 2026, 11).total, 0)
+      SLIP.push(['widget: the month total is the sum of every bill, in rupees', w.month.total === `₹${sum.toLocaleString('en-IN')}` && w.month.title === 'To pay in December', w.month.total])
+      SLIP.push(['widget: at most three people and "and N more", today at most four short lines with the date', w.month.lines.length <= 4 && (st.helpers.length <= 3 || /and \d+ more/.test(w.month.lines.at(-1))) && w.today.lines.length >= 1 && w.today.lines.length <= 4 && w.today.lines[0].startsWith('Today: ') && w.today.date === 'Sun 13 Dec'])
+      const none = X.widgetData({ ...st, helpers: [] }, new Date(2026, 11, 13, 10))
+      SLIP.push(['widget: an empty home says so, and each tap asks a question the home can answer', none.month.total === '₹0' && /Nobody added/.test(none.today.lines[0]) && answerQuestion(X.WIDGET_ASK.month, st) && answerQuestion(X.WIDGET_ASK.today, st)])
+    }
     SLIP.push(['the WhatsApp text is in her language and carries the link', slipWaText(sunita).includes(SLIP_UI.bn.title) && /\/p\/#[\w-]+$/.test(slipWaText(sunita))])
     SLIP.push(['a broken link opens as nothing', decodeSlip('#abc') === null && decodeSlip('') === null && decodeSlip('#' + encodeSlip({ ...sunita, l: 'xx' })) === null])
     const odd = decodeSlip('#' + encodeSlip({ ...sunita, total: '9999999', lines: [['x'.repeat(500), 5], 'junk'], r: 'call me' }))
@@ -682,6 +694,14 @@ try {
     VOICE.push(['Bengali ya with a dot becomes plain ya, typed either way', toDevanagari('সময় দিয়ে হয়') === 'समय दिये हय' && toDevanagari('সম\u09df') === 'समय'])
     VOICE.push(['Telugu and Kannada in Devanagari', toDevanagari('రేపు పాలు వద్దు') === 'रेपु पालु वद्दु' && toDevanagari('ನಾಳೆ ಹಾಲು ಬೇಡ') === 'नाळे हालु बेड'])
     VOICE.push(['Tamil in Devanagari', toDevanagari('நாளைக்கு பால் வேண்டாம்') === 'नाळैक्कु पाल् वेण्टाम्'])
+    // Read aloud (13 Dec eve): money is said as rupees in her language, never "dollar"; grouping commas go.
+    const fs = X.forSpeech
+    VOICE.push(['spoken: ₹5,500 is "5500 rupees" in English', fs('You owe Sunita ₹5,500 this month.', 'en') === 'You owe Sunita 5500 rupees this month.'])
+    VOICE.push(['spoken: the rupee word follows her language', fs('₹500 advance', 'hi') === '500 रुपये advance' && fs('₹500', 'ta') === '500 ரூபாய்' && fs('₹500', 'bn') === '500 টাকা' && fs('₹500', 'te') === '500 రూపాయలు' && fs('₹500', 'kn') === '500 ರೂಪಾಯಿ' && fs('₹500', 'or') === '500 ଟଙ୍କା'])
+    VOICE.push(['spoken: Rs, INR, "/-" and a space after the sign', fs('Rs. 6,000/-', 'en') === '6000 rupees' && fs('Rs500', 'en') === '500 rupees' && fs('INR 204', 'en') === '204 rupees' && fs('₹ 1,500', 'en') === '1500 rupees' && fs('pay 300 rs today', 'en') === 'pay 300 rupees today'])
+    VOICE.push(['spoken: an Indian lakh loses its commas and is said as lakh in English', fs('₹1,00,000', 'en') === '1 lakh rupees' && fs('₹2,50,000', 'en') === '250000 rupees' && fs('₹1,00,000', 'hi') === '100000 रुपये'])
+    VOICE.push(['spoken: lists, dates and Bengali digits are left alone', fs('on 20, 21 and 22', 'en') === 'on 20, 21 and 22' && fs('12,13 Dec', 'en') === '12,13 Dec' && fs('৫০০ টাকা', 'bn') === '৫০০ টাকা' && fs('₹৫০০', 'bn') === '৫০০ টাকা'])
+    VOICE.push(['spoken: one rupee, a lone sign, words like Mrs and hrs untouched, and twice is the same as once', fs('₹1 off', 'en') === '1 rupee off' && fs('in ₹', 'en') === 'in rupees' && fs('Mrs Rao 2 hrs', 'en') === 'Mrs Rao 2 hrs' && fs(fs('₹5,500 for Sunita', 'ta'), 'ta') === fs('₹5,500 for Sunita', 'ta')])
     VOICE.push(['English, Hindi, numbers and the rupee sign are left alone', toDevanagari('Sunita ₹500 ok, कल दूध नहीं।') === 'Sunita ₹500 ok, कल दूध नहीं।'])
     // Every ready-made note, in every helper language, must come out with no letter left in its old script and nothing lost.
     const st = demoState()

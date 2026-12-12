@@ -6,6 +6,7 @@ import { SpeechRecognition } from '@capacitor-community/speech-recognition'
 import { TextToSpeech } from '@capacitor-community/text-to-speech'
 import { getPrefs } from './prefs'
 import { toDevanagari } from './translit'
+import { forSpeech } from './sayNumbers'
 import { listenStrong, strongEars } from './ears'
 
 const android = Capacitor.getPlatform() === 'android'
@@ -560,12 +561,17 @@ export function voiceState(lang: Lang): 'own' | 'hindi' | 'none' | 'unknown' {
   return !v.fallback ? (v.voice ? 'own' : 'none') : v.voice ? 'hindi' : 'none'
 }
 
-export function speak(text: string, lang: Lang, opts: { rate?: number; onEnd?: () => void } = {}): { fallback: boolean } {
+/** The phone voice's pace: a little slower than normal, so a note is easy to follow. */
+const RATE = 0.9
+
+export function speak(raw: string, lang: Lang, opts: { rate?: number; onEnd?: () => void } = {}): { fallback: boolean } {
+  // Money as "500 rupees" in her language, no commas inside numbers (sayNumbers.ts).
+  const text = forSpeech(raw, lang)
   if (android && text) {
     const bcp = LANGS[lang].bcp
     // No voice for this language on the phone: the Hindi voice reads the same words, written in Devanagari.
     void TextToSpeech.isLanguageSupported({ lang: bcp })
-      .then(({ supported }) => TextToSpeech.speak(supported ? { text, lang: bcp, rate: opts.rate ?? 0.95 } : { text: toDevanagari(text), lang: 'hi-IN', rate: opts.rate ?? 0.95 }))
+      .then(({ supported }) => TextToSpeech.speak(supported ? { text, lang: bcp, rate: opts.rate ?? RATE } : { text: toDevanagari(text), lang: 'hi-IN', rate: opts.rate ?? RATE }))
       .catch(() => {})
       .finally(() => opts.onEnd?.())
     return { fallback: false }
@@ -580,7 +586,7 @@ export function speak(text: string, lang: Lang, opts: { rate?: number; onEnd?: (
   const u = new SpeechSynthesisUtterance(fallback && voice ? toDevanagari(text) : text)
   u.lang = bcp
   if (voice) u.voice = voice
-  u.rate = opts.rate ?? 0.95
+  u.rate = opts.rate ?? RATE
   u.onend = () => opts.onEnd?.()
   u.onerror = () => opts.onEnd?.()
   speechSynthesis.speak(u)

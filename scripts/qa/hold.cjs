@@ -135,7 +135,7 @@ const check = (name, cond, extra = '') => {
   await p.keyboard.press('Escape'); await p.waitForTimeout(400)
   await p.getByLabel('Close').click().catch(() => {}); await p.waitForTimeout(500)
 
-  // 4. Hold, slide onto "Ask Unisay": the question goes to the Ask tab and is answered there.
+  // 4. Hold, slide onto "Unisay AI": the question goes to the Ask tab and is answered there.
   await say('How much do I owe Sunita this month?')
   bb = await press()
   await p.waitForTimeout(450)

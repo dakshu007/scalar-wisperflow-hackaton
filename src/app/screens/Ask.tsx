@@ -215,7 +215,7 @@ export default function Ask() {
       <div className="u-ask-head">
         <div>
           <p className="u-eyebrow">{connected ? `Answers by ${brainLabel()}` : 'Answers on this phone'}</p>
-          <h1 className="u-title">Ask Unisay</h1>
+          <h1 className="u-title">Unisay AI</h1>
         </div>
         {!empty && (
           <button type="button" className="u-chip" onClick={() => { haptic('light'); stopPlayback(); clearChat() }} aria-label="New chat"><ITrash size={16} /> New chat</button>
@@ -276,7 +276,7 @@ export default function Ask() {
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(text) } }}
             placeholder={voice.listening ? (voice.interim || tl('listening')) : live.busy ? 'Thinking…' : photo ? 'Add a few words…' : 'Ask anything…'}
-            aria-label="Ask Unisay"
+            aria-label="Ask Unisay AI"
             style={{ paddingLeft: canSee && !live.busy ? 4 : 14 }}
           />
           {live.busy ? (

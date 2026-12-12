@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { ISend as ArrowUp, ICheck as Check, IKey as KeyRound, ISpark as Sparkles } from '../ui/Icons'
-import { CLAUDE_MODELS, PROVIDER_LABEL, connectKey, detectKey, forget, setModel, useAI } from '../../lib/brain'
+import { CLAUDE_MODELS, PROVIDER_LABEL, connectKey, detectKey, setModel, useAI } from '../../lib/brain'
 import { haptic } from '../../lib/native'
 import { Segmented, useToast } from '../ui/kit'
 import { useFitHint } from '../ui/fitHint'
@@ -59,7 +59,7 @@ function PasteField({ c, placeholder }: { c: ReturnType<typeof useConnect>; plac
   )
 }
 
-/** Settings rows: connected status with remove, or a paste field. */
+/** Settings rows: connected status (On / Off), or a paste field. */
 export function ConnectRows() {
   const ai = useAI()
   const c = useConnect()
@@ -72,9 +72,9 @@ export function ConnectRows() {
             AI brain
             <small>{ai.brain ? `${PROVIDER_LABEL[ai.brain.provider]} · ${CLAUDE_MODELS.find((m) => m.id === ai.brain!.model)?.label ?? ai.brain.model}${ai.brain.builtIn ? ' · built into this app' : ''}` : 'Not connected - works offline for everyday sentences'}</small>
           </div>
-          {ai.brain ? (
-            <button className="u-chip" onClick={() => { haptic('light'); forget('brain') }}>Remove</button>
-          ) : <span className="u-pill off">Off</span>}
+          {/* No Remove button: one stray tap on stage would lose the key. To take keys off this phone,
+              clear the app's data (Android) or the site's data (browser). */}
+          {ai.brain ? <span className="u-pill ok">On</span> : <span className="u-pill off">Off</span>}
         </div>
         <div className="u-item" style={{ cursor: 'default' }}>
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden style={{ color: 'var(--warm)' }}><g stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2" /></g></svg>
@@ -82,9 +82,7 @@ export function ConnectRows() {
             Natural voices
             <small>{ai.voice ? `ElevenLabs · ${ai.voice.voiceName}${ai.voice.builtIn ? ' · built into this app' : ''}` : 'Device voice - add an ElevenLabs key for every language'}</small>
           </div>
-          {ai.voice ? (
-            <button className="u-chip" onClick={() => { haptic('light'); forget('voice') }}>Remove</button>
-          ) : <span className="u-pill off">Off</span>}
+          {ai.voice ? <span className="u-pill ok">On</span> : <span className="u-pill off">Off</span>}
         </div>
       </div>
       {ai.brain?.provider === 'claude' && (

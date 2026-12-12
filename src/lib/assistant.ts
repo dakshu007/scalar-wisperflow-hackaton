@@ -1,5 +1,5 @@
 /**
- * Ask Unisay: a chat with the AI that knows this home.
+ * Unisay AI (the Ask tab): a chat with the AI that knows this home.
  *
  * It answers from the home's records, plans an event into one note per helper ("10 guests on Saturday"),
  * remembers facts, adds to the shopping list, and researches anything else (with web search when the key allows).

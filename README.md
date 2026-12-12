@@ -57,7 +57,7 @@ Tap **Talk** and say it the way you talk at home, in English, Tamil, Hindi or a 
 
 > *"Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave. Raju, school uniform mattum iron pannunga."*
 
-Or use the orb button beside the tab bar: tap it and speak (it stops when you pause). Or hold it: three choices rise above it (**Ask Unisay**, **Add people**, **Tell your helpers**). Slide onto one and let go, and only then Unisay listens, for that. Nothing listens while you hold.
+Or use the orb button beside the tab bar: tap it and speak (it stops when you pause). Or hold it: three choices rise above it (**Unisay AI**, **Add people**, **Tell your helpers**). Slide onto one and let go, and only then Unisay listens, for that. Nothing listens while you hold.
 
 ### ✂️ Split by person
 Unisay works out who needs to hear what, understands the dates and amounts, and shows one card per person, each in their own language and read back aloud.
@@ -74,7 +74,7 @@ Leave, paused deliveries, extras and advances become one fair bill that both sid
 ### ❓ Ask your home
 *"How much do I owe Sunita this month?"* is answered out loud from your own records, and never sent to anyone.
 
-### 💬 Ask Unisay (the chat tab)
+### 💬 Unisay AI (the Ask tab)
 A chat with the AI that knows your home. *"10 guests are coming for lunch on Saturday. Plan it."* becomes a note for each helper who has something to do, plus the shopping list. It answers anything else too (fair pay, recipes, the law), with web sources when it looks something up. Notes it prepares open in the same review sheet: nothing is sent until you tap Send. With no key, questions about your home are still answered on the phone.
 
 ### 🧾 A pay slip the helper keeps

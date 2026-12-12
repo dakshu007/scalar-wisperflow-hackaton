@@ -11,6 +11,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Lang } from './types'
 import { getPrefs } from './prefs'
+import { forSpeech } from './sayNumbers'
 
 export type BrainProvider = 'claude' | 'gemini' | 'openai'
 export type KeyKind = BrainProvider | 'elevenlabs'
@@ -45,7 +46,14 @@ const CONFIG_VERSION = 2
 // Jessica: a premade ElevenLabs voice every account has - bright, warm and clear.
 const FALLBACK_VOICE = { id: 'cgSgspJ2msm6clMCkdW9', name: 'Jessica' }
 // Medium pace, steady and clear for listeners who don't read.
-const VOICE_SETTINGS = { stability: 0.6, similarity_boost: 0.8, style: 0, use_speaker_boost: true, speed: 0.95 }
+// A calm, clear pace: a little under normal speed (the owner found 0.95 slightly fast on WhatsApp).
+const VOICE_SETTINGS = { stability: 0.6, similarity_boost: 0.8, style: 0, use_speaker_boost: true, speed: 0.9 }
+// 128 kbps: the clip is also the file a helper plays on WhatsApp, so it is kept clean.
+const VOICE_FORMAT = 'mp3_44100_128'
+/** The newest, most natural voice model (ElevenLabs v4). It is offered through the Text to Dialogue API only. */
+export const BEST_VOICE_MODEL = 'eleven_v4'
+/** The fastest model, for an answer someone is waiting to hear (English, Hindi and Tamil only). */
+const FAST_VOICE_MODEL = 'eleven_flash_v2_5'
 
 const STORE = 'unisay:ai'
 let config: AIConfig = read()
@@ -291,13 +299,43 @@ async function elevenFetch(path: string, key: string, init: RequestInit = {}, ti
   })
 }
 
-async function synth(v: VoiceConfig, text: string, model: string, timeoutMs = 10_000) {
-  const res = await elevenFetch(`/v1/text-to-speech/${v.voiceId}?output_format=mp3_44100_64`, v.key, {
-    method: 'POST',
-    body: JSON.stringify({ text, model_id: model, voice_settings: VOICE_SETTINGS }),
-  }, timeoutMs)
-  if (!res.ok) throw new Error(explain(res.status, 'ElevenLabs'))
-  return URL.createObjectURL(await res.blob())
+/** An answer the voice service gave as a refusal (not a slow network): that model is skipped from then on. */
+class VoiceRefused extends Error {
+  constructor(public status: number, msg: string) { super(msg) }
+}
+
+async function synth(v: VoiceConfig, text: string, model: string, timeoutMs = 10_000, lang?: Lang) {
+  // v4 lives on the Text to Dialogue API: one speaker, one line. It has no speed setting, so a calm tag sets the pace.
+  const v4 = model === BEST_VOICE_MODEL
+  const res = v4
+    ? await elevenFetch(`/v1/text-to-dialogue?output_format=${VOICE_FORMAT}`, v.key, {
+      method: 'POST',
+      body: JSON.stringify({
+        inputs: [{ text: `[calm] ${text}`, voice_id: v.voiceId }],
+        model_id: model,
+        ...(lang ? { language_code: lang } : {}),
+        settings: { stability: 0.6, similarity: 0.8 },
+        apply_text_normalization: 'on',
+      }),
+    }, timeoutMs)
+    : await elevenFetch(`/v1/text-to-speech/${v.voiceId}?output_format=${VOICE_FORMAT}`, v.key, {
+      method: 'POST',
+      body: JSON.stringify({
+        text,
+        model_id: model,
+        voice_settings: VOICE_SETTINGS,
+        // Flash reads numbers in the right language when told it; other models refuse the field.
+        ...(lang && model === FAST_VOICE_MODEL ? { language_code: lang } : {}),
+      }),
+    }, timeoutMs)
+  if (!res.ok) {
+    const msg = explain(res.status, 'ElevenLabs')
+    if ([400, 403, 404, 422].includes(res.status)) throw new VoiceRefused(res.status, msg)
+    throw new Error(msg)
+  }
+  const blob = await res.blob()
+  if (!blob.size) throw new Error('ElevenLabs sent an empty voice.')
+  return URL.createObjectURL(blob)
 }
 
 /**
@@ -403,27 +441,54 @@ function markVoice(down: boolean) {
 export async function elevenAudio(text: string, lang: Lang, patient = false): Promise<string | null> {
   const v = config.voice
   if (!v || !text.trim() || getPrefs().localOnly) return null
-  const cacheKey = `${v.voiceId}|${lang}|${text}`
+  // Money as "500 rupees" in her language, never the sign (some voices said "dollar"); no commas inside numbers.
+  const spoken = forSpeech(text, lang)
+  const cacheKey = `${v.voiceId}|${lang}|${spoken}`
   const hit = audioCache.get(cacheKey)
   if (hit) return hit
   // The voice service did not answer a moment ago: do not make every tap on Play wait for it again.
   if (!patient && voiceDown()) return null
-  // v3 covers Bengali, Odia, Telugu and Kannada; multilingual v2 is steadier for the rest.
-  const models = ['bn', 'or', 'te', 'kn'].includes(lang) ? ['eleven_v3', 'eleven_multilingual_v2'] : ['eleven_multilingual_v2', 'eleven_v3']
-  for (const model of models) {
+  for (const model of voiceModels(lang, patient)) {
+    // v4 takes up to about 2,000 characters in one request; a long answer goes to the next model.
+    if (model === BEST_VOICE_MODEL && spoken.length > 1800) continue
     try {
-      const url = await synth(v, text, model, 7000)
+      // A note recorded at send time (nobody waits on it) may take longer: the best model is slower.
+      const url = await synth(v, spoken, model, patient ? 20_000 : 7000, lang)
       audioCache.set(cacheKey, url)
       markVoice(false)
       return url
     } catch (e) {
-      // A slow network will be just as slow for the second model: go to the device voice now.
-      if (e instanceof DOMException && e.name === 'TimeoutError') markVoice(true)
-      if (e instanceof DOMException && (e.name === 'TimeoutError' || e.name === 'AbortError')) return null
-      /* the model refused: try the next one */
+      if (e instanceof VoiceRefused) { refusedVoice.add(model); continue } // not offered on this key: never asked again this session
+      if (e instanceof DOMException && e.name === 'TimeoutError') {
+        // The best model was slow while recording in the background: the steadier one may still make it.
+        if (patient && model === BEST_VOICE_MODEL) continue
+        // A slow network will be just as slow for the next model: go to the device voice now.
+        markVoice(true)
+        return null
+      }
+      if (e instanceof DOMException && e.name === 'AbortError') return null
+      /* busy or another error: try the next model */
     }
   }
   return null
+}
+
+/** Models refused by this key in this session (a plan without v4, say): skipped from then on. */
+const refusedVoice = new Set<string>()
+
+/**
+ * Which ElevenLabs models to ask, best first.
+ * - A note recorded at send time (also the file sent on WhatsApp): v4, the most natural, then v3, then multilingual v2.
+ * - A voice someone is waiting for (Play, an answer read aloud): Flash (about a tenth of a second) where it speaks the
+ *   language (English, Hindi, Tamil), else v4; the others follow. Bengali, Odia, Telugu and Kannada are never given to
+ *   multilingual v2 or Flash first: those models do not speak them.
+ */
+export function voiceModels(lang: Lang, patient: boolean): string[] {
+  const wide = ['bn', 'or', 'te', 'kn'].includes(lang)
+  const order = patient
+    ? [BEST_VOICE_MODEL, 'eleven_v3', 'eleven_multilingual_v2']
+    : wide ? [BEST_VOICE_MODEL, 'eleven_v3', 'eleven_multilingual_v2'] : [FAST_VOICE_MODEL, BEST_VOICE_MODEL, 'eleven_multilingual_v2']
+  return order.filter((m) => !refusedVoice.has(m))
 }
 
 /** The same speech as a data URL, so it can be kept with the note and played with no network. */
