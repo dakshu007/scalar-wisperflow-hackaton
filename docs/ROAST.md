@@ -661,6 +661,27 @@ The owner wants the Best UX award and said two things: the app has slight hangs 
 
 **Not checked:** smoothness on a real Android phone (the owner's eyes are the test), the new launcher icon on a real home screen (it is built by CI, never seen on a phone). The film and the guide's pictures still show the earlier look.
 
+## 6o. 12 December, evening: the menu bug, violet again, and hold to talk
+
+The owner sent a screen recording and a list.
+
+**The bug in the recording:** after opening the menu, the tab bar sat in the middle of the screen, over the cards, and stayed there. Cause: the menu moved the whole page aside with a CSS transform. A transformed page makes its fixed bars (the tab bar, the composer) move with the page's scroll, and the document behind could scroll too. Fix: the menu now slides in over the page (glass panel, dimmed page) and the page never moves; the document is locked so only the page scrolls (`html.u-lock`). `scripts/qa/hold.cjs` opens the menu on a scrolled page, scrolls, closes it and checks the tab bar is at the bottom.
+
+**What the owner asked, and what was done:**
+- Violet back, "every AI app uses green": a violet palette (lilac-white ground, violet-black dark mode), marigold only inside the mark.
+- A logo that explains the name: a violet speech bubble holding a white U (Uni = one), with three marigold voice bars rising out of it (say). The bars are the level meter while you speak. New favicon, web app icons, Android launcher (white bubble on a violet tile), splash, themed and notification icons; the stage and the deck use it.
+- The listening indicator: the bars rise with your voice and two soft rings breathe out around the mark.
+- Smooth on old phones: glass only where the phone draws it easily; little memory, few cores, reduced motion, data saving, or slow frames in the first seconds give solid bars and fewer moving parts (`src/lib/lite.ts`). The flow's actions are now made once (not on every sound level), so screens no longer redraw many times a second while the mic is on.
+- No copying by holding on text (only boxes you type in can be selected).
+- "It added the people but said failed, try again": the exact message could not be found in the code, so the likely causes were removed: a listen ended after 30 s in total (four people with languages and pay take longer; now 90 s), and a 2.5 s pause ended it while you were remembering a salary (now 4 s while naming people). And hold to talk, below.
+- Hold to talk, like Wispr Flow: the button beside the tab bar (where "Helper phones" was; that is in the menu now). Tap: listens, stops when you pause (the browser now stops at a pause too; before, it waited for the tick). Hold: listens while held, pauses never end it, let go to finish. While holding, "Ask Unisay" and "Add people" rise above the button: slide onto one and let go, and it keeps listening for that and stops at a pause. Ask goes to the Ask tab, which answers out loud. This is the owner's own idea.
+- The helper-phone icon was redrawn: a phone with a speech bubble on its screen and its voice going out.
+- The glass is back (tab bar, menu, toasts, the hold choices) on phones that can draw it.
+
+**Checked:** 765/765 tests, the submission check, the stage demo and both stage layouts (₹5,500 on the finale day), bad day, chat, the helper's side, the 11 Dec features, the landing page, live words, and the new `hold.cjs` (22: tap, hold with the recogniser stopping by itself, slide to Add people and to Ask, the menu, no selection). Pictures in light and dark were read by eye.
+
+**Not checked:** hold to talk on a real Android phone (the plugin is started again after each of its own pauses while held; never run on a phone), the glass and its speed on the owner's phone, the new launcher icon on a real home screen. The film and the guide's pictures still show earlier looks.
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".

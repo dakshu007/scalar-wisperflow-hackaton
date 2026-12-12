@@ -15,29 +15,57 @@ const android = Capacitor.getPlatform() === 'android'
 let liveWordsBroken = false
 let silentTries = 0
 
+/** How a listen ends. `hold`: the finger is still on the button, so pauses never end it (hold to talk). */
+export interface ListenControl {
+  finish?: () => void
+  /** Hold to talk: while true, silence never ends the listen; letting go calls finish. */
+  hold?: boolean
+  /** Silence after words that ends a hands-free listen (ms). */
+  gap?: number
+  /** Called when hold ends but listening should go on hands-free (the finger was dropped on a choice). */
+  unhold?: () => void
+}
+
 /**
  * Android, live: words appear while you speak, and short pauses between sentences don't end it.
  * The recogniser runs in dictation mode and reports through events, so the ending is decided here:
- *   - 2.5 s with no new words after you have said something, or the recogniser's own "stopped"
+ *   - a pause after you have said something (2.5 s for a note, 4 s while naming people), or the recogniser's own "stopped"
  *   - 8 s with nothing heard at all
- *   - 30 s in total
+ *   - 90 s in total (a list of four people with their pay takes well over 30 s)
+ * While the button is held, none of these end it: the phone's own recogniser is started again after each of its pauses,
+ * and letting go ends it.
  * Throws only if listening could not start, so the caller can fall back to the classic way.
  */
-export async function nativeListenLive(lang: string, signal: AbortSignal, onReady: (() => void) | undefined, onPartial: (text: string) => void, control?: { finish?: () => void }): Promise<ListenResult> {
+export async function nativeListenLive(lang: string, signal: AbortSignal, onReady: (() => void) | undefined, onPartial: (text: string) => void, control?: ListenControl): Promise<ListenResult> {
   const started = Date.now()
   let done1 = '' // phrases already finished, when the phone starts its text again after a pause
   let latest = ''
   let gotEvent = false
   let stopping = false
   let timer = 0
+  let watch = 0
+  let restarting = false
   let settle: () => void = () => {}
   const done = new Promise<void>((resolve) => (settle = resolve))
   const after = (ms: number, fn: () => void) => { clearTimeout(timer); timer = window.setTimeout(fn, ms) }
+  const gap = () => control?.gap ?? 2500
+  const heard = () => Boolean(`${done1} ${latest}`.trim())
   const stop = () => {
     if (stopping) return
     stopping = true
+    clearInterval(watch)
     void SpeechRecognition.stop().catch(() => {})
     after(1500, settle) // the final words normally arrive well inside this
+  }
+  const options = { language: lang, maxResults: 1, popup: false, partialResults: true }
+  // Held: the phone's recogniser stopped by itself at a pause (or with an error, which sends no event). Start it again.
+  const restart = () => {
+    if (stopping || restarting || !control?.hold) return
+    restarting = true
+    window.setTimeout(() => {
+      if (stopping || !control?.hold) { restarting = false; return }
+      SpeechRecognition.start(options).then(() => { restarting = false }, () => { restarting = false; stop() })
+    }, 350)
   }
   const words = await SpeechRecognition.addListener('partialResults', (d: { matches?: string[] }) => {
     gotEvent = true
@@ -56,16 +84,18 @@ export async function nativeListenLive(lang: string, signal: AbortSignal, onRead
       onPartial(`${done1} ${latest}`.trim())
     }
     if (stopping) after(500, settle)
-    else after(2500, stop)
+    else if (control?.hold) clearTimeout(timer)
+    else after(gap(), stop)
   })
   const state = await SpeechRecognition.addListener('listeningState', (d: { status?: string }) => {
     gotEvent = true
     if (d.status === 'stopped' && !stopping) {
+      if (control?.hold) return restart()
       stopping = true
       after(1500, settle)
     }
   })
-  const cap = window.setTimeout(stop, 30_000)
+  const cap = window.setTimeout(stop, 90_000)
   const abort = () => {
     stopping = true
     void SpeechRecognition.stop().catch(() => {})
@@ -73,28 +103,38 @@ export async function nativeListenLive(lang: string, signal: AbortSignal, onRead
   }
   signal.addEventListener('abort', abort, { once: true })
   try {
-    await SpeechRecognition.start({ language: lang, maxResults: 1, popup: false, partialResults: true })
-    if (control) control.finish = stop // "Finish speaking": stop now and keep what was heard
+    await SpeechRecognition.start(options)
+    if (control) {
+      control.finish = stop // "Finish speaking" or letting go: stop now and keep what was heard
+      control.unhold = () => { if (!stopping) after(heard() ? gap() : 8000, stop) }
+    }
     onReady?.()
     after(8000, () => {
+      if (control?.hold) return
       if (!gotEvent && ++silentTries >= 2) liveWordsBroken = true
       stop()
     })
+    // An error ends the phone's recogniser without any event: while held, look every second and start it again.
+    watch = window.setInterval(() => {
+      if (!control?.hold || stopping || restarting) return
+      SpeechRecognition.isListening().then((r) => { if (!r.listening) restart() }, () => {})
+    }, 1200)
     await done
     if (gotEvent) silentTries = 0
     return { transcript: `${done1} ${latest}`.trim(), durationMs: Date.now() - started }
   } finally {
     clearTimeout(timer)
     clearTimeout(cap)
+    clearInterval(watch)
     signal.removeEventListener('abort', abort)
-    if (control) control.finish = undefined
+    if (control) { control.finish = undefined; control.unhold = undefined }
     void words.remove()
     void state.remove()
     if (!stopping) void SpeechRecognition.stop().catch(() => {})
   }
 }
 
-async function nativeListen(lang: string, signal: AbortSignal, onReady?: () => void, onPartial?: (text: string) => void, control?: { finish?: () => void }): Promise<ListenResult> {
+async function nativeListen(lang: string, signal: AbortSignal, onReady?: () => void, onPartial?: (text: string) => void, control?: ListenControl): Promise<ListenResult> {
   const unavailable = { transcript: '', durationMs: 0, error: 'no-recognition' }
   if (!(await SpeechRecognition.available()).available || signal.aborted) return unavailable
   const permission = await SpeechRecognition.checkPermissions()
@@ -173,7 +213,12 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
   const interimRef = useRef('')
   const native = useRef<AbortController>()
   const nativeReady = useRef(false)
-  const nativeControl = useRef<{ finish?: () => void }>({})
+  const nativeControl = useRef<ListenControl>({})
+  // Hold to talk (web): while held, pauses never end the listen; after it, a pause after words does.
+  const holdRef = useRef(false)
+  const gapRef = useRef(2500)
+  const quiet = useRef(0)
+  const said0 = useRef('') // words from before the browser's recogniser was started again (held)
   const strong = useRef<AbortController>()
   const strongControl = useRef<{ finish?: () => void }>({})
 
@@ -210,7 +255,18 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
     resolver.current = null
   }, [])
 
-  const start = useCallback(async (): Promise<ListenResult> => {
+  /** Hands-free from now on: a pause after words ends the listen (a few seconds' grace if nothing was said yet). */
+  const armQuiet = useCallback((ms?: number) => {
+    clearTimeout(quiet.current)
+    if (holdRef.current || !resolver.current) return
+    quiet.current = window.setTimeout(() => { if (resolver.current && !holdRef.current) rec.current?.stop() }, ms ?? (interimRef.current.trim() ? gapRef.current : 8000))
+  }, [])
+
+  const start = useCallback(async (how?: { hold?: boolean; gap?: number }): Promise<ListenResult> => {
+    holdRef.current = Boolean(how?.hold)
+    gapRef.current = how?.gap ?? 2500
+    nativeControl.current.hold = holdRef.current
+    nativeControl.current.gap = gapRef.current
     // The stronger listener (Settings), or the only listener on a browser with no speech recognition: record, then read.
     if (!opts.record && strongEars(recognitionSupported())) {
       const empty = { transcript: '', durationMs: 0 }
@@ -271,6 +327,7 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
     if (resolver.current) return { transcript: '', durationMs: 0 }
     finalText.current = ''
     interimRef.current = ''
+    said0.current = ''
     errorRef.current = undefined
     setInterim('')
     started.current = Date.now()
@@ -328,14 +385,22 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
           if (res.isFinal) fin += res[0].transcript + ' '
           else int += res[0].transcript
         }
-        finalText.current = fin
-        interimRef.current = fin + int
-        setInterim((fin + int).trim())
+        const before = said0.current ? `${said0.current} ` : ''
+        finalText.current = before + fin
+        interimRef.current = before + fin + int
+        setInterim((before + fin + int).trim())
+        if (!opts.record) armQuiet()
       }
       r.onerror = (e: SR) => {
         if (e.error !== 'no-speech' && e.error !== 'aborted') errorRef.current = e.error
       }
       r.onend = () => {
+        // Held: the browser stopped at a pause. Keep what was said and listen again.
+        if (resolver.current && holdRef.current) {
+          said0.current = interimRef.current.trim()
+          try { r.start(); return } catch { /* could not start again: finish below */ }
+        }
+        clearTimeout(quiet.current)
         if (resolver.current) finish()
       }
       try {
@@ -343,14 +408,29 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
       } catch {
         /* already started */
       }
+      if (!opts.record) armQuiet(8000)
     } else {
       errorRef.current = errorRef.current || 'no-recognition'
       if (!opts.record || !recorder.current) void finish()
     }
     return done
-  }, [opts.lang, opts.record, finish])
+  }, [opts.lang, opts.record, finish, armQuiet])
 
+  /** Hold to talk: off = the finger left the button. finishNow: it was let go, so end now; otherwise go on hands-free. */
+  const release = useCallback((finishNow: boolean, gap?: number) => {
+    holdRef.current = false
+    nativeControl.current.hold = false
+    if (gap) { gapRef.current = gap; nativeControl.current.gap = gap }
+    if (finishNow) return stopRef.current()
+    if (android) nativeControl.current.unhold?.()
+    else armQuiet()
+  }, [armQuiet])
+
+  const stopRef = useRef<() => void>(() => {})
   const stop = useCallback(() => {
+    holdRef.current = false
+    nativeControl.current.hold = false
+    clearTimeout(quiet.current)
     if (strong.current) { strongControl.current.finish?.(); return }
     if (android) {
       if (nativeControl.current.finish) nativeControl.current.finish()
@@ -370,6 +450,9 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
   }, [finish])
 
   const cancel = useCallback(() => {
+    holdRef.current = false
+    nativeControl.current.hold = false
+    clearTimeout(quiet.current)
     strong.current?.abort()
     strong.current = undefined
     native.current?.abort()
@@ -384,9 +467,10 @@ export function useVoice(opts: { lang: string; record?: boolean }) {
     setInterim('')
   }, [])
 
+  stopRef.current = stop
   useEffect(() => () => cancel(), [cancel])
 
-  return { listening, interim, level, levels, start, stop, cancel }
+  return { listening, interim, level, levels, start, stop, cancel, release }
 }
 
 /**

@@ -4,6 +4,7 @@
  * Notes it prepares open in the usual review sheet: nothing is sent until Send is tapped.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import type { Lang } from '../../lib/types'
 import { useStore } from '../../lib/store'
 import { ask, clearChat, markCardSent, stopAsking, useChat, useChatLive, type ChatCard, type ChatItem } from '../../lib/assistant'
@@ -189,6 +190,17 @@ export default function Ask() {
     if (r.transcript.trim()) void send(r.transcript, true)
     else toast('I couldn’t hear that. Try again, a little closer to the phone.')
   }
+
+  // A question said with the talk button ("Ask" chosen while holding it) arrives here to be asked and answered out loud.
+  const loc = useLocation()
+  const nav = useNavigate()
+  useEffect(() => {
+    const q = (loc.state as { ask?: string } | null)?.ask
+    if (!q) return
+    nav(loc.pathname, { replace: true, state: null })
+    void send(q, true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loc.key])
 
   const review = (item: ChatItem, index: number) => {
     const card = item.cards?.[index]

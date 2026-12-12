@@ -145,7 +145,7 @@ export default function Stage() {
     <div className="st">
       <header className="st-head">
         <Link to="/" className="st-brand" aria-label="Unisay home">
-          <Orb size={40} line="#0e2e2a" fill="#f2a33a" />
+          <Orb size={40} />
           <span>Unisay</span>
         </Link>
         <span className="st-tag">Speak once. Run the home.</span>

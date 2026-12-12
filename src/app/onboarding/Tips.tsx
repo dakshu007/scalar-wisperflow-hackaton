@@ -16,7 +16,7 @@ export function Tips() {
       ? { target: 'talk', title: 'Tap Talk', body: 'Say what’s happening at home. You’ll check every message before it goes.' }
       : { target: 'add', title: 'Start here', body: 'Say who helps at home - their name, their job and the language they hear.' },
     { target: 'tabs', title: 'Hold and slide', body: 'Press the bar and slide your finger to switch between Home, People, Ledger and Ask.' },
-    { target: 'side', title: 'Their phone', body: 'See exactly what each helper hears and how they reply - no reading needed.' },
+    { target: 'side', title: 'Tap or hold to talk', body: 'Tap and speak: Unisay stops when you pause. Or hold, speak, and let go. While holding, slide up to Add people or Ask.' },
   ]
   const [i, setI] = useState(0)
   const [rect, setRect] = useState<DOMRect | null>(null)

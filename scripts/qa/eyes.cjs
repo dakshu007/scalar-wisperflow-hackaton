@@ -79,8 +79,8 @@ function scan() {
     if (!t || t === el || el.contains(t) || t.contains(el)) continue;
     if (fixedUp(t) && !fixedUp(el)) continue;
     if (!root.contains(t) || /scrim/.test(String(t.className))) continue;
-    // A layer that is meant to cover the page (welcome tour, tips, the quick-actions menu) is not a mistake.
-    const OVER = '.u-welcome, .u-tip-layer, .u-fan, .u-fan-close';
+    // A layer that is meant to cover the page (welcome tour, tips, the quick-actions menu, the side menu) is not a mistake.
+    const OVER = '.u-welcome, .u-tip-layer, .u-fan, .u-fan-close, .u-drawer';
     if (t.closest(OVER) && !el.closest(OVER)) continue;
     const other = t.closest(CTL) || t;
     if (other === el) continue;
@@ -296,7 +296,7 @@ function scan() {
     await step('connect', async () => { const row = page.locator('.u-sheet .u-item', { hasText: /Claude|Connect|AI|brain/i }).first(); await row.click(); await look('connect-ai', { wait: 800 }); await esc(); });
     await step('settings-close', async () => { await esc(); await esc(); });
     await step('drawer', async () => { await go('/app'); await page.getByRole('button', { name: 'Menu' }).click(); await look('drawer', { wait: 800 }); await page.mouse.click(v.w - 6, v.h / 2); await page.waitForTimeout(450); });
-    await step('phones', async () => { await page.getByLabel('Helper phones').click(); await look('phones', { wait: 800 }); await esc(); });
+    await step('phones', async () => { await page.getByRole('button', { name: 'Menu' }).click(); await page.waitForTimeout(450); await page.getByRole('button', { name: /^Helper phones/ }).click(); await look('phones', { wait: 800 }); await esc(); });
     await step('incoming', async () => { await page.evaluate(() => window.dispatchEvent(new CustomEvent('unisay:share', { detail: { text: 'ঠিক আছে দিদি, কাল আসব' } }))); await page.waitForTimeout(500); if (await page.getByText('Who is this reply from?').count()) { await look('incoming'); await esc(); } });
     for (const who of ['sunita', 'raju']) await step('helper-phone-' + who, async () => { await go('/h/' + who); await look('helper-phone-' + who); const d = page.getByRole('button', { name: /Demo replies/ }); if (await d.count()) { await d.click(); await look('helper-demo-replies-' + who, { wait: 700 }); } });
     await step('listen', async () => {

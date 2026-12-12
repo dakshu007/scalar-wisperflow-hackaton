@@ -1,11 +1,13 @@
 /**
  * Floating glass tab bar. Tap a tab, or press and slide across the bar:
  * the pill follows your finger with a haptic tick per tab and you land on
- * the tab you release over.
+ * the tab you release over. Beside it, the talk button: tap to talk, or hold to talk.
  */
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { IAsk, IHome, ILedger, IPeople, IPhone } from '../ui/Icons'
+import { IAsk, IHome, ILedger, IPeople } from '../ui/Icons'
+import { Orb } from '../ui/Orb'
+import { useFlow, type Mode } from '../flow/Flow'
 import { haptic } from '../../lib/native'
 import { scrollPageTop } from '../../lib/layers'
 import { useTr } from '../../lib/uiText'
@@ -22,7 +24,70 @@ export function activeTab(pathname: string) {
   return i < 0 ? 0 : i
 }
 
-export function TabBar({ badge, onSide }: { badge?: number; onSide: () => void }) {
+/** Pressed this long, a tap becomes a hold. */
+const HOLD_MS = 260
+
+/**
+ * The talk button. Tap: Unisay listens and stops when you pause.
+ * Hold: it listens while you hold and stops when you let go (pauses never end it).
+ * While holding, two choices rise above it: slide onto "Add people" or "Ask Unisay" and let go,
+ * and it keeps listening for that.
+ */
+function TalkButton() {
+  const { talk, holdStart, holdEnd, holdHover, holding, phase } = useFlow()
+  const timer = useRef(0)
+  const held = useRef(false)
+  const over = useRef<Mode | null>(null)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const end = (ok: boolean) => {
+    clearTimeout(timer.current)
+    if (!held.current) return false
+    held.current = false
+    const onto = ok ? over.current : null
+    over.current = null
+    holdEnd(onto)
+    return true
+  }
+  return (
+    <button
+      type="button"
+      className={`u-side u-voicebtn${holding ? ' holding' : ''}${phase === 'listening' ? ' live' : ''}`}
+      data-tip="side"
+      aria-label="Talk to your home"
+      onPointerDown={(e) => {
+        if (e.button !== 0) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        held.current = false
+        over.current = null
+        clearTimeout(timer.current)
+        timer.current = window.setTimeout(() => {
+          held.current = true
+          haptic('heavy')
+          holdStart()
+        }, HOLD_MS)
+      }}
+      onPointerMove={(e) => {
+        if (!held.current) return
+        const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drop]') as HTMLElement | null
+        const m = (el?.dataset.drop as Mode | undefined) ?? null
+        if (m !== over.current) {
+          over.current = m
+          holdHover(m)
+          if (m) haptic('tick')
+        }
+      }}
+      onPointerUp={() => { if (!end(true)) talk() }}
+      onPointerCancel={() => { end(false) }}
+      onContextMenu={(e) => e.preventDefault()}
+      // Keyboards and screen readers: Enter or Space taps it.
+      onClick={(e) => { if (e.detail === 0) talk() }}
+    >
+      <Orb size={52} mode={phase === 'listening' ? 'listening' : phase === 'thinking' ? 'thinking' : 'idle'} level={holding ? 0.35 : 0.2} fill="#fff" line="#5a2df0" bars="#f59e1b" draw={false} />
+    </button>
+  )
+}
+
+export function TabBar({ badge }: { badge?: number }) {
   const nav = useNavigate()
   const { pathname } = useLocation()
   const current = activeTab(pathname)
@@ -97,9 +162,7 @@ export function TabBar({ badge, onSide }: { badge?: number; onSide: () => void }
           )
         })}
       </div>
-      <button type="button" className="u-side u-glass" data-tip="side" aria-label="Helper phones" onClick={() => { haptic('light'); onSide() }}>
-        <IPhone size={25} />
-      </button>
+      <TalkButton />
     </nav>
   )
 }

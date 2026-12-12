@@ -3,7 +3,7 @@
  * the living orb that moves with your voice, your words as you say them,
  * and three round controls - type instead, finish, or cancel.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { Phase } from './Flow'
 import { Orb } from '../ui/Orb'
@@ -19,10 +19,14 @@ const HINTS = [
   '“Kal guests aa rahe hain, 6 roti extra.”',
 ]
 
-export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, onRetry, onClose, onType, people }: {
+export function VoiceOverlay({ open: shown, phase, transcript, levels, error, onDone, onRetry, onClose, onType, people, ask, holding }: {
   open: boolean
   /** Naming who helps at home, not instructing them. */
   people?: boolean
+  /** A question for the Ask tab. */
+  ask?: boolean
+  /** The talk button is still held: its own layer shows the listening, this panel waits. */
+  holding?: boolean
   phase: Phase
   transcript: string
   levels: number[]
@@ -32,6 +36,7 @@ export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, o
   onClose: () => void
   onType: (text: string) => void
 }) {
+  const open = shown && !holding
   const [typed, setTyped] = useState('')
   const typeBox = useFitHint<HTMLInputElement>('Type instead')
   useLayer('sheet', open)
@@ -46,7 +51,7 @@ export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, o
 
   const recent = levels.slice(-5)
   const level = recent.reduce((a, b) => a + b, 0) / Math.max(1, recent.length)
-  const chip = phase === 'listening' ? 'Listening · microphone on' : phase === 'thinking' ? 'Understanding…' : phase === 'error' ? 'Didn’t catch that' : 'Connecting…'
+  const chip = phase === 'listening' ? (ask ? 'Listening · ask anything' : people ? 'Listening · who helps at home' : 'Listening · stops when you pause') : phase === 'thinking' ? 'Understanding…' : phase === 'error' ? 'Didn’t catch that' : 'Connecting…'
   const mode = phase === 'listening' ? 'listening' : phase === 'thinking' ? 'thinking' : 'idle'
 
   return (
@@ -69,12 +74,13 @@ export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, o
               {phase === 'listening' && <i className="u-live-dot" />}{chip}
             </motion.span>
 
-            <div className="u-talk-orb">
-              <Orb size={170} mode={mode} level={level} line="var(--orb-line)" />
+            <div className={`u-talk-orb${phase === 'listening' ? ' live' : ''}`} style={{ '--lvl': Math.min(1, level * 2.2).toFixed(3) } as CSSProperties}>
+              <i className="ring r1" aria-hidden /><i className="ring r2" aria-hidden />
+              <Orb size={160} mode={mode} level={level} />
             </div>
 
             <p className="u-talk-text">
-              {phase === 'error' ? error : transcript || <span className="hint">{people ? <>Who helps at home?<br />“Sunita is my cook, she speaks Bengali, salary 6000.”</> : <>Say it the way you talk at home.<br />{HINTS[new Date().getMinutes() % HINTS.length]}</>}</span>}
+              {phase === 'error' ? error : transcript || <span className="hint">{ask ? <>Ask anything about your home.<br />“How much do I owe Sunita this month?”</> : people ? <>Who helps at home?<br />“Sunita is my cook, she speaks Bengali, salary 6000.”</> : <>Say it the way you talk at home.<br />{HINTS[new Date().getMinutes() % HINTS.length]}</>}</span>}
             </p>
 
             <div className="u-talk-row">

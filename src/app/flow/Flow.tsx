@@ -2,7 +2,8 @@
  * The core loop, available from every screen:
  *   speak or type → understand (AI or offline) → review per person → send.
  */
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { Clarification, Draft, Helper } from '../../lib/types'
 import { getState, setState, uid, useStore } from '../../lib/store'
 import { answerQuestion, type Answer } from '../../lib/ask'
@@ -23,14 +24,30 @@ import { VoiceOverlay } from './VoiceOverlay'
 import { ReviewSheet, type Understood } from './ReviewSheet'
 import { AddPeopleSheet } from './AddPeopleSheet'
 import { AnswerSheet } from './AnswerSheet'
+import { HoldLayer } from './HoldLayer'
 
 export type Phase = 'idle' | 'listening' | 'thinking' | 'error'
 
-/** 'people' = the next thing said names who helps at home, even when the household already has people. */
-type Mode = 'auto' | 'people'
+/**
+ * 'people' = the next thing said names who helps at home, even when the household already has people.
+ * 'ask' = the next thing said is a question for the Ask tab (the chat), not a note.
+ */
+export type Mode = 'auto' | 'people' | 'ask'
+
+/** How long a pause after words ends a hands-free listen: naming people takes thinking (whose pay was it?). */
+const GAP: Record<Mode, number> = { auto: 2500, people: 4000, ask: 2500 }
 
 interface FlowApi {
   talk: (mode?: Mode) => void
+  /** Hold to talk: listening starts on the press and pauses never end it. */
+  holdStart: () => void
+  /** The finger came off: on a choice ('people' / 'ask') the listen goes on hands-free in that mode; elsewhere it ends now. */
+  holdEnd: (onto: Mode | null) => void
+  /** What the live listen is for, and whether the button is still held (for the button's own look). */
+  /** While held: the choice under the finger, for its highlight. */
+  holdHover: (m: Mode | null) => void
+  listenMode: Mode
+  holding: boolean
   understand: (text: string, mode?: Mode) => Promise<void>
   /** Open the review sheet with notes prepared elsewhere (the Ask chat). Nothing is sent until Send is tapped. */
   review: (drafts: Draft[], said: string, onSent?: () => void) => void
@@ -39,7 +56,7 @@ interface FlowApi {
   phase: Phase
 }
 
-const FlowCtx = createContext<FlowApi>({ talk: () => {}, understand: async () => {}, review: () => {}, onManualAdd: () => {}, phase: 'idle' })
+const FlowCtx = createContext<FlowApi>({ talk: () => {}, holdStart: () => {}, holdEnd: () => {}, holdHover: () => {}, listenMode: 'auto', holding: false, understand: async () => {}, review: () => {}, onManualAdd: () => {}, phase: 'idle' })
 export const useFlow = () => useContext(FlowCtx)
 
 const HEARING_TROUBLE = 'Sorry, I couldn’t hear that. Come a little closer to the phone and try again.'
@@ -48,6 +65,11 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const helpers = useStore((s) => s.helpers)
   const lang = useStore((s) => s.settings.recogLang)
   const voice = useVoice({ lang })
+  // The listener changes on every sound level; the actions below read it through this, so they (and every screen that uses them) stay the same.
+  const vr = useRef(voice)
+  vr.current = voice
+  /** While the talk button is held: the choice under the finger. */
+  const [hot, setHot] = useState<Mode | null>(null)
   const toast = useToast()
 
   const [phase, setPhase] = useState<Phase>('idle')
@@ -63,6 +85,9 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [asking, setAsking] = useState(false)
   const mode = useRef<Mode>('auto')
+  const [listenMode, setListenMode] = useState<Mode>('auto')
+  const [holding, setHolding] = useState(false)
+  const nav = useNavigate()
   const manualAdd = useRef<(() => void) | null>(null)
   const busy = useRef(false)
   /** Which "understand" is the live one. Cancel moves it on, so a slow answer to a cancelled sentence opens nothing. */
@@ -84,6 +109,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     const started = Date.now()
     const how1 = as ?? mode.current
     mode.current = 'auto' // "add people" applies to the one thing said right after asking for it
+    setListenMode('auto')
     afterSend.current = null
     setRemindAt(null)
     try {
@@ -199,20 +225,23 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     }
   }, [helpers, toast])
 
-  const talk = useCallback(async (as: Mode = 'auto') => {
-    if (voice.listening) {
-      voice.stop()
+  const talk = useCallback(async (as: Mode = 'auto', hold = false) => {
+    if (vr.current.listening) {
+      if (!hold) vr.current.stop()
       return
     }
     // A sentence is being understood (typed, or the last one spoken): a second listen now would only get in its way.
     if (busy.current) return
     mode.current = as
+    setListenMode(as)
+    setHolding(hold)
     haptic('medium')
     setError('')
     setOverlay(true)
     setPhase('listening')
     const me = ++hearing.current
-    const r = await voice.start()
+    const r = await vr.current.start({ hold, gap: GAP[as] })
+    setHolding(false)
     // Cancel or "Type instead" ended this listen: say nothing about it (no "I couldn't hear that" after Cancel).
     if (me !== hearing.current) return
     if (r.error === 'mic-denied' || r.error === 'not-allowed') {
@@ -242,19 +271,42 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       void play(HEARING_TROUBLE, 'en')
       return
     }
+    // A question for the chat: it is asked on the Ask tab, which answers out loud.
+    if (mode.current === 'ask') {
+      mode.current = 'auto'
+      setListenMode('auto')
+      setPhase('idle')
+      setOverlay(false)
+      nav('/app/ask', { replace: true, state: { ask: r.transcript.trim(), at: Date.now() } })
+      return
+    }
     await understand(r.transcript)
-  }, [voice, understand])
+  }, [understand, nav])
+
+  const holdStart = useCallback(() => { void talk('auto', true) }, [talk])
+  const holdEnd = useCallback((onto: Mode | null) => {
+    setHolding(false)
+    setHot(null)
+    if (onto && onto !== 'auto') {
+      mode.current = onto
+      setListenMode(onto)
+      haptic('medium')
+      vr.current.release(false, GAP[onto])
+    } else vr.current.release(true)
+  }, [])
 
   const closeOverlay = useCallback(() => {
     mode.current = 'auto'
+    setListenMode('auto')
+    setHolding(false)
     hearing.current++
-    voice.cancel()
+    vr.current.cancel()
     // Cancel means cancel: whatever is still being understood is dropped, and the next sentence can start at once.
     run.current++
     busy.current = false
     setOverlay(false)
     setPhase('idle')
-  }, [voice])
+  }, [])
 
   const sending = useRef(false)
   const send = useCallback(() => {
@@ -327,20 +379,29 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     toast(names.length === 1 ? `${names[0]} joined your household.` : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} joined your household.`, { ms: 4200 })
   }, [people, helpers, toast])
 
+  const onManualAdd = useCallback((fn: (() => void) | null) => { manualAdd.current = fn }, [])
+  const talkNow = useCallback((as?: Mode) => void talk(as), [talk])
+  // One value for every screen, made again only when something in it changes (not on every sound level).
+  const api = useMemo<FlowApi>(() => ({ talk: talkNow, holdStart, holdEnd, holdHover: setHot, listenMode, holding, understand, review: reviewNotes, onManualAdd, phase }),
+    [talkNow, holdStart, holdEnd, listenMode, holding, understand, reviewNotes, onManualAdd, phase])
+
   return (
-    <FlowCtx.Provider value={{ talk: (as) => void talk(as), understand, review: reviewNotes, onManualAdd: (fn) => { manualAdd.current = fn }, phase }}>
+    <FlowCtx.Provider value={api}>
       {children}
+      <HoldLayer open={holding && overlay} hot={hot} levels={voice.levels} transcript={voice.interim} />
       <VoiceOverlay
         open={overlay}
         phase={phase}
         transcript={voice.interim || (phase === 'thinking' ? said : '')}
         levels={voice.levels}
         error={error}
-        onDone={() => voice.stop()}
+        onDone={() => { setHolding(false); voice.stop() }}
         onRetry={() => void talk(mode.current)}
         onClose={closeOverlay}
         onType={(text) => { hearing.current++; voice.cancel(); void understand(text) }}
-        people={mode.current === 'people' || !helpers.length}
+        people={listenMode === 'people' || (listenMode === 'auto' && !helpers.length)}
+        ask={listenMode === 'ask'}
+        holding={holding}
       />
       <AddPeopleSheet
         open={adding}

@@ -67,11 +67,14 @@ export const IAsk = ({ filled, ...p }: P) => (
     <path d="M12 7.6c.3 1.9 1.2 2.9 3.2 3.3-2 .4-2.9 1.4-3.2 3.4-.3-2-1.2-3-3.2-3.4 2-.4 2.9-1.4 3.2-3.3z" stroke={filled ? 'var(--bubble, #fff)' : 'currentColor'} fill={filled ? 'var(--bubble, #fff)' : 'none'} strokeWidth={filled ? 1 : 1.5} />
   </Base>
 )
+/** A helper's phone that speaks: a small speech bubble on its screen, and its voice going out. */
 export const IPhone = (p: P) => (
   <Base {...p}>
-    <path d="M8.3 3.4h7.4c1.2 0 2 .8 2 2v13.2c0 1.2-.8 2-2 2H8.3c-1.2 0-2-.8-2-2V5.4c0-1.2.8-2 2-2z" />
-    <path d="M10.8 6.2c.8-.1 1.6-.1 2.4 0" />
-    <path d="M10.4 13.2v1.4M12 11.8v4.2M13.6 12.9v2" />
+    <path d="M6.9 3.6h3.9c1.4 0 2.5 1.1 2.5 2.5v11.8c0 1.4-1.1 2.5-2.5 2.5H6.9c-1.4 0-2.5-1.1-2.5-2.5V6.1c0-1.4 1.1-2.5 2.5-2.5z" />
+    <path d="M7.6 8.3h2.6c.6 0 1 .4 1 1v1.4c0 .6-.4 1-1 1H8.9l-1.3 1.1v-1.1c-.5-.1-.8-.5-.8-1V9.3c0-.6.4-1 .8-1z" />
+    <path d="M8.2 17.2h1.4" />
+    <path d="M16 9.4c.8 1.6.8 3.6 0 5.2" />
+    <path d="M18.7 7.4c1.5 2.8 1.5 6.4 0 9.2" />
   </Base>
 )
 export const IPlay = ({ size = 24, ...p }: P) => (

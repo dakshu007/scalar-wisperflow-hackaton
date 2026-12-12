@@ -24,12 +24,13 @@ import { watchMornings } from '../../lib/reminders'
 import { subscribeState } from '../../lib/store'
 import { Welcome } from '../onboarding/Welcome'
 import { Tips } from '../onboarding/Tips'
+import { useLite } from '../../lib/lite'
 
 type SheetName = 'drawer' | 'shopping' | 'settings' | 'phones' | null
 const ShellCtx = createContext<{ open: (s: SheetName) => void }>({ open: () => {} })
 export const useShell = () => useContext(ShellCtx)
 
-const BG = { light: '#EFF3F0', dark: '#0B1513' }
+const BG = { light: '#F6F5FB', dark: '#0E0C18' }
 
 /** Applies light/dark to the document and the Android system bars. */
 export function useTheme() {
@@ -53,13 +54,15 @@ export function useTheme() {
 
 function TopBar({ onMenu, onProfile }: { onMenu: () => void; onProfile: () => void }) {
   const name = useStore((s) => s.settings.employerName)
-  const { talk, phase } = useFlow()
+  const { phase } = useFlow()
   return (
     <header className="u-top">
       <button type="button" className="u-round" aria-label="Menu" onClick={() => { haptic('light'); onMenu() }}><IMenu size={26} /></button>
-      <button type="button" className="u-orb" aria-label="Talk to your home" onClick={() => talk()}>
-        <Orb size={58} mode={phase === 'thinking' ? 'thinking' : 'idle'} />
-      </button>
+      {/* The name, with the mark: talking now starts from the button beside the tab bar. */}
+      <div className="u-top-brand" aria-hidden>
+        <Orb size={34} mode={phase === 'thinking' ? 'thinking' : 'idle'} />
+        <span>Unisay</span>
+      </div>
       <button type="button" className="u-avatar-btn" aria-label="Settings" onClick={() => { haptic('light'); onProfile() }}>
         {(name.trim()[0] ?? 'U').toUpperCase()}
       </button>
@@ -139,7 +142,7 @@ export function Shell() {
       <FlowProvider>
         <TopBar onMenu={() => setSheet('drawer')} onProfile={() => setSheet('settings')} />
         <Pages />
-        <TabBar badge={pathname === '/app' ? 0 : unheard} onSide={() => setSheet('phones')} />
+        <TabBar badge={pathname === '/app' ? 0 : unheard} />
         <Drawer open={sheet === 'drawer'} onClose={close} onOpen={(s) => setSheet(s)} />
         <ShoppingSheet open={sheet === 'shopping'} onClose={close} />
         <SettingsSheet open={sheet === 'settings'} onClose={close} />
@@ -176,8 +179,14 @@ export function AppRoot({ children, welcome }: { children: ReactNode; welcome?: 
   useTheme()
   useKeepFocusVisible()
   const { easy } = usePrefs()
+  const lite = useLite()
+  // Only the page scrolls, never the document behind it: a scrolled document carried the tab bar up to the middle of the screen.
+  useEffect(() => {
+    document.documentElement.classList.add('u-lock')
+    return () => document.documentElement.classList.remove('u-lock')
+  }, [])
   return (
-    <div className="u" data-easy={easy ? '' : undefined} data-native={isNative ? '' : undefined}>
+    <div className="u" data-easy={easy ? '' : undefined} data-native={isNative ? '' : undefined} data-lite={lite ? '' : undefined}>
       <div className="u-page" id="u-page">{children}</div>
       <div id="u-layers" />
       {welcome && <Welcome />}

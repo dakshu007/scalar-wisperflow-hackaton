@@ -1,4 +1,4 @@
-/** Left drawer: the page slides aside to reveal places and household shortcuts. */
+/** Left drawer: a glass panel slides in over the page with places and household shortcuts. */
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -40,9 +40,9 @@ export function Drawer({ open, onClose, onOpen }: { open: boolean; onClose: () =
             <motion.nav
               className="u-drawer"
               aria-label="Menu"
-              initial={{ x: '-40%', opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: '-40%', opacity: 0 }}
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 38 }}
             >
               <div className="u-drawer-brand"><Orb size={44} /> Unisay</div>

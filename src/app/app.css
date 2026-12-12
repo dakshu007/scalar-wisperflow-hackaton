@@ -1,6 +1,6 @@
 /* Unisay - mobile app design system.
-   Warm neutral base, floating round controls, frosted glass bars,
-   line-art illustrations and a single green accent. Light + dark. */
+   Soft lilac-white base, soft-square controls, frosted glass bars,
+   line-art illustrations and one violet voice colour. Light + dark. */
 @import "@fontsource-variable/noto-sans-devanagari/index.css";
 @import "@fontsource-variable/noto-sans-bengali/index.css";
 @import "@fontsource-variable/noto-sans-oriya/index.css";
@@ -10,42 +10,44 @@
 
 :root,
 [data-theme="light"] {
-  /* Unisay's own look: peacock green for the house, marigold for the voice, on a cool paper ground. */
+  /* Unisay violet: one voice colour for the whole brand, marigold only inside the mark, on a soft lilac-white ground. */
   --wa: #1fa855;
   --wa-soft: #dcf5e6;
   --wa-text: #0e6b39;
-  --bg: #eff3f0;
-  --bg-fade: rgba(239, 243, 240, 0);
+  --bg: #f6f5fb;
+  --bg-fade: rgba(246, 245, 251, 0);
   --surface: #ffffff;
-  --surface-2: #f7faf8;
-  --bubble: #e3eae6;
-  --bubble-me: #d9eee8;
-  --line: rgba(14, 46, 42, 0.1);
-  --line-strong: rgba(14, 46, 42, 0.19);
-  --text: #102624;
-  --text-2: #3d504c;
-  --muted: #687a76;
-  --accent: #0f7a6c;
+  --surface-2: #fbfaff;
+  --bubble: #ecebf4;
+  --bubble-me: #ebe5ff;
+  --line: rgba(33, 22, 84, 0.1);
+  --line-strong: rgba(33, 22, 84, 0.18);
+  --text: #17142b;
+  --text-2: #45415c;
+  --muted: #75718b;
+  --accent: #6a3df5;
   --accent-ink: #ffffff;
-  --accent-soft: #dcefea;
-  --accent-text: #0a5c52;
-  --warm: #e3801c;
-  --warm-soft: #fcead2;
-  --warm-ink: #8a4a06;
+  --accent-soft: #eee8ff;
+  --accent-text: #5126d8;
+  --warm: #e5801c;
+  --warm-soft: #fdebd3;
+  --warm-ink: #8a4706;
   --gold-soft: #fbefc9;
-  --marigold: #f2a33a;
+  --marigold: #ffb53d;
   --marigold-ink: #2a1803;
-  --illus: #0f7a6c;
-  --illus-2: #e3801c;
-  --hero: #e1f0eb;
-  --ink-button: #0e2e2a;
+  --voice: linear-gradient(145deg, #8b68ff 0%, #6a3df5 52%, #4f22dc 100%);
+  --voice-glow: rgba(106, 61, 245, 0.38);
+  --illus: #6a3df5;
+  --illus-2: #f59e1b;
+  --hero: #efeafe;
+  --ink-button: #1d1638;
   --ink-button-text: #ffffff;
-  --glass: #ffffff;
-  --glass-strong: #ffffff;
-  --glass-line: rgba(14, 46, 42, 0.08);
-  --shadow-soft: 0 1px 1px rgba(14, 46, 42, 0.05), 0 6px 20px rgba(14, 46, 42, 0.08);
-  --shadow-float: 0 1px 2px rgba(14, 46, 42, 0.07), 0 12px 34px rgba(14, 46, 42, 0.14);
-  --scrim: rgba(8, 26, 24, 0.42);
+  --glass: rgba(255, 255, 255, 0.64);
+  --glass-strong: rgba(255, 255, 255, 0.86);
+  --glass-line: rgba(255, 255, 255, 0.75);
+  --shadow-soft: 0 1px 1px rgba(33, 22, 84, 0.05), 0 6px 20px rgba(33, 22, 84, 0.08);
+  --shadow-float: 0 1px 2px rgba(33, 22, 84, 0.07), 0 14px 38px rgba(33, 22, 84, 0.16);
+  --scrim: rgba(20, 12, 48, 0.4);
   color-scheme: light;
 }
 
@@ -53,38 +55,40 @@
   --wa: #3ddc84;
   --wa-soft: #14301f;
   --wa-text: #7be8ab;
-  --bg: #0b1513;
-  --bg-fade: rgba(11, 21, 19, 0);
-  --surface: #14211f;
-  --surface-2: #101b19;
-  --bubble: #1c2b28;
-  --bubble-me: #173530;
-  --line: rgba(220, 245, 238, 0.09);
-  --line-strong: rgba(220, 245, 238, 0.17);
-  --text: #eaf3f0;
-  --text-2: #c2d1cd;
-  --muted: #8c9e99;
-  --accent: #4fd1b9;
-  --accent-ink: #04241f;
-  --accent-soft: #143b35;
-  --accent-text: #80e4d1;
+  --bg: #0e0c18;
+  --bg-fade: rgba(14, 12, 24, 0);
+  --surface: #1a1729;
+  --surface-2: #141221;
+  --bubble: #232036;
+  --bubble-me: #2b2252;
+  --line: rgba(236, 230, 255, 0.09);
+  --line-strong: rgba(236, 230, 255, 0.17);
+  --text: #f1effa;
+  --text-2: #c9c5dc;
+  --muted: #928ca9;
+  --accent: #a48bff;
+  --accent-ink: #160c3a;
+  --accent-soft: #2a2152;
+  --accent-text: #c0b0ff;
   --warm: #f2a541;
   --warm-soft: #3a2a12;
   --warm-ink: #ffc87c;
   --gold-soft: #3a3220;
-  --marigold: #f4ad48;
+  --marigold: #ffbf4d;
   --marigold-ink: #2a1803;
-  --illus: #5fd7c0;
-  --illus-2: #f4ad48;
-  --hero: #12302b;
-  --ink-button: #eaf3f0;
-  --ink-button-text: #0b1513;
-  --glass: #182624;
-  --glass-strong: #182624;
-  --glass-line: rgba(220, 245, 238, 0.08);
+  --voice: linear-gradient(145deg, #9a7cff 0%, #7650ff 52%, #5a2df0 100%);
+  --voice-glow: rgba(140, 110, 255, 0.4);
+  --illus: #a993ff;
+  --illus-2: #ffbf4d;
+  --hero: #1d1838;
+  --ink-button: #f1effa;
+  --ink-button-text: #0e0c18;
+  --glass: rgba(30, 27, 46, 0.66);
+  --glass-strong: rgba(30, 27, 46, 0.88);
+  --glass-line: rgba(255, 255, 255, 0.08);
   --shadow-soft: 0 1px 1px rgba(0, 0, 0, 0.3), 0 6px 22px rgba(0, 0, 0, 0.35);
   --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 44px rgba(0, 0, 0, 0.5);
-  --scrim: rgba(0, 0, 0, 0.58);
+  --scrim: rgba(4, 2, 12, 0.6);
   color-scheme: dark;
 }
 
@@ -618,8 +622,8 @@ input::placeholder, textarea::placeholder { font-size: var(--hint, 1em); }
 
 /* ================= v2: Duet-inspired motion & orb ================= */
 
-:root, [data-theme="light"] { --orb: #f2a33a; --orb-line: #0e2e2a; --panel: #ffffff; --panel-chip: #eef3f0; --talk-round: #eef3f0; }
-[data-theme="dark"] { --orb: #f4ad48; --orb-line: #0b1513; --panel: #101b19; --panel-chip: #1c2b28; --talk-round: #1c2b28; }
+:root, [data-theme="light"] { --orb: #6a3df5; --orb-line: #ffffff; --orb-bars: #ffbf47; --panel: #ffffff; --panel-chip: #f0edfa; --talk-round: #f0edfa; }
+[data-theme="dark"] { --orb: #7a55ff; --orb-line: #ffffff; --orb-bars: #ffc65c; --panel: #151223; --panel-chip: #241f38; --talk-round: #241f38; }
 
 /* Orb: the dot pops in, then the voice line draws itself by hand. */
 .u-orb-draw .u-orb-dot { transform-origin: 50px 50px; animation: u-pop 0.55s cubic-bezier(.3,.8,.4,1.4) both; }
@@ -1038,7 +1042,7 @@ input::placeholder, textarea::placeholder { font-size: var(--hint, 1em); }
 
 /* ================= v6: Unisay's own look (12 Dec) =================
    Soft squares instead of circles, solid surfaces instead of glass (glass blur costs frames on Android),
-   peacock green for the house and marigold for the one thing that matters most: speaking. */
+   (colours since replaced by v7 below: violet for the voice, marigold only inside the mark). */
 
 .u-title { font-weight: 650; letter-spacing: -0.025em; }
 .u-h2, .u-hero-card h3, .u-sheet-head h2, .u-drawer-brand { font-weight: 600; }
@@ -1049,7 +1053,7 @@ input::placeholder, textarea::placeholder { font-size: var(--hint, 1em); }
 .u-orb { border-radius: 20px; }
 .u-avatar-btn, [data-theme="dark"] .u-avatar-btn { background: var(--accent-soft); color: var(--accent-text); font-weight: 650; }
 
-/* Tab bar: one solid bar, the chosen tab in peacock. */
+/* Tab bar: the chosen tab in the accent colour. */
 .u-glass, .u[data-native] .u-glass { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--line); }
 .u-tabs { border-radius: 24px; }
 .u-tab { border-radius: 18px; font-weight: 600; }
@@ -1097,7 +1101,109 @@ input::placeholder, textarea::placeholder { font-size: var(--hint, 1em); }
 .u-page { transition: transform 0.32s cubic-bezier(.2,.8,.2,1); }
 .u[data-layer="sheet"] .u-page { transform: none; border-radius: 0; }
 .u[data-layer="drawer"] .u-page { transform: translateX(78%); border-radius: 24px; }
-/* The name, set in type (no handwriting): bold, tight, peacock. */
+/* The name, set in type (no handwriting): bold, tight, violet. */
 .u-wordmark { margin: 2px 0 0; text-align: center; font-size: 64px; line-height: 1; font-weight: 750; letter-spacing: -0.045em; color: var(--accent-text); }
 /* Easy mode's one big button is speaking too: marigold, a soft square. */
 .u-talk-big { background: var(--marigold); color: var(--marigold-ink); border-radius: 24px; font-weight: 650; }
+
+/* ================= v7: Unisay violet, liquid glass, hold to talk (12 Dec, evening) =================
+   The owner asked for the violet back (green is what every AI app wears), the glass back, and a talk button
+   you can hold. Glass is for phones that draw it easily; a lighter phone gets solid bars (data-lite, src/lib/lite.ts). */
+
+/* Only the page scrolls, never the document: a scrolled document carried the tab bar to the middle of the screen. */
+html.u-lock, html.u-lock body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+
+/* Holding on text does not select or copy it: only the boxes you type in can be selected. */
+.u { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.u input, .u textarea, .u select, .u [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+
+/* The menu slides in over the page; the page itself stays where it is (moving it un-pinned the bars). */
+.u[data-layer="drawer"] .u-page { transform: none; border-radius: 0; }
+.u-drawer {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%);
+  border-right: 1px solid var(--glass-line); border-radius: 0 28px 28px 0;
+  box-shadow: var(--shadow-float);
+}
+.u-drawer-scrim { background: var(--scrim); }
+.u-drawer-brand { font-weight: 750; letter-spacing: -0.03em; }
+
+/* Liquid glass. */
+.u-glass, .u[data-native] .u-glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-float);
+}
+.u-toast { background: var(--glass-strong); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); border: 1px solid var(--glass-line); }
+.u-talk-scrim { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.u-tab-pill { background: var(--accent-soft); }
+
+/* Lighter phones: solid surfaces, nothing blurred, fewer moving parts. */
+.u[data-lite] .u-glass, .u[data-lite] .u-toast, .u[data-lite] .u-drawer, .u[data-lite] .u-hold-choice {
+  background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--line);
+}
+.u[data-lite] .u-talk-scrim, .u[data-lite] .u-fan-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.u[data-lite] .u-tabpage, .u[data-lite] .u-tabpage > main > * { animation: none !important; }
+.u[data-lite] .u-draw .a { animation: u-draw 1s cubic-bezier(.55,.1,.35,1) forwards; }
+.u[data-lite] .u-voicebtn.live::after { animation: none; }
+
+/* The name and the mark at the top, in the middle. */
+.u-top-brand { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 750; letter-spacing: -0.035em; color: var(--text); }
+.u-top-brand svg { flex-shrink: 0; }
+
+/* Speaking is the one bold thing: the violet voice. */
+.u-talk { background: var(--voice); color: #fff; box-shadow: 0 8px 22px var(--voice-glow); }
+.u-talk-round.live { background: var(--voice); color: #fff; }
+.u-talk-big { background: var(--voice); color: #fff; box-shadow: 0 12px 30px var(--voice-glow); }
+.u-voice-orb .blob { background: radial-gradient(circle at 35% 30%, #b9a5ff 0%, #6a3df5 52%, #3f17c4 100%); }
+.u-voice-orb .halo { background: var(--accent); opacity: 0.16; }
+.u-voice-orb .mark { color: #fff; }
+
+/* The talk button beside the tab bar: tap to talk, hold to talk. */
+.u-voicebtn {
+  position: relative; width: 66px; height: 66px; border-radius: 22px;
+  background: var(--voice); color: #fff;
+  box-shadow: 0 10px 26px var(--voice-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  touch-action: none; -webkit-touch-callout: none;
+  transition: transform 0.22s cubic-bezier(.3,.7,.4,1.4), box-shadow 0.22s;
+}
+.u-voicebtn svg { filter: drop-shadow(0 2px 4px rgba(30, 10, 90, 0.25)); }
+.u-voicebtn::after { content: ""; position: absolute; inset: -5px; border-radius: 26px; border: 2px solid var(--accent); opacity: 0; pointer-events: none; }
+.u-voicebtn.live::after { animation: u-voice-pulse 1.5s ease-out infinite; }
+.u-voicebtn.holding { transform: scale(1.14); box-shadow: 0 16px 40px var(--voice-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+@keyframes u-voice-pulse { 0% { transform: scale(0.94); opacity: 0.75; } 100% { transform: scale(1.32); opacity: 0; } }
+
+/* The mark while listening: two soft rings breathe out with your voice. */
+.u-talk-orb { position: relative; display: grid; place-items: center; width: 180px; height: 180px; margin: 8px 0 0; --lvl: 0; }
+.u-talk-orb > svg { position: relative; z-index: 1; }
+.u-talk-orb .ring { position: absolute; inset: 18px; border-radius: 50%; background: var(--accent); opacity: 0; transform: scale(0.8); transition: transform 0.12s linear, opacity 0.25s; pointer-events: none; }
+.u-talk-orb.live .ring.r1 { opacity: 0.14; transform: scale(calc(0.86 + var(--lvl) * 0.3)); }
+.u-talk-orb.live .ring.r2 { opacity: 0.07; transform: scale(calc(0.96 + var(--lvl) * 0.5)); }
+
+/* Hold to talk: the screen goes quiet, the mark listens in the middle, two choices rise above the button. */
+.u-hold-scrim {
+  position: fixed; inset: 0; z-index: 44; pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%);
+}
+.u[data-lite] .u-hold-scrim { background: color-mix(in srgb, var(--bg) 93%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.u-hold-live { position: fixed; z-index: 46; left: 0; right: 0; top: calc(var(--top) + 64px); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 24px; pointer-events: none; }
+.u-hold-live .u-talk-orb { width: 156px; height: 156px; margin: 0; }
+.u-hold-text { max-width: 520px; min-height: 58px; margin: 0; text-align: center; font-size: 21px; line-height: 1.35; color: var(--text); }
+.u-hold-text .hint { color: var(--muted); font-size: 18px; }
+.u-hold-tip { margin: 0; padding: 8px 14px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-soft); font-size: 14px; font-weight: 600; color: var(--accent-text); }
+.u-hold-choices { position: fixed; z-index: 46; right: 14px; bottom: calc(var(--bottom) + 84px); display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.u-hold-choice {
+  display: flex; align-items: center; gap: 12px; min-width: 232px; height: 68px; padding: 0 18px 0 12px;
+  border-radius: 22px; background: var(--glass-strong); border: 1px solid var(--glass-line); box-shadow: var(--shadow-float);
+  -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+  font-size: 17px; font-weight: 650; color: var(--text);
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.u-hold-choice small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+.u-hold-choice .ic { width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text); }
+.u-hold-choice.on { background: var(--voice); color: #fff; border-color: transparent; box-shadow: 0 14px 34px var(--voice-glow); }
+.u-hold-choice.on small { color: rgba(255, 255, 255, 0.84); }
+.u-hold-choice.on .ic { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.u[data-lite] .u-hold-choice.on { background: var(--voice); }
