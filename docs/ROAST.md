@@ -712,6 +712,27 @@ The owner sent a picture of the app as it looked before 12 Dec and asked: "desig
 
 Tests: see the 12 Dec, late night line in CLAUDE.md. Seen in a browser with a fake microphone only, not on a phone.
 
+## 6r. 12 December, night: the owner's phone test, before the finale
+
+The owner tested the app on their phone and sent a list, with the two finale emails (the FAQ and the welcome email with the judging rubric).
+
+| They found or asked | Now |
+|---|---|
+| "It says dollar but it's in rupees" | Every voice (ElevenLabs and the phone's) now gets the words through `forSpeech` (`src/lib/sayNumbers.ts`): "₹5,500" is said as "5500 rupees" in her language (रुपये, ரூபாய், টাকা, రూపాయలు, ರೂಪಾಯಿ, ଟଙ୍କା), "Rs.", "INR" and "/-" too; commas inside numbers go (also the Indian "1,00,000"); a round lakh is "1 lakh" in English. The note on the screen keeps "₹5,500". 6 tests. |
+| "Use the best ElevenLabs model, with low latency" | `voiceModels` in `brain.ts`: a note recorded at send time (also the WhatsApp file) asks **eleven_v4** first (Text to Dialogue API, `language_code`, `apply_text_normalization: on`, a `[calm]` tag because v4 has no speed setting), then v3, then multilingual v2; a voice someone waits for asks **eleven_flash_v2_5** first for English, Hindi and Tamil (it does not speak the other four), else v4. A refused model is not asked again that session; a slow v4 in the background moves to the next model. New check `scripts/qa/voice-models.mjs` (fake ElevenLabs, 12 checks). Never run with a real key. |
+| "The voice is slightly fast" | ElevenLabs `speed` 0.95 -> 0.9, the phone voice rate 0.95 -> 0.9. |
+| "The shared WhatsApp audio plays only once" | Cause not found (nothing could be tested on a phone). Two changes that may help: 128 kbps instead of 64, and every send writes its own file (`Unisay-Sunita-<time>.mp3`), so a later note never overwrites a file WhatsApp may still read; files older than two days are cleared. The listen link in the same message always plays again. Ask the owner. |
+| "The R is cut" (the person sheet) | The face sat under the sheet's sticky header (a negative top margin); now it has room. |
+| "Let me set photos of my workers and of me" | Tap a face (person sheet, edit form, Settings "Your profile"): the phone's pictures open, the photo is cut square and kept as a small JPEG (`src/lib/photoPick.ts`, `src/app/ui/Face.tsx`, `MyFace.tsx`). Shown everywhere the face is (Avatar), on the top bar for you. Never sent to the AI (it gets text only), left out of the backup line. |
+| "Typing my name and WhatsApp number, the keyboard covers it" | A phone browser that lays the keyboard over the page left the sheet behind it. Now `--kb` (set from the visual viewport in `Shell.tsx`) lifts every sheet above the keyboard, and the page asks Chrome to make the page shorter instead (`interactive-widget=resizes-content`). The Android app already lifted the page (`MainActivity`). Seen with a simulated keyboard in a browser only. |
+| "Remove the Remove button for the keys" | Settings, AI shows "On" / "Off" only. To take the keys off a laptop: delete the site data in Chrome; on the phone, clear the app's data. |
+| "Ask Unisay -> Unisay AI" | The hold choice, the Ask tab's title, the tip, README, guide. The tab is still called "Ask". |
+| "Home screen widgets" | Android: **Today at home** (who is off today and tomorrow, replies to hear, things to buy; tap: the answer is read aloud), **This month** (what you owe everyone, the top three people; tap: read aloud), **Talk** (tap: Unisay opens listening). `Widgets.java` + three providers, layouts `widget_*.xml`, data from `widgetData` in `src/lib/widgets.ts` (3 tests), taps through the "widget" event (`onWidget` in `native.ts`, `WidgetTaps` in `Shell.tsx`). The APK built on GitHub; never seen on a real home screen. |
+| "Give me the final prepare guide for the rubric" | `docs/finale/Unisay-Finale-Playbook.pdf` (10 pages, source `playbook.html`, render `node scripts/qa/render-playbook.cjs`): the day, round 1 and round 2 point by point, mentor off-script sentences (each one is now a test), the 5-hour sprint, the Emergent credits (optional: do not move the app there), the jury and awards, hard questions, honest limits, links. |
+| "The landing page in light mode, more animation, fewer words" | See the landing commit of the same night. |
+
+Tests 765 -> 777. Everything above was seen in a browser or against fake services; nothing on a real phone, nothing with a real key.
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".
@@ -739,6 +760,8 @@ Tests: see the 12 Dec, late night line in CLAUDE.md. Seen in a browser with a fa
 19. **The film (new).** Open the website on the finale laptop and play the film with sound. Does the voice say "Unisay" and the names the way you do? Is the voice clear over the music, and is the music mild enough? Does it play smoothly? Listen for a sharp "s" at 50.7 s, 59.4 s and 86.4 s. Then try the 4K file from Claude on the same laptop: if it stutters, use the website copy on stage. If a word is said wrong, or the music is too loud or too soft, tell Claude which word and at what second: only that one line is made again and the sound is mixed again, no new render. If you want no voice at all, say so: the music-only sound can be put back.
 20. **The two QR codes (new).** Scan the last slide of the deck (it should open the website) and the last frame of the film (it should open the web app) with your phone camera.
 21. **The landing page on your phone (new).** Open the website on your phone, tap a sentence under "Try it here", tap play on a card. Tell Claude anything that looks wrong.
+
+22. **Tonight's changes (12 Dec, night).** (a) Settings - tap your face - pick a photo; People - Sunita - tap her face - pick one. (b) Settings - tap "Your WhatsApp number": the field must stay above the keyboard. (c) Send a note with money ("Sunita 500 advance"), play it: it must say "rupees", calmly. (d) Share it to the second phone on WhatsApp and play the voice file twice. (e) Long-press the home screen - Widgets - Unisay: add Today at home, This month and Talk; tap each.
 
 ## 8. Stage rules that came out of the roast
 

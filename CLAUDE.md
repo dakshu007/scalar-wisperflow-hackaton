@@ -6,7 +6,7 @@ Read this first. It is the full context for continuing work on this repo in a ne
 
 1. Read this whole file once. Then read `docs/ROAST.md` (what was wrong, what was fixed, what is still open).
 2. `git checkout claude/trusting-franklin-odomdo && git pull`, then `npm install`.
-3. `npm run test:parser` must print **765/765 passed**. If not, stop and find out why before changing anything.
+3. `npm run test:parser` must print **777/777 passed**. If not, stop and find out why before changing anything.
 4. Ask the owner what they saw on their phone for the "only the phone can prove" checks (section "Open: things only the owner can test"). That is the most likely next task.
 5. Before every push: run the checks in "Verify before you push". Every push rebuilds the APK and redeploys the website the judges will use.
 
@@ -37,7 +37,8 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 - **12 Dec, evening** (the owner sent a screen recording and a list; `docs/ROAST.md` 6o). **The menu bug**: opening the menu on a scrolled page moved the page aside with a transform, which carried the tab bar up to the middle of the screen (and it stayed there). Now the menu slides over the page and the document can never scroll. **Violet again** with a new mark (a U holding the voice), new app icons, the glass back on strong phones and solid on weak ones (`src/lib/lite.ts`), **the talk button beside the tab bar** (tap, or hold like Wispr Flow; slide to Add people or Ask), **no 30-second cut-off** (90 s; 4 s of pause allowed while naming people), a redrawn helper-phone icon, no text selection by holding. New check `scripts/qa/hold.cjs` (22). Seen in a browser with a fake microphone only.
 - **12 Dec, night** (the owner: the hold opened the microphone before a choice; "try a mild, cool colour"; "no message logo"; `docs/ROAST.md` 6p). **Hold now only shows the choices** (Ask Unisay, Add people, Tell your helpers); the microphone starts after letting go on one. **New colour**: a cool sky-to-blue-to-indigo gradient (blue is the most liked colour in YouGov's 10-country survey). **New mark**: a bold U and two voice bars ("U say") on the gradient tile, no bubble; new app, launcher, splash, notification and web icons. Dark-mode messages and the bill card calmer, the "+1" extra label readable. `hold.cjs` 22 -> 27 checks. Every check in "Verify before you push" passed. Seen in a browser with a fake microphone only.
 - **12 Dec, late night** (the owner sent a picture of the original look: "design get back to this design itself, hold feature remains"; `docs/ROAST.md` 6q). **The original look is back**: warm neutral and lavender, the orb with its voice line (in the top bar again, and moving with your voice while listening), the old icons everywhere (web, Android launcher, splash, notification), stage, landing, deck and kit. **Kept**: the hold-to-choose talk button (now the orb on a round glass button), the menu fix, no text selection, lighter effects on weak phones, the "+1" fix, 90 s listening. `hold.cjs` still 27 checks. Seen in a browser with a fake microphone only.
-- All automated checks pass: 765/765 tests, the stage on a bad day (14 checks), the 11 Dec features in a browser against fake services (73 checks), the helper's side against a fake phone and a fake ElevenLabs (27 checks), the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (26 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
+- **12 Dec, night, after the owner's phone test** (the owner sent the finale FAQ and welcome emails with the judging rubric, two phone screenshots and a list; `docs/ROAST.md` 6r). **Money read aloud as rupees** in her language, never "dollar" (`forSpeech` in `src/lib/sayNumbers.ts`, used by `elevenAudio` and `speak`). **Best voice**: `voiceModels` in `brain.ts`, eleven_v4 (Text to Dialogue API) first for notes recorded at send time, eleven_flash_v2_5 first for a live answer in en / hi / ta; a refused model is skipped for the session; pace 0.9 everywhere; 128 kbps; each WhatsApp voice file has its own name. **Photos** of each person and of you (tap a face: `photoPick.ts`, `Face.tsx`, `MyFace.tsx`; `photo` on `Helper` and `Settings`; never sent to the AI, not in the backup). **The person sheet's face is no longer cut. Sheets sit above the keyboard** (`--kb` in `Shell.tsx`, `interactive-widget=resizes-content`). **No Remove button** for the keys in Settings. **"Ask Unisay" is "Unisay AI"**. **Android home screen widgets**: Today at home, This month, Talk (`Widgets.java`, `TodayWidget` / `MonthWidget` / `TalkWidget`, `res/layout/widget_*.xml`, `src/lib/widgets.ts`, the "widget" event); the APK built on GitHub (a `workflow_dispatch` run on the harness branch was used to prove the Java compiles before pushing live). **The finale playbook** `docs/finale/Unisay-Finale-Playbook.pdf` (10 pages: the day, both rubrics point by point, the sprint, Emergent credits, jury, hard questions; render `node scripts/qa/render-playbook.cjs`). **A new light-mode landing page** (see the landing commit). Tests 765 -> 777, new check `scripts/qa/voice-models.mjs` (12). Nothing of this was run on a real phone or with a real key.
+- All automated checks pass: 777/777 tests, the stage on a bad day (14 checks), the 11 Dec features in a browser against fake services (73 checks), the helper's side against a fake phone and a fake ElevenLabs (27 checks), the CI submission check, the stage demo at 5 projector sizes, the chat against a fake Claude (26 checks), the layout audit (203 app screens, 0 findings), the landing page at 5 sizes.
 - **Next: the owner continues in a Claude Fable 5.2 session on another account** (cloud or local folder). Same repo, same branch. Only one session should push at a time.
 - The owner has the finale preparation guide (`docs/finale/Unisay-Finale-Preparation-Guide.pdf`) and is practising with it.
 - **Waiting on the owner:** results of the phone checks (now nineteen rows in "Open"), three real-user quotes, a Kannada speaker reading the Kannada notes. (The pilot city question is answered: all of India, no city named.) See "Open".
@@ -59,6 +60,7 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 | Narrated demo video (Round 2) | https://youtu.be/7w3tCbQ9ejs (also `public/demo/Unisay-Demo.mp4`) |
 | Pitch deck (15 slides) | `public/Unisay-Pitch-Deck.pdf` (source `deck/deck.html`, render `node scripts/deck.cjs`: it reads `deck/shots/` and stops on any layout problem; new screen pictures: `node deck/capture.cjs` with the build served on port 4173) |
 | Finale demo kit (6 pages, for stage) | `docs/finale/Unisay-Finale-Demo-Kit.pdf` (source `docs/finale/kit.html`, render `node scripts/qa/render-kit.cjs`) |
+| **Finale playbook (10 pages, the rubric and the day)** | `docs/finale/Unisay-Finale-Playbook.pdf` (source `docs/finale/playbook.html`, render `node scripts/qa/render-playbook.cjs`, every page must report `over: 0`) |
 | **Finale preparation guide (27 pages, for the owner)** | `docs/finale/Unisay-Finale-Preparation-Guide.pdf` (source `docs/finale/guide.html`, pictures `docs/finale/guide/`, render `python3 scripts/qa/render-guide.py`): how it works, practice plan, demo script, 78 judge questions with answers, honest limits, day-by-day plan, cheat sheet |
 | The roast (every weakness found, and its status) | `docs/ROAST.md` |
 | Why voice apps fail, and Unisay's answer to each reason | `docs/WHY-VOICE-APPS-FAIL.md` (sources: `docs/research/voice-apps-brief.md`, the 12 numbers quoted on that page were opened and confirmed on 10 Dec, the GSMA 39% only through a news report; other numbers in the brief were seen in search results only) |
@@ -101,7 +103,7 @@ npm run dev            # http://localhost:5173 (Chrome or Edge for speech)
 npm run build          # tsc + vite build
 npm run build:pages    # Pages build under /scalar-wisperflow-hackaton/
 npm run build:android  # build + cap sync android (then Android Studio)
-npm run test:parser    # offline regression test, must pass (765/765)
+npm run test:parser    # offline regression test, must pass (777/777)
 docker compose up --build   # keyless app on http://localhost:8080
 ```
 
@@ -204,10 +206,14 @@ src/lib/hearLang.ts          language from her voice: recordClip (6 s), hearLang
 src/lib/ears.ts              the stronger listener: strongEars (when it is used), Loudness (pure: when the speaker has finished, in a quiet or
                              a noisy room), listenTerms (this home's names and jobs, sent to the reader as `keyterms`), listenStrong (record -> hearWords in brain.ts). useVoice in speech.ts calls it first; never for
                              `record: true` (the helper-phone view). Also the only listener on a browser with no speech recognition.
+src/lib/sayNumbers.ts        forSpeech: text made ready to read aloud ("₹5,500" -> "5500 rupees" in her language, no commas in numbers); used by every voice
+src/lib/photoPick.ts         pickPhoto / faceFrom (a picture cut square, a small JPEG), isFace; shown by Avatar (kit.tsx), FaceButton (ui/Face.tsx), MyFace (ui/MyFace.tsx)
+src/lib/widgets.ts           Android home screen widgets: widgetData (Today at home, This month), WIDGET_ASK (what a tap asks, read aloud in the Ask tab),
+                             watchWidgets; drawn by android/.../Widgets.java and TodayWidget / MonthWidget / TalkWidget
 src/lib/lite.ts              lighter effects for older phones (useLite: device signals + a frame count after start)
 src/lib/uiText.ts            app language (en / ta / hi) for the main buttons: useTr, sendTo, greetingIn
 src/lib/actions.ts           sendDrafts / undoSend / applyChip / sendBill (same bill twice is not re-sent) / markWhatsApp
-scripts/test-parser.mjs      regression test (esbuild bundle, 765 cases, clock fixed to the finale day; 280 of them are the off-script sets in scripts/offscript/): instructions, dates, amounts,
+scripts/test-parser.mjs      regression test (esbuild bundle, 777 cases, clock fixed to the finale day; 280 of them are the off-script sets in scripts/offscript/): instructions, dates, amounts,
                              add-people (custom jobs too), intent, roast and judge-pass cases, NOTICE (forgotten helpers + receipt),
                              ASK (questions), MEMORY, CHAT (cards the chat proposes), SLIP, MORE (the 11 Dec features), and the demo line on all 7 weekdays
 scripts/check-submission.py  end-to-end check used by the Pages workflow against the Docker build (must pass or the site does not deploy)
@@ -227,7 +233,7 @@ deck/                        deck.html, arts.json, capture.cjs, shots/ (pictures
 ## Verify before you push
 
 ```bash
-npm run test:parser                                   # 765/765 passed
+npm run test:parser                                   # 777/777 passed
 npm run build && git checkout -- tsconfig.tsbuildinfo # type-check + build
 npx vite preview --port 4173 &                        # serve the build for the browser checks
 python3 scripts/check-submission.py http://localhost:4173/app /opt/pw-browsers/chromium-1243/chrome-linux64/chrome
@@ -247,6 +253,7 @@ node scripts/qa/eyes.cjs              # every screen and sheet in 5 set-ups (abo
                                       # .qa-out/eyes/ and rules for mistakes a person sees at once; last line must say "0 findings ... 0 steps stopped"
                                       # (the "to look at" lines are for your eyes: text cut with "..." by design, same-named buttons)
 node scripts/qa/live-words.mjs        # Android live listening logic against a fake plugin: 7 lines "ok"
+node scripts/qa/voice-models.mjs      # which ElevenLabs model is asked, the request bodies, rupees said, against a fake service: "voice-models: all 12 ok"
 node scripts/qa/hold.cjs              # the talk button (tap; hold shows choices with no microphone; slide to Ask / Add people / Tell your helpers), the menu, no text selection, against a fake recogniser: "hold: all 27 ok"
 ```
 
@@ -257,7 +264,7 @@ If you edited `docs/finale/kit.html` or `guide.html`: `node scripts/qa/render-ki
 ## AI and keys
 
 - The app works fully offline for everyday sentences (parser + verified templates + device voice).
-- With keys: Claude for understanding/translation, ElevenLabs (Jessica voice, `eleven_multilingual_v2`, `eleven_v3` for bn/or/te/kn) for natural voices.
+- With keys: Claude for understanding/translation, ElevenLabs (Jessica voice) for natural voices: `eleven_v4` (Text to Dialogue API) first for notes recorded at send time, `eleven_flash_v2_5` first for live answers in en / hi / ta, then v4 / v3 / multilingual v2 (`voiceModels` in `brain.ts`). Pace 0.9, mp3 128 kbps, money said as rupees (`forSpeech`).
 - **Android build only** bakes keys from GitHub secrets: `UNISAY_BRAIN_KEY`, `UNISAY_VOICE_KEY`, optional `UNISAY_BRAIN_MODEL` -> `VITE_BRAIN_KEY` / `VITE_VOICE_KEY` / `VITE_BRAIN_MODEL`. Loaded on first launch, marked "built into this app" in Settings. The app never asks for keys on entry. Built-in keys follow the build (`upgrade` in brain.ts): a new APK with rotated keys replaces the old ones on a phone that already has the app.
 - Model in the app: `DEFAULT_MODEL.claude = 'claude-opus-5-5'` in `src/lib/brain.ts` (the owner asked for the best model, up to Opus 5.5; cost is not a concern). Settings has a picker: Opus 5.5 / Sonnet 5.5 / Haiku 5.5, as a safety valve if the network is slow. `CONFIG_VERSION` moves saved connections to a new default once. **Don't switch the in-app brain to Claude Fable 5.2** (`claude-fable-5-2`): turns are long, wrong for live JSON parsing on stage.
 - Speed: Claude calls send `output_config: { effort: "low" }`, and Opus 5.5 also sends `speed: "fast"` (fast mode). If the API refuses a setting (400 / 429 / 529), `callClaude` retries with the next plainer one and remembers it for the session. The prompt tells Claude to leave `en` / `native` empty for clean structured actions; the app then writes them from the verified templates (`templatable` in `src/lib/ai.ts`), which halves the output and keeps the card equal to what is recorded.
@@ -316,6 +323,7 @@ None of these could be run in a cloud session. Ask the owner for the result befo
 | **The new landing page on a real phone** (the try-it block, play on a card, the film) | `src/pages/Landing.tsx`, `src/pages/landing/` | Whatever the owner sees. |
 | **Hold to choose on the phone**: hold the orb button bottom right (the choices appear, the microphone must stay off), slide onto Unisay AI / Add people / Tell your helpers, let go, then speak | `TalkButton` / `dropAt` in `TabBar.tsx`, `holdStart` / `holdEnd` in `Flow.tsx`, tested only with `scripts/qa/hold.cjs` (browser, fake recogniser) | A choice not picked up when letting go: tap instead. Ask which step fails. |
 | **The look on the owner's phone**: glass on the tab bar, the new launcher icon, smooth tabs | `src/lib/lite.ts` (glass only if the phone is not weak and draws fast in its first seconds) | Glass missing on a strong phone: the frame count judged it slow; clear the app's data or wait 3 days. Stutters: say which screen. |
+| **Tonight's changes on the phone** (12 Dec, night): photos (tap a face), the keyboard in Settings, money said as "rupees" at a calmer pace, the WhatsApp voice file played twice, the three home screen widgets | `photoPick.ts` (file input inside the Android WebView), `--kb` in `Shell.tsx`, `forSpeech` + `voiceModels` in `brain.ts` (v4 via `/v1/text-to-dialogue`, written from the docs, tested against a fake server only), `shareWhatsApp` in `UnisayNative.java`, `Widgets.java` | Photo picker does not open: say so, the rest works. A widget blank: open the app once (it fills them). v4 refused: the app moves to v3 by itself. The voice file still plays once: the link in the same message always plays again. |
 | **Pay slip wording** in Bengali, Odia, Telugu, Kannada, Hindi, Tamil (AI-written) | `SLIP_UI` in `src/lib/slip.ts` | Replace with a speaker's words. The owner can read the Tamil. |
 
 Also waiting on the owner (not code): three real-user quotes for the pitch, and their own answers to the "You" questions in Part 8 of the guide. (The 4.75 million figure is now sourced: NSSO 2004-05, given by the Government in Parliament; an ILO study of the same survey counts 4.2 million. Never say "up to 50 million": it has no source.)
@@ -335,6 +343,7 @@ Also waiting on the owner (not code): three real-user quotes for the pitch, and 
 - The pay slip is a record both sides agree on, not a bank document: never say a lender accepts it.
 - The Ask chat needs the AI key and the internet for planning and web answers; with no key it only answers questions about the home.
 - "Helpers carry Unisay to their other homes" is the plan, not a result.
+- The home screen widgets are Android only, and show what the app last wrote: open the app once after a change made on another screen of the same phone.
 - Hearing is still the phone's own by default. "Stronger listening" (ElevenLabs reads the recording) is a switch, untested with a real key: do not claim it works unless the owner tried it.
 - The use numbers ("How many notes have I sent?") are one home's numbers. Say "my own home", never "our users".
 - A timed reminder rings the employer's phone; it does not send by itself (no server, WhatsApp cannot hold a message).

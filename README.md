@@ -101,6 +101,9 @@ A **thank-you** in her language in one tap (or say "Thank Sunita"). **Festival s
 ### ⏰ Daily use
 "**Remind Sunita at 5 pm** to switch on the motor": the note is made now and your phone rings at 5 to send it. **Today at home** as a 7 am notification. The **shopping list** goes to the shop's WhatsApp in one tap. **Month end** for everyone in one list. A **photo** of a school circular or a bill in the Ask tab becomes notes. Not sure which language a new helper speaks? **She says a few words** and Unisay sets it.
 
+### 📱 On your home screen
+Android widgets: **Today at home** and **This month** (tap: the answer is read aloud), and **Talk** (tap: Unisay is already listening). Put a **photo** on every face, yours too.
+
 </td>
 </tr>
 </table>
@@ -251,7 +254,7 @@ npm run build:android  # web build + Capacitor sync for Android Studio
 - **App:** React 18, TypeScript, Vite, Tailwind 4, Framer Motion, hand-drawn line-art illustrations
 - **Android:** Capacitor 7, a small `UnisayNative` plugin for haptics and status-bar colours, local notifications, on-device speech recognition and text-to-speech. Package `app.unisay`.
 - **Brain:** Claude (also accepts Gemini or OpenAI keys in Settings), with an offline parser in `src/lib/parser.ts` and `src/lib/dates.ts`
-- **Voice:** ElevenLabs Jessica voice (`eleven_multilingual_v2`, `eleven_v3` for Bengali, Odia, Telugu and Kannada), device TTS as fallback
+- **Voice:** ElevenLabs Jessica voice: `eleven_v4` for the notes (recorded when they are sent, also the WhatsApp file), `eleven_flash_v2_5` for live answers in English, Hindi and Tamil, then v3 and multilingual v2; device TTS as fallback. Money is read as "rupees" in the listener's language, at a calm pace
 
 ```
 src/
@@ -275,7 +278,7 @@ After **Send**, every note has a green WhatsApp button, and one **Send on WhatsA
 
 ## Tested, then roasted
 
-`npm run test:parser` runs 765 offline cases with the clock fixed to the finale day, 280 of them unrehearsed sentences written by testers who never saw the engine (`scripts/offscript/`): who gets what, dates, spoken amounts, adding people (custom jobs too), questions, who was forgotten, what the bills change by, what to remember, the cards the chat proposes, the pay slip link, the script change for a phone with no Odia voice, and the demo line on every weekday. `node scripts/qa/chat.cjs` runs the chat tab against a fake Claude. `node scripts/qa/voice-reply.cjs` runs the helper's side (a phone with no voice for her language, her spoken reply, her voice note) against a fake phone and a fake ElevenLabs. `node scripts/qa/more.cjs` runs the 11 December features (the stronger listener for noisy rooms, her door, her passbook, talk together, sent-heard-understood, reminders, the shop, month end, a photo, the language from her voice) in a browser against fake services, 73 checks. `node scripts/qa/hold.cjs` runs the talk button (tap, hold, slide to a choice), the menu and the no-copy rule against a fake recogniser, 27 checks. `node scripts/qa/bad-day.cjs` runs the stage demo on a bad day (Claude silent, the voice service silent, taps landing twice, Cancel in the middle), 14 checks. [`docs/WHY-VOICE-APPS-FAIL.md`](docs/WHY-VOICE-APPS-FAIL.md) is the analysis of why voice apps get dropped and what Unisay does about each reason. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
+`npm run test:parser` runs 777 offline cases with the clock fixed to the finale day, 280 of them unrehearsed sentences written by testers who never saw the engine (`scripts/offscript/`): who gets what, dates, spoken amounts, adding people (custom jobs too), questions, who was forgotten, what the bills change by, what to remember, the cards the chat proposes, the pay slip link, the script change for a phone with no Odia voice, and the demo line on every weekday. `node scripts/qa/chat.cjs` runs the chat tab against a fake Claude. `node scripts/qa/voice-reply.cjs` runs the helper's side (a phone with no voice for her language, her spoken reply, her voice note) against a fake phone and a fake ElevenLabs. `node scripts/qa/more.cjs` runs the 11 December features (the stronger listener for noisy rooms, her door, her passbook, talk together, sent-heard-understood, reminders, the shop, month end, a photo, the language from her voice) in a browser against fake services, 73 checks. `node scripts/qa/hold.cjs` runs the talk button (tap, hold, slide to a choice), the menu and the no-copy rule against a fake recogniser, 27 checks. `node scripts/qa/bad-day.cjs` runs the stage demo on a bad day (Claude silent, the voice service silent, taps landing twice, Cancel in the middle), 14 checks. [`docs/WHY-VOICE-APPS-FAIL.md`](docs/WHY-VOICE-APPS-FAIL.md) is the analysis of why voice apps get dropped and what Unisay does about each reason. [`docs/ROAST.md`](docs/ROAST.md) is the honest list of what was wrong five days before the finale, and what was done about each point.
 
 ## Built-in AI keys (Android build only)
 

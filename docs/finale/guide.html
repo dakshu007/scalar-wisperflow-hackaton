@@ -302,7 +302,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
     <tr><td>Adding people by voice</td><td><code>src/lib/people.ts</code></td></tr>
     <tr><td>WhatsApp and the listen link</td><td><code>src/lib/whatsapp.ts</code> and <code>src/pages/Listen.tsx</code></td></tr>
     <tr><td>The bill</td><td><code>src/lib/ledger.ts</code></td></tr>
-    <tr><td>The tests</td><td><code>scripts/test-parser.mjs</code>: 765 checks (280 of them unrehearsed sentences in <code>scripts/offscript/</code>), run with <code>npm run test:parser</code></td></tr>
+    <tr><td>The tests</td><td><code>scripts/test-parser.mjs</code>: 777 checks (280 of them unrehearsed sentences in <code>scripts/offscript/</code>), run with <code>npm run test:parser</code></td></tr>
   </table>
 </section>
 
@@ -312,7 +312,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
   <h2>The live demo</h2>
   <div class="grid2">
     <div class="card soft"><h4>The setup</h4><b>Laptop on the projector:</b> the live stage. Your phone on the left, Sunita, Lakshmi, Raju and Ramesh on the right.<br><b>Android phone in your hand:</b> the real app, with one person who has a real WhatsApp number.<br><b>A second phone:</b> to receive the WhatsApp note in front of the judges.</div>
-    <div class="card warm"><h4>The website has no AI keys</h4>On the demo laptop open the web app, tap the round button (top right), and paste your Claude key, then your ElevenLabs key, in the AI section. Reload the stage page. The keys stay in that browser only. Remove them after the finale.</div>
+    <div class="card warm"><h4>The website has no AI keys</h4>On the demo laptop open the web app, tap the round button (top right), and paste your Claude key, then your ElevenLabs key, in the AI section. Reload the stage page. The keys stay in that browser only. Settings has no Remove button (a stray tap on stage would lose them): after the finale, delete the site data in Chrome.</div>
   </div>
   <img class="wide" src="guide/g16-stage-reply.jpg" alt="The stage after Sunita's reply">
   <p class="small muted">The stage after Sunita's reply. The line under the title updates by itself: sent, heard, replies.</p>
@@ -405,7 +405,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
   <div class="qa"><div class="q">22. What works offline, and what needs the internet?</div><div class="a">Offline: everyday sentences, the checked notes in 7 languages, the device voice, the ledger. Internet is needed for Claude, the natural ElevenLabs voices, and of course WhatsApp.</div></div>
   <div class="qa"><div class="q">23. Which AI model, and why?</div><div class="a">Claude Opus 5.5, because it is the best at mixed Indian languages and at translating into Bengali, Odia and Telugu. It runs with low effort and fast mode so it answers quickly. Settings can switch to a smaller, faster model.</div></div>
   <div class="qa"><div class="q">24. What happens if the AI is slow or down?</div><div class="a">After 15 seconds the phone answers by itself, and the app says so on screen. It is designed so that the AI is an upgrade, not a dependency.</div></div>
-  <div class="qa"><div class="q">25. How accurate is it? How did you test it? <span class="tag hard">Hard</span></div><div class="a">I don't have an accuracy number from real homes yet, and I won't invent one. What I have: 765 automated checks that must pass before every release. 280 of them are sentences written by testers who never saw the engine, in English, Hinglish, Tanglish and Kanglish, the way you would try it. On the last set, scored once before any fix, the old reader got 60 of 80 right and the new one 70 of 80; I then fixed the ten it missed and kept them as tests. Then two reviewers tried to break it with about 650 more sentences. The second one found 53 of 300 wrong, mostly an absence said about someone else ("the maid upstairs is absent") turning into leave for my helper. I fixed those; about 14 of those 300 still come out wrong or clumsy, and they are written down. These numbers are for the offline reader alone; with an AI key, Claude reads every sentence. The honest list is in the repo, in <code>docs/ROAST.md</code>.</div></div>
+  <div class="qa"><div class="q">25. How accurate is it? How did you test it? <span class="tag hard">Hard</span></div><div class="a">I don't have an accuracy number from real homes yet, and I won't invent one. What I have: 777 automated checks that must pass before every release. 280 of them are sentences written by testers who never saw the engine, in English, Hinglish, Tanglish and Kanglish, the way you would try it. On the last set, scored once before any fix, the old reader got 60 of 80 right and the new one 70 of 80; I then fixed the ten it missed and kept them as tests. Then two reviewers tried to break it with about 650 more sentences. The second one found 53 of 300 wrong, mostly an absence said about someone else ("the maid upstairs is absent") turning into leave for my helper. I fixed those; about 14 of those 300 still come out wrong or clumsy, and they are written down. These numbers are for the offline reader alone; with an AI key, Claude reads every sentence. The honest list is in the repo, in <code>docs/ROAST.md</code>.</div></div>
   <div class="qa"><div class="q">26. Is the offline reader just rules? Does that scale? <span class="tag hard">Hard</span></div><div class="a">Yes, it is rules, on purpose. For the ten things a home says every day, rules are instant, free, work offline and are predictable. With the AI connected, Claude reads every instruction and the rules are the backup. With no key or no internet, the rules read everyday sentences alone. Each new language adds words to the rules and sentences to the templates, and the tests protect what already works.</div></div>
   <div class="qa"><div class="q">27. Are the translations correct?</div><div class="a">The everyday notes use fixed sentences checked in each language, not machine translation, so they are the same every time. Free notes are translated by Claude.</div><div class="tip">Honest note for you: the Kannada sentences were added this week and have not been read by a Kannada speaker yet. Get them checked before Sunday. If asked, say so.</div></div>
   <div class="qa"><div class="q">28. How do you handle speech recognition mistakes?</div><div class="a">The app never trusts the recogniser blindly. Speech arrives without punctuation, so the reader works from each name forward. Common spellings count as the same person, so "Laxmi" is Lakshmi. A near miss asks "Did you mean ...?". And you always see the card before it goes. For a noisy room there is a switch, Stronger listening: ElevenLabs reads my voice instead of the phone's own recogniser. <i>(Say the last part only if you tried it with your keys and it worked.)</i></div></div>
@@ -549,7 +549,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
       </ul>
       <h3>After the finale</h3>
       <ul class="check">
-        <li>Remove the keys from the laptop in Settings.</li>
+        <li>Take the keys off the laptop: in Chrome, the icon left of the address, Site settings, Delete data (Settings has no Remove button, on purpose).</li>
         <li>Revoke the Claude and ElevenLabs keys.</li>
         <li>Delete the UNISAY_* secrets on GitHub.</li>
       </ul>
@@ -581,7 +581,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#f4f3ef
       <div class="kv small" style="grid-template-columns:24mm 1fr">
         <b>1 sentence</b><span>4 people, 4 languages, ₹204 off</span>
         <b>7</b><span>languages a helper can hear</span>
-        <b>765</b><span>automated checks before every release</span>
+        <b>777</b><span>automated checks before every release</span>
         <b>15 s</b><span>then the phone answers without AI</span>
         <b>10 s</b><span>undo after Send</span>
         <b>0</b><span>servers, accounts, words to read</span>

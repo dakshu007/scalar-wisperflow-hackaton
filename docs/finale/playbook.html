@@ -1,0 +1,403 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Unisay Finale Playbook</title><style>
+@font-face{font-family:GS;src:url(../../node_modules/@fontsource-variable/google-sans/files/google-sans-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:Ben;src:url(../../node_modules/@fontsource-variable/noto-sans-bengali/files/noto-sans-bengali-bengali-wght-normal.woff2)}
+@font-face{font-family:Dev;src:url(../../node_modules/@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2)}
+@font-face{font-family:Tam;src:url(../../node_modules/@fontsource-variable/noto-sans-tamil/files/noto-sans-tamil-tamil-wght-normal.woff2)}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0}
+body{font-family:GS,Ben,Dev,Tam,sans-serif;color:#1b1b1a;font-size:10.2pt;line-height:1.48;-webkit-font-smoothing:antialiased}
+.page{width:210mm;height:297mm;padding:15mm 16mm 14mm;page-break-after:always;position:relative;overflow:hidden;background:#fff}
+.page:last-child{page-break-after:auto}
+.foot{position:absolute;left:16mm;right:16mm;bottom:7mm;display:flex;justify-content:space-between;color:#9a9992;font-size:8.3pt}
+.eyebrow{color:#5a60d8;font-weight:600;font-size:9.3pt;letter-spacing:.06em;text-transform:uppercase}
+h1{font-size:32pt;line-height:1.04;font-weight:500;letter-spacing:-.03em;margin-top:3mm}
+h1 em,h2 em{font-style:normal;color:#5a60d8}
+h2{font-size:18pt;font-weight:500;letter-spacing:-.015em;margin:1mm 0 3mm}
+h3{font-size:11.3pt;font-weight:600;margin:4.5mm 0 1.5mm}
+p{margin:0 0 2mm}
+.lead{font-size:12pt;color:#4a4a46;margin-top:3mm}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4mm}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm}
+.card{border:1px solid #e3e2dc;border-radius:3.5mm;padding:3.6mm 4.2mm;background:#fff}
+.card.soft{background:#ecedfc;border-color:#ecedfc}
+.card.warm{background:#fbe6dd;border-color:#fbe6dd}
+.card.ground{background:#f4f3ef;border-color:#f4f3ef}
+.card b.t{display:block;font-size:10.4pt;margin-bottom:1mm}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.big{font-size:22pt;font-weight:500;letter-spacing:-.02em;line-height:1.1}
+.score{display:flex;align-items:baseline;gap:3mm;margin:0 0 1.5mm}
+.score .w{font-size:20pt;font-weight:600;color:#5a60d8;letter-spacing:-.02em;min-width:17mm}
+.score .n{font-size:12pt;font-weight:600}
+.score .d{color:#6b6a64;font-size:9.4pt}
+table{width:100%;border-collapse:collapse;font-size:9.5pt}
+th{text-align:left;font-weight:600;color:#4a4a46;font-size:8.6pt;text-transform:uppercase;letter-spacing:.04em;padding:1.8mm 2.4mm;border-bottom:1.5px solid #1b1b1a}
+td{vertical-align:top;padding:2.1mm 2.4mm;border-bottom:1px solid #e3e2dc}
+td.time{white-space:nowrap;font-weight:600;color:#5a60d8;width:22mm}
+td.k{font-weight:600;width:40mm}
+.say{font-style:italic;color:#33332f}
+.line{background:#f4f3ef;border-left:3px solid #5a60d8;border-radius:2mm;padding:2.8mm 4mm;margin:2mm 0 3mm;font-size:10.4pt}
+ul{margin:1mm 0 2mm;padding-left:5mm}
+li{margin:0 0 1.1mm}
+.check li{list-style:none;position:relative;padding-left:1mm}
+.check li:before{content:"";position:absolute;left:-5mm;top:1.3mm;width:3mm;height:3mm;border:1.4px solid #5a60d8;border-radius:.8mm}
+.pill{display:inline-block;padding:.4mm 2.4mm;border-radius:99px;background:#ecedfc;color:#3f44b5;font-size:8.3pt;font-weight:600;white-space:nowrap}
+.pill.warm{background:#fbe6dd;color:#8a3b17}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;word-break:break-all}
+.small{font-size:9pt;color:#4a4a46}
+.code{font-size:26pt;font-weight:600;letter-spacing:.08em;color:#1b1b1a}
+.tick{color:#2f7d4f;font-weight:700}
+.no{color:#b2452b;font-weight:700}
+</style></head><body>
+
+<!-- 1. Cover: the day on one page -->
+<section class="page">
+  <div class="eyebrow">Voice-First India · Grand Finale · Sunday 13 December</div>
+  <h1>The finale playbook.<br><em>Win on the rubric.</em></h1>
+  <p class="lead">Read this tonight, once, slowly. It tells you how you are scored, what to show for every point, what to say, and what to do when something goes wrong. The 27-page preparation guide has the long answers; this is the short plan.</p>
+
+  <div class="grid2" style="margin-top:6mm">
+    <div class="card soft">
+      <b class="t">Check-in</b>
+      <p><b>8:15 to 8:30 am</b>, Registration Area, <b>Gate 6</b> (vehicles: Gate 7).<br>Scaler campus, Electronic City, Bengaluru (Wipro Limited, Gate 6).</p>
+      <p style="margin:2mm 0 0">Team check-in code</p>
+      <div class="code">7041</div>
+    </div>
+    <div class="card">
+      <b class="t">Bring</b>
+      <ul class="check">
+        <li>Event ticket (from the RSVP email)</li>
+        <li>Government photo ID (a digital copy works)</li>
+        <li>Laptop and charger</li>
+        <li>Android phone with Unisay, and its charger</li>
+        <li>A second phone with WhatsApp (the "helper")</li>
+        <li>Headphones with a mic (good to have)</li>
+        <li>This playbook and the demo kit, on the phone</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>The day</h3>
+  <table>
+    <tr><th>When</th><th>What</th><th>You</th></tr>
+    <tr><td class="time">8:15</td><td>Check-in, breakfast</td><td>Charge everything. Join the Wi-Fi on laptop and both phones.</td></tr>
+    <tr><td class="time">Morning</td><td>Opening keynote: teams walk through their final deliverables</td><td>Have the links ready (back page). One sentence: "Speak once. Run the home."</td></tr>
+    <tr><td class="time">5 hours</td><td>Build sprint: polish, fix edge cases, use mentor feedback</td><td>Plan on page 7. Rehearse more than you code.</td></tr>
+    <tr><td class="time">Afternoon</td><td>Evaluation round 1: everybody, by mentors</td><td>They use it themselves, off-script (pages 2 to 4).</td></tr>
+    <tr><td class="time">Evening</td><td>Evaluation round 2: top 15, by the jury</td><td>Problem, edge, tech, risks (pages 5 and 6).</td></tr>
+    <tr><td class="time">8:00 pm</td><td>Award ceremony, close</td><td>Smile. You built all of this alone.</td></tr>
+  </table>
+  <p class="small" style="margin-top:2mm">Only check-in and the 8 pm close have fixed times in the emails. Listen for the rest at the keynote.</p>
+
+  <div class="line" style="margin-top:4mm"><b>Your opening line.</b> "Wispr Flow removed typing. Unisay removes the work after you speak. I say one sentence in Tanglish, and my cook, milkman and press-wala each get a note in their own language, read aloud, on their own WhatsApp."</div>
+  <div class="foot"><span>Unisay · Finale playbook</span><span>1</span></div>
+</section>
+
+<!-- 2. Round 1 overview + build depth -->
+<section class="page">
+  <div class="eyebrow">Evaluation round 1 · everybody · 100 points · mentors</div>
+  <h2>Round 1 is half <em>build depth</em>.</h2>
+  <div class="grid2">
+    <div class="card ground">
+      <div class="score"><span class="w">50%</span><span class="n">Build depth</span></div>
+      <p class="d small">The logic, data and fallbacks you built beyond the APIs.</p>
+      <div class="score" style="margin-top:2mm"><span class="w">20%</span><span class="n">Live reliability</span></div>
+      <p class="small">Mentors use it themselves, off-script, and it holds up.</p>
+      <div class="score" style="margin-top:2mm"><span class="w">15%</span><span class="n">Voice-first flow</span></div>
+      <p class="small">How much of the core task runs on voice.</p>
+      <div class="score" style="margin-top:2mm"><span class="w">15%</span><span class="n">User fit for voice</span></div>
+      <p class="small">A clear user, a real pain point, and why voice wins.</p>
+    </div>
+    <div class="card soft">
+      <b class="t">The one move that wins round 1</b>
+      <p>Turn the Wi-Fi off and say the demo line. It still works: the cards, the four languages, the bill. Then say:</p>
+      <p class="say">"No AI key, no internet. Everything you just saw is my own code: a parser for mixed Indian speech, notes in seven languages, and a ledger. The AI makes it smarter, it is not what makes it work."</p>
+      <p>That single moment answers "beyond the APIs" better than any slide.</p>
+    </div>
+  </div>
+
+  <h3>Build depth (50%): what you built, in plain words</h3>
+  <table>
+    <tr><th>Show or say</th><th>The proof</th></tr>
+    <tr><td class="k">It understands mixed speech with no AI</td><td>The offline parser reads Tanglish, Hinglish and Kanglish: who gets what, days ("Friday to Sunday", "21 tarikh", "till 1st January"), amounts ("dhai sau", "rendu aayiram", "5k"). <b>777 checks</b> run on every change, including <b>280 sentences written by testers who never saw the code</b>.</td></tr>
+    <tr><td class="k">Notes in 7 languages that are always right</td><td>Fixed, checked templates for leave, pauses, extras, advances and bills in Hindi, Bengali, Odia, Tamil, Telugu, Kannada and English. The card you approve is exactly what is sent.</td></tr>
+    <tr><td class="k">It thinks past the sentence</td><td>"Unisay noticed": you are away Friday to Sunday and Lakshmi was not mentioned, one tap adds her paid leave. The receipt: "1 sentence, 4 people, 4 languages, ₹204 off the bills".</td></tr>
+    <tr><td class="k">It keeps the books</td><td>A monthly ledger per person: leave, extras, advances, rate changes, pro-rata "so far". A pay slip she opens on her phone, in her language, read aloud.</td></tr>
+    <tr><td class="k">It answers from the records</td><td>"How much do I owe Sunita this month?" is answered from the ledger on the phone, out loud. A question is answered, not sent.</td></tr>
+    <tr><td class="k">Every service has a fallback</td><td>Claude &#8594; offline parser. ElevenLabs v4 &#8594; v3 &#8594; multilingual v2 &#8594; the phone's voice &#8594; a Hindi voice reading the same words in Devanagari. Timeouts: 15 s brain, 7 s voice. A refused model is never asked again that session.</td></tr>
+    <tr><td class="k">The helper's side is real</td><td>Her link page plays the note, lets her answer by voice, and sends it back on WhatsApp. Her voice note can be shared into Unisay and understood. Her door: six picture buttons to tell the home something first.</td></tr>
+  </table>
+  <div class="foot"><span>Unisay · Finale playbook</span><span>2</span></div>
+</section>
+
+<!-- 3. Live reliability + off-script -->
+<section class="page">
+  <div class="eyebrow">Round 1 · live reliability · 20%</div>
+  <h2>Mentors will try it <em>themselves</em>. Let them.</h2>
+  <p>Hand them the phone. Say: <span class="say">"Say anything about your own home, in any mix. I won't touch it."</span> Confidence here scores points. These are the kinds of sentences they will try, and what happens.</p>
+  <table>
+    <tr><th>They say</th><th>What Unisay does</th></tr>
+    <tr><td class="say">"Tell the milkman no milk tomorrow and give Sunita 500 advance"</td><td><span class="tick">Holds.</span> Two cards: Ramesh no milk tomorrow (Hindi), Sunita ₹500 advance (Bengali). The advance goes into the ledger after Send.</td></tr>
+    <tr><td class="say">"Naalaiku paal vendam, Sunita akka ku leave"</td><td><span class="tick">Holds.</span> Tamil words, Tamil grammar, no AI needed.</td></tr>
+    <tr><td class="say">"Kal guests aa rahe hain, 6 roti extra banana"</td><td><span class="tick">Holds.</span> Sunita: 6 extra rotis tomorrow.</td></tr>
+    <tr><td class="say">"Priya is my maid, she speaks Kannada, salary 4000"</td><td><span class="tick">Holds.</span> Adds Priya with job, language and pay. Works offline.</td></tr>
+    <tr><td class="say">"Who is on leave this week?"  "What do I owe everyone?"</td><td><span class="tick">Holds.</span> Answered from the records, out loud. Nothing is sent.</td></tr>
+    <tr><td class="say">"Remember that Sunita is vegetarian"</td><td><span class="tick">Holds.</span> Saved as a fact about the home; the AI uses it later.</td></tr>
+    <tr><td class="say">A long, unusual sentence ("the plumber is coming, keep the gate open")</td><td><span class="pill warm">Depends</span> With the AI key, Claude reads it and writes a free note. Without it, the parser may make a plainer card. Say: <span class="say">"Fix any card with the pencil before sending."</span></td></tr>
+    <tr><td class="say">Someone not in the home ("tell the gardener...")</td><td><span class="pill warm">Asks</span> It says nobody matches, or offers to add the person. Say: <span class="say">"Add people by voice first."</span></td></tr>
+  </table>
+
+  <h3>Three habits that keep it holding up</h3>
+  <div class="grid3">
+    <div class="card soft"><b class="t">Tap Send yourself</b><p class="small">Do not say "yes" to send in a loud hall. Tap the Send button.</p></div>
+    <div class="card soft"><b class="t">Keep "English mix"</b><p class="small">Settings, "I mostly speak": English mix reads Tanglish and Hinglish best.</p></div>
+    <div class="card soft"><b class="t">The pencil is a feature</b><p class="small">A wrong card is fixed before it is sent. Show that calmly: "you always approve first".</p></div>
+  </div>
+  <h3>If something breaks</h3>
+  <ul>
+    <li><b>The mic does not hear:</b> "+" &#8594; Examples &#8594; Tanglish. Or type the sentence. "The hall is loud; typing goes through the same engine."</li>
+    <li><b>"Claude didn't answer":</b> Settings &#8594; pick Sonnet. The offline result is already on the card.</li>
+    <li><b>No natural voice:</b> the phone's own voice reads it. "The ElevenLabs voice is a bonus, not a dependency."</li>
+    <li><b>The stage looks wrong:</b> tap Reset demo twice. Last resort: play the film, then take questions.</li>
+  </ul>
+  <div class="foot"><span>Unisay · Finale playbook</span><span>3</span></div>
+</section>
+
+<!-- 4. Voice-first + user fit -->
+<section class="page">
+  <div class="eyebrow">Round 1 · voice-first flow 15% · user fit 15%</div>
+  <h2>Voice, <em>both ways</em>.</h2>
+  <p>Score here by showing that the whole job runs on voice, not only the first sentence. Count them out on your fingers.</p>
+  <table>
+    <tr><th>Part of the job</th><th>By voice?</th><th>How</th></tr>
+    <tr><td class="k">Tell the helpers</td><td class="tick">Yes</td><td>One sentence, split by person, each in their language.</td></tr>
+    <tr><td class="k">Add people</td><td class="tick">Yes</td><td>"Sunita is my cook, she speaks Bengali, salary 6000."</td></tr>
+    <tr><td class="k">Ask about the home</td><td class="tick">Yes</td><td>"How much do I owe Sunita?" answered out loud. Unisay AI (the Ask tab) for anything else.</td></tr>
+    <tr><td class="k">Pick what to do</td><td class="tick">Yes</td><td>Hold the orb button: Unisay AI, Add people, Tell your helpers. Let go, then speak.</td></tr>
+    <tr><td class="k">The helper hears it</td><td class="tick">Yes</td><td>Read aloud on WhatsApp (a voice file) and on her link page, for helpers who cannot read.</td></tr>
+    <tr><td class="k">The helper answers</td><td class="tick">Yes</td><td>She speaks back on the link page, or sends a voice note that Unisay turns into words.</td></tr>
+    <tr><td class="k">The money</td><td class="tick">Yes</td><td>The bill and her pay slip are read aloud in her language, "rupees" said properly.</td></tr>
+    <tr><td class="k">From the home screen</td><td class="tick">Yes</td><td>The Talk widget opens Unisay already listening. Today at home and This month read aloud on a tap.</td></tr>
+    <tr><td class="k">Fixing a card</td><td class="no">Touch</td><td>The pencil. On purpose: you approve before anything reaches a person.</td></tr>
+  </table>
+
+  <h3>User fit: say it in four lines</h3>
+  <div class="grid2">
+    <div class="card soft">
+      <b class="t">The user</b>
+      <p>A city home with 3 to 6 people who help every day: cook, house help, milkman, paper, press-wala, driver. The employer is busy; the helpers often speak another language and many cannot read.</p>
+    </div>
+    <div class="card warm">
+      <b class="t">The pain</b>
+      <p>Every change ("we are away Friday", "no milk", "two days leave") is said four times, in broken Hindi, and argued about at month end. Nothing is written down that both sides trust.</p>
+    </div>
+  </div>
+  <div class="line"><b>Why voice wins.</b> The employer speaks the way they think, in a mix, in five seconds. The helper cannot read a text, but can hear a note in her own language. Typing fails both of them; voice works for both.</div>
+  <div class="foot"><span>Unisay · Finale playbook</span><span>4</span></div>
+</section>
+
+<!-- 5. Round 2: problem + edge -->
+<section class="page">
+  <div class="eyebrow">Evaluation round 2 · top 15 · 100 points · the jury</div>
+  <h2>Round 2 is a <em>founder's</em> round.</h2>
+  <p>Four equal parts, 25 points each. The jury is mostly investors and founders: answer like a founder. Short, sourced, honest.</p>
+
+  <div class="score"><span class="w">25%</span><span class="n">Problem and market</span><span class="d">Who it is for, and how big the opportunity is</span></div>
+  <table>
+    <tr><td class="k">Who</td><td>Homes that hire daily help, and the helpers themselves. All of India, wherever a home and its helpers speak different languages.</td></tr>
+    <tr><td class="k">How many</td><td><b>2.95 crore</b> registered as domestic and household workers on e-Shram (Ministry of Labour, Rajya Sabha, Aug 2026). The last labour survey: 5.2 million, 3.8 million in cities (PLFS 2017-18). <b>41%</b> of 9,636 homes surveyed in Bengaluru and Chennai pay for help (ILO and IIHS, 2022).</td></tr>
+    <tr><td class="k">Money that moves</td><td>At least <b>₹1,900 crore</b> paid each month to domestic workers in cities (3.8 million × ₹5,000 median). Unisay keeps that ledger for both sides.</td></tr>
+    <tr><td class="k">Who pays</td><td>The helper never pays. The home: free for everyday notes; Plus planned at ₹99 a month (natural voices, any sentence, family sharing, backup). Families already pay StaffAround ₹99 to ₹199 a month for attendance alone.</td></tr>
+  </table>
+  <p class="small">Say "a scenario, not a forecast" for: 1 lakh homes on Plus is about ₹12 crore a year. Never say "up to 50 million".</p>
+
+  <div class="score" style="margin-top:4mm"><span class="w">25%</span><span class="n">Competitive edge and adoption</span><span class="d">Competition, why voice wins, your moat</span></div>
+  <table>
+    <tr><td class="k">Who else</td><td>MyGate Daily Help (gate attendance, salary), StaffAround and MaidCircle (attendance, salary, a payslip on WhatsApp), Pratyek (family notes become staff records). <b>All keep the employer's books. None was found that tells the helper anything in her language.</b></td></tr>
+    <tr><td class="k">The edge</td><td>Unisay is the conversation with the helper; the books are a by-product. Voice in, her language out, her voice back.</td></tr>
+    <tr><td class="k">The moat</td><td>Every helper is a channel: a part-time helper works in about 4 homes, and 67% of Bengaluru homes hire one already working nearby (ILO 2022). Records both sides agreed on build up month by month. Mixed speech understood on the phone, with no key.</td></tr>
+    <tr><td class="k">Adoption</td><td>One apartment community first (50 homes, about 150 helpers), sitting with each family for the first send. Then helpers carry it to their other homes. Then city by city.</td></tr>
+  </table>
+  <p class="small">Never say "no other app does a ledger" or "the payslip is new". Say the conversation is new.</p>
+  <div class="foot"><span>Unisay · Finale playbook</span><span>5</span></div>
+</section>
+
+<!-- 6. Round 2: tech + risks -->
+<section class="page">
+  <div class="eyebrow">Round 2 · technical depth 25% · risks 25%</div>
+  <h2>Does it deliver? <em>What could go wrong?</em></h2>
+  <div class="score"><span class="w">25%</span><span class="n">Technical depth and relevance</span><span class="d">Does the product deliver on the problem it solves?</span></div>
+  <div class="grid2">
+    <div class="card ground">
+      <b class="t">Show, in 60 seconds</b>
+      <ol style="padding-left:5mm;margin:0">
+        <li>The demo line, four cards, four languages.</li>
+        <li>Play Sunita's note in Bengali.</li>
+        <li>Her reply comes back; approve the ₹500 advance.</li>
+        <li>The Ledger shows ₹5,500; ask it out loud.</li>
+        <li>On the phone: WhatsApp, the second phone buzzes.</li>
+      </ol>
+    </div>
+    <div class="card soft">
+      <b class="t">The stack, if asked</b>
+      <p class="small">React and TypeScript, an Android app (Capacitor) with native code for WhatsApp, haptics, sharing and home screen widgets. No backend: the records stay on the phone. Optional Claude (Opus 5.5) for understanding, ElevenLabs (v4) for voices, ElevenLabs Scribe for her voice notes. 777 automated checks plus browser checks of every screen.</p>
+    </div>
+  </div>
+
+  <div class="score" style="margin-top:4mm"><span class="w">25%</span><span class="n">Risks and challenges</span><span class="d">What could go wrong, and how you would handle it</span></div>
+  <table>
+    <tr><th>Risk</th><th>How it is handled</th></tr>
+    <tr><td class="k">Speech is misheard in a noisy home</td><td>You see and fix every card before sending. Typing and Wispr Flow dictation work too. A stronger listener (ElevenLabs reading the recording) is a switch.</td></tr>
+    <tr><td class="k">A wrong note reaches a person</td><td>Nothing is sent without your tap. Money and days come from fixed templates, not free AI text.</td></tr>
+    <tr><td class="k">AI or voice costs rise, or a service stops</td><td>It starts with zero keys. Every service can be swapped; everyday sentences need none.</td></tr>
+    <tr><td class="k">The helper has no smartphone</td><td>Today she needs WhatsApp. A phone-call version is the honest next step (needs a server).</td></tr>
+    <tr><td class="k">Sending is not automatic</td><td>One tap per helper opens WhatsApp ready to send. Automatic sending needs the WhatsApp Business API: next.</td></tr>
+    <tr><td class="k">Privacy and consent</td><td>Records stay on the phone. An introduction note asks her first. "Keep everything on this phone" turns off every outside service.</td></tr>
+    <tr><td class="k">Language quality</td><td>The templates were written with AI and still need native speakers to read them. Plan: helpers and their families check each language before the first homes.</td></tr>
+    <tr><td class="k">Trust in the money</td><td>The slip is a record both sides agreed on, not a bank document. Never claim a lender accepts it.</td></tr>
+    <tr><td class="k">No real-home results yet</td><td>Say it first: "This is a working product, not a pilot result. The first 50 homes are next."</td></tr>
+  </table>
+  <div class="foot"><span>Unisay · Finale playbook</span><span>6</span></div>
+</section>
+
+<!-- 7. The 5-hour sprint + Emergent -->
+<section class="page">
+  <div class="eyebrow">The 5-hour build sprint</div>
+  <h2>Rehearse more than <em>you code</em>.</h2>
+  <p>The app is finished. The sprint is for proving it on the day: real phone, real keys, real hall. Change code only for something a mentor or you saw break.</p>
+  <table>
+    <tr><th>Hour</th><th>Do</th></tr>
+    <tr><td class="time">Hour 1</td><td>Paste both keys on the laptop (Settings, AI), reload the stage. Pre-flight pills must be grey, not orange. Install the newest APK on the phone; send one real note to the second phone. Add the home screen widgets.</td></tr>
+    <tr><td class="time">Hour 2</td><td>Run the full demo three times with a timer (3 minutes). Once with Wi-Fi off. Note anything slow.</td></tr>
+    <tr><td class="time">Hour 3</td><td>Ask two mentors to break it, off-script. Write down every sentence that went wrong. Fix only those, with Claude Code, if they are small.</td></tr>
+    <tr><td class="time">Hour 4</td><td>Round 2 practice: say pages 5 and 6 out loud. Time each answer to 30 seconds.</td></tr>
+    <tr><td class="time">Hour 5</td><td>Freeze. No more pushes in the last hour (every push rebuilds the app and the website). Charge everything. Eat.</td></tr>
+  </table>
+
+  <h3>The 200 Emergent credits</h3>
+  <div class="grid2">
+    <div class="card ground">
+      <b class="t">What the email says</b>
+      <p class="small">Every team gets 200 Emergent credits on the team leader's email, before the finale starts. Step 1: on Sunday, sign in to Emergent and add teammates. Step 2: build with the credits during the sprint. Using Emergent is completely optional.</p>
+    </div>
+    <div class="card soft">
+      <b class="t">My advice</b>
+      <p class="small"><b>Do not move Unisay into Emergent.</b> Your app is tested and live. If you want to use the credits, build something small and separate in 30 to 60 minutes, for example a one-page "join the first 50 homes" waitlist to show adoption intent, and link it from the stage. If the sprint is tight, skip it: nobody is scored on it.</p>
+    </div>
+  </div>
+
+  <h3>Before you leave home tonight</h3>
+  <ul class="check">
+    <li>Newest APK installed (Settings shows the keys "built into this app"). Phone storage has space.</li>
+    <li>Tried once on the phone: photos, the keyboard in Settings, the widgets, a WhatsApp voice file (does it play more than once?).</li>
+    <li>Laptop: the stage open in Chrome, keys pasted, "Reset demo" tapped twice. The film downloaded for offline.</li>
+    <li>The second phone has WhatsApp and is saved as Sunita's number in Unisay.</li>
+  </ul>
+  <div class="foot"><span>Unisay · Finale playbook</span><span>7</span></div>
+</section>
+
+<!-- 8. Jury + awards -->
+<section class="page">
+  <div class="eyebrow">The jury and the awards</div>
+  <h2>Who is listening, and <em>what they want</em>.</h2>
+  <p class="small">Names as read from the welcome email picture; check spellings on the day before you use a name.</p>
+  <table>
+    <tr><th>Jury</th><th>Likely asks about</th></tr>
+    <tr><td class="k">Vaibhav Prashanth<br><span class="small">VP, Nexus Ventures</span></td><td>Market size, who pays, why now.</td></tr>
+    <tr><td class="k">Dhruv Jain<br><span class="small">AI investor, Peak XV</span></td><td>What is beyond the API; what happens when models get cheaper.</td></tr>
+    <tr><td class="k">Gajendra Jangid<br><span class="small">Co-founder, CRED</span></td><td>Design and trust: would a family really use it every day?</td></tr>
+    <tr><td class="k">Kaushik Srinivasan<br><span class="small">AI investor, Together Fund</span></td><td>Moat, distribution, the helper as a channel.</td></tr>
+    <tr><td class="k">Saheb Motiani<br><span class="small">Co-founder</span></td><td>Building alone; what you would do with a team.</td></tr>
+    <tr><td class="k">Kiran Bangalore<br><span class="small">Partner GM, Microsoft</span></td><td>Reliability, scale, languages, privacy.</td></tr>
+    <tr><td class="k">Amar Srivastava<br><span class="small">Scaler</span></td><td>The story, learning, impact.</td></tr>
+  </table>
+
+  <h3>Prizes: ₹30 lakh across 15 teams</h3>
+  <div class="grid3">
+    <div class="card soft"><div class="big">₹7L</div><p class="small">Winner, plus the Singapore trip</p></div>
+    <div class="card"><div class="big">₹5L · ₹3L</div><p class="small">Second · third</p></div>
+    <div class="card"><div class="big">₹1.5L · ₹90K</div><p class="small">4th to 10th · 11th to 15th</p></div>
+  </div>
+  <p class="small" style="margin-top:2mm">Interview access for the top 3 and the special award winners. A mystery prize for teams that do not make it.</p>
+
+  <h3>The three special awards, and how to aim for each</h3>
+  <div class="grid3">
+    <div class="card ground"><b class="t">Best UX</b><p class="small">Show the hold-to-choose orb, photos of the people, the home screen widgets, Easy mode, the welcome tour. "Built for a parent who has never used an AI app."</p></div>
+    <div class="card ground"><b class="t">Best Use of Voice</b><p class="small">Voice both ways: the employer speaks, the helper hears in her language, the helper speaks back, and money is read aloud. Count the steps out loud.</p></div>
+    <div class="card ground"><b class="t">Moonshot</b><p class="small">The vision: every helper in India hears her day in her language, and has a record of her work both sides agreed on. Next: a phone call for helpers with no smartphone.</p></div>
+  </div>
+  <div class="foot"><span>Unisay · Finale playbook</span><span>8</span></div>
+</section>
+
+<!-- 9. Hard questions -->
+<section class="page">
+  <div class="eyebrow">Hard questions · answer in 20 seconds</div>
+  <h2>The questions that <em>decide it</em>.</h2>
+  <div class="grid2" style="row-gap:3mm">
+    <div class="card"><b class="t">"Isn't this just ChatGPT plus WhatsApp?"</b><p class="small">"Turn the Wi-Fi off and try it. It still works. The parser, the seven-language templates, the ledger and the helper's side are mine. The AI is optional."</p></div>
+    <div class="card"><b class="t">"How does the note reach her phone?"</b><p class="small">"One tap per helper opens WhatsApp on her chat with the note and the voice ready. I press send. Automatic sending needs the WhatsApp Business API: that is next."</p></div>
+    <div class="card"><b class="t">"Why would a helper use it?"</b><p class="small">"She does not install anything. She gets a voice note in her language on WhatsApp, and a pay slip she can hear. It is free for her, for ever."</p></div>
+    <div class="card"><b class="t">"Who pays, and how much?"</b><p class="small">"The home. Free for everyday notes; Plus planned at ₹99 a month. Families already pay ₹99 to ₹199 a month for attendance apps."</p></div>
+    <div class="card"><b class="t">"What about MyGate, StaffAround?"</b><p class="small">"They keep the employer's books. Unisay is the conversation with the helper, in her language. The books come for free."</p></div>
+    <div class="card"><b class="t">"Do you have users?"</b><p class="small">"Not yet, and I won't pretend. It is a working product. The first 50 homes in one apartment community are next."</p></div>
+    <div class="card"><b class="t">"What if it mishears?"</b><p class="small">"You see every card and fix it with the pencil before anything is sent. Nothing reaches a person without your tap."</p></div>
+    <div class="card"><b class="t">"Privacy?"</b><p class="small">"No server. The records stay on the phone. One switch keeps everything on the phone, with no outside service at all."</p></div>
+    <div class="card"><b class="t">"What did the AI do, and what did you do?"</b><p class="small">"I used AI coding tools, which the rules allow. I decided what to build, tested every part, and wrote down every weakness I found."</p></div>
+    <div class="card"><b class="t">"What would you do with ₹7 lakh?"</b><p class="small">"Native speakers to check every language, the first 50 homes, and the phone-call version for helpers with no smartphone."</p></div>
+  </div>
+  <div class="foot"><span>Unisay · Finale playbook</span><span>9</span></div>
+</section>
+
+<!-- 10. New tonight + honest limits + links -->
+<section class="page">
+  <div class="eyebrow">New tonight · honest limits · links</div>
+  <h2>What changed, and <em>what to say carefully</em>.</h2>
+  <div class="grid2">
+    <div class="card soft">
+      <b class="t">New in the app (12 Dec, night)</b>
+      <ul class="small">
+        <li><b>Photos</b> of each person and of you: tap a face.</li>
+        <li><b>Settings fields stay above the keyboard.</b> The person sheet's face is no longer cut.</li>
+        <li><b>No Remove button</b> for the keys: nobody can lose them on stage.</li>
+        <li><b>"Unisay AI"</b> is the new name of Ask Unisay.</li>
+        <li><b>Money said properly</b>: "500 rupees" in her language, never "dollar".</li>
+        <li><b>Best voice</b>: ElevenLabs v4 for the notes, the fastest model for live answers, a calmer pace.</li>
+        <li><b>Home screen widgets</b>: Today at home, This month, Talk.</li>
+        <li><b>A new landing page</b> in light mode, with animation.</li>
+      </ul>
+    </div>
+    <div class="card warm">
+      <b class="t">Tested only in a browser or against fake services</b>
+      <ul class="small">
+        <li>The v4 voice and the rupee words, with a real key.</li>
+        <li>The widgets on a real Android home screen.</li>
+        <li>Picking a photo inside the Android app.</li>
+        <li>The keyboard fix on your phone.</li>
+        <li>Whether the WhatsApp voice file now plays more than once.</li>
+      </ul>
+      <p class="small" style="margin-top:2mm">Try each once tonight. If one fails, do not show it on stage.</p>
+    </div>
+  </div>
+
+  <h3>Say these limits before they are asked</h3>
+  <ul class="small">
+    <li>Sending is one tap per helper; not automatic.</li>
+    <li>The helper needs a smartphone with WhatsApp today.</li>
+    <li>No pilot with real homes yet; no user numbers.</li>
+    <li>Replies come back on WhatsApp; you bring them into Unisay by sharing or pasting.</li>
+    <li>Everything is on one phone: no family sharing yet.</li>
+  </ul>
+
+  <h3>Links</h3>
+  <table>
+    <tr><td class="k">Website</td><td class="mono">dakshu007.github.io/scalar-wisperflow-hackaton</td></tr>
+    <tr><td class="k">Web app</td><td class="mono">dakshu007.github.io/scalar-wisperflow-hackaton/app</td></tr>
+    <tr><td class="k">Live stage</td><td class="mono">dakshu007.github.io/scalar-wisperflow-hackaton/stage</td></tr>
+    <tr><td class="k">Android app</td><td class="mono">github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk</td></tr>
+    <tr><td class="k">The film</td><td class="mono">dakshu007.github.io/scalar-wisperflow-hackaton/demo/Unisay-Film.mp4</td></tr>
+    <tr><td class="k">Code</td><td class="mono">github.com/dakshu007/scalar-wisperflow-hackaton</td></tr>
+  </table>
+  <div class="line" style="margin-top:4mm">You built a working product, alone, and tested it harder than most teams. Walk in calm. Speak once.</div>
+  <div class="foot"><span>Unisay · Finale playbook</span><span>10</span></div>
+</section>
+
+</body></html>

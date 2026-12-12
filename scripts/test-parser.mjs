@@ -146,6 +146,8 @@ const PEOPLE = [
   { say: 'Sunita is my cook, she speaks Bengali, salary 6000. Ramesh is the milkman, Hindi, two packets a day at 30 rupees each.', people: ['Sunita cook bn 6000', 'Ramesh milkman hi 2x30'] },
   { say: 'Sunita is my cook she speaks Bengali salary 6000 Ramesh is the milkman Hindi two packets a day Raju is our press wala he speaks Odia', people: ['Sunita cook bn 6000', 'Ramesh milkman hi 2x30', 'Raju press or 10'] },
   { say: 'Add Kamala as maid, Kannada, 4500 a month', people: ['Kamala maid kn 4500'] },
+  // Quoted in the finale playbook (13 Dec eve) as a sentence a mentor may try.
+  { say: 'Priya is my maid, she speaks Kannada, salary 4000', people: ['Priya maid kn 4000'] },
   { say: 'My cook is Sunita and my driver is Arjun', people: ['Sunita cook ? 5000', 'Arjun driver ? 5000'] },
   { say: 'Add a driver named Arjun, he speaks Telugu, fifteen thousand a month, his number is 98765 43210', people: ['Arjun driver te 15000 9876543210'] },
   { say: 'Lakshmi akka is our maid, Tamil, salary paanch hazaar', people: ['Lakshmi maid ta 5000'] },
@@ -369,6 +371,9 @@ const ASK = [
   { say: 'How much advance did I give Lakshmi?', kind: 'advance', has: ['Lakshmi', '₹300'] },
   { say: 'Lakshmi ku evlo kudukanum?', kind: 'bill', has: ["Lakshmi's bill"] },
   { say: 'Is anyone on leave this week?', kind: 'day', has: [' to '] },
+  // Quoted in the finale playbook (13 Dec eve).
+  { say: 'Who is on leave this week?', kind: 'day', has: [' to '] },
+  { say: 'What do I owe everyone?', kind: 'bill', has: ['₹'] },
   // Off-script, 12 Dec.
   { say: 'How many days did Raju work this month?', kind: 'worked', has: ['Raju', 'December'] },
   { say: 'How many days has Lakshmi worked this month?', kind: 'worked', has: ['Lakshmi', 'December'] },
