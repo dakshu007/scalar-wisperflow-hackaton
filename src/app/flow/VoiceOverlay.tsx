@@ -3,7 +3,7 @@
  * the living orb that moves with your voice, your words as you say them,
  * and three round controls - type instead, finish, or cancel.
  */
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { Phase } from './Flow'
 import { Orb } from '../ui/Orb'
@@ -19,13 +19,12 @@ const HINTS = [
   '“Kal guests aa rahe hain, 6 roti extra.”',
 ]
 
-export function VoiceOverlay({ open: shown, phase, transcript, levels, error, onDone, onRetry, onClose, onType, people, ask }: {
+export function VoiceOverlay({ open, phase, transcript, levels, error, onDone, onRetry, onClose, onType, people, ask }: {
   open: boolean
   /** Naming who helps at home, not instructing them. */
   people?: boolean
   /** A question for the Ask tab. */
   ask?: boolean
-  /** The talk button is still held: its own layer shows the listening, this panel waits. */
   phase: Phase
   transcript: string
   levels: number[]
@@ -35,7 +34,6 @@ export function VoiceOverlay({ open: shown, phase, transcript, levels, error, on
   onClose: () => void
   onType: (text: string) => void
 }) {
-  const open = shown
   const [typed, setTyped] = useState('')
   const typeBox = useFitHint<HTMLInputElement>('Type instead')
   useLayer('sheet', open)
@@ -73,9 +71,8 @@ export function VoiceOverlay({ open: shown, phase, transcript, levels, error, on
               {phase === 'listening' && <i className="u-live-dot" />}{chip}
             </motion.span>
 
-            <div className={`u-talk-orb${phase === 'listening' ? ' live' : ''}`} style={{ '--lvl': Math.min(1, level * 2.2).toFixed(3) } as CSSProperties}>
-              <i className="ring r1" aria-hidden /><i className="ring r2" aria-hidden />
-              <Orb size={160} mode={mode} level={level} />
+            <div className="u-talk-orb">
+              <Orb size={170} mode={mode} level={level} line="var(--orb-line)" />
             </div>
 
             <p className="u-talk-text">

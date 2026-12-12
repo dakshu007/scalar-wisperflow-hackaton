@@ -49,7 +49,7 @@ function TalkButton() {
   return (
     <button
       type="button"
-      className={`u-side u-voicebtn${holding ? ' holding' : ''}${phase === 'listening' ? ' live' : ''}`}
+      className={`u-side u-glass u-voicebtn${holding ? ' holding' : ''}${phase === 'listening' ? ' live' : ''}`}
       data-tip="side"
       aria-label="Talk to your home"
       onPointerDown={(e) => {
@@ -93,7 +93,7 @@ function TalkButton() {
       // Keyboards and screen readers: Enter or Space taps it.
       onClick={(e) => { if (e.detail === 0) talk() }}
     >
-      <Orb size={50} tile={false} mode={phase === 'listening' ? 'listening' : phase === 'thinking' ? 'thinking' : 'idle'} level={0.3} draw={false} />
+      <Orb size={64} mode={phase === 'listening' ? 'listening' : phase === 'thinking' ? 'thinking' : 'idle'} level={0.3} draw={false} />
     </button>
   )
 }

@@ -5,6 +5,7 @@ import { useReducedMotion } from 'framer-motion'
 import { useTheme } from '../app/shell/Shell'
 import { Orb } from '../app/ui/Orb'
 import { ArtHome, ArtLedger, ArtPeople, ArtPhone } from '../app/ui/Art'
+import { Handwritten } from '../app/onboarding/Welcome'
 import { Avatar } from '../app/ui/kit'
 import { ICheck, IChevron, IKey, IMic, IPeople, IPhone, IPlay, IReceipt, ISpark, ISpeaker, ITalk, IWhatsApp } from '../app/ui/Icons'
 import { LANGS, langStyle } from '../lib/i18n'
@@ -351,7 +352,7 @@ export default function Landing() {
         <section className="lp-final" aria-label="Get Unisay">
           <Reveal className="lp-final-in">
             <Orb size={110} mode={still ? 'idle' : 'speaking'} />
-            <p className="u-wordmark" style={{ fontSize: 56, marginTop: 10 }}>Say it once.</p>
+            <Handwritten text="Say it once." size={78} />
             <p className="lp-lead">Everyone at home understands.</p>
             <Ctas desk={desk} place="up" />
           </Reveal>

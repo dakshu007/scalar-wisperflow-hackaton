@@ -697,6 +697,21 @@ The owner tested the 6o build and reported three things.
 
 Tests: all checks in "Verify before you push" pass (765 sentences, 203 app screens, the screen walk in 5 set-ups after the two fixes above, stage, bad day, chat, helper side, the 11 Dec features). `hold.cjs` now has 27 checks: holding does not start the microphone, sliding onto a choice does not start it, letting go on nothing does nothing, a slow tap talks, each choice listens for its own thing. Seen in a browser with a fake microphone only, not on a phone.
 
+## 6q. 12 December, late night: the original look back
+
+The owner sent a picture of the app as it looked before 12 Dec and asked: "design get back to this design itself, hold feature remains".
+
+| What | Now |
+|---|---|
+| Colours | The original warm neutral ground and lavender accent, black (light) or white (dark) main buttons. |
+| Logo | The orb again: a lavender circle crossed by one hand-drawn voice line. Web icons, Android launcher, splash and notification icons, stage, landing page, deck and demo kit all show it again. |
+| Listening | The big orb whose line moves with your voice is back (the rings of the blue look are gone). |
+| Top bar | The orb in the middle again; a tap starts talking. |
+| Talk button beside the tab bar | Kept, with the orb on a round glass button. Tap to talk; hold to choose (Ask Unisay, Add people, Tell your helpers; nothing listens until you let go on one). The choices are in the original style (glass pills, the chosen one in the main-button colour). |
+| Kept from 12 Dec | The menu slides over the page and the page can never scroll behind it; no text selection by holding; solid surfaces on weak phones; the readable "+1" label; 90 s of listening; the save after a tap. |
+
+Tests: see the 12 Dec, late night line in CLAUDE.md. Seen in a browser with a fake microphone only, not on a phone.
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".

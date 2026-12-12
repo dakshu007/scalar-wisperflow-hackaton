@@ -30,7 +30,7 @@ type SheetName = 'drawer' | 'shopping' | 'settings' | 'phones' | null
 const ShellCtx = createContext<{ open: (s: SheetName) => void }>({ open: () => {} })
 export const useShell = () => useContext(ShellCtx)
 
-const BG = { light: '#F5F7FC', dark: '#0A0F1F' }
+const BG = { light: '#F4F3EF', dark: '#111110' }
 
 /** Applies light/dark to the document and the Android system bars. */
 export function useTheme() {
@@ -54,15 +54,14 @@ export function useTheme() {
 
 function TopBar({ onMenu, onProfile }: { onMenu: () => void; onProfile: () => void }) {
   const name = useStore((s) => s.settings.employerName)
-  const { phase } = useFlow()
+  const { talk, phase } = useFlow()
   return (
     <header className="u-top">
       <button type="button" className="u-round" aria-label="Menu" onClick={() => { haptic('light'); onMenu() }}><IMenu size={26} /></button>
-      {/* The name, with the mark: talking now starts from the button beside the tab bar. */}
-      <div className="u-top-brand" aria-hidden>
-        <Orb size={34} mode={phase === 'thinking' ? 'thinking' : 'idle'} />
-        <span>Unisay</span>
-      </div>
+      {/* The orb: tap to talk (the button beside the tab bar can also be held to choose). */}
+      <button type="button" className="u-orb" aria-label="Start talking" onClick={() => talk()}>
+        <Orb size={58} mode={phase === 'thinking' ? 'thinking' : 'idle'} />
+      </button>
       <button type="button" className="u-avatar-btn" aria-label="Settings" onClick={() => { haptic('light'); onProfile() }}>
         {(name.trim()[0] ?? 'U').toUpperCase()}
       </button>

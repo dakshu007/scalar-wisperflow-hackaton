@@ -25,7 +25,7 @@ export function HoldLayer({ open, hot }: { open: boolean; hot: Mode | null }) {
           <>
             <motion.div key="scrim" className="u-hold-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }} />
             <motion.div key="live" className="u-hold-live" role="status" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ type: 'spring', stiffness: 420, damping: 32 }}>
-              <Orb size={64} draw={false} />
+              <Orb size={120} draw={false} />
               <p className="u-hold-title">{chosen ? `Let go to ${chosen.go}` : 'Slide to a choice and let go'}</p>
               <p className="u-hold-sub">{chosen ? 'Then speak. Unisay stops when you pause.' : 'Then speak. Let go anywhere else to cancel.'}</p>
             </motion.div>
