@@ -58,7 +58,7 @@ Built for the **Voice-First India hackathon (Scaler x Wispr Flow)**. Round 1 (id
 | Android APK (rebuilt on every push) | https://github.com/dakshu007/scalar-wisperflow-hackaton/releases/download/unisay-latest/Unisay.apk |
 | **The film (2 minutes, with a voice-over)** | https://dakshu007.github.io/scalar-wisperflow-hackaton/demo/Unisay-Film.mp4 (`public/demo/Unisay-Film.mp4`, 1080p 60; source `video/film.html`, render `node video/render.cjs`, the 4K 120 command is in `video/README.md`) |
 | Narrated demo video (Round 2) | https://youtu.be/7w3tCbQ9ejs (also `public/demo/Unisay-Demo.mp4`) |
-| Pitch deck (15 slides) | `public/Unisay-Pitch-Deck.pdf` (source `deck/deck.html`, render `node scripts/deck.cjs`: it reads `deck/shots/` and stops on any layout problem; new screen pictures: `node deck/capture.cjs` with the build served on port 4173) |
+| Pitch deck (15 slides) | `public/Unisay-Pitch-Deck.pdf` and `public/Unisay-Pitch-Deck.pptx` (the PowerPoint the rules ask for) (source `deck/deck.html`, render `node scripts/deck.cjs`: it reads `deck/shots/` and stops on any layout problem; new screen pictures: `node deck/capture.cjs` with the build served on port 4173) |
 | Finale demo kit (6 pages, for stage) | `docs/finale/Unisay-Finale-Demo-Kit.pdf` (source `docs/finale/kit.html`, render `node scripts/qa/render-kit.cjs`) |
 | **Finale playbook (10 pages, the rubric and the day)** | `docs/finale/Unisay-Finale-Playbook.pdf` (source `docs/finale/playbook.html`, render `node scripts/qa/render-playbook.cjs`, every page must report `over: 0`) |
 | **Finale preparation guide (27 pages, for the owner)** | `docs/finale/Unisay-Finale-Preparation-Guide.pdf` (source `docs/finale/guide.html`, pictures `docs/finale/guide/`, render `python3 scripts/qa/render-guide.py`): how it works, practice plan, demo script, 78 judge questions with answers, honest limits, day-by-day plan, cheat sheet |
@@ -259,7 +259,7 @@ node scripts/qa/hold.cjs              # the talk button (tap; hold shows choices
 
 Look at the screenshots in `.qa-out/` with your own eyes too: the audits catch overflow and overlap, not ugliness.
 
-If you edited `docs/finale/kit.html` or `guide.html`: `node scripts/qa/render-kit.cjs` (every page must report `over: 0`) and `python3 scripts/qa/render-guide.py` (it also writes the real page numbers into the guide's contents). Deck: `node scripts/deck.cjs` (must end with `0 layout problems`). Film: see `video/README.md`; after any change to `video/`, render again and replace `public/demo/Unisay-Film.mp4` and its poster. Sound only (`video/voice/`, `voice.py`, `music.py`): `python3 video/music.py && python3 video/music_check.py && python3 video/voice.py` (must print "music check: all ok" and "sound: all ok"), then put `video/sound.wav` on the films with `-c:v copy`.
+If you edited `docs/finale/kit.html` or `guide.html`: `node scripts/qa/render-kit.cjs` (every page must report `over: 0`) and `python3 scripts/qa/render-guide.py` (it also writes the real page numbers into the guide's contents). Deck: `node scripts/deck.cjs` (must end with `0 layout problems`), then `python3 scripts/deck-pptx.py` (the PowerPoint). Film: see `video/README.md`; after any change to `video/`, render again and replace `public/demo/Unisay-Film.mp4` and its poster. Sound only (`video/voice/`, `voice.py`, `music.py`): `python3 video/music.py && python3 video/music_check.py && python3 video/voice.py` (must print "music check: all ok" and "sound: all ok"), then put `video/sound.wav` on the films with `-c:v copy`.
 
 ## AI and keys
 
@@ -284,7 +284,7 @@ Full script, backups and judge answers are in the preparation guide (Parts 6 to 
   `Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave. Raju, school uniform mattum iron pannunga.`
   Result: Ramesh (Hindi) no milk Fri-Sun, Manoj (Telugu) no paper Fri-Sun, Sunita (Bengali) paid leave Fri+Sat, Raju (Odia) iron only the school uniform.
 - Flow: Reset demo (twice) -> Talk -> review 4 cards + "₹204 off the bills" -> "Unisay noticed": **Add paid leave** (Lakshmi) -> **tap** Send to 5 -> play Sunita's note -> Sunita "Demo replies" (gas + ₹500 advance) -> employer side "Approve ₹500 advance" -> Ledger shows ₹5,500 -> `+`, Examples, **Ask** ("How much do I owe Sunita this month?", answered out loud). Then on the phone: green WhatsApp button -> send -> the second phone buzzes.
-- Backup if the mic fails: `+` -> Examples -> Tanglish. If everything fails: the backup video, then questions.
+- Backup if the mic fails: `+` -> Examples -> Tanglish. If everything fails: the web app on the phone with Examples (offline). The finale rules say a recorded video does not count as a demo. The rules also ask for a PowerPoint: `public/Unisay-Pitch-Deck.pptx` (the 15 PDF slides as pictures, the slide text in the notes; remake it after any deck change: `python3 scripts/deck-pptx.py`).
 - Stage rules from the roast: tap Send (don't rely on saying "yes" in a noisy hall); don't invite a scan of the UPI QR (sample UPI ids are made up); keep Settings on "English mix".
 
 ## WhatsApp delivery

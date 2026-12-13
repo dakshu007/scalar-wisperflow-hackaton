@@ -733,6 +733,17 @@ The owner tested the app on their phone and sent a list, with the two finale ema
 
 Tests 765 -> 777. Everything above was seen in a browser or against fake services; nothing on a real phone, nothing with a real key.
 
+## 6s. 13 December, morning: the finale rules page
+
+The organisers' rules page asks for three things by 2:30 pm on a Google form: the GitHub link, a **PowerPoint** file, and (optional) a live app link. It also says a recorded video does not count as a demo.
+
+| Gap | Fix |
+|---|---|
+| Only a PDF deck | `public/Unisay-Pitch-Deck.pptx`, made by `scripts/deck-pptx.py` from the PDF: each slide is the page as a picture (every script looks as in the PDF), the slide text is in the speaker notes, the links are in the last slide's notes. |
+| The papers said "play the video if everything fails" | Playbook, guide and CLAUDE.md now say: the web app on the phone with + then Examples (offline). The film is not a demo. |
+
+Round 1 is 4 minutes (2 to 3 of demo, then questions), Round 2 is 6 minutes on stage including questions. The deck already covers the four scored areas, including what is not known yet (slide 14).
+
 ## 7. What only you can check
 
 1. **WhatsApp on the phone.** People - Sunita - add a real number. Send a note, tap the green button. Does WhatsApp open the right chat with the voice file? If not: Settings - WhatsApp - turn off "Send the voice itself".
