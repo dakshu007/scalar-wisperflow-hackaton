@@ -28,6 +28,7 @@
 .st-reset:active { transform: scale(0.97); }
 .st-reset:focus-visible { outline: 3px solid var(--st-accent); outline-offset: 2px; }
 .st-reset.armed { background: var(--st-warm); color: #fff; }
+.st-reset.fresh { background: #1fae5b; color: #fff; }
 .st-pre { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
 .st-pre + .st-reset { margin-left: 0; }
 .st-pre span { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 13px; font-weight: 500; color: #3d3c38; background: #f1f0eb; border: 1px solid var(--st-line); white-space: nowrap; }

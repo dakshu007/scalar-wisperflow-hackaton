@@ -102,6 +102,10 @@ export default function Stage() {
   const [qr, setQr] = useState('')
   const [armed, setArmed] = useState(false)
   const timer = useRef<number>()
+  // Each reset loads every phone again from the start (a new key remounts the iframes), so the stage visibly starts over.
+  const [gen, setGen] = useState(0)
+  const [fresh, setFresh] = useState(false)
+  const freshTimer = useRef<number>()
 
   useEffect(() => {
     void QRCode.toDataURL(TRY, { margin: 1, width: 220, color: { dark: '#17171a', light: '#ffffff' } }).then(setQr)
@@ -117,7 +121,12 @@ export default function Stage() {
       return
     }
     setArmed(false)
+    window.clearTimeout(timer.current)
     loadDemo()
+    setGen((g) => g + 1)
+    setFresh(true)
+    window.clearTimeout(freshTimer.current)
+    freshTimer.current = window.setTimeout(() => setFresh(false), 2600)
   }
 
   // The latest thing said on stage: how many people it reached, in how many languages, and who has heard it.
@@ -150,8 +159,8 @@ export default function Stage() {
         </Link>
         <span className="st-tag">Speak once. Run the home.</span>
         <Preflight />
-        <button className={`st-reset${armed ? ' armed' : ''}`} onClick={reset}>
-          {armed ? 'Tap again to reset' : 'Reset demo'}
+        <button className={`st-reset${armed ? ' armed' : ''}${fresh && !armed ? ' fresh' : ''}`} onClick={reset} aria-live="polite">
+          {armed ? 'Tap again to reset' : fresh ? 'Fresh demo ready' : 'Reset demo'}
         </button>
       </header>
 
@@ -170,10 +179,10 @@ export default function Stage() {
 
       <main className="st-stage" ref={stageRef} style={{ height: STAGE_H * scale + STAGE_PAD }}>
         <div className="st-row" style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}>
-          <Phone main src={`${BASE}app?embed=1`} w={400} h={780} label="You" sub="Speak English, Tamil, Hindi or a mix" />
+          <Phone key={`you-${gen}`} main src={`${BASE}app?embed=1`} w={400} h={780} label="You" sub="Speak English, Tamil, Hindi or a mix" />
           <div className="st-helpers">
             {shown.map((h) => (
-              <Phone key={h.id} src={`${BASE}h/${h.id}?embed=1`} w={276} h={600} label={`${h.name} · ${jobLabel(h)}`} sub={`Hears ${LANGS[h.lang].native} · ${LANGS[h.lang].name}`} landed={newest(h.id)} />
+              <Phone key={`${h.id}-${gen}`} src={`${BASE}h/${h.id}?embed=1`} w={276} h={600} label={`${h.name} · ${jobLabel(h)}`} sub={`Hears ${LANGS[h.lang].native} · ${LANGS[h.lang].name}`} landed={newest(h.id)} />
             ))}
           </div>
         </div>
