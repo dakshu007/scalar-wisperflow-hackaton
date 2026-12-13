@@ -120,7 +120,7 @@ export function computeBill(h: Helper, ledger: LedgerEntry[], year: number, mont
   }
   if (advance) lines.push({ label: 'Advance already paid', amount: -advance })
   if (advance > gross && projectToMonthEnd) lines.push({ label: 'Advance to adjust next month', amount: advance - gross })
-  if (settled) lines.push({ label: 'Paid for the month', amount: -settled })
+  if (settled) lines.push({ label: 'Paid this month', amount: -settled })
   const total = Math.max(0, gross - advance - settled)
   return { cells, work, leaveDays, unpaidLeave, pausedDays, extras, advance, settled, gross, total, lines }
 }

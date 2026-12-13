@@ -16,6 +16,7 @@ import { brainLabel } from '../../lib/brain'
 import { chime, useVoice } from '../../lib/speech'
 import { sendDrafts, undoSend } from '../../lib/actions'
 import { factToRemember, readsAsInstruction, remember } from '../../lib/memory'
+import { paymentSaid, recordPayment, undoPayment } from '../../lib/payment'
 import { clockText, plainRemind, reminderTime, scheduleReminder } from '../../lib/reminders'
 import { haptic } from '../../lib/native'
 import { play, recordVoices, stopPlayback } from '../../lib/voice'
@@ -139,6 +140,17 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       haptic('success')
       toast(isNew ? `I'll remember: ${fact}` : `I already know: ${fact}`, { ms: 4200 })
       void play(isNew ? `Okay. I will remember that ${fact}.` : `I already know that ${fact}.`, 'en')
+      return
+    }
+    // "I paid Kumar 7000" / "Sunita ku 5k kuduthen": money already handed over. Written in the ledger; nobody is messaged.
+    const paid = how1 === 'people' ? null : paymentSaid(clean, helpers)
+    if (paid) {
+      const done = recordPayment(paid)
+      setPhase('idle')
+      setOverlay(false)
+      haptic('success')
+      toast(done.text, { ms: 6000, ...(done.entryId ? { action: { label: 'Undo', run: () => { undoPayment(done.entryId); toast('Payment taken off. The bill is back.') } } } : {}) })
+      void play(done.text, 'en')
       return
     }
     // "How much do I owe Sunita?" is a question for Unisay, answered from the home's records - never a note to Sunita.

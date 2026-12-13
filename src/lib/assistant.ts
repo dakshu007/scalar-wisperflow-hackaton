@@ -19,6 +19,7 @@ import { addDays, iso, today, WEEKDAYS_EN } from './dates'
 import { LANGS } from './i18n'
 import { jobLabel } from './jobs'
 import { remember } from './memory'
+import { paymentSaid, recordPayment } from './payment'
 
 export type ChatCard =
   | { kind: 'notes'; about: string; drafts: Draft[]; sent?: boolean }
@@ -117,7 +118,8 @@ What you do here:
 2. Plan. When the employer describes something that is happening ("10 guests for lunch on Saturday", "Amma is coming to stay for a week, she is diabetic", "we are away from the 20th to the 27th"), work out what each helper should be told and what needs buying, then call draft_notes (and add_shopping when things need buying). Only write to a helper who has something to do differently. Then say in a sentence or two what you prepared and why.
 3. Instruct. When they want something told to a helper, call draft_notes.
 4. Remember. When they tell you a lasting fact about the home or the people in it (a diet, a rule, a habit, a preference), call remember with one short sentence.
-5. Help with anything else a person running a home asks: recipes, fair pay, festival customs, prices, laws that protect domestic workers, health basics, travel, school, anything. If a web_search tool is available and the answer depends on current or local facts, search first, and say in plain words where the answer comes from.
+5. Payments. When the employer says money was already handed to a helper (the salary, part of it, or the whole month: "I paid Kumar 7000", "Sunita's salary is done"), call record_payment. It writes the payment in that person's ledger for this month; nobody is messaged. An advance the helper asked for is not this: that is draft_notes with an "advance" action. Never guess an amount: with no amount and no clear "whole month", ask how much.
+6. Help with anything else a person running a home asks: recipes, fair pay, festival customs, prices, laws that protect domestic workers, health basics, travel, school, anything. If a web_search tool is available and the answer depends on current or local facts, search first, and say in plain words where the answer comes from.
 
 Rules for notes:
 - draft_notes only prepares cards. The employer checks them and taps Send. Never say a note was sent.
@@ -173,6 +175,11 @@ const TOOLS: ChatTool[] = [
     input_schema: { type: 'object', properties: { items: { type: 'array', items: { type: 'string' } } }, required: ['items'] },
   },
   {
+    name: 'record_payment',
+    description: "Write money already paid to a helper into this month's ledger (salary paid, part of it, or the whole month). The bill goes down by that much. Nobody is messaged.",
+    input_schema: { type: 'object', properties: { helperId: { type: 'string' }, amount: { type: 'number', description: 'Rupees paid. Leave out with whole_month true to pay what is left this month.' }, whole_month: { type: 'boolean' } }, required: ['helperId'] },
+  },
+  {
     name: 'remember',
     description: 'Keep one lasting fact about this home or its people, so it never has to be said again. One short sentence.',
     input_schema: { type: 'object', properties: { fact: { type: 'string' } }, required: ['fact'] },
@@ -193,7 +200,7 @@ export function homeSnapshot(s: State): string {
       const pay = h.pay.kind === 'monthly' ? `${inr(h.pay.amount)} a month` : h.pay.kind === 'perUnit' ? `${h.pay.defaultQty} ${h.pay.unit} a day at ${inr(h.pay.unitPrice)} each` : `${inr(h.pay.rate)} per ${h.pay.unit.replace(/s$/, '')}`
       const soFar = computeBill(h, s.ledger, t.getFullYear(), t.getMonth(), false)
       const month = computeBill(h, s.ledger, t.getFullYear(), t.getMonth(), true)
-      lines.push(`- id "${h.id}": ${h.name}, ${jobLabel(h).toLowerCase()}, hears ${LANGS[h.lang].name} (${h.lang}), pay ${pay}. Today: ${todayStatus(h, s.ledger).label}. This month: bill so far ${inr(soFar.total)}, expected at month end ${inr(month.total)}${month.advance ? ` after ${inr(month.advance)} advance` : ''}, leave ${month.leaveDays} paid + ${month.unpaidLeave} unpaid days${month.pausedDays ? `, paused ${month.pausedDays} days` : ''}${h.phone ? '' : ', no WhatsApp number saved'}.`)
+      lines.push(`- id "${h.id}": ${h.name}, ${jobLabel(h).toLowerCase()}, hears ${LANGS[h.lang].name} (${h.lang}), pay ${pay}. Today: ${todayStatus(h, s.ledger).label}. This month: bill so far ${inr(soFar.total)}, expected at month end ${inr(month.total)}${month.advance ? ` after ${inr(month.advance)} advance` : ''}${month.settled ? `, salary already paid this month ${inr(month.settled)}${month.total ? '' : ' (fully paid, nothing left to give)'}` : ''}, leave ${month.leaveDays} paid + ${month.unpaidLeave} unpaid days${month.pausedDays ? `, paused ${month.pausedDays} days` : ''}${h.phone ? '' : ', no WhatsApp number saved'}.`)
     }
     const coming = s.ledger.filter((e) => e.date >= todayIso && (e.type === 'leave' || e.type === 'pause')).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 30)
     if (coming.length) lines.push('Days off from today: ' + coming.map((e) => `${s.helpers.find((h) => h.id === e.helperId)?.name ?? e.helperId} ${e.type === 'leave' ? (e.paid === false ? 'unpaid leave' : 'paid leave') : 'paused'} ${e.date}`).join('; ') + '.')
@@ -235,6 +242,14 @@ function runTool(name: string, input: Record<string, unknown>): ToolOut {
     if (!names.length) return { text: 'No items were given.', error: true }
     if (fresh.length) setState((st) => ({ ...st, shopping: [...st.shopping, ...fresh.map((n) => ({ id: uid(), name: n, addedBy: 'Unisay', createdAt: Date.now(), done: false }))] }))
     return { text: fresh.length ? `Added to the shopping list: ${fresh.join(', ')}.` : 'Those were already on the list.', ...(fresh.length ? { card: { kind: 'shopping', items: fresh } } : {}) }
+  }
+  if (name === 'record_payment') {
+    const h = s.helpers.find((x) => x.id === input.helperId)
+    if (!h) return { text: 'There is nobody with that id in the household.', error: true }
+    const amt = typeof input.amount === 'number' && Number.isFinite(input.amount) ? Math.round(input.amount) : 0
+    if (amt && (amt < 1 || amt > 500000)) return { text: 'That amount does not look right. Ask the employer how much.', error: true }
+    if (!amt && input.whole_month !== true) return { text: 'No amount was given. Ask the employer how much was paid.', error: true }
+    return { text: recordPayment({ helper: h, amount: amt || 'month' }).text }
   }
   if (name === 'remember') {
     const fact = typeof input.fact === 'string' ? input.fact.trim() : ''
@@ -322,6 +337,14 @@ export async function ask(text: string, photo?: Photo): Promise<ChatItem | null>
     return item
   }
   const state = getState()
+  // "I paid Kumar 7000": written in the ledger on this phone at once, with or without a key. Nobody is messaged.
+  try {
+    const paid = photo ? null : paymentSaid(said, state.helpers)
+    if (paid) {
+      await new Promise((r) => setTimeout(r, 250))
+      return finish({ text: recordPayment(paid).text, by: 'this phone' })
+    }
+  } catch (e) { console.warn(e) }
   // Facts about the home come from the records, worked out on this phone: exact, instant, and they work with no key.
   // A question about the world ("What is a fair salary for a cook?") never gets this home's numbers as its answer.
   let home: string | null = null

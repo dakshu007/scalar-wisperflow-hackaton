@@ -97,7 +97,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
   check('steps down when the API refuses a setting', calls.length === 2 && calls[0].body.fallbacks === 'default' && calls[0].beta && !calls[1].body.fallbacks && calls[1].body.speed === 'fast', `${calls.length} calls`);
   check('answer is credited to the model', /Answered by Claude Opus 5\.5/.test(a));
   const c1 = calls[1].body;
-  check('request: streaming, cached system with the home in it, 3 tools + web search', c1.stream === true && c1.system[0].cache_control && /Sunita/.test(c1.system[0].text) && c1.tools.length === 4 && c1.tools[3].type === 'web_search_20260318' && c1.tools[0].eager_input_streaming === true && !('thinking' in c1) && !('temperature' in c1));
+  check('request: streaming, cached system with the home in it, 4 tools + web search', c1.stream === true && c1.system[0].cache_control && /Sunita/.test(c1.system[0].text) && c1.tools.length === 5 && c1.tools.some(t => t.name === 'record_payment') && c1.tools[4].type === 'web_search_20260318' && c1.tools[0].eager_input_streaming === true && !('thinking' in c1) && !('temperature' in c1));
 
   const before = (await page.waitForTimeout(150), await page.evaluate(() => JSON.parse(localStorage.getItem('unisay:v2'))));
   a = await send('10 guests are coming for lunch on Saturday. Plan it.');

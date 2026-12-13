@@ -417,6 +417,29 @@ for (let d = 7; d <= 13; d++) {
 }
 
 // "Remember that ...": a fact about the home is kept, never sent. Anything else must fall through (null).
+// Money already paid, said by voice (13 Dec): written in the ledger, never a note. [sentence, helper id or null, amount or 'month' or null]
+const PAY = [
+  ['I paid Sunita 5000', 'sunita', 5000],
+  ['paid Sunita 5k', 'sunita', 5000],
+  ['Sunita ku 4000 kuduthen', 'sunita', 4000],
+  ['Raju ko 300 de diya', 'raju', 300],
+  ['I gave Lakshmi 3000 today', 'lakshmi', 3000],
+  ["Sunita's salary is paid", 'sunita', 'month'],
+  ['paid the cook her full salary', 'sunita', 'month'],
+  ['Lakshmi sambalam kuduthachu', 'lakshmi', 'month'],
+  ['gave Sunita 500 advance', null, null],
+  ['Did I pay Sunita?', null, null],
+  ['Have I paid Raju this month', null, null],
+  ['Pay Raju 300 for the extra ironing', null, null],
+  ['I will pay Sunita 5000 tomorrow', null, null],
+  ['I paid Sunita and Lakshmi 3000', null, null],
+  ['Sunita paid the milkman', null, null],
+  ['Sunita one month paid leave', null, null],
+  ['Give Lakshmi paid leave for the whole month', null, null],
+  ['Kumar ku salary kuduthachu, full month', null, null],
+  ['Friday to Sunday naanga ooru la irukka maatom, so paal vendam, paper vendam. Sunita akka ku two days paid leave. Raju, school uniform mattum iron pannunga.', null, null],
+]
+
 const MEMORY = [
   ['Remember that Appa is diabetic', 'Appa is diabetic'],
   ['remember that sunita is vegetarian.', 'Sunita is vegetarian'],
@@ -505,6 +528,8 @@ export { computeBill, daysWorked } from ${JSON.stringify(resolve(root, 'src/lib/
 export { billSentence } from ${JSON.stringify(resolve(root, 'src/lib/i18n.ts'))}
 export { sendBill } from ${JSON.stringify(resolve(root, 'src/lib/actions.ts'))}
 export { getState, setState, loadDemo } from ${JSON.stringify(resolve(root, 'src/lib/store.ts'))}
+export { paymentSaid, recordPayment } from ${JSON.stringify(resolve(root, 'src/lib/payment.ts'))}
+export { computeInsights, localSummary } from ${JSON.stringify(resolve(root, 'src/lib/insights.ts'))}
 `)
 
 try {
@@ -576,6 +601,35 @@ try {
     for (const w of c.has ?? []) if (!a?.text.includes(w)) problems.push(`missing "${w}" in "${a?.text}"`)
     if (problems.length) failed++
     console.log(problems.length ? `FAIL  [ask] ${c.say}\n      ${problems.join('\n      ')}` : `ok    [ask] ${c.say}${a ? `  ->  ${a.text}` : ''}`)
+  }
+  // Money already paid, said by voice
+  for (const [say, id, amt] of PAY) {
+    const r = X.paymentSaid(say, helpers)
+    const ok = id === null ? r === null : Boolean(r) && r.helper.id === id && r.amount === amt
+    if (!ok) failed++
+    console.log(ok ? `ok    [paid] ${say}${r ? `  ->  ${r.helper.name} ${r.amount}` : ''}` : `FAIL  [paid] ${say}\n      got ${r ? `${r.helper.id} ${r.amount}` : 'nothing'}, expected ${id ? `${id} ${amt}` : 'nothing'}`)
+  }
+  // Paying writes the ledger, the bill drops, and the summary says it was paid (not "nothing paid").
+  {
+    X.loadDemo()
+    const st = X.getState()
+    const sunita = st.helpers.find((h) => h.id === 'sunita')
+    const before = X.computeBill(sunita, st.ledger, 2026, 11, true).total
+    X.recordPayment({ helper: sunita, amount: 2000 })
+    const mid = X.computeBill(sunita, X.getState().ledger, 2026, 11, true)
+    X.recordPayment({ helper: sunita, amount: 'month' })
+    const after = X.computeBill(sunita, X.getState().ledger, 2026, 11, true)
+    const ins = X.computeInsights(X.getState())
+    const sum = X.localSummary(ins).join(' ')
+    const owe = answerQuestion('How much do I owe Sunita?', X.getState())
+    const p = []
+    if (mid.total !== before - 2000) p.push(`after 2000 the bill is ${mid.total}, expected ${before - 2000}`)
+    if (after.total !== 0 || after.settled !== before) p.push(`after the whole month: total ${after.total}, settled ${after.settled}`)
+    if (!(ins.salaryPaid >= before) || !/fully paid/.test(sum) || !/already paid/.test(sum)) p.push(`summary: ${sum}`)
+    if (!owe || !/fully paid/.test(owe.text)) p.push(`owe answer: ${owe && owe.text}`)
+    if (p.length) failed++
+    console.log(p.length ? `FAIL  [paid] ledger, bill and summary\n      ${p.join('\n      ')}` : `ok    [paid] ledger, bill and summary  ->  ${sum}`)
+    X.loadDemo()
   }
   // Remember that ...
   for (const [say, want] of MEMORY) {
@@ -918,7 +972,7 @@ try {
     if (p.length) failed++
     console.log(p.length ? `FAIL  [${c.set}] ${c.say}\n      ${p.join('\n      ')}` : `ok    [${c.set}] ${c.say}`)
   }
-  const total = OFF.length + MORE.length + VOICE.length + CASES.length + PEOPLE.length + INTENT.length + NOTICE.length + ASK.length + MEMORY.length + MEMORY_SEND.length + CHAT.length + SLIP.length
+  const total = OFF.length + MORE.length + VOICE.length + CASES.length + PEOPLE.length + INTENT.length + NOTICE.length + ASK.length + MEMORY.length + MEMORY_SEND.length + CHAT.length + SLIP.length + PAY.length + 1
   console.log(`\n${total - failed}/${total} passed`)
   process.exitCode = failed ? 1 : 0
 } finally {

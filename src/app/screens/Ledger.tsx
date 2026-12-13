@@ -191,7 +191,7 @@ export default function Ledger() {
           <div key={e.id} className="u-item" style={{ cursor: 'default', minHeight: 58 }}>
             <span style={{ width: 54, flexShrink: 0, whiteSpace: 'nowrap', fontSize: 14, color: 'var(--muted)' }}>{fromIso(e.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
             <span style={{ flex: 1, fontSize: 16 }}>
-              {isMonthPaid(e) ? 'Paid for the month' : TYPE[e.type]}{e.qty ? ` · ${e.qty}` : ''}{e.amount ? ` · ₹${e.amount}` : ''}{e.type === 'leave' && e.paid === false ? ' · unpaid' : ''}
+              {isMonthPaid(e) ? 'Paid' : TYPE[e.type]}{e.qty ? ` · ${e.qty}` : ''}{e.amount ? ` · ₹${e.amount}` : ''}{e.type === 'leave' && e.paid === false ? ' · unpaid' : ''}
             </span>
             <span className={`u-pill ${e.source === 'voice' ? 'ok' : e.source === 'reply' ? 'note' : ''}`} style={e.source === 'seed' || e.source === 'manual' ? { background: 'var(--bubble)', color: 'var(--muted)' } : undefined}>
               {e.source === 'voice' ? <><Mic size={11} /> You said</> : e.source === 'reply' ? <>{h.name} said</> : isMonthPaid(e) ? 'You marked' : 'Earlier'}

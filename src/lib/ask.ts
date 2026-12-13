@@ -257,10 +257,11 @@ export function answerQuestion(text: string, s: State): Answer | null {
     if (bills.length === 1) {
       const { h, b } = bills[0]
       const why = b.lines.length > 1 ? ` That is ${b.lines.map((l) => (l.amount < 0 ? `minus ${rupees(-l.amount)}${/^\d/.test(l.label) ? ' for' : ''} ${l.label.toLowerCase()}` : `${l.label.toLowerCase()} ${rupees(l.amount)}`)).join(', ')}.` : ''
-      return { kind: 'bill', text: `${h.name}'s bill for ${month} is ${rupees(b.total)}.${why}` }
+      if (b.settled && !b.total) return { kind: 'bill', text: `${h.name} is fully paid for ${month}: ${rupees(b.settled + b.advance)} paid, nothing left to give.` }
+      return { kind: 'bill', text: `${h.name}'s bill for ${month} is ${rupees(b.total)}${b.settled ? ` still to give` : ''}.${why}` }
     }
     const total = bills.reduce((a, x) => a + x.b.total, 0)
-    return { kind: 'bill', text: `${month} bills: ${list(bills.map(({ h, b }) => `${h.name} ${rupees(b.total)}`))}. Total ${rupees(total)}.` }
+    return { kind: 'bill', text: `${month} bills: ${list(bills.map(({ h, b }) => b.settled && !b.total ? `${h.name} paid` : `${h.name} ${rupees(b.total)}`))}. Total ${rupees(total)}${bills.some((x) => x.b.settled) ? ' still to give' : ''}.` }
   }
 
   if (DAY_Q.test(text) && /^(?:who|is|are|does|do|which|any)\b/i.test(text.trim())) {

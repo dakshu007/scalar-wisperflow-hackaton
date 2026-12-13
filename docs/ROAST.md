@@ -790,3 +790,10 @@ The owner said the web app is what will be submitted and asked for it light, cle
 - The live stage is light and calmer, and the page can no longer be nudged up by a tap inside a phone.
 - Tested in a browser only (the list is in CLAUDE.md). Not seen on the finale projector.
 - Afternoon: the stage Reset reloads every phone (it looked broken before). "Mark this month paid" on the bill card, with Undo, so a monthly helper never has to be removed after payday.
+
+## 6u. 13 December, afternoon: money paid, said and summarised
+
+- Found by the owner: after "Mark this month paid" the AI summary still said nothing had been paid. The summary only counted advances. Now it counts salary paid too, says who is fully paid, and the owe answer says "fully paid" or "still to give".
+- New: say or type "I paid Sunita 5000", "paid Raju 5k", "Sunita's salary is paid" (also in Tanglish and Hinglish). It is written in the ledger at once, read aloud, with Undo. Unisay AI does the same (a check on this phone first, then a Claude tool).
+- Left alone on purpose: advances (they have their own flow), paid leave, questions, things to pay later, two people in one sentence.
+- Tested: 797/797, a browser run of the voice and Ask paths, and the Ask tab against a fake Claude. Not run on a phone or with a real Claude key.
