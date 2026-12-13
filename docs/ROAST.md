@@ -779,3 +779,13 @@ Round 1 is 4 minutes (2 to 3 of demo, then questions), Round 2 is 6 minutes on s
 - Tap **Send** yourself. Do not rely on saying "yes" in a noisy hall.
 - Do not invite a judge to scan the UPI QR.
 - If Claude is slow, keep talking: after 15 seconds the phone answers by itself, and the line under the cards says so.
+
+## 6t. 13 December, midday: the web app for submission
+
+The owner said the web app is what will be submitted and asked for it light, clean and right on a laptop, with the partner logos and a cleaner stage.
+
+- Light is the default look (a saved "system" moves to light once; a chosen dark stays).
+- On a laptop (1100 px and wider) the app has a side menu and a centred column instead of a stretched phone screen. The phone layout did not change.
+- The landing page has a "Supported by" strip: Scaler, Wispr Flow, Emergent.
+- The live stage is light and calmer, and the page can no longer be nudged up by a tap inside a phone.
+- Tested in a browser only (the list is in CLAUDE.md). Not seen on the finale projector.

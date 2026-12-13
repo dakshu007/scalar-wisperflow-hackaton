@@ -104,7 +104,7 @@ export default function Stage() {
   const timer = useRef<number>()
 
   useEffect(() => {
-    void QRCode.toDataURL(TRY, { margin: 1, width: 220, color: { dark: '#16183d', light: '#ffffff' } }).then(setQr)
+    void QRCode.toDataURL(TRY, { margin: 1, width: 220, color: { dark: '#17171a', light: '#ffffff' } }).then(setQr)
     // An empty household on the stage means nothing to show: start from the sample one.
     if (!helpers.length) loadDemo()
   }, [])
@@ -145,7 +145,7 @@ export default function Stage() {
     <div className="st">
       <header className="st-head">
         <Link to="/" className="st-brand" aria-label="Unisay home">
-          <Orb size={40} line="#f2f1ec" fill="#8c90f2" />
+          <Orb size={38} line="#17171a" fill="#8c90f2" />
           <span>Unisay</span>
         </Link>
         <span className="st-tag">Speak once. Run the home.</span>

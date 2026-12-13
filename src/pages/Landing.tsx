@@ -182,6 +182,15 @@ export default function Landing() {
           <Facts />
         </section>
 
+        <section className="lp-backers" aria-labelledby="lp-backers-title">
+          <p className="lp-backers-label" id="lp-backers-title">Built at the Voice-First India hackathon. Supported by</p>
+          <ul className="lp-backers-row">
+            <li><img src={`${base}logos/scaler.png`} alt="Scaler" width={887} height={120} loading="lazy" decoding="async" /></li>
+            <li><img src={`${base}logos/wisprflow.png`} alt="Wispr Flow" width={738} height={120} loading="lazy" decoding="async" /></li>
+            <li><img src={`${base}logos/emergent.png`} alt="Emergent" width={551} height={120} loading="lazy" decoding="async" /></li>
+          </ul>
+        </section>
+
         <section className="lp-section" id="how" aria-labelledby="lp-how-title">
           <Reveal className="lp-head center">
             <h2 className="lp-h2" id="lp-how-title">Three steps. No typing.</h2>
