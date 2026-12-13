@@ -14,6 +14,8 @@ export interface DayCell {
 }
 
 export interface Bill {
+  /** Paid out for this month with "Mark ... paid" (ledger entries marked MONTH_PAID). */
+  settled?: number
   cells: DayCell[]
   work: number // days worked / units delivered / clothes
   leaveDays: number
@@ -33,12 +35,16 @@ export interface Bill {
 /** Days at work, as a helper hears them. The bill counts paid leave inside the paid days of a monthly salary; said aloud and on the slip, leave is its own line. */
 export const daysWorked = (h: Helper, bill: { work: number; leaveDays: number }) => (h.pay.kind === 'monthly' ? Math.max(0, bill.work - bill.leaveDays) : bill.work)
 
+/** The note on an entry written by "Mark this month paid": a payment, not an advance she asked for. */
+export const MONTH_PAID = 'month-paid'
+export const isMonthPaid = (e: LedgerEntry) => e.type === 'advance' && e.note === MONTH_PAID
+
 export function computeBill(h: Helper, ledger: LedgerEntry[], year: number, month: number, projectToMonthEnd = true): Bill {
   const n = daysInMonth(year, month)
   const t = iso(today())
   const mine = ledger.filter((e) => e.helperId === h.id && e.date.startsWith(`${year}-${pad(month + 1)}`))
   const cells: DayCell[] = []
-  let work = 0, leaveDays = 0, unpaidLeave = 0, pausedDays = 0, extras = 0, advance = 0
+  let work = 0, leaveDays = 0, unpaidLeave = 0, pausedDays = 0, extras = 0, advance = 0, settled = 0
   // Units billed at the price before a rate change, and at the price now.
   let atOld = 0, atNew = 0
   const was = h.pay.kind === 'monthly' ? undefined : h.pay.was
@@ -52,8 +58,9 @@ export function computeBill(h: Helper, ledger: LedgerEntry[], year: number, mont
     const paused = es.some((e) => e.type === 'pause')
     const extra = es.filter((e) => e.type === 'extra').reduce((a, e) => a + (e.qty ?? 0), 0)
     const count = es.filter((e) => e.type === 'count').reduce((a, e) => a + (e.qty ?? 0), 0)
-    const adv = es.filter((e) => e.type === 'advance').reduce((a, e) => a + (e.amount ?? 0), 0)
+    const adv = es.filter((e) => e.type === 'advance' && !isMonthPaid(e)).reduce((a, e) => a + (e.amount ?? 0), 0)
     advance += adv
+    settled += es.filter(isMonthPaid).reduce((a, e) => a + (e.amount ?? 0), 0)
 
     let status: DayStatus = future ? 'future' : 'present'
     if (leave) status = leave.paid === false ? 'leave-unpaid' : 'leave'
@@ -113,8 +120,9 @@ export function computeBill(h: Helper, ledger: LedgerEntry[], year: number, mont
   }
   if (advance) lines.push({ label: 'Advance already paid', amount: -advance })
   if (advance > gross && projectToMonthEnd) lines.push({ label: 'Advance to adjust next month', amount: advance - gross })
-  const total = Math.max(0, gross - advance)
-  return { cells, work, leaveDays, unpaidLeave, pausedDays, extras, advance, gross, total, lines }
+  if (settled) lines.push({ label: 'Paid for the month', amount: -settled })
+  const total = Math.max(0, gross - advance - settled)
+  return { cells, work, leaveDays, unpaidLeave, pausedDays, extras, advance, settled, gross, total, lines }
 }
 
 export function todayStatus(h: Helper, ledger: LedgerEntry[]): { label: string; tone: 'ok' | 'off' | 'note' } {

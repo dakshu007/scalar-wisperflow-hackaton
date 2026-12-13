@@ -789,3 +789,4 @@ The owner said the web app is what will be submitted and asked for it light, cle
 - The landing page has a "Supported by" strip: Scaler, Wispr Flow, Emergent.
 - The live stage is light and calmer, and the page can no longer be nudged up by a tap inside a phone.
 - Tested in a browser only (the list is in CLAUDE.md). Not seen on the finale projector.
+- Afternoon: the stage Reset reloads every phone (it looked broken before). "Mark this month paid" on the bill card, with Undo, so a monthly helper never has to be removed after payday.

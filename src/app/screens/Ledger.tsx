@@ -3,11 +3,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import QRCode from 'qrcode'
 import { ICheck, IMic as Mic, ISend as Send, ITrash as Trash2, ISpeaker as Volume2, IWallet as Wallet, IWhatsApp } from '../ui/Icons'
-import { setState, useStore } from '../../lib/store'
+import { setState, uid, useStore } from '../../lib/store'
 import type { Helper, LedgerEntry } from '../../lib/types'
 import { MONTHS, WEEKDAYS_SHORT, fromIso, today } from '../../lib/dates'
 import { LANGS, billSentence, langStyle } from '../../lib/i18n'
-import { computeBill, daysWorked, upiLink, type DayCell } from '../../lib/ledger'
+import { MONTH_PAID, computeBill, daysWorked, isMonthPaid, upiLink, type DayCell } from '../../lib/ledger'
 import { sendBill } from '../../lib/actions'
 import { recordVoices } from '../../lib/voice'
 import { haptic } from '../../lib/native'
@@ -107,6 +107,27 @@ export default function Ledger() {
           <button onClick={() => void player.toggle(voiceBill, h.lang)}><Volume2 size={17} /> {player.playing ? 'Stop' : 'Play'}</button>
           <button className="soft" onClick={() => { const r = sendBill(h); void recordVoices([r.message.id]); haptic('success'); toast(r.again ? `${h.name} already has this bill.` : `Bill sent to ${h.name} in ${LANGS[h.lang].name}.`) }}><Send size={16} /> Send to {h.name}</button>
         </div>
+        {/* Paid for the month: the bill goes to zero and the payment is written in the ledger. The person stays: next month starts fresh. */}
+        {bill.total > 0 ? (
+          <button type="button" className="u-bill-paid" onClick={() => {
+            const month = MONTHS[t.getMonth()]
+            if (!confirm(`Mark ${month} paid for ${h.name}? ₹${bill.total.toLocaleString('en-IN')} is written in the ledger and the bill goes to ₹0.`)) return
+            haptic('success')
+            const e: LedgerEntry = { id: uid(), helperId: h.id, date: `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`, type: 'advance', amount: bill.total, note: MONTH_PAID, source: 'manual', createdAt: Date.now() }
+            setState((s) => ({ ...s, ledger: [...s.ledger, e] }))
+            toast(`${month} paid for ${h.name}. ${MONTHS[(t.getMonth() + 1) % 12]} starts fresh.`)
+          }}><ICheck size={17} /> Mark {MONTHS[t.getMonth()]} paid</button>
+        ) : bill.settled ? (
+          <div className="u-bill-paid done">
+            <span><ICheck size={17} /> {MONTHS[t.getMonth()]} paid</span>
+            <button type="button" onClick={() => {
+              haptic('light')
+              const ym = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`
+              setState((s) => ({ ...s, ledger: s.ledger.filter((x) => !(x.helperId === h.id && isMonthPaid(x) && x.date.startsWith(ym))) }))
+              toast('Payment taken off. The bill is back.')
+            }}>Undo</button>
+          </div>
+        ) : null}
       </motion.section>
 
       <h2 className="u-h2">Calendar</h2>
@@ -170,10 +191,10 @@ export default function Ledger() {
           <div key={e.id} className="u-item" style={{ cursor: 'default', minHeight: 58 }}>
             <span style={{ width: 54, flexShrink: 0, whiteSpace: 'nowrap', fontSize: 14, color: 'var(--muted)' }}>{fromIso(e.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
             <span style={{ flex: 1, fontSize: 16 }}>
-              {TYPE[e.type]}{e.qty ? ` · ${e.qty}` : ''}{e.amount ? ` · ₹${e.amount}` : ''}{e.type === 'leave' && e.paid === false ? ' · unpaid' : ''}
+              {isMonthPaid(e) ? 'Paid for the month' : TYPE[e.type]}{e.qty ? ` · ${e.qty}` : ''}{e.amount ? ` · ₹${e.amount}` : ''}{e.type === 'leave' && e.paid === false ? ' · unpaid' : ''}
             </span>
             <span className={`u-pill ${e.source === 'voice' ? 'ok' : e.source === 'reply' ? 'note' : ''}`} style={e.source === 'seed' || e.source === 'manual' ? { background: 'var(--bubble)', color: 'var(--muted)' } : undefined}>
-              {e.source === 'voice' ? <><Mic size={11} /> You said</> : e.source === 'reply' ? <>{h.name} said</> : 'Earlier'}
+              {e.source === 'voice' ? <><Mic size={11} /> You said</> : e.source === 'reply' ? <>{h.name} said</> : isMonthPaid(e) ? 'You marked' : 'Earlier'}
             </span>
             <button className="u-icon-btn" style={{ width: 38, height: 38 }} aria-label="Remove entry" onClick={() => {
               haptic('light')
