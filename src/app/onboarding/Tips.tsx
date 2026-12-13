@@ -11,13 +11,16 @@ interface Tip { target: string; title: string; body: string }
 export function Tips() {
   const prefs = usePrefs()
   const hasPeople = useStore((s) => s.helpers.length > 0)
-  const tips: Tip[] = [
+  // On a wide screen the side menu replaces the tab bar and the talk button: only the first tip applies.
+  const wide = typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches
+  const all: Tip[] = [
     hasPeople
       ? { target: 'talk', title: 'Tap Talk', body: 'Say what’s happening at home. You’ll check every message before it goes.' }
       : { target: 'add', title: 'Start here', body: 'Say who helps at home - their name, their job and the language they hear.' },
     { target: 'tabs', title: 'Hold and slide', body: 'Press the bar and slide your finger to switch between Home, People, Ledger and Ask.' },
     { target: 'side', title: 'Tap to talk, hold to choose', body: 'Tap and speak: Unisay stops when you pause. Or hold, slide to Unisay AI, Add people or Tell your helpers, let go, then speak.' },
   ]
+  const tips = wide ? all.slice(0, 1) : all
   const [i, setI] = useState(0)
   const [rect, setRect] = useState<DOMRect | null>(null)
   const active = prefs.onboarded && !prefs.tipsSeen && !location.search.includes('embed')
@@ -25,7 +28,7 @@ export function Tips() {
   useLayoutEffect(() => {
     if (!active) return
     const find = () => {
-      const el = document.querySelector(`[data-tip="${tips[i]?.target}"]`)
+      const el = [...document.querySelectorAll(`[data-tip="${tips[i]?.target}"]`)].find((x) => x.getClientRects().length > 0 && x.getBoundingClientRect().width > 0)
       setRect(el ? el.getBoundingClientRect() : null)
     }
     const t = setTimeout(find, 450)

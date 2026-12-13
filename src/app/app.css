@@ -1110,3 +1110,118 @@ html.u-lock, html.u-lock body { height: 100%; overflow: hidden; overscroll-behav
 .u-link { color: var(--accent-text); font: inherit; text-decoration: underline; text-underline-offset: 2px; padding: 0; }
 /* The keyboard: a sheet sits above it, not behind it (--kb is set from the visual viewport). */
 .u-sheet { bottom: var(--kb, 0px); max-height: calc(92dvh - var(--kb, 0px)); }
+
+/* ---------- v11 (13 Dec): wide screens - a side menu, a wider page, light by default ---------- */
+
+.u-desk { display: none; }
+
+@media (min-width: 1100px) {
+  .u { --desk: 276px; --col: 760px; }
+  .u-top, .u-dock, .u-hold-scrim, .u-hold-choices, .u-hold-live { display: none !important; }
+
+  /* The side menu */
+  .u-desk {
+    display: flex; flex-direction: column; gap: 6px;
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 46; width: var(--desk);
+    padding: 24px 16px 18px; overflow-y: auto; scrollbar-width: none;
+    background: var(--surface); border-right: 1px solid var(--line);
+    animation: u-desk-in 0.55s cubic-bezier(.2,.8,.2,1) backwards;
+  }
+  .u-desk-brand { display: flex; align-items: center; gap: 12px; padding: 2px 8px 18px; }
+  .u-desk-name { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+  .u-desk-tag { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  .u-desk-talk {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px 12px 12px; margin-bottom: 14px;
+    border-radius: 22px; text-align: left; background: var(--ink-button); color: var(--ink-button-text);
+    box-shadow: 0 10px 28px -12px color-mix(in srgb, var(--accent) 70%, transparent);
+    transition: transform 0.2s cubic-bezier(.3,.7,.4,1.4), box-shadow 0.25s;
+  }
+  .u-desk-talk:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -14px color-mix(in srgb, var(--accent) 80%, transparent); }
+  .u-desk-talk:active { transform: scale(0.98); }
+  .u-desk-talk-orb { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--ink-button-text) 12%, transparent); }
+  .u-desk-talk.live .u-desk-talk-orb { animation: u-desk-pulse 1.4s ease-in-out infinite; }
+  .u-desk-talk-words { display: flex; flex-direction: column; min-width: 0; }
+  .u-desk-talk-words b { font-size: 15.5px; font-weight: 600; }
+  .u-desk-talk-words small { font-size: 12.5px; opacity: 0.72; }
+
+  .u-desk-nav { display: flex; flex-direction: column; gap: 2px; }
+  .u-desk-item {
+    position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px;
+    border-radius: 14px; font-size: 15px; font-weight: 500; color: var(--text-2); text-align: left;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s;
+  }
+  .u-desk-item:hover { background: var(--surface-2); color: var(--text); }
+  .u-desk-item[aria-current="page"] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+  .u-desk-item[aria-current="page"]::before { content: ""; position: absolute; left: -16px; top: 10px; bottom: 10px; width: 4px; border-radius: 0 4px 4px 0; background: var(--accent); }
+  .u-desk-item > span:first-of-type { flex: 1; }
+  .u-desk-count, .u-desk-soft { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+  .u-desk-count { background: var(--warm); color: var(--warm-ink); }
+  .u-desk-soft { background: var(--surface-2); color: var(--muted); }
+
+  .u-desk-label { margin: 20px 12px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .u-desk-quick { display: flex; flex-direction: column; gap: 6px; }
+  .u-desk-quick button {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px;
+    border: 1px solid var(--line); font-size: 14px; color: var(--text-2); text-align: left;
+    transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+  }
+  .u-desk-quick button:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); transform: translateX(2px); }
+
+  .u-desk-foot { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); }
+  .u-desk-me { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; margin-top: 6px; border-radius: 16px; text-align: left; color: var(--muted); transition: background-color 0.2s; }
+  .u-desk-me:hover { background: var(--surface-2); }
+  .u-desk-me .u-myface { flex: none; font-size: 15px; }
+  .u-desk-me > .u-desk-who { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .u-desk-me b { color: var(--text); font-weight: 600; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .u-desk-me small { font-size: 12px; }
+
+  /* The page beside it */
+  .u-page { padding-left: var(--desk); }
+  /* No phone-style shrink behind a sheet: it would drag the side menu with the page. */
+  .u[data-layer] .u-page { transform: none !important; border-radius: 0 !important; }
+  .u-screen { max-width: var(--col); padding: 44px 44px 120px; }
+  .u-screen.with-composer { padding-bottom: 170px; }
+  .u-screen.with-fab { padding-bottom: 140px; }
+  .u-end { scroll-margin-bottom: 150px; }
+  .u[data-easy] .u-end { scroll-margin-bottom: 170px; }
+  .u-title { font-size: 40px; }
+
+  .u-composer-wrap { left: var(--desk); bottom: 0; padding: 14px 44px 24px; }
+  .u-composer, .u-quick, .u-ask-photo { max-width: calc(var(--col) - 88px); }
+  .u-fab { right: max(28px, calc((100vw - var(--desk) - var(--col)) / 2 - 34px)); bottom: 36px; }
+  .u-sheet, .u-talk-panel { left: var(--desk); }
+  .u-sheet { border-radius: 30px 30px 0 0; box-shadow: 0 -20px 60px -30px rgba(0, 0, 0, 0.35); }
+  .u-toast-wrap { left: var(--desk); top: 24px; }
+  .u-fan { right: max(28px, calc((100vw - var(--desk) - var(--col)) / 2 - 34px)); bottom: 120px; }
+  .u-fan-close { left: calc(50% + var(--desk) / 2); bottom: 30px; }
+  .u-welcome { max-width: 720px; }
+  .u-tip-hole { border-radius: 22px; }
+
+  /* Cards respond to the mouse */
+  .u-screen :where(.u-card, .u-person, .u-bill) { transition: transform 0.25s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s; }
+  .u-screen :where(.u-card, .u-person, .u-bill):hover { transform: translateY(-2px); }
+}
+
+/* Each screen comes in softly: the parts rise one after another. */
+.u-tabpage > main > * { animation: u-rise 0.5s cubic-bezier(.2,.8,.2,1) backwards; }
+.u-tabpage > main > *:nth-child(2) { animation-delay: 0.05s; }
+.u-tabpage > main > *:nth-child(3) { animation-delay: 0.1s; }
+.u-tabpage > main > *:nth-child(4) { animation-delay: 0.15s; }
+.u-tabpage > main > *:nth-child(5) { animation-delay: 0.2s; }
+.u-tabpage > main > *:nth-child(n+6) { animation-delay: 0.24s; }
+@keyframes u-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (min-width: 1100px) and (max-height: 780px) {
+  .u-desk-brand { padding-bottom: 12px; }
+  .u-desk-label { margin-top: 12px; }
+  .u-desk-quick { gap: 4px; }
+  .u-desk-quick button { padding-top: 8px; padding-bottom: 8px; }
+  .u-desk-item { padding-top: 9px; padding-bottom: 9px; }
+  .u-desk-foot { padding-top: 10px; }
+  .u-desk-me { padding-top: 6px; padding-bottom: 6px; margin-top: 2px; }
+}
+@keyframes u-desk-in { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes u-desk-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 50% { box-shadow: 0 0 0 10px transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .u-desk, .u-tabpage > main > *, .u-desk-talk.live .u-desk-talk-orb { animation: none !important; }
+}

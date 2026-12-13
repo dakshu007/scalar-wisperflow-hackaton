@@ -28,6 +28,7 @@ import { useLite } from '../../lib/lite'
 import { MyFace } from '../ui/MyFace'
 import { WIDGET_ASK, watchWidgets } from '../../lib/widgets'
 import { onWidget } from '../../lib/native'
+import { DeskNav } from './DeskNav'
 
 type SheetName = 'drawer' | 'shopping' | 'settings' | 'phones' | null
 const ShellCtx = createContext<{ open: (s: SheetName) => void }>({ open: () => {} })
@@ -144,6 +145,7 @@ export function Shell() {
         <TopBar onMenu={() => setSheet('drawer')} onProfile={() => setSheet('settings')} />
         <Pages />
         <TabBar badge={pathname === '/app' ? 0 : unheard} />
+        <DeskNav badge={pathname === '/app' ? 0 : unheard} onOpen={(s) => setSheet(s)} />
         <Drawer open={sheet === 'drawer'} onClose={close} onOpen={(s) => setSheet(s)} />
         <ShoppingSheet open={sheet === 'shopping'} onClose={close} />
         <SettingsSheet open={sheet === 'settings'} onClose={close} />
